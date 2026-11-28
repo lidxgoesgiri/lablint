@@ -17,7 +17,7 @@ Pemilik: [ingestion](ingestion.md). Pemakai: extraction, runs-api, web-student. 
     { "id": "pg-1:l3", "type": "line", "text": "Percobaan bandul sederhana", "page": 1, "bbox": [72.0, 90.1, 301.5, 104.0] },
     { "id": "pg-2:t1", "type": "table", "page": 2, "bbox": [72.0, 200.0, 520.0, 380.0],
       "rows": [
-        [ { "id": "pg-2:t1:r0:c0", "text": "L (m)" }, { "id": "pg-2:t1:r0:c1", "text": "T (s)" } ],
+        [ { "id": "pg-2:t1:r0:c0", "text": "L (m)", "unit": "m" }, { "id": "pg-2:t1:r0:c1", "text": "T (s)", "unit": "s" } ],
         [ { "id": "pg-2:t1:r1:c0", "text": "1,000" }, { "id": "pg-2:t1:r1:c1", "text": "2,031" } ]
       ] },
     { "id": "eq-4", "type": "equation", "text": "g = 4π^2 L / T^2" }
@@ -29,6 +29,9 @@ Pemilik: [ingestion](ingestion.md). Pemakai: extraction, runs-api, web-student. 
 - `page` dan `bbox` hanya ada untuk PDF.
 - ID harus stabil: membaca file yang sama dua kali menghasilkan ID yang sama.
 - `text` adalah teks persis dari dokumen. Validator anchor bergantung pada field ini.
+- `unit` (opsional) adalah satuan yang dibaca dari sel header, yaitu baris pertama tabel. Contohnya `T (s)` menjadi `s`, `L / cm` menjadi `cm`, dan `m [kg]` menjadi `kg`. Field ini hanya petunjuk, karena engine tetap memvalidasi satuan terhadap whitelist-nya. Kalau tidak ada satuan, field ini tidak muncul.
+- `formula` (opsional) hanya ada untuk XLSX. Field ini diisi kalau sel berisi rumus tetapi file tidak menyimpan nilai cached, sehingga `text` kosong. Sel seperti ini ditandai di layar konfirmasi ([PRD 11.1](../PRD.md#111-ingestion)).
+- Field opsional yang tidak diisi tidak muncul di JSON (`exclude_none=True`).
 
 ## 2. Claim graph
 
