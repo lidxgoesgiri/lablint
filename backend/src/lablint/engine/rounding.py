@@ -2,7 +2,7 @@
 
 import re
 from dataclasses import dataclass
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import ROUND_HALF_UP, Decimal, localcontext
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _PLUS_MINUS = re.compile(r"±|\+/-|\+-")
@@ -26,7 +26,9 @@ def decimals_in(d: Decimal) -> int:
 
 
 def round_decimals(x: float, decimals: int) -> Decimal:
-    return _decimal(x).quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP)
+    with localcontext() as ctx:
+        ctx.prec = 800  # enough digits for any float at any written precision (1e308, 1e-324)
+        return _decimal(x).quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP)
 
 
 def _leading(d: Decimal) -> int:

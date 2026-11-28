@@ -62,13 +62,15 @@ include_external_packages = true
 name = "engine and explain stay pure (no app layers, no I/O clients)"
 type = "forbidden"
 source_modules = ["lablint.engine", "lablint.explain"]
+# Wildcards keep the contract valid while these packages do not exist yet. Once infra and the
+# other features add them, the plain names (lablint.api, ...) can replace the wildcards.
 forbidden_modules = [
-    "lablint.api",
-    "lablint.db",
-    "lablint.services",
-    "lablint.jobs",
-    "lablint.extraction",
-    "lablint.storage",
+    "lablint.api.**",
+    "lablint.db.**",
+    "lablint.services.**",
+    "lablint.jobs.**",
+    "lablint.extraction.**",
+    "lablint.storage.**",
     "httpx",
     "requests",
     "openai",

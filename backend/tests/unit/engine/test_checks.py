@@ -394,3 +394,7 @@ def test_flags_are_deterministic_with_stable_ids():
     assert [f.model_dump() for f in first] == [f.model_dump() for f in second]
     assert len({f.id for f in first}) == len(first)
     assert all(f.id.startswith("flg_") for f in first)
+
+
+def test_d01_column_statistic_in_wrong_dimension():
+    assert summary(flags_of(graph(column("T", T_COL, "s"), claim("T", "mean", 2.026, 3, unit="m")))) == [("D-01", None)]

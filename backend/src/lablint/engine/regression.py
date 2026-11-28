@@ -1,5 +1,6 @@
 """Linear fit y = slope·x + intercept (PRD 10.2, F-01)."""
 
+import warnings
 from dataclasses import dataclass
 from typing import Literal, Sequence
 
@@ -27,6 +28,11 @@ def fit(x: Sequence[float], y: Sequence[float], sigma: float | Sequence[float] |
     if sigma is None:
         return Fit(float(ols.slope), float(ols.intercept), r2, float(ols.stderr), float(ols.intercept_stderr), "linregress")
     w = 1 / np.broadcast_to(np.asarray(sigma, dtype=float), x.shape)
-    (slope, intercept), cov = np.polyfit(x, y, 1, w=w, cov="unscaled")
-    u_slope, u_intercept = np.sqrt(np.diag(cov))
-    return Fit(float(slope), float(intercept), r2, float(u_slope), float(u_intercept), "weighted")
+    with np.errstate(all="ignore"), warnings.catch_warnings():
+        warnings.simplefilter("ignore", np.exceptions.RankWarning)
+        (slope, intercept), cov = np.polyfit(x, y, 1, w=w, cov="unscaled")
+        u_slope, u_intercept = np.sqrt(np.diag(cov))
+    result = Fit(float(slope), float(intercept), r2, float(u_slope), float(u_intercept), "weighted")
+    if not all(np.isfinite([result.slope, result.intercept, result.slope_u, result.intercept_u])):
+        raise ValueError("weighted fit is numerically unstable")
+    return result

@@ -4,7 +4,7 @@ import numpy as np
 
 from lablint.engine import fingerprints as fp
 from lablint.engine.checks import compare_step, derived_claims, derived_expected, formula_steps, make_flag, reported
-from lablint.engine.context import Context, conversion, dimensional
+from lablint.engine.context import Context, conversion, dimensional, incompatible
 from lablint.engine.flag import Reading
 from lablint.engine.rounding import consistent, round_decimals
 
@@ -24,6 +24,8 @@ def run(ctx: Context) -> list:
 
 
 def _descriptive(ctx, claim, q) -> list:
+    if incompatible(q.unit, claim.unit):
+        return []  # reported as D-01
     values = np.asarray(q.values, dtype=float)
     n = values.size
     stat = "mean" if claim.stat == "value" else claim.stat

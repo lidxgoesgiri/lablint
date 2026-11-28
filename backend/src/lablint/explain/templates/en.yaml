@@ -1,0 +1,68 @@
+# Explanation templates (PRD 10.8), keyed by "<check>" or "<check>.<fingerprint>".
+# Placeholders are filled only from the flag: quantity, reported_value, reported_u, reported_unit,
+# expected_value, expected_u, expected_unit, reproduced, mistakes, and trace fields as <step>_<field>
+# (for example fingerprint_var or combine_method). Never write a measured number into the text.
+
+mistakes:
+  M-01: a dropped power factor
+  M-02: adding absolute uncertainties for a product or quotient
+  M-03: swapping SD and standard error
+  M-04: swapping population and sample SD
+  M-05: a wrong unit prefix
+  M-06: rounding an intermediate value
+  M-07: writing the relative uncertainty as absolute
+  M-08: swapping percent and fraction
+  M-09: another propagation convention
+  M-10: half the range used as uncertainty
+  M-11: swapping degrees and radians
+  M-12: swapping the regression axes
+
+_possible: "Several mistakes reproduce your number: {mistakes}."
+_differ: "With your own uncertainty the result is {with_reported_result}; with the recomputed uncertainty it is {with_recomputed_result}."
+
+A-01: "The {statistic_stat} of {quantity} you wrote is {reported_value} {reported_unit}, but the data give {expected_value} {expected_unit}."
+A-01.M-03: "The {statistic_stat} of {quantity} you wrote ({reported_value}) is the {fingerprint_used} of the data. The standard error is SD / √n; the {statistic_stat} is {expected_value}."
+A-01.M-04: "The {statistic_stat} of {quantity} you wrote ({reported_value}) uses the population formula (divide by n). For a sample divide by n − 1, which gives {expected_value}."
+A-01.M-05: "The {statistic_stat} of {quantity} is {expected_value} {expected_unit}. Yours ({reported_value}) is off by a factor of {fingerprint_factor}, which usually means a unit prefix slipped."
+A-01.M-08: "The {statistic_stat} of {quantity} is {expected_value}. Yours ({reported_value}) is off by a factor of {fingerprint_factor}: percent and fraction are swapped."
+A-01.M-10: "The {statistic_stat} of {quantity} you wrote ({reported_value}) is half the range of the data, not the {statistic_stat}. The data give {expected_value}."
+
+A-02: "{quantity} recomputed from {formula_expr} is {expected_value} {expected_unit}, but you wrote {reported_value} {reported_unit}."
+A-02.M-05: "{quantity} recomputed from {formula_expr} is {expected_value} {expected_unit}. Yours ({reported_value}) is off by a factor of {fingerprint_factor}, which usually means a unit prefix slipped."
+A-02.M-06: "Your {quantity} ({reported_value}) follows from rounded intermediate values. With full precision it is {expected_value} {expected_unit}. Round only the final result."
+A-02.M-08: "{quantity} recomputed is {expected_value}. Yours ({reported_value}) is off by a factor of {fingerprint_factor}: percent and fraction are swapped."
+A-02.M-11: "{quantity} recomputed from {formula_expr} is {expected_value}. Your {reported_value} comes out when degrees and radians are swapped in the trigonometric functions. Check the calculator's angle mode."
+
+B-01: "The uncertainty of {quantity} you wrote ({reported_u}) does not match the propagated result ({expected_u}, {combine_method})."
+B-01.M-01: "The uncertainty of {quantity} you wrote ({reported_u}) does not match the propagated result ({expected_u}). Your number is reproduced if the power factor {fingerprint_n} on {fingerprint_var} is dropped. For {fingerprint_var}^{fingerprint_n}, the relative uncertainty is {fingerprint_n} × δ{fingerprint_var}/{fingerprint_var}."
+B-01.M-02: "The uncertainty of {quantity} you wrote ({reported_u}) is the sum of the absolute input uncertainties. For products and quotients, combine the relative uncertainties; the result is {expected_u}."
+B-01.M-05: "The uncertainty of {quantity} is {expected_u}. Yours ({reported_u}) is off by a factor of {fingerprint_factor}, which usually means a unit prefix slipped."
+B-01.M-06: "Your uncertainty of {quantity} ({reported_u}) follows from rounded intermediate values. With full precision it is {expected_u}."
+B-01.M-07: "The uncertainty of {quantity} you wrote ({reported_u}) is the relative uncertainty δ{quantity}/{quantity}. The absolute uncertainty is {expected_u} {expected_unit}."
+B-01.M-08: "The uncertainty of {quantity} you wrote ({reported_u}) mixes up percent and fraction. The absolute uncertainty is {expected_u} {expected_unit}."
+B-01.M-09: "The uncertainty of {quantity} you wrote ({reported_u}) follows the {fingerprint_method} convention, but this course uses {combine_method}, which gives {expected_u}."
+B-01.M-10: "The uncertainty of {quantity} you wrote ({reported_u}) comes out when half the range of the repeated measurements is used as their uncertainty. With the stated uncertainties it is {expected_u}."
+B-01.M-11: "The uncertainty of {quantity} you wrote ({reported_u}) comes out when degrees and radians are swapped. The propagated result is {expected_u}."
+B-02: "{quantity} is written without an uncertainty, but its inputs have uncertainties. Propagating them gives {expected_u} {expected_unit}."
+
+D-01: "The formula for {quantity} gives {dimensions_formula}, but the result is written in {reported_unit} ({dimensions_claim})."
+D-02: "{quantity} recomputed with unit conversion is {expected_value} {expected_unit}. Your {reported_value} comes out when the input units are used without converting them ({evaluate_unconverted})."
+D-02.M-05: "{quantity} recomputed with unit conversion is {expected_value} {expected_unit}. Your {reported_value} comes out when the input units are used without converting them, for example a column in cm used as metres."
+
+E-01: "The uncertainty {reported_u} is written with {written_sig_figs} significant figures. Under this course's rule ({round_rule}) write it as {round_result}."
+E-02: "The value is written with {decimals_value} decimals, but its uncertainty has {decimals_uncertainty}. Write {decimals_write}."
+
+F-01: "The {result_stat} of {fit_y} against {fit_x} recomputed is {result_value} (uncertainty {result_uncertainty}), but you wrote {reported_value}."
+F-01.M-05: "The {result_stat} of {fit_y} against {fit_x} is {result_value}. Yours ({reported_value}) is off by a factor of {fingerprint_factor}; check the unit prefixes of the columns."
+F-01.M-08: "The {result_stat} of {fit_y} against {fit_x} is {result_value}. Yours ({reported_value}) is off by a factor of {fingerprint_factor}: percent and fraction are swapped."
+F-01.M-12: "The {result_stat} of {fit_y} against {fit_x} is {result_value}. Your {reported_value} comes out when {fit_x} is fitted against {fit_y}, so the axes are swapped."
+
+G-01: "The conclusion says {quantity} agrees with {reference_name}, but with the recomputed uncertainty the {with_recomputed_rule} test gives {with_recomputed_statistic}: {with_recomputed_result}."
+G-02: "The conclusion says {quantity} disagrees with {reference_name}, but with the recomputed uncertainty the {with_recomputed_rule} test gives {with_recomputed_statistic}: {with_recomputed_result}."
+G-03: "The conclusion uses only the percent error. Compare {quantity} with the reference using the uncertainty as well."
+G-04: "The percent error recomputed from {percent_error_value} and {percent_error_reference} is {expected_value} %, but you wrote {reported_value} %."
+G-04.M-08: "The percent error recomputed is {expected_value} %. Your {reported_value} is the fraction; multiply by a hundred to get percent."
+
+H-01: "{quantity} has values with more decimals than the instrument resolution ({resolution_value} {resolution_unit}) can give: {values_too_precise}."
+H-02: "Rows {rows_duplicates} of the table ({rows_columns}) are identical. Check whether a row was copied."
+H-03: "A mean of {reported_value} is impossible for {grim_n} whole-number values. The nearest possible means are {grim_nearest}."

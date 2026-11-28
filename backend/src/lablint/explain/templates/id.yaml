@@ -1,0 +1,65 @@
+# Template penjelasan (PRD 10.8). Kuncinya sama dengan en.yaml.
+
+mistakes:
+  M-01: faktor pangkat terlewat
+  M-02: ketidakpastian absolut dijumlahkan pada perkalian atau pembagian
+  M-03: SD dan galat baku tertukar
+  M-04: SD populasi dan SD sampel tertukar
+  M-05: prefiks satuan salah
+  M-06: pembulatan di tengah hitungan
+  M-07: ketidakpastian relatif ditulis sebagai absolut
+  M-08: persen dan fraksi tertukar
+  M-09: konvensi rambatan lain
+  M-10: setengah rentang dipakai sebagai ketidakpastian
+  M-11: derajat dan radian tertukar
+  M-12: sumbu regresi tertukar
+
+_possible: "Beberapa kesalahan bisa mereproduksi angkamu: {mistakes}."
+_differ: "Dengan ketidakpastianmu sendiri hasilnya {with_reported_result}; dengan ketidakpastian hasil hitung ulang hasilnya {with_recomputed_result}."
+
+A-01: "{statistic_stat} {quantity} yang kamu tulis {reported_value} {reported_unit}, tetapi data memberi {expected_value} {expected_unit}."
+A-01.M-03: "{statistic_stat} {quantity} yang kamu tulis ({reported_value}) adalah {fingerprint_used} dari data. Galat baku adalah SD / √n; {statistic_stat} yang benar {expected_value}."
+A-01.M-04: "{statistic_stat} {quantity} yang kamu tulis ({reported_value}) memakai rumus populasi (dibagi n). Untuk sampel, bagi dengan n − 1, hasilnya {expected_value}."
+A-01.M-05: "{statistic_stat} {quantity} adalah {expected_value} {expected_unit}. Angkamu ({reported_value}) berbeda faktor {fingerprint_factor}, biasanya karena prefiks satuan tertukar."
+A-01.M-08: "{statistic_stat} {quantity} adalah {expected_value}. Angkamu ({reported_value}) berbeda faktor {fingerprint_factor}: persen dan fraksi tertukar."
+A-01.M-10: "{statistic_stat} {quantity} yang kamu tulis ({reported_value}) adalah setengah rentang data, bukan {statistic_stat}. Data memberi {expected_value}."
+
+A-02: "{quantity} yang dihitung ulang dari {formula_expr} adalah {expected_value} {expected_unit}, tetapi kamu menulis {reported_value} {reported_unit}."
+A-02.M-05: "{quantity} yang dihitung ulang dari {formula_expr} adalah {expected_value} {expected_unit}. Angkamu ({reported_value}) berbeda faktor {fingerprint_factor}, biasanya karena prefiks satuan tertukar."
+A-02.M-06: "{quantity} yang kamu tulis ({reported_value}) berasal dari nilai antara yang sudah dibulatkan. Dengan presisi penuh hasilnya {expected_value} {expected_unit}. Bulatkan hanya hasil akhir."
+A-02.M-08: "{quantity} yang dihitung ulang adalah {expected_value}. Angkamu ({reported_value}) berbeda faktor {fingerprint_factor}: persen dan fraksi tertukar."
+A-02.M-11: "{quantity} yang dihitung ulang dari {formula_expr} adalah {expected_value}. Angkamu ({reported_value}) muncul kalau derajat dan radian tertukar di fungsi trigonometri. Cek mode sudut kalkulator."
+
+B-01: "Ketidakpastian {quantity} yang kamu tulis ({reported_u}) tidak cocok dengan hasil rambatan ({expected_u}, {combine_method})."
+B-01.M-01: "Ketidakpastian {quantity} yang kamu tulis ({reported_u}) tidak cocok dengan hasil rambatan ({expected_u}). Angkamu bisa direproduksi kalau faktor pangkat {fingerprint_n} pada {fingerprint_var} terlewat. Untuk {fingerprint_var}^{fingerprint_n}, ketidakpastian relatifnya adalah {fingerprint_n} × δ{fingerprint_var}/{fingerprint_var}."
+B-01.M-02: "Ketidakpastian {quantity} yang kamu tulis ({reported_u}) adalah jumlah ketidakpastian absolut input. Untuk perkalian dan pembagian, gabungkan ketidakpastian relatifnya; hasilnya {expected_u}."
+B-01.M-05: "Ketidakpastian {quantity} adalah {expected_u}. Angkamu ({reported_u}) berbeda faktor {fingerprint_factor}, biasanya karena prefiks satuan tertukar."
+B-01.M-06: "Ketidakpastian {quantity} yang kamu tulis ({reported_u}) berasal dari nilai antara yang sudah dibulatkan. Dengan presisi penuh hasilnya {expected_u}."
+B-01.M-07: "Ketidakpastian {quantity} yang kamu tulis ({reported_u}) adalah ketidakpastian relatif δ{quantity}/{quantity}. Ketidakpastian absolutnya {expected_u} {expected_unit}."
+B-01.M-08: "Ketidakpastian {quantity} yang kamu tulis ({reported_u}) mencampur persen dan fraksi. Ketidakpastian absolutnya {expected_u} {expected_unit}."
+B-01.M-09: "Ketidakpastian {quantity} yang kamu tulis ({reported_u}) memakai konvensi {fingerprint_method}, padahal mata kuliah ini memakai {combine_method}, yang memberi {expected_u}."
+B-01.M-10: "Ketidakpastian {quantity} yang kamu tulis ({reported_u}) muncul kalau setengah rentang pengukuran berulang dipakai sebagai ketidakpastiannya. Dengan ketidakpastian yang tertulis, hasilnya {expected_u}."
+B-01.M-11: "Ketidakpastian {quantity} yang kamu tulis ({reported_u}) muncul kalau derajat dan radian tertukar. Hasil rambatannya {expected_u}."
+B-02: "{quantity} ditulis tanpa ketidakpastian, padahal inputnya punya ketidakpastian. Hasil rambatannya {expected_u} {expected_unit}."
+
+D-01: "Rumus untuk {quantity} menghasilkan {dimensions_formula}, tetapi hasilnya ditulis dalam {reported_unit} ({dimensions_claim})."
+D-02: "{quantity} yang dihitung ulang dengan konversi satuan adalah {expected_value} {expected_unit}. Angkamu ({reported_value}) muncul kalau satuan input dipakai tanpa dikonversi ({evaluate_unconverted})."
+D-02.M-05: "{quantity} yang dihitung ulang dengan konversi satuan adalah {expected_value} {expected_unit}. Angkamu ({reported_value}) muncul kalau satuan input dipakai tanpa dikonversi, misalnya kolom dalam cm dipakai sebagai meter."
+
+E-01: "Ketidakpastian {reported_u} ditulis dengan {written_sig_figs} angka penting. Menurut aturan mata kuliah ini ({round_rule}), tulis {round_result}."
+E-02: "Nilai ditulis dengan {decimals_value} angka di belakang koma, tetapi ketidakpastiannya {decimals_uncertainty}. Tulis {decimals_write}."
+
+F-01: "{result_stat} {fit_y} terhadap {fit_x} hasil hitung ulang adalah {result_value} (ketidakpastian {result_uncertainty}), tetapi kamu menulis {reported_value}."
+F-01.M-05: "{result_stat} {fit_y} terhadap {fit_x} adalah {result_value}. Angkamu ({reported_value}) berbeda faktor {fingerprint_factor}; cek prefiks satuan kolomnya."
+F-01.M-08: "{result_stat} {fit_y} terhadap {fit_x} adalah {result_value}. Angkamu ({reported_value}) berbeda faktor {fingerprint_factor}: persen dan fraksi tertukar."
+F-01.M-12: "{result_stat} {fit_y} terhadap {fit_x} adalah {result_value}. Angkamu ({reported_value}) muncul kalau {fit_x} diregresikan terhadap {fit_y}, jadi sumbunya tertukar."
+
+G-01: "Kesimpulan menyatakan {quantity} sesuai dengan {reference_name}, tetapi dengan ketidakpastian hasil hitung ulang uji {with_recomputed_rule} memberi {with_recomputed_statistic}: {with_recomputed_result}."
+G-02: "Kesimpulan menyatakan {quantity} tidak sesuai dengan {reference_name}, tetapi dengan ketidakpastian hasil hitung ulang uji {with_recomputed_rule} memberi {with_recomputed_statistic}: {with_recomputed_result}."
+G-03: "Kesimpulan hanya memakai persen error. Bandingkan {quantity} dengan nilai referensi memakai ketidakpastiannya juga."
+G-04: "Persen error yang dihitung ulang dari {percent_error_value} dan {percent_error_reference} adalah {expected_value} %, tetapi kamu menulis {reported_value} %."
+G-04.M-08: "Persen error yang dihitung ulang adalah {expected_value} %. Angkamu ({reported_value}) adalah fraksi; kalikan seratus untuk mendapat persen."
+
+H-01: "{quantity} punya nilai dengan angka desimal lebih banyak daripada resolusi alat ({resolution_value} {resolution_unit}): {values_too_precise}."
+H-02: "Baris {rows_duplicates} di tabel ({rows_columns}) identik. Cek apakah ada baris yang tersalin."
+H-03: "Rata-rata {reported_value} mustahil untuk {grim_n} nilai bilangan bulat. Rata-rata terdekat yang mungkin adalah {grim_nearest}."
