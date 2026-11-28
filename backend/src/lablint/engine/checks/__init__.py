@@ -1,0 +1,83 @@
+"""Check groups A, B, D, E, F, G, H (PRD 10.2). Each module has ``run(ctx) -> list[Flag]``."""
+
+import hashlib
+
+from lablint.engine.context import Context, Derivation
+from lablint.engine.fingerprints import Decision, sig
+from lablint.engine.flag import Anchor, Flag, Reading
+from lablint.engine.rounding import decimals_in, round_decimals, round_sig
+
+ASSUMPTION = {"step": "assumption", "text": "inputs are independent (no covariance)"}
+
+
+def make_flag(check, severity, source, *, quantity=None, reported=None, expected=None, trace=(),
+              decision: Decision | None = None, key=()) -> Flag:
+    fingerprint = decision.fingerprint if decision else None
+    if decision and decision.severity:
+        severity = decision.severity
+    likely = fingerprint is not None and fingerprint.code and fingerprint.confidence == "likely"
+    digest = hashlib.sha1("|".join(map(str, (check, source.anchor_id, quantity, *key))).encode()).hexdigest()
+    return Flag(
+        id=f"flg_{digest[:8]}",
+        check=check,
+        severity=severity,
+        anchor=Anchor(id=source.anchor_id),
+        quantity=quantity,
+        reported=reported,
+        expected=expected,
+        trace=[*trace, *(decision.steps if decision else [])],
+        fingerprint=fingerprint,
+        alternatives=decision.alternatives if decision else [],
+        explanation_key=f"{check}.{fingerprint.code}" if likely else check,
+    )
+
+
+def reported(claim) -> Reading:
+    return Reading(value=claim.value, uncertainty=claim.uncertainty, unit=claim.unit)
+
+
+def expected(value: float, uncertainty: float | None, unit: str | None, rule: str, decimals: int) -> Reading:
+    """Recomputed numbers written the way the profile asks: u to its sig figs, value to u's decimals."""
+    if uncertainty is None:
+        return Reading(value=float(round_decimals(value, decimals)), unit=unit)
+    u = round_sig(uncertainty, rule)
+    return Reading(value=float(round_decimals(value, decimals_in(u))), uncertainty=float(u), unit=unit)
+
+
+def derived_expected(ctx: Context, der: Derivation, claim) -> Reading:
+    prop = der.recomputed(ctx.profile.propagation)
+    return expected(der.value, prop.uncertainty if prop else None, der.unit, ctx.profile.uncertainty_sig_figs,
+                    claim.decimals)
+
+
+def formula_steps(ctx: Context, der: Derivation) -> list[dict]:
+    return [
+        {"step": "formula", "target": der.target, "expr": ctx.formula_text.get(der.target, str(der.expr))},
+        {"step": "inputs", **{n: [der.raw[n], der.raw_u[n], der.units[n]] for n in der.raw}},
+    ]
+
+
+def compare_step(reported_value: float, computed: float, decimals: int) -> dict:
+    return {"step": "compare", "reported": reported_value, "computed": sig(computed), "decimals": decimals,
+            "tolerance": 0.5 * 10.0**-decimals}
+
+
+def derived_claims(ctx: Context):
+    """Claims of a value for a quantity that has a formula, with its derivation."""
+    for claim in ctx.graph.claims:
+        if claim.stat in ("value", "mean") and claim.quantity in ctx.formulas:
+            der = ctx.derivation(claim.quantity, claim.unit)
+            if der is not None:
+                yield claim, der
+
+
+def run_all(ctx: Context) -> list[Flag]:
+    from lablint.engine.checks import a, b, d, e, f, g, h
+
+    flags = [flag for module in (a, b, d, e, f, g, h) for flag in module.run(ctx)]
+    seen: dict[str, int] = {}
+    for flag in flags:  # ids stay unique and stable when one source raises the same check twice
+        seen[flag.id] = seen.get(flag.id, 0) + 1
+        if seen[flag.id] > 1:
+            flag.id = f"{flag.id}-{seen[flag.id]}"
+    return flags

@@ -1,0 +1,219 @@
+"""Resolve a claim graph into the numbers, units and expanded formulas the checks use."""
+
+from dataclasses import dataclass, field
+from functools import cached_property
+
+import numpy as np
+import sympy
+
+from lablint.engine.expr import ExprError, evaluate, parse
+from lablint.engine.graph import Claim, ClaimGraph, Quantity
+from lablint.engine.profile import Profile
+from lablint.engine.propagation import Propagation, PropagationError, propagate
+from lablint.engine.rounding import consistent
+from lablint.engine.units import UnitError, parse_unit, ureg
+
+_TRIG = (sympy.sin, sympy.cos, sympy.tan)
+_INVERSE = (sympy.asin, sympy.acos, sympy.atan)
+DEGREE = sympy.pi / 180
+
+
+def scale_angles(expr: sympy.Expr, factor: sympy.Expr) -> sympy.Expr:
+    """Trig arguments × factor and inverse-trig results ÷ factor: a calculator in another angle mode."""
+    expr = expr.replace(lambda e: e.func in _TRIG, lambda e: e.func(e.args[0] * factor))
+    return expr.replace(lambda e: e.func in _INVERSE, lambda e: e / factor)
+
+
+def has_angles(expr: sympy.Expr) -> bool:
+    return expr.has(*_TRIG, *_INVERSE)
+
+
+def unit_or_none(text: str | None):
+    """Parsed unit, or None when the unit is missing or not whitelisted."""
+    if text is None:
+        return None
+    try:
+        return parse_unit(text)
+    except UnitError:
+        return None
+
+
+def conversion(source, target_text: str | None) -> float | None:
+    """Factor from unit ``source`` (text or pint unit) to ``target_text``; None if unknown or incompatible."""
+    src = unit_or_none(source) if isinstance(source, str) or source is None else source
+    dst = unit_or_none(target_text)
+    if src is None or dst is None or src.dimensionality != dst.dimensionality:
+        return None
+    return float(ureg.Quantity(1.0, src).to(dst).magnitude)
+
+
+def dimensional(unit_text: str | None) -> bool:
+    unit = unit_or_none(unit_text)
+    return unit is not None and not unit.dimensionless
+
+
+@dataclass
+class Derivation:
+    """A derived quantity: its formula expanded down to measured inputs, ready to evaluate."""
+
+    target: str
+    expr: sympy.Expr  # evaluation form: SI base units, or written numbers with the profile's angle unit
+    raw: dict[str, float]  # input values as written (column means)
+    raw_u: dict[str, float | None]  # input uncertainties as written, None when unknown
+    units: dict[str, str | None]
+    columns: dict[str, list[float]]  # inputs with two or more measurements
+    factor: dict[str, float]  # written unit → evaluation unit
+    out_factor: float  # evaluation result ÷ out_factor = claim unit
+    unit: str | None
+    si: bool
+    dims_error: dict | None = None
+    _props: dict = field(default_factory=dict, repr=False)
+
+    def env(self, raw: dict[str, float] | None = None) -> dict[str, float]:
+        return {k: v * self.factor[k] for k, v in (raw or self.raw).items()}
+
+    def value_of(self, expr: sympy.Expr | None = None, raw: dict[str, float] | None = None) -> float:
+        return float(evaluate(self.expr if expr is None else expr, self.env(raw))) / self.out_factor
+
+    @cached_property
+    def value(self) -> float:
+        return self.value_of()
+
+    @cached_property
+    def naive(self) -> float | None:
+        """Result when written numbers are used without unit conversion (D-02, M-05)."""
+        if not self.si:
+            return None
+        try:
+            return float(evaluate(self.expr, self.raw))
+        except ExprError:
+            return None
+
+    @property
+    def has_uncertainty(self) -> bool:
+        return all(u is not None for u in self.raw_u.values())
+
+    def propagate(self, method, expr=None, raw=None, raw_u=None) -> Propagation:
+        raw_u = self.raw_u if raw_u is None else raw_u
+        uncs = {k: (u or 0.0) * self.factor[k] for k, u in raw_u.items()}
+        p = propagate(self.expr if expr is None else expr, self.env(raw), uncs, method)
+        k = self.out_factor
+        return Propagation(p.value / k, p.uncertainty / k, method, {n: c / k for n, c in p.contributions.items()})
+
+    def recomputed(self, method) -> Propagation | None:
+        """Propagated uncertainty with the profile's convention; None when an input uncertainty is unknown."""
+        if method not in self._props:
+            try:
+                self._props[method] = self.propagate(method) if self.has_uncertainty else None
+            except (ExprError, PropagationError):
+                self._props[method] = None
+        return self._props[method]
+
+    def unit_slip(self, claim: Claim) -> bool:
+        """The reported number matches the formula only when the units are not converted."""
+        return (
+            self.naive is not None
+            and not consistent(claim.value, self.value, claim.decimals)
+            and consistent(claim.value, self.naive, claim.decimals)
+        )
+
+
+class Context:
+    def __init__(self, graph: ClaimGraph, profile: Profile):
+        self.graph = graph
+        self.profile = profile
+        self.quantities: dict[str, Quantity] = {q.name: q for q in graph.quantities}
+        self.formulas: dict[str, sympy.Expr] = {}
+        self.formula_text: dict[str, str] = {}
+        for f in graph.formulas:
+            if f.target in self.formulas:
+                continue
+            try:
+                self.formulas[f.target] = parse(f.expr)
+                self.formula_text[f.target] = f.expr
+            except ExprError:
+                pass  # extraction validates formulas; an invalid one is skipped, not fatal
+        self._derivations: dict[tuple, Derivation | None] = {}
+
+    def claimed_value(self, name: str) -> Claim | None:
+        return next((c for c in self.graph.claims if c.quantity == name and c.stat in ("value", "mean")), None)
+
+    def base(self, name: str) -> tuple[float, float | None] | None:
+        """Value and uncertainty of a measured or given quantity, as written."""
+        q = self.quantities.get(name)
+        if q is None:
+            return None
+        if q.values:
+            value = float(np.mean(q.values))
+        elif q.value is not None:
+            value = q.value
+        else:
+            return None
+        u = q.uncertainty if q.uncertainty is not None else (0.0 if q.kind == "constant" else None)
+        return value, u
+
+    def expanded(self, target: str, seen: tuple[str, ...] = ()) -> sympy.Expr | None:
+        """Formula for ``target`` with derived inputs substituted by their own formulas."""
+        if target in seen or target not in self.formulas:
+            return None
+        expr = self.formulas[target]
+        subs = {}
+        for sym in expr.free_symbols:
+            if sym.name in self.formulas:
+                inner = self.expanded(sym.name, seen + (target,))
+                if inner is None:
+                    return None
+                subs[sym] = inner
+        return expr.xreplace(subs)
+
+    def derivation(self, target: str, unit_text: str | None) -> Derivation | None:
+        key = (target, unit_text)
+        if key not in self._derivations:
+            self._derivations[key] = self._derive(target, unit_text)
+        return self._derivations[key]
+
+    def _derive(self, target: str, unit_text: str | None) -> Derivation | None:
+        expr = self.expanded(target)
+        if expr is None:
+            return None
+        names = sorted(s.name for s in expr.free_symbols)
+        raw, raw_u, units, columns = {}, {}, {}, {}
+        for name in names:
+            base = self.base(name)
+            if base is None:
+                return None
+            raw[name], raw_u[name] = base
+            units[name] = self.quantities[name].unit
+            if len(self.quantities[name].values or []) > 1:
+                columns[name] = list(self.quantities[name].values)
+        if unit_text is None and target in self.quantities:
+            unit_text = self.quantities[target].unit
+        in_units = {n: unit_or_none(units[n]) for n in names}
+        out_unit = unit_or_none(unit_text)
+        si = out_unit is not None and all(u is not None for u in in_units.values())
+        if si:
+            factor = {n: float(ureg.Quantity(1.0, in_units[n]).to_base_units().magnitude) for n in names}
+            out_factor = float(ureg.Quantity(1.0, out_unit).to_base_units().magnitude)
+            dims_error = self._dimensions(expr, raw, in_units, out_unit)
+        else:
+            factor, out_factor, dims_error = dict.fromkeys(names, 1.0), 1.0, None
+            if self.profile.angle_unit == "deg":
+                expr = scale_angles(expr, DEGREE)
+        der = Derivation(target, expr, raw, raw_u, units, columns, factor, out_factor, unit_text, si, dims_error)
+        if dims_error is None:
+            try:
+                der.value
+            except ExprError:
+                return None
+        return der
+
+    @staticmethod
+    def _dimensions(expr, raw, in_units, out_unit) -> dict | None:
+        try:
+            result = evaluate(expr, {n: ureg.Quantity(raw[n], in_units[n]) for n in raw})
+        except ExprError as exc:
+            return {"formula": "inconsistent", "claim": str(out_unit.dimensionality), "reason": str(exc)}
+        dims = getattr(result, "dimensionality", ureg.dimensionless.dimensionality)
+        if dims != out_unit.dimensionality:
+            return {"formula": str(dims), "claim": str(out_unit.dimensionality)}
+        return None
