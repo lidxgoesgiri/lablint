@@ -18,6 +18,16 @@ Built for Arbiter Hacks V1 (General track).
 
 The full folder structure is in [docs/PRD.md, section 12.6](docs/PRD.md#126-struktur-repo-dan-folder).
 
+## Development
+
+After cloning, enable the repository's git hooks (they reject `Co-Authored-By` trailers):
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Rules for AI coding assistants are in [AGENTS.md](AGENTS.md).
+
 ## Status
 
 Planning. The product requirements are in [docs/PRD.md](docs/PRD.md). No application code yet.
