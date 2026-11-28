@@ -1,0 +1,63 @@
+[project]
+name = "lablint"
+version = "0.1.0"
+description = "LabLint API, run executor and check engine"
+readme = "README.md"
+authors = [
+    { name = "lidxgoesgiri", email = "gusgirik@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.20.1",
+    "fastapi>=0.165.0",
+    "psycopg[binary]>=3",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "sqlalchemy>=2",
+    "structlog>=26.1.0",
+    "uvicorn>=0.55.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "import-linter>=2.17",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src", "tests", "migrations"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.importlinter]
+root_package = "lablint"
+
+[[tool.importlinter.contracts]]
+name = "Engine is a pure library without I/O"
+type = "forbidden"
+source_modules = ["lablint.engine"]
+forbidden_modules = [
+    "lablint.api",
+    "lablint.db",
+    "lablint.services",
+    "lablint.jobs",
+    "lablint.extraction",
+    "lablint.storage",
+]
