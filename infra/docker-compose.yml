@@ -1,0 +1,66 @@
+# Local development: make dev (docker compose -f infra/docker-compose.yml up --build).
+# Variables are read from infra/.env if it exists; see infra/.env.example.
+name: lablint
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lablint}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-lablint}
+      POSTGRES_DB: ${POSTGRES_DB:-lablint}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ../backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-lablint}:${POSTGRES_PASSWORD:-lablint}@postgres:5432/${POSTGRES_DB:-lablint}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://openrouter.ai/api/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODELS: ${LLM_MODELS:-}
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      UPLOAD_TOKEN_SECRET: ${UPLOAD_TOKEN_SECRET:-}
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    build: ../frontend
+    environment:
+      API_ORIGIN: http://api:8000
+      WATCHPACK_POLLING: "true"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ../frontend:/app
+      - /app/node_modules
+      - /app/.next
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/"]
+      interval: 10s
+      timeout: 30s
+      retries: 5
+      start_period: 60s
+
+volumes:
+  pgdata:
