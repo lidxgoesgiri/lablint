@@ -29,6 +29,7 @@ def run(ctx: Context) -> list:
                 expected=Reading(value=float(round_decimals(claim.value, decimals)), uncertainty=float(u),
                                  unit=claim.unit),
                 trace=[{"step": "decimals", "value": claim.decimals, "uncertainty": decimals,
-                        "rule": ctx.profile.value_rounding}],
+                        "rule": ctx.profile.value_rounding,
+                        "write": f"{round_decimals(claim.value, decimals)} ± {u}"}],
             ))
     return flags

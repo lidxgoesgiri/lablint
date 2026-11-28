@@ -2,7 +2,7 @@
 
 from lablint.engine import fingerprints as fp
 from lablint.engine.checks import compare_step, derived_claims, derived_expected, formula_steps, make_flag, reported
-from lablint.engine.context import Context, unit_or_none
+from lablint.engine.context import Context, incompatible, unit_or_none
 
 
 def run(ctx: Context) -> list:
@@ -24,8 +24,8 @@ def run(ctx: Context) -> list:
         q = ctx.quantities.get(claim.quantity)
         if claim.quantity in ctx.formulas or not q or q.kind != "data_column" or claim.stat not in ("mean", "value", "sd", "se"):
             continue
-        src, dst = unit_or_none(q.unit), unit_or_none(claim.unit)
-        if src is not None and dst is not None and src.dimensionality != dst.dimensionality:
+        if incompatible(q.unit, claim.unit):
+            src, dst = unit_or_none(q.unit), unit_or_none(claim.unit)
             flags.append(make_flag("D-01", "error", claim, quantity=claim.quantity, reported=reported(claim),
                                    trace=[{"step": "dimensions", "formula": str(src.dimensionality),
                                            "claim": str(dst.dimensionality), "column": q.name}]))

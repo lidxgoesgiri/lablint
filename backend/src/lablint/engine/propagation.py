@@ -31,7 +31,8 @@ class Propagation:
 
 def combine(contributions: Iterable[float], method: Method) -> float:
     values = list(contributions)
-    return math.sqrt(sum(c * c for c in values)) if method == "quadrature" else sum(abs(c) for c in values)
+    # hypot avoids the underflow of sqrt(Σc²) for tiny contributions
+    return math.hypot(*values) if method == "quadrature" else sum(abs(c) for c in values)
 
 
 def contributions(expr: sympy.Expr, values: Mapping[str, float], uncertainties: Mapping[str, float]) -> dict[str, float]:

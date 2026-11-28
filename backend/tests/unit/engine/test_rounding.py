@@ -87,3 +87,8 @@ def test_written_leading_digit():
 def test_sig_figs_ok(rule, text, ok):
     number = float(text.replace(",", "."))
     assert sig_figs_ok(rule, written(number, f"± {text}")) is ok
+
+
+def test_round_decimals_handles_the_whole_float_range():
+    assert round_decimals(2.225073858507203e-309, 309) > 0
+    assert round_decimals(1e300, 3) == Decimal("1e300")
