@@ -1,0 +1,75 @@
+"""H: data quality. H-01 precision beyond resolution, H-02 duplicate rows, H-03 GRIM."""
+
+import math
+from collections import defaultdict
+
+from lablint.engine.checks import make_flag, reported
+from lablint.engine.context import Context
+from lablint.engine.flag import Reading
+from lablint.engine.rounding import decimals_of, round_decimals
+
+
+def run(ctx: Context) -> list:
+    return _resolution(ctx) + _duplicates(ctx) + _grim(ctx)
+
+
+def _columns(ctx: Context):
+    return [q for q in ctx.graph.quantities if q.kind == "data_column" and q.values]
+
+
+def _resolution(ctx: Context) -> list:
+    flags = []
+    resolution = ctx.profile.lab.resolution if ctx.profile.lab else {}
+    for q in _columns(ctx):
+        if q.name not in resolution:
+            continue
+        allowed = decimals_of(resolution[q.name])
+        too_precise = [v for v in q.values if decimals_of(v) > allowed]
+        if too_precise:
+            flags.append(make_flag("H-01", "warning", q, quantity=q.name,
+                                   trace=[{"step": "resolution", "value": resolution[q.name], "decimals": allowed,
+                                           "unit": q.unit},
+                                          {"step": "values", "too_precise": too_precise[:5],
+                                           "count": len(too_precise)}]))
+    return flags
+
+
+def _duplicates(ctx: Context) -> list:
+    tables = defaultdict(list)
+    for q in _columns(ctx):
+        tables[q.anchor_id].append(q)
+    flags = []
+    for cols in tables.values():
+        if len(cols) < 2 or len({len(c.values) for c in cols}) != 1:
+            continue  # one column of repeated trials is normal; ragged tables are not rows
+        first_seen, repeats = {}, []
+        for i, row in enumerate(zip(*(c.values for c in cols)), start=1):
+            if row in first_seen:
+                repeats.append([first_seen[row], i])
+            else:
+                first_seen[row] = i
+        if repeats:
+            names = ", ".join(c.name for c in cols)
+            flags.append(make_flag("H-02", "info", cols[0], quantity=names,
+                                   trace=[{"step": "rows", "columns": names, "duplicates": repeats}]))
+    return flags
+
+
+def _grim(ctx: Context) -> list:
+    flags = []
+    for claim in ctx.graph.claims:
+        q = ctx.quantities.get(claim.quantity)
+        if claim.stat != "mean" or not q or not q.values or not all(float(v).is_integer() for v in q.values):
+            continue
+        n, d = len(q.values), claim.decimals
+        if d == 0 or n >= 10**d:
+            continue  # every mean is possible at this precision
+        target = round_decimals(claim.value, d)
+        centre = math.floor(claim.value * n)
+        if any(round_decimals(k / n, d) == target for k in range(centre - 1, centre + 3)):
+            continue
+        flags.append(make_flag("H-03", "warning", claim, quantity=claim.quantity, reported=reported(claim),
+                               expected=Reading(value=None, unit=claim.unit),
+                               trace=[{"step": "grim", "n": n, "decimals": d,
+                                       "nearest": [float(round_decimals(k / n, d)) for k in (centre, centre + 1)]}]))
+    return flags

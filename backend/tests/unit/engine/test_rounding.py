@@ -4,7 +4,7 @@ from decimal import Decimal
 
 import pytest
 
-from lablint.engine.rounding import allowed_sig_figs, consistent, decimals_of, round_decimals, round_sig, written
+from lablint.engine.rounding import consistent, decimals_of, round_decimals, round_sig, sig_figs_ok, written
 
 
 @pytest.mark.parametrize("reported, computed, decimals, ok", [
@@ -73,11 +73,17 @@ def test_written_leading_digit():
     assert written(0.06, "± 0,06").leading == 6
 
 
-@pytest.mark.parametrize("rule, leading, expected", [
-    ("one", 1, {1}), ("one", 5, {1}),
-    ("two", 1, {2}), ("two", 5, {2}),
-    ("one_or_two_if_leading_one", 1, {1, 2}),
-    ("one_or_two_if_leading_one", 5, {1}),
+@pytest.mark.parametrize("rule, text, ok", [
+    ("one", "0,1", True), ("one", "0,11", False), ("one", "0,5", True), ("one", "0,50", False),
+    ("two", "0,11", True), ("two", "0,1", False), ("two", "0,53", True), ("two", "0,532", False),
+    ("one_or_two_if_leading_one", "0,1", True),
+    ("one_or_two_if_leading_one", "0,11", True),
+    ("one_or_two_if_leading_one", "0,5", True),
+    ("one_or_two_if_leading_one", "0,53", False),
+    ("one_or_two_if_leading_one", "0,20", True),   # 0,195 rounded to two figures
+    ("one_or_two_if_leading_one", "0,30", False),
+    ("one_or_two_if_leading_one", "0,113", False),
 ])
-def test_allowed_sig_figs(rule, leading, expected):
-    assert allowed_sig_figs(rule, leading) == expected
+def test_sig_figs_ok(rule, text, ok):
+    number = float(text.replace(",", "."))
+    assert sig_figs_ok(rule, written(number, f"± {text}")) is ok

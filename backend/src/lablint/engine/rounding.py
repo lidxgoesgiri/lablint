@@ -45,14 +45,6 @@ def round_sig(x: float, rule: str) -> Decimal:
     return rounded
 
 
-def allowed_sig_figs(rule: str, leading: int) -> set[int]:
-    if rule == "one":
-        return {1}
-    if rule == "two":
-        return {2}
-    return {1, 2} if leading == 1 else {1}
-
-
 @dataclass(frozen=True)
 class Written:
     """How a number was written in the report."""
@@ -60,13 +52,24 @@ class Written:
     decimals: int
     sig_figs: int
     leading: int
+    digits: str  # significant digits, e.g. "20" for 0,20
+
+
+def sig_figs_ok(rule: str, w: Written) -> bool:
+    """Whether an uncertainty written as ``w`` follows the profile's significant-figure rule."""
+    if rule == "one":
+        return w.sig_figs == 1
+    if rule == "two":
+        return w.sig_figs == 2
+    # Two figures are kept when the leading digit is 1; 0,195…0,199 rounds to 0,20.
+    return w.sig_figs == 1 or (w.sig_figs == 2 and (w.leading == 1 or w.digits == "20"))
 
 
 def _from_digits(integer: str, fraction: str) -> Written:
     digits = (integer + fraction).lstrip("0") or "0"
     if not fraction:
         digits = digits.rstrip("0") or "0"  # trailing zeros of an integer are not significant
-    return Written(decimals=len(fraction), sig_figs=len(digits), leading=int(digits[0]))
+    return Written(decimals=len(fraction), sig_figs=len(digits), leading=int(digits[0]), digits=digits)
 
 
 def _read(token: str, number: float) -> Written | None:
