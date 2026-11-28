@@ -10,11 +10,17 @@ requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
     "fastapi>=0.165.0",
+    "lark>=1.2",
+    "numpy>=2.1",
+    "pint>=0.24",
     "psycopg[binary]>=3",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
+    "pyyaml>=6.0",
+    "scipy>=1.14",
     "sqlalchemy>=2",
     "structlog>=26.1.0",
+    "sympy>=1.13",
     "uvicorn>=0.55.0",
 ]
 
@@ -25,6 +31,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "httpx>=0.29.0",
+    "hypothesis>=6.112",
     "import-linter>=2.17",
     "mypy>=2.4.1",
     "pytest>=9.2.0",
@@ -45,14 +52,16 @@ files = ["src", "tests", "migrations"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+addopts = "-q"
 
 [tool.importlinter]
 root_package = "lablint"
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
-name = "Engine is a pure library without I/O"
+name = "engine and explain stay pure (no app layers, no I/O clients)"
 type = "forbidden"
-source_modules = ["lablint.engine"]
+source_modules = ["lablint.engine", "lablint.explain"]
 forbidden_modules = [
     "lablint.api",
     "lablint.db",
@@ -60,4 +69,8 @@ forbidden_modules = [
     "lablint.jobs",
     "lablint.extraction",
     "lablint.storage",
+    "httpx",
+    "requests",
+    "openai",
+    "sqlalchemy",
 ]
