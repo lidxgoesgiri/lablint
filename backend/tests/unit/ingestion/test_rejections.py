@@ -1,0 +1,124 @@
+"""Files that must be refused, each with its stable reason code."""
+
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from lablint.ingestion import RejectedFile, read_document
+from lablint.ingestion.limits import MAX_FILE_BYTES, MAX_ZIP_ENTRIES
+
+XXE_DOCTYPE = b'<!DOCTYPE x [<!ENTITY xxe SYSTEM "file:///etc/passwd">]>'
+
+
+def _reason(path: Path, kind: str, **kwargs) -> str:
+    with pytest.raises(RejectedFile) as exc:
+        read_document(path, kind, **kwargs)
+    return exc.value.reason
+
+
+def _with_doctype(xml: bytes) -> bytes:
+    end = xml.index(b"?>") + 2 if xml.startswith(b"<?xml") else 0
+    return xml[:end] + XXE_DOCTYPE + xml[end:]
+
+
+def test_zip_bomb_by_unzipped_size(docx_path, tmp_path):
+    bomb = tmp_path / "bomb.docx"
+    with zipfile.ZipFile(docx_path) as zin, zipfile.ZipFile(bomb, "w", zipfile.ZIP_DEFLATED) as zout:
+        for info in zin.infolist():
+            zout.writestr(info.filename, zin.read(info.filename))
+        with zout.open("word/media/bomb.bin", "w") as f:
+            chunk = bytes(1024 * 1024)
+            for _ in range(51):
+                f.write(chunk)
+    assert bomb.stat().st_size < MAX_FILE_BYTES
+
+    assert _reason(bomb, "docx") == "zip_bomb"
+
+
+def test_zip_bomb_by_compression_ratio(docx_path, rezip):
+    path = rezip(docx_path, "ratio.docx", add={"word/media/zeros.bin": bytes(5 * 1024 * 1024)})
+
+    assert _reason(path, "docx") == "zip_bomb"
+
+
+def test_zip_bomb_by_entry_count(docx_path, rezip):
+    path = rezip(docx_path, "many.docx", add={f"customXml/x{i}.txt": b"" for i in range(MAX_ZIP_ENTRIES)})
+
+    assert _reason(path, "docx") == "zip_bomb"
+
+
+@pytest.mark.parametrize("fixture, kind, part", [("docx_path", "docx", "word/document.xml"), ("xlsx_path", "xlsx", "xl/workbook.xml")])
+def test_xxe_is_rejected(request, rezip, fixture, kind, part):
+    src = request.getfixturevalue(fixture)
+    with zipfile.ZipFile(src) as zf:
+        evil = _with_doctype(zf.read(part))
+    path = rezip(src, f"xxe.{kind}", replace={part: evil})
+
+    assert _reason(path, kind) == "xml_unsafe"
+
+
+def test_docm_with_vba_project_is_rejected(docx_path, rezip):
+    path = rezip(docx_path, "report.docm", add={"word/vbaProject.bin": b"\xd0\xcf\x11\xe0"})
+
+    assert _reason(path, "docx") == "macro_enabled"
+
+
+def test_docm_content_type_is_rejected(docx_path, rezip):
+    with zipfile.ZipFile(docx_path) as zf:
+        types = zf.read("[Content_Types].xml").replace(
+            b"application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml",
+            b"application/vnd.ms-word.document.macroEnabled.main+xml",
+        )
+    path = rezip(docx_path, "renamed.docx", replace={"[Content_Types].xml": types})
+
+    assert _reason(path, "docx") == "macro_enabled"
+
+
+def test_xlsm_is_rejected(xlsx_path, rezip):
+    path = rezip(xlsx_path, "data.xlsm", add={"xl/vbaProject.bin": b"\xd0\xcf\x11\xe0"})
+
+    assert _reason(path, "xlsx") == "macro_enabled"
+
+
+@pytest.mark.parametrize("encryption", [{"owner_password": "o", "user_password": "u"}, {"owner_password": "o"}])
+def test_encrypted_pdf_is_rejected(make_pdf, encryption):
+    assert _reason(make_pdf(**encryption), "pdf") == "pdf_encrypted"
+
+
+def test_pdf_without_text_layer_is_rejected(make_pdf):
+    assert _reason(make_pdf(pages=2, text=False), "pdf") == "pdf_scanned"
+
+
+def test_pdf_over_30_pages_is_rejected(make_pdf):
+    assert _reason(make_pdf(pages=31, table=False), "pdf") == "pdf_too_many_pages"
+
+
+def test_too_large(tmp_path):
+    path = tmp_path / "big.pdf"
+    path.write_bytes(b"%PDF-1.7\n" + bytes(MAX_FILE_BYTES))
+
+    assert _reason(path, "pdf") == "too_large"
+
+
+def test_type_is_checked_from_content(docx_path, xlsx_path, pdf_path, tmp_path):
+    binary = tmp_path / "data.csv"
+    binary.write_bytes(b"a,b\n\x00\x01\x02")
+    garbage = tmp_path / "garbage.docx"
+    garbage.write_bytes(b"PK\x03\x04 not really a zip")
+    broken_pdf = tmp_path / "broken.pdf"
+    broken_pdf.write_bytes(b"%PDF-1.7\nnot really a pdf")
+
+    assert _reason(pdf_path, "docx") == "unsupported_type"
+    assert _reason(docx_path, "pdf") == "unsupported_type"
+    assert _reason(docx_path, "xlsx") == "unsupported_type"
+    assert _reason(xlsx_path, "docx") == "unsupported_type"
+    assert _reason(binary, "csv") == "unsupported_type"
+    assert _reason(garbage, "docx") == "unsupported_type"
+    assert _reason(broken_pdf, "pdf") == "unsupported_type"
+    assert _reason(docx_path, "doc") == "unsupported_type"
+
+
+@pytest.mark.parametrize("fixture, kind", [("docx_path", "docx"), ("pdf_path", "pdf"), ("xlsx_path", "xlsx"), ("csv_path", "csv")])
+def test_parse_timeout(request, fixture, kind):
+    assert _reason(request.getfixturevalue(fixture), kind, timeout=0) == "parse_timeout"
