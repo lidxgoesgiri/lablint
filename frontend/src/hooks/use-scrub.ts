@@ -43,6 +43,14 @@ export function loadGsap() {
     // changes the height of the page, so measure again whenever that happens.
     void document.fonts.ready.then(remeasure);
     new ResizeObserver(remeasure).observe(document.body);
+    // A refresh pauses every scrub that is still catching up with the scroll, and where the
+    // trigger did not move it leaves the animation short of its place until the next scroll.
+    // Put each one exactly where the scroll is.
+    ScrollTrigger.addEventListener("refresh", () => {
+      for (const trigger of ScrollTrigger.getAll()) {
+        if (typeof trigger.vars.scrub === "number") trigger.animation?.totalProgress(trigger.progress);
+      }
+    });
     return { gsap, ScrollTrigger };
   });
   return loaded;
