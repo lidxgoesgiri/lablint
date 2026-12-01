@@ -1,0 +1,102 @@
+{
+  "id": "ohm-14",
+  "experiment": "ohm",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "E-01"
+  ],
+  "files": {
+    "docx": "ohm-14.docx",
+    "pdf": "ohm-14.pdf",
+    "xlsx": "ohm-14.xlsx",
+    "csv": "ohm-14.csv"
+  },
+  "profile": {
+    "locale": "id"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "I",
+        "kind": "data_column",
+        "unit": "mA",
+        "values": [
+          10.0,
+          14.8,
+          20.1,
+          25.1,
+          30.1,
+          35.0,
+          40.1
+        ],
+        "anchor_id": "t-1",
+        "source_text": "I (mA)"
+      },
+      {
+        "name": "V",
+        "kind": "data_column",
+        "unit": "V",
+        "values": [
+          2.19,
+          3.31,
+          4.45,
+          5.44,
+          6.55,
+          7.67,
+          8.8
+        ],
+        "anchor_id": "t-1",
+        "source_text": "V (V)"
+      }
+    ],
+    "formulas": [],
+    "claims": [
+      {
+        "quantity": "R",
+        "stat": "slope",
+        "x": "I",
+        "y": "V",
+        "value": 217.8,
+        "uncertainty": 1.777,
+        "unit": "ohm",
+        "decimals": 1,
+        "anchor_id": "p-8",
+        "source_text": "Kemiringan: R = 217,8 ± 1,777 ohm"
+      },
+      {
+        "quantity": "b",
+        "stat": "intercept",
+        "x": "I",
+        "y": "V",
+        "value": 0.04,
+        "uncertainty": 0.05,
+        "unit": "V",
+        "decimals": 2,
+        "anchor_id": "p-9",
+        "source_text": "Titik potong: b = 0,04 ± 0,05 V"
+      },
+      {
+        "quantity": "R",
+        "stat": "r2",
+        "x": "I",
+        "y": "V",
+        "value": 0.9997,
+        "decimals": 4,
+        "anchor_id": "p-10",
+        "source_text": "Koefisien determinasi: R² = 0,9997"
+      }
+    ],
+    "statements": []
+  },
+  "expected_flags": [
+    {
+      "check": "E-01",
+      "severity": "warning",
+      "anchor_id": "p-8",
+      "quantity": "R",
+      "fingerprint": null
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "id": "ohm-16",
+  "experiment": "ohm",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "F-01:b"
+  ],
+  "files": {
+    "docx": "ohm-16.docx",
+    "pdf": "ohm-16.pdf",
+    "xlsx": "ohm-16.xlsx",
+    "csv": "ohm-16.csv"
+  },
+  "profile": {
+    "locale": "id"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "I",
+        "kind": "data_column",
+        "unit": "mA",
+        "values": [
+          10.0,
+          19.8,
+          30.2,
+          40.0,
+          49.9,
+          59.8,
+          69.7
+        ],
+        "anchor_id": "t-1",
+        "source_text": "I (mA)"
+      },
+      {
+        "name": "V",
+        "kind": "data_column",
+        "unit": "V",
+        "values": [
+          0.24,
+          0.45,
+          0.69,
+          0.89,
+          1.13,
+          1.35,
+          1.58
+        ],
+        "anchor_id": "t-1",
+        "source_text": "V (V)"
+      }
+    ],
+    "formulas": [],
+    "claims": [
+      {
+        "quantity": "R",
+        "stat": "slope",
+        "x": "I",
+        "y": "V",
+        "value": 22.45,
+        "uncertainty": 0.17,
+        "unit": "ohm",
+        "decimals": 2,
+        "anchor_id": "p-8",
+        "source_text": "Kemiringan: R = 22,45 ± 0,17 ohm"
+      },
+      {
+        "quantity": "b",
+        "stat": "intercept",
+        "x": "I",
+        "y": "V",
+        "value": -0.008,
+        "uncertainty": 0.007,
+        "unit": "V",
+        "decimals": 3,
+        "anchor_id": "p-9",
+        "source_text": "Titik potong: b = -0,008 ± 0,007 V"
+      },
+      {
+        "quantity": "R",
+        "stat": "r2",
+        "x": "I",
+        "y": "V",
+        "value": 0.9997,
+        "decimals": 4,
+        "anchor_id": "p-10",
+        "source_text": "Koefisien determinasi: R² = 0,9997"
+      }
+    ],
+    "statements": []
+  },
+  "expected_flags": [
+    {
+      "check": "F-01",
+      "severity": "error",
+      "anchor_id": "p-9",
+      "quantity": "b",
+      "fingerprint": {
+        "code": null,
+        "confidence": "unclassified"
+      }
+    }
+  ]
+}

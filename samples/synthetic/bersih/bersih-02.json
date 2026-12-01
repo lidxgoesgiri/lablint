@@ -1,0 +1,94 @@
+{
+  "id": "bersih-02",
+  "experiment": "ohm",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [],
+  "files": {
+    "docx": "bersih-02.docx",
+    "pdf": "bersih-02.pdf",
+    "xlsx": "bersih-02.xlsx",
+    "csv": "bersih-02.csv"
+  },
+  "profile": {
+    "locale": "id"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "I",
+        "kind": "data_column",
+        "unit": "mA",
+        "values": [
+          5.0,
+          9.9,
+          15.0,
+          19.9,
+          25.0,
+          29.9,
+          35.1,
+          40.0
+        ],
+        "anchor_id": "t-1",
+        "source_text": "I (mA)"
+      },
+      {
+        "name": "V",
+        "kind": "data_column",
+        "unit": "V",
+        "values": [
+          0.11,
+          0.22,
+          0.33,
+          0.45,
+          0.55,
+          0.66,
+          0.78,
+          0.89
+        ],
+        "anchor_id": "t-1",
+        "source_text": "V (V)"
+      }
+    ],
+    "formulas": [],
+    "claims": [
+      {
+        "quantity": "R",
+        "stat": "slope",
+        "x": "I",
+        "y": "V",
+        "value": 22.22,
+        "uncertainty": 0.14,
+        "unit": "ohm",
+        "decimals": 2,
+        "anchor_id": "p-8",
+        "source_text": "Kemiringan: R = 22,22 ± 0,14 ohm"
+      },
+      {
+        "quantity": "b",
+        "stat": "intercept",
+        "x": "I",
+        "y": "V",
+        "value": -0.001,
+        "uncertainty": 0.003,
+        "unit": "V",
+        "decimals": 3,
+        "anchor_id": "p-9",
+        "source_text": "Titik potong: b = -0,001 ± 0,003 V"
+      },
+      {
+        "quantity": "R",
+        "stat": "r2",
+        "x": "I",
+        "y": "V",
+        "value": 0.9998,
+        "decimals": 4,
+        "anchor_id": "p-10",
+        "source_text": "Koefisien determinasi: R² = 0,9998"
+      }
+    ],
+    "statements": []
+  },
+  "expected_flags": []
+}

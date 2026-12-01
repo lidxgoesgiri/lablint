@@ -1,0 +1,103 @@
+{
+  "id": "ohm-20",
+  "experiment": "ohm",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "M-05"
+  ],
+  "files": {
+    "docx": "ohm-20.docx",
+    "pdf": "ohm-20.pdf",
+    "xlsx": "ohm-20.xlsx",
+    "csv": "ohm-20.csv"
+  },
+  "profile": {
+    "locale": "id"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "I",
+        "kind": "data_column",
+        "unit": "mA",
+        "values": [
+          10.0,
+          20.0,
+          30.0,
+          39.7,
+          50.2,
+          60.0
+        ],
+        "anchor_id": "t-1",
+        "source_text": "I (mA)"
+      },
+      {
+        "name": "V",
+        "kind": "data_column",
+        "unit": "V",
+        "values": [
+          0.67,
+          1.32,
+          2.04,
+          2.63,
+          3.32,
+          4.03
+        ],
+        "anchor_id": "t-1",
+        "source_text": "V (V)"
+      }
+    ],
+    "formulas": [],
+    "claims": [
+      {
+        "quantity": "R",
+        "stat": "slope",
+        "x": "I",
+        "y": "V",
+        "value": 0.0668,
+        "uncertainty": 0.0007,
+        "unit": "ohm",
+        "decimals": 4,
+        "anchor_id": "p-8",
+        "source_text": "Kemiringan: R = 0,0668 ± 0,0007 ohm"
+      },
+      {
+        "quantity": "b",
+        "stat": "intercept",
+        "x": "I",
+        "y": "V",
+        "value": -0.0,
+        "uncertainty": 0.03,
+        "unit": "V",
+        "decimals": 2,
+        "anchor_id": "p-9",
+        "source_text": "Titik potong: b = 0,00 ± 0,03 V"
+      },
+      {
+        "quantity": "R",
+        "stat": "r2",
+        "x": "I",
+        "y": "V",
+        "value": 0.9995,
+        "decimals": 4,
+        "anchor_id": "p-10",
+        "source_text": "Koefisien determinasi: R² = 0,9995"
+      }
+    ],
+    "statements": []
+  },
+  "expected_flags": [
+    {
+      "check": "F-01",
+      "severity": "error",
+      "anchor_id": "p-8",
+      "quantity": "R",
+      "fingerprint": {
+        "code": "M-05",
+        "confidence": "likely"
+      }
+    }
+  ]
+}

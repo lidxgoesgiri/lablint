@@ -1,0 +1,168 @@
+%PDF-1.3
+%éëñ¿
+1 0 obj
+<<
+/Count 1
+/Kids [3 0 R]
+/MediaBox [0 0 595.28 841.89]
+/Type /Pages
+>>
+endobj
+2 0 obj
+<<
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+/Pages 1 0 R
+/Type /Catalog
+>>
+endobj
+3 0 obj
+<<
+/Contents 4 0 R
+/Parent 1 0 R
+/Resources 7 0 R
+/Type /Page
+>>
+endobj
+4 0 obj
+<<
+/Length 2904
+>>
+stream
+2 J
+0.57 w
+BT /F1 14.00 Tf ET
+BT 31.18 796.59 Td (Laporan Praktikum Fisika Dasar: Bandul Sederhana) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 774.81 Td (DATA SINTETIS. Laporan ini dibuat otomatis untuk pengujian LabLint, bukan laporan mahasiswa asli.) Tj ET
+BT 31.18 754.97 Td (Penyusun: Mahasiswa Sintetis 07 \(fiktif\)) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 731.99 Td (A. Data pengamatan) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 709.61 Td (Panjang tali: L = 1,100 ± 0,002 m) Tj ET
+BT 31.18 689.77 Td (Sudut simpangan awal: theta = 8°) Tj ET
+BT 31.18 669.93 Td (Periode satu ayunan diukur dengan stopwatch beresolusi 0,01 s.) Tj ET
+28.35 646.30 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 31.18 651.50 Td (No.) Tj ET
+113.39 646.30 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 116.22 651.50 Td (T \(s\)) Tj ET
+28.35 629.29 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 634.50 Td (1) Tj ET
+113.39 629.29 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 634.50 Td (2,11) Tj ET
+28.35 612.28 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 617.49 Td (2) Tj ET
+113.39 612.28 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 617.49 Td (2,08) Tj ET
+28.35 595.28 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 600.48 Td (3) Tj ET
+113.39 595.28 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 600.48 Td (2,10) Tj ET
+28.35 578.27 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 583.47 Td (4) Tj ET
+113.39 578.27 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 583.47 Td (2,11) Tj ET
+28.35 561.26 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 566.46 Td (5) Tj ET
+113.39 561.26 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 566.46 Td (2,09) Tj ET
+28.35 544.25 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 549.46 Td (6) Tj ET
+113.39 544.25 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 549.46 Td (2,11) Tj ET
+28.35 527.24 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 532.45 Td (7) Tj ET
+113.39 527.24 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 532.45 Td (2,10) Tj ET
+28.35 510.24 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 515.44 Td (8) Tj ET
+113.39 510.24 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 515.44 Td (2,12) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 485.38 Td (B. Pengolahan data) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 463.00 Td (Rata-rata periode: T = 2,103 s) Tj ET
+BT 31.18 443.16 Td (Simpangan baku: s_T = 0,0128 s) Tj ET
+BT 31.18 423.31 Td (Ketidakpastian periode: u_T = s_T/akar\(n\) = 0,005 s) Tj ET
+BT 31.18 403.47 Td (Rumus: g = 4·pi²·L/T²) Tj ET
+BT 31.18 383.63 Td (Hasil: g = 9,82 m/s²) Tj ET
+BT 31.18 363.79 Td (Rumus tinggi awal beban: h = L·\(1 - cos theta\)) Tj ET
+BT 31.18 343.94 Td (Tinggi awal beban: h = 1,0705 ± 0,0019 cm) Tj ET
+BT 31.18 324.10 Td (Nilai acuan: g_ref = 9,81 m/s²) Tj ET
+BT 31.18 304.26 Td (Persentase kesalahan terhadap g_ref: 0,1 %) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 281.28 Td (C. Kesimpulan) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 258.90 Td (Nilai g hasil percobaan sesuai dengan nilai acuan dalam batas ketidakpastian.) Tj ET
+
+endstream
+endobj
+5 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/Font <</F1 5 0 R
+/F2 6 0 R>>
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+>>
+endobj
+8 0 obj
+<<
+/Author (LabLint \(data sintetis\))
+/CreationDate (D:20260101000000Z)
+/Title (Laporan Praktikum Fisika Dasar: Bandul Sederhana)
+>>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000102 00000 n 
+0000000205 00000 n 
+0000000285 00000 n 
+0000003241 00000 n 
+0000003343 00000 n 
+0000003440 00000 n 
+0000003537 00000 n 
+trailer
+<<
+/Size 9
+/Root 2 0 R
+/Info 8 0 R
+/ID [<86D32109C14DEEE282A1C422978946C1><86D32109C14DEEE282A1C422978946C1>]
+>>
+startxref
+3686
+%%EOF

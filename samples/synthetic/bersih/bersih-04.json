@@ -1,0 +1,149 @@
+{
+  "id": "bersih-04",
+  "experiment": "bandul",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [],
+  "files": {
+    "docx": "bersih-04.docx",
+    "pdf": "bersih-04.pdf",
+    "xlsx": "bersih-04.xlsx",
+    "csv": "bersih-04.csv"
+  },
+  "profile": {
+    "locale": "id",
+    "lab": {
+      "resolution": {
+        "T": 0.01
+      }
+    }
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "L",
+        "kind": "constant",
+        "unit": "m",
+        "value": 0.6,
+        "uncertainty": 0.002,
+        "anchor_id": "p-5",
+        "source_text": "Panjang tali: L = 0,600 ± 0,002 m"
+      },
+      {
+        "name": "theta",
+        "kind": "constant",
+        "unit": "deg",
+        "value": 12.0,
+        "anchor_id": "p-6",
+        "source_text": "Sudut simpangan awal: theta = 12°"
+      },
+      {
+        "name": "T",
+        "kind": "data_column",
+        "unit": "s",
+        "values": [
+          1.55,
+          1.54,
+          1.55,
+          1.55,
+          1.55,
+          1.55,
+          1.56
+        ],
+        "uncertainty": 0.002,
+        "anchor_id": "t-1",
+        "source_text": "T (s)"
+      },
+      {
+        "name": "g_ref",
+        "kind": "constant",
+        "unit": "m/s^2",
+        "value": 9.81,
+        "anchor_id": "p-16",
+        "source_text": "Nilai acuan: g_ref = 9,81 m/s²"
+      }
+    ],
+    "formulas": [
+      {
+        "target": "g",
+        "expr": "4*pi^2*L/T^2",
+        "anchor_id": "p-12",
+        "source_text": "Rumus: g = 4·pi²·L/T²"
+      },
+      {
+        "target": "h",
+        "expr": "L*(1-cos(theta))",
+        "anchor_id": "p-14",
+        "source_text": "Rumus tinggi awal beban: h = L·(1 - cos theta)"
+      }
+    ],
+    "claims": [
+      {
+        "quantity": "T",
+        "stat": "mean",
+        "value": 1.55,
+        "unit": "s",
+        "decimals": 3,
+        "anchor_id": "p-9",
+        "source_text": "Rata-rata periode: T = 1,550 s"
+      },
+      {
+        "quantity": "T",
+        "stat": "sd",
+        "value": 0.0058,
+        "unit": "s",
+        "decimals": 4,
+        "anchor_id": "p-10",
+        "source_text": "Simpangan baku: s_T = 0,0058 s"
+      },
+      {
+        "quantity": "T",
+        "stat": "se",
+        "value": 0.002,
+        "unit": "s",
+        "decimals": 3,
+        "anchor_id": "p-11",
+        "source_text": "Ketidakpastian periode: u_T = s_T/akar(n) = 0,002 s"
+      },
+      {
+        "quantity": "g",
+        "stat": "value",
+        "value": 9.86,
+        "uncertainty": 0.04,
+        "unit": "m/s^2",
+        "decimals": 2,
+        "anchor_id": "p-13",
+        "source_text": "Hasil: g = 9,86 ± 0,04 m/s²"
+      },
+      {
+        "quantity": "h",
+        "stat": "value",
+        "value": 1.311,
+        "uncertainty": 0.004,
+        "unit": "cm",
+        "decimals": 3,
+        "anchor_id": "p-15",
+        "source_text": "Tinggi awal beban: h = 1,311 ± 0,004 cm"
+      },
+      {
+        "quantity": "g",
+        "stat": "percent_error",
+        "value": 0.5,
+        "decimals": 1,
+        "anchor_id": "p-17",
+        "source_text": "Persentase kesalahan terhadap g_ref: 0,5 %"
+      }
+    ],
+    "statements": [
+      {
+        "kind": "agrees",
+        "quantity": "g",
+        "reference": "g_ref",
+        "anchor_id": "p-19",
+        "source_text": "Nilai g hasil percobaan sesuai dengan nilai acuan dalam batas ketidakpastian."
+      }
+    ]
+  },
+  "expected_flags": []
+}
