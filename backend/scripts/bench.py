@@ -6,12 +6,14 @@ of the reports without errors) is read as DOCX and as PDF, extracted by the conf
 ground truth of the report. The output is Markdown: precision and recall per check and per
 fingerprint, for DOCX and PDF separately. Run from ``backend/``, or with ``make bench``:
 
-    uv run python scripts/bench.py [--reports N]
+    uv run python scripts/bench.py [--reports N] [--skip K]
 
 The free tier allows 50 requests a day for the whole account, so a run asks for at most
-``DAILY_BUDGET`` extractions per UTC day, however often it is started. Extractions are cached:
-when the budget is spent the tables cover the documents extracted so far, and a run on a later
-day continues with the rest. ``LLM_DAILY_QUOTA=0`` sends nothing and scores the cache alone.
+``DAILY_BUDGET`` extractions of its sample per UTC day, however often it is started. Extractions
+are cached: when the budget is spent the tables cover the documents extracted so far, and a run
+on a later day continues with the rest. ``LLM_DAILY_QUOTA=0`` sends nothing and scores the cache
+alone. ``--skip K`` leaves out the first K reports of each folder, to keep the reports a prompt
+was developed on apart from the ones it is measured on.
 """
 
 import argparse
@@ -35,6 +37,7 @@ from lablint.extraction import (
 )
 from lablint.extraction.benchmark import FileCache, ensure_not_private
 from lablint.extraction.benchmark import score as score_claims
+from lablint.extraction.cache import cache_key
 from lablint.extraction.client import LLMClient
 from lablint.ingestion import read_document
 from lablint.ingestion.document_model import DocumentModel, FileKind, Table
@@ -59,8 +62,8 @@ def _number(path: Path) -> int:
     return int(path.stem.rsplit("-", 1)[1])
 
 
-def samples(per_folder: int | None = None) -> list[Path]:
-    """Ground truth of the first ``per_folder`` reports of each folder (all of them when None).
+def samples(per_folder: int | None = None, skip: int = 0) -> list[Path]:
+    """Ground truth of reports ``skip + 1`` to ``per_folder`` of each folder (to the last if None).
 
     One report of each folder in turn, so a run that the budget cuts short still covers every
     experiment.
@@ -68,13 +71,27 @@ def samples(per_folder: int | None = None) -> list[Path]:
     paths = [path for folder in FOLDERS for path in (SYNTHETIC / folder).glob("*.json")]
     if per_folder is not None:
         paths = [path for path in paths if _number(path) <= per_folder]
-    return sorted(paths, key=lambda path: (_number(path), path.stem))
+    return sorted(
+        (path for path in paths if _number(path) > skip),
+        key=lambda path: (_number(path), path.stem),
+    )
 
 
-def spent_today(cache: Path) -> int:
-    """Extractions cached since 00:00 UTC, the day the provider's limit counts."""
+def spent_today(truths: list[Path], models: list[str], cache: Path) -> int:
+    """Extractions of these reports cached since 00:00 UTC, the day the provider's limit counts.
+
+    Other work that shares the cache folder, such as prompt development on other reports, has a
+    share of the quota of its own and is not counted.
+    """
     midnight = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
-    return sum(path.stat().st_mtime >= midnight for path in cache.glob("*.json"))
+    spent = 0
+    for path in truths:
+        for kind in KINDS:
+            doc = read_document(path.with_suffix(f".{kind}"), kind)
+            for model in models:
+                file = cache / f"{cache_key(doc, PROMPT_VERSION, model)}.json"
+                spent += file.exists() and file.stat().st_mtime >= midnight
+    return spent
 
 
 def places(doc: DocumentModel) -> dict[str, str]:
@@ -255,14 +272,19 @@ def main() -> None:
         default=REPORTS,
         help="reports per experiment, and as many of the 5 reports without errors",
     )
+    parser.add_argument(
+        "--skip", type=int, default=0, help="leave out the first reports of each folder"
+    )
     args = parser.parse_args()
     try:
         client = default_client()
     except ExtractionError as exc:  # LLM_API_KEY or LLM_MODELS is missing
         sys.exit(str(exc))
-    client.quota.limit = min(client.quota.limit, max(0, DAILY_BUDGET - spent_today(CACHE)))
+    truths = samples(args.reports, args.skip)
+    spent = spent_today(truths, client.models, CACHE)
+    client.quota.limit = min(client.quota.limit, max(0, DAILY_BUDGET - spent))
     print(f"{client.quota.limit} requests left for this run", file=sys.stderr)
-    print(report(run(samples(args.reports), client, FileCache(CACHE)), len(samples())))
+    print(report(run(truths, client, FileCache(CACHE)), len(samples())))
 
 
 if __name__ == "__main__":

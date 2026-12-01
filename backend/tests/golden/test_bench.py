@@ -9,6 +9,7 @@ from typing import Any
 
 from lablint.engine import ClaimGraph
 from lablint.extraction import PROMPT_VERSION, MemoryCache
+from lablint.extraction.benchmark import FileCache
 from lablint.extraction.cache import cache_key
 from lablint.extraction.client import Reply
 from lablint.ingestion import read_document
@@ -47,16 +48,26 @@ def test_the_sample_has_the_same_number_of_reports_per_folder() -> None:
     assert Counter(stem.rsplit("-", 1)[0] for stem in stems) == dict.fromkeys(bench.FOLDERS, 3)
     # Only 5 reports have no planted error.
     assert len(bench.samples(bench.REPORTS)) == 3 * bench.REPORTS + 5
+    # The reports after the default sample: 13 to 20 of the three experiments.
+    rest = bench.samples(skip=bench.REPORTS)
+    assert not set(rest) & set(bench.samples(bench.REPORTS))
+    assert [rest[0].stem, rest[-1].stem, len(rest)] == ["bandul-13", "ohm-20", 24]
 
 
-def test_the_daily_budget_counts_extractions_cached_since_midnight_utc(tmp_path: Path) -> None:
-    for name in ("today", "yesterday"):
-        (tmp_path / f"{name}.json").write_text("{}", encoding="utf-8")
+def test_the_daily_budget_counts_its_own_sample_since_midnight_utc(tmp_path: Path) -> None:
+    first, second = bench.samples(1)[:2]
+    graph = ClaimGraph.model_validate(json.loads(first.read_text(encoding="utf-8"))["graph"])
+    for path in (first, second):
+        doc = read_document(path.with_suffix(".docx"), "docx")
+        FileCache(tmp_path).put(cache_key(doc, PROMPT_VERSION, "m"), graph)
+
+    # Extractions of other reports in the same folder belong to someone else's share.
+    assert bench.spent_today([first], ["m"], tmp_path) == 1
+    assert bench.spent_today([first, second], ["m", "other"], tmp_path) == 2
     day_ago = time.time() - 24 * 3600
-    os.utime(tmp_path / "yesterday.json", (day_ago, day_ago))
-
-    assert bench.spent_today(tmp_path) == 1
-    assert bench.spent_today(tmp_path / "missing") == 0
+    for file in tmp_path.iterdir():
+        os.utime(file, (day_ago, day_ago))
+    assert bench.spent_today([first, second], ["m"], tmp_path) == 0
 
 
 def _perfect(paths: list[Path], model: str) -> MemoryCache:
