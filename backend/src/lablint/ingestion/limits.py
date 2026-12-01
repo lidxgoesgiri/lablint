@@ -1,0 +1,156 @@
+"""File checks that run before any parser touches the content (PRD 8.4 and 15)."""
+
+import time
+import zipfile
+import zlib
+from io import BytesIO
+from pathlib import Path
+from typing import Literal
+from xml.etree.ElementTree import ParseError
+
+import defusedxml.ElementTree as safe_et
+from defusedxml import DefusedXmlException
+
+from lablint.ingestion.document_model import FileKind
+
+MAX_FILE_BYTES = 10 * 1024 * 1024
+MAX_UNZIPPED_BYTES = 50 * 1024 * 1024
+MAX_ZIP_ENTRIES = 1000
+MAX_COMPRESSION_RATIO = 100
+RATIO_MIN_BYTES = 1024 * 1024  # small entries cannot do harm, whatever their ratio
+PARSE_TIMEOUT_S = 30.0
+
+RejectReason = Literal[
+    "too_large",
+    "unsupported_type",
+    "macro_enabled",
+    "zip_bomb",
+    "xml_unsafe",
+    "pdf_encrypted",
+    "pdf_scanned",
+    "pdf_too_many_pages",
+    "parse_timeout",
+]
+
+_MAIN_CONTENT_TYPE = {
+    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml",
+}
+_CT_NS = "{http://schemas.openxmlformats.org/package/2006/content-types}"
+
+
+class RejectedFile(Exception):
+    """A file LabLint refuses to read. `reason` is a stable code, also used by the API."""
+
+    def __init__(self, reason: RejectReason, message: str):
+        super().__init__(f"{reason}: {message}")
+        self.reason: RejectReason = reason
+        self.message = message
+
+
+class Deadline:
+    """Parse time budget. Readers call `check()` between steps.
+
+    shortcut: cooperative checks only, so one slow library call can overrun the budget.
+    Move parsing to a subprocess if that shows up in practice.
+    """
+
+    def __init__(self, seconds: float):
+        self._end = time.monotonic() + seconds
+
+    def check(self) -> None:
+        if time.monotonic() >= self._end:
+            raise RejectedFile("parse_timeout", "Reading the file took too long.")
+
+
+def unsupported(
+    message: str = "The file is not a valid DOCX, PDF, XLSX or CSV file.",
+) -> RejectedFile:
+    return RejectedFile("unsupported_type", message)
+
+
+def read_checked(path: Path, kind: FileKind, deadline: Deadline) -> bytes:
+    """Read the file and check size and type from its content. Raises RejectedFile."""
+    if path.stat().st_size > MAX_FILE_BYTES:
+        raise _too_large()
+    with path.open("rb") as f:
+        data = f.read(MAX_FILE_BYTES + 1)
+    if len(data) > MAX_FILE_BYTES:
+        raise _too_large()
+
+    if kind == "pdf":
+        if b"%PDF-" not in data[:1024]:
+            raise unsupported()
+    elif kind == "csv":
+        if b"\x00" in data or data.startswith((b"PK\x03\x04", b"%PDF-")):
+            raise unsupported()
+    elif not data.startswith(b"PK\x03\x04"):
+        raise unsupported()
+    else:
+        check_office_zip(data, kind, deadline)
+    return data
+
+
+def check_office_zip(data: bytes, kind: Literal["docx", "xlsx"], deadline: Deadline) -> None:
+    try:
+        with zipfile.ZipFile(BytesIO(data)) as zf:
+            infos = zf.infolist()
+            # Python's zipfile never inflates an entry past its declared size,
+            # so checking declared sizes bounds what the parsers will see.
+            if len(infos) > MAX_ZIP_ENTRIES:
+                raise _zip_bomb()
+            if sum(i.file_size for i in infos) > MAX_UNZIPPED_BYTES:
+                raise _zip_bomb()
+            for i in infos:
+                if i.file_size > RATIO_MIN_BYTES and i.file_size > MAX_COMPRESSION_RATIO * max(
+                    i.compress_size, 1
+                ):
+                    raise _zip_bomb()
+            if any(i.flag_bits & 0x1 for i in infos):
+                raise unsupported("Password-protected Office files are not supported.")
+            if any(i.filename.lower().rsplit("/", 1)[-1] == "vbaproject.bin" for i in infos):
+                raise _macro()
+
+            for i in infos:
+                if i.filename.lower().endswith((".xml", ".rels")):
+                    deadline.check()
+                    _check_xml_prolog(zf, i)
+
+            try:
+                content_types = safe_et.fromstring(zf.read("[Content_Types].xml"), forbid_dtd=True)
+            except KeyError:
+                raise unsupported() from None
+    except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, ParseError):
+        raise unsupported() from None
+
+    types = {el.get("ContentType", "") for el in content_types.iter(f"{_CT_NS}Override")}
+    if any("macroEnabled" in t for t in types):
+        raise _macro()
+    if _MAIN_CONTENT_TYPE[kind] not in types:
+        raise unsupported()
+
+
+def _check_xml_prolog(zf: zipfile.ZipFile, info: zipfile.ZipInfo) -> None:
+    # OOXML parts never carry a DTD. Parsing up to the root element finds one in any encoding.
+    with zf.open(info) as f:
+        try:
+            for _ in safe_et.iterparse(f, events=("start",), forbid_dtd=True):
+                break
+        except DefusedXmlException:
+            raise RejectedFile(
+                "xml_unsafe", "The file contains unsafe XML (DTD or entities)."
+            ) from None
+
+
+def _too_large() -> RejectedFile:
+    return RejectedFile(
+        "too_large", f"The file is larger than {MAX_FILE_BYTES // (1024 * 1024)} MB."
+    )
+
+
+def _zip_bomb() -> RejectedFile:
+    return RejectedFile("zip_bomb", "The file expands to more data than allowed.")
+
+
+def _macro() -> RejectedFile:
+    return RejectedFile("macro_enabled", "Files with macros (.docm, .xlsm) are not accepted.")
