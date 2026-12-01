@@ -18,6 +18,30 @@ Built for Arbiter Hacks V1 (General track).
 
 The full folder structure is in [docs/PRD.md, section 12.6](docs/PRD.md#126-struktur-repo-dan-folder).
 
+## Development
+
+After cloning, enable the repository's git hooks (they reject `Co-Authored-By` trailers):
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Rules for AI coding assistants are in [AGENTS.md](AGENTS.md).
+
+Requirements: Docker, GNU make, [uv](https://docs.astral.sh/uv/), Node.js 24 and pnpm.
+
+| Command | What it does |
+|---|---|
+| `make dev` | Starts Postgres, the API (http://localhost:8000) and the frontend (http://localhost:3000) with Docker Compose |
+| `make test` | Backend tests (pytest) and frontend unit tests (Vitest) |
+| `make lint` | Ruff, mypy and import-linter for the backend; ESLint and `tsc` for the frontend |
+| `make api-types` | Regenerates `frontend/src/lib/api/schema.d.ts` from the running backend's `/openapi.json` |
+| `make bench` | Benchmark (not implemented yet) |
+
+Install dependencies once with `uv sync` in `backend/` and `pnpm install` in `frontend/`. Playwright tests run with `pnpm test:e2e` in `frontend/` (first `pnpm exec playwright install chromium`).
+
+Health endpoints: `GET /api/v1/health` never touches the database; `GET /api/v1/ready` checks it.
+
 ## Status
 
-Planning. The product requirements are in [docs/PRD.md](docs/PRD.md). No application code yet.
+Milestone M0: the app skeleton (frontend, API, database, CI and deployment config) is in place. Feature work follows the plan in [docs/features/](docs/features/README.md).

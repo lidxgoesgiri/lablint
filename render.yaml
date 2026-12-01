@@ -1,0 +1,20 @@
+# Render Blueprint: the backend API and run executor on the free plan (PRD 12.7).
+services:
+  - type: web
+    name: lablint-api
+    runtime: docker
+    plan: free
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_MODELS
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: UPLOAD_TOKEN_SECRET
+        sync: false
