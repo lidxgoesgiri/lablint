@@ -4,6 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { EXAMPLE_RUN_ID } from "@/lib/api/runs-mock";
 import { HeroBackdrop } from "./hero-backdrop";
 import { HeroSandbox } from "./hero-sandbox";
+import { HeroSection } from "./hero-section";
 
 const LINES = ["Every number in", "your lab report,"];
 const KEYWORD = "recomputed.";
@@ -14,9 +15,9 @@ const KEYWORD = "recomputed.";
  */
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-28 pb-20 md:pt-40 md:pb-28">
+    <HeroSection>
       <div className="mx-auto grid w-full max-w-7xl items-center gap-x-12 gap-y-14 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr]">
-        <div className="min-w-0">
+        <div data-hero="copy" className="min-w-0">
           <p className="mb-6 inline-flex items-center rounded-full border border-border bg-surface px-3 py-1 text-[0.8125rem] text-muted-foreground">
             For physics lab reports: pendulum and Ohm’s law
           </p>
@@ -50,10 +51,12 @@ export function Hero() {
             </Link>
           </div>
         </div>
-        <HeroSandbox />
+        <div data-hero="sandbox" className="min-w-0">
+          <HeroSandbox />
+        </div>
       </div>
       {/* Last in the section, so its pause control comes after the hero's own actions in the tab order. */}
       <HeroBackdrop />
-    </section>
+    </HeroSection>
   );
 }

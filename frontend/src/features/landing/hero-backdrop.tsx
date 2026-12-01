@@ -138,7 +138,7 @@ export function HeroBackdrop() {
 
   return (
     <>
-      <div ref={host} aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      <div ref={host} aria-hidden data-hero="backdrop" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         {/* Static fallback: a soft desk-lamp light, and graph paper that steps back once the network is up. */}
         <div className="absolute inset-0 bg-[radial-gradient(60rem_circle_at_72%_28%,rgb(255_244_230/0.075),transparent_65%)]" />
         <div
