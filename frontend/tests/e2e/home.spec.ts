@@ -46,6 +46,19 @@ test("the trace dialog opens centered, traps Escape and returns focus", async ({
   await expect(trigger).toBeFocused();
 });
 
+test("crossing the phone breakpoint swaps the pinned workflow for the stacked one", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("/");
+  const workflow = page.locator("#workflow");
+  // GSAP moves the pinned block into a spacer. React needs it back before it removes the block.
+  await expect(workflow.locator(".pin-spacer")).toBeAttached();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(workflow.locator("figure")).toHaveCount(4);
+  await expect(workflow.locator(".pin-spacer")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test("no page scrolls sideways on a phone", async ({ browser }) => {
   const context = await browser.newContext({ ...devices["iPhone 13"] });
   const page = await context.newPage();

@@ -2,7 +2,7 @@
 
 import { AnimatePresence, animate, motion } from "motion/react";
 import { Check } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatMeasured } from "@/features/flags/format";
 import { SEVERITY_BORDER, SEVERITY_ICON, SEVERITY_TEXT, SEVERITY_TINT } from "@/features/flags/severity";
 import { useDeviceTier } from "@/hooks/use-device-tier";
@@ -55,7 +55,9 @@ function PinnedWorkflow() {
   const pinRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState(0);
 
-  useEffect(() => {
+  // A layout effect, because its cleanup must run before React detaches this block: ScrollTrigger
+  // moves the block into a spacer, and React cannot remove a node from a parent it no longer has.
+  useLayoutEffect(() => {
     const el = pinRef.current;
     if (!el) return;
     let revert = () => {};
