@@ -5,6 +5,7 @@ import { ArrowUpRight, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { AmbientToggle } from "@/components/motion/ambient-toggle";
+import { ReadAlong } from "@/components/motion/read-along";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
 import { FilterPill, FlagDetail } from "@/features/flags/flag-list";
 import { CHECKS, SEVERITIES, formatMeasured, formatStep } from "@/features/flags/format";
@@ -24,9 +25,7 @@ export function Bento() {
     <section id="features" aria-labelledby="features-title" className="py-24 md:py-36">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <p className="text-sm font-medium text-faint">Features</p>
-        <h2 id="features-title" className="type-title mt-3 max-w-2xl">
-          Every flag can be traced
-        </h2>
+        <ReadAlong id="features-title" className="mt-3 max-w-2xl" text="Every flag can be traced" />
         <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <p className="type-lead max-w-xl text-muted-foreground">
             Flags from the two synthetic example reports, exactly as the engine raised them.

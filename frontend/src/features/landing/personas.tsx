@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
+import { ReadAlong } from "@/components/motion/read-along";
 import { Segmented, type SegmentedOption } from "@/components/motion/segmented";
 import { duration, ease } from "@/lib/motion-tokens";
 
@@ -49,9 +50,7 @@ export function Personas() {
   return (
     <section aria-labelledby="personas-title" className="py-24 md:py-36">
       <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-        <h2 id="personas-title" className="type-title">
-          Who it is for
-        </h2>
+        <ReadAlong id="personas-title" text="Who it is for" />
         <Segmented
           variant="tabs"
           options={PERSONAS}

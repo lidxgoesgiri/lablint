@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ReadAlong } from "@/components/motion/read-along";
 import { cn } from "@/lib/utils";
 
 type Node = { id: string; title: string; tech: string; text: string; x: number; y: number };
@@ -22,9 +23,7 @@ export function HowItWorks() {
   return (
     <section aria-labelledby="deps-title" className="py-24 md:py-36">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <h2 id="deps-title" className="type-title max-w-2xl">
-          What LabLint is made of
-        </h2>
+        <ReadAlong id="deps-title" className="max-w-2xl" text="What LabLint is made of" />
         <p className="type-lead mt-4 max-w-xl text-muted-foreground">
           Every part it depends on, including the external AI model.
         </p>

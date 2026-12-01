@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { useRef } from "react";
-import { RoughHighlight } from "@/components/motion/rough-highlight";
+import { ReadAlong } from "@/components/motion/read-along";
 import { buttonVariants } from "@/components/ui/button";
 import { useDeviceTier } from "@/hooks/use-device-tier";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -21,10 +21,7 @@ export function FooterCta() {
         className="absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(ellipse_at_top,rgb(255_244_230/0.06),transparent_70%)]"
       />
       <div className="mx-auto max-w-7xl px-4 py-28 text-center sm:px-6 md:py-40">
-        <h2 className="type-title mx-auto max-w-3xl">
-          Find the <RoughHighlight className="-mx-1.5 px-1.5">wrong number</RoughHighlight> before your
-          grader does
-        </h2>
+        <ReadAlong className="mx-auto max-w-3xl" text="Find the wrong number before your grader does" highlight="wrong number" />
         <p className="type-lead mx-auto mt-5 max-w-xl text-muted-foreground">
           Free, no account. Upload a report, confirm what was read, and get every flag with its calculation trace.
         </p>
