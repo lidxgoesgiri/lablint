@@ -33,7 +33,7 @@ Requirements: Docker, GNU make, [uv](https://docs.astral.sh/uv/), Node.js 24 and
 | `make test` | Backend tests (pytest) and frontend unit tests (Vitest) |
 | `make lint` | Ruff, mypy and import-linter for the backend; ESLint and `tsc` for the frontend |
 | `make api-types` | Regenerates `frontend/src/lib/api/schema.d.ts` from the running backend's `/openapi.json` |
-| `make bench` | Benchmark (not implemented yet) |
+| `make bench` | Extraction benchmark on the synthetic samples (see [Benchmark](#benchmark)); needs `LLM_API_KEY` and `LLM_MODELS` in `backend/.env` |
 
 Install dependencies once with `uv sync` in `backend/` and `pnpm install` in `frontend/`. Playwright tests run with `pnpm test:e2e` in `frontend/` (first `pnpm exec playwright install chromium`).
 
@@ -45,7 +45,52 @@ The benchmark runs on 65 synthetic reports (pendulum, Ohm's law and density, 20 
 
 The engine is already checked against the ground truth in CI (`backend/tests/golden/`): on the correct claim graphs it raises exactly the expected flags for all 65 reports.
 
-The extraction benchmark (precision and recall per check and per fingerprint, DOCX and PDF separately) is not run yet. It needs the extraction step; the results table will go here with the date, model and prompt version.
+`make bench` measures the whole pipeline. It reads every report as DOCX and as PDF, lets the LLM extract the claim graph, runs the engine on that graph as it is (nobody confirms or corrects the extraction, unlike in the app) and compares the flags with the ground truth. A flag is correct when the ground truth expects the same check on the same line or table of the report. A fingerprint counts only when the engine reports it as `likely`.
+
+### Results so far
+
+Run of 2 December 2026 with `baidu/ernie-5.5-flash-preview:free` on OpenRouter and prompt `v1`. This is a partial run. The free tier allows 50 requests a day, and choosing between the candidate models used part of the first day. The tables cover reports 01 to 03 of each experiment and of the clean set, plus `bandul-04` (and `bersih-04` as PDF only): 13 of the 65 reports as DOCX and 14 as PDF. Extractions are cached, so a later `make bench` only asks the LLM for the reports that are still missing.
+
+| | DOCX | PDF |
+|---|---|---|
+| Reports extracted | 13 of 65 | 14 of 65 |
+| Extraction failed | 0 | 0 |
+| Claim F1 | 67% | 69% |
+| Reports without planted errors that got no flag | 2 of 3 | 1 of 4 |
+
+| Check | DOCX precision | DOCX recall | PDF precision | PDF recall |
+|---|---|---|---|---|
+| A-01 | 100% (2/2) | 40% (2/5) | 100% (2/2) | 40% (2/5) |
+| B-01 | n/a | 0% (0/7) | n/a | 0% (0/7) |
+| F-01 | 100% (5/5) | 100% (5/5) | 100% (5/5) | 100% (5/5) |
+| G-02 | 67% (2/3) | 100% (2/2) | 67% (2/3) | 100% (2/2) |
+| G-03 | 0% (0/7) | n/a | 0% (0/7) | n/a |
+| G-04 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| H-01 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| H-02 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
+| All | 62% (13/21) | 57% (13/23) | 62% (13/21) | 57% (13/23) |
+
+| Fingerprint | DOCX precision | DOCX recall | PDF precision | PDF recall |
+|---|---|---|---|---|
+| M-01 | n/a | 0% (0/2) | n/a | 0% (0/2) |
+| M-02 | n/a | 0% (0/2) | n/a | 0% (0/2) |
+| M-04 | n/a | 0% (0/2) | n/a | 0% (0/2) |
+| M-05 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| M-07 | n/a | 0% (0/2) | n/a | 0% (0/2) |
+| M-08 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
+| M-09 | n/a | 0% (0/1) | n/a | 0% (0/1) |
+| M-10 | n/a | 0% (0/1) | n/a | 0% (0/1) |
+| M-12 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| All | 100% (4/4) | 29% (4/14) | 100% (4/4) | 29% (4/14) |
+
+In each cell the fraction is correct flags over raised flags (precision) or over expected flags (recall).
+
+What the numbers show:
+
+- The misses come from extraction, not from the engine. On the correct claim graph the engine raises every one of these flags (the golden tests above).
+- B-01 and its fingerprints (M-01, M-02, M-07, M-09) are never reached. The reports state the uncertainty of a measured column in a sentence, and extraction only accepts an uncertainty that is written in the table itself. Without it the engine cannot recompute a propagated uncertainty. The one false G-02 has the same cause: the conclusion is then judged with the uncertainty the student wrote.
+- A-01 only checks the mean. The model reports the standard deviation and the standard error under names of their own (`s_T`, `u_T`) instead of as statistics of the column, so they are not recomputed, and M-04 and M-10 are missed with them.
+- All other false positives are G-03. The model reads the line with the percent error as a conclusion that rests on the percent error alone. This is also what flags the reports without planted errors.
 
 ## Status
 
