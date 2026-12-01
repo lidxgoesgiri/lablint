@@ -1,0 +1,88 @@
+"use client";
+
+import { AnimatePresence, motion } from "motion/react";
+import { LoaderCircle, TriangleAlert, XCircle } from "lucide-react";
+import { duration, ease, spring } from "@/lib/motion-tokens";
+import { cn } from "@/lib/utils";
+
+export type PillState =
+  | { kind: "busy"; label: string }
+  | { kind: "review"; label: string }
+  | { kind: "issues"; label: string }
+  | { kind: "ok"; label: string }
+  | { kind: "failed"; label: string }
+  | { kind: "idle"; label: string };
+
+/**
+ * Dynamic status pill (docs/ui-ux.md 5): width and content morph with `layout`,
+ * amber pulse when issues were found, a drawn check when every number checks out.
+ */
+export function StatusPill({ state, className }: { state: PillState; className?: string }) {
+  return (
+    <motion.div
+      layout
+      transition={spring.snappy}
+      role="status"
+      aria-live="polite"
+      className={cn(
+        "inline-flex h-8 items-center gap-2 overflow-hidden rounded-full border border-border bg-card px-3 text-sm",
+        className,
+      )}
+    >
+      <Icon state={state} />
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span
+          key={state.label}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -6 }}
+          transition={spring.snappy}
+          className="whitespace-nowrap"
+        >
+          {state.label}
+        </motion.span>
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+function Icon({ state }: { state: PillState }) {
+  switch (state.kind) {
+    case "busy":
+      return <LoaderCircle aria-hidden className="size-4 animate-spin text-primary motion-reduce:animate-none" />;
+    case "review":
+      return <span aria-hidden className="size-2 rounded-full bg-primary" />;
+    case "issues":
+      return (
+        <span aria-hidden className="relative flex size-4 items-center justify-center text-sev-warning">
+          <span className="absolute inline-flex size-3 animate-ping rounded-full bg-sev-warning/40 motion-reduce:animate-none" />
+          <TriangleAlert className="relative size-4" />
+        </span>
+      );
+    case "ok":
+      return (
+        <svg aria-hidden viewBox="0 0 16 16" className="size-4 text-ok">
+          <motion.path
+            d="M3 8.5l3.2 3L13 4.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: duration.normal, ease: ease.editorial }}
+          />
+        </svg>
+      );
+    case "failed":
+      return <XCircle aria-hidden className="size-4 text-sev-error" />;
+    default:
+      return <span aria-hidden className="size-2 rounded-full bg-muted-foreground" />;
+  }
+}
+
+export function issuesLabel(count: number): string {
+  if (count === 0) return "All numbers check out";
+  return `${count} ${count === 1 ? "issue" : "issues"} found`;
+}

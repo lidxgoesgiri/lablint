@@ -1,0 +1,129 @@
+import bandul from "@/features/landing/fixtures/demo-bandul.json";
+import ohm from "@/features/landing/fixtures/demo-ohm.json";
+import type { RunsApi } from "./runs";
+import type { ClaimGraph, DocumentModel, Flag, Lab, Run, RunStatus } from "./types";
+
+// A typed fake of the runs API (PRD 14). Every document, claim graph and flag comes from engine
+// output on the synthetic showcase reports (backend/scripts/export_demo_fixtures.py). The uploaded
+// file is not read: the run always shows the showcase report of the chosen lab.
+
+type Fixture = { document: unknown; graph: unknown; flags: unknown };
+const FIXTURES: Record<string, Fixture> = { pendulum: bandul, ohms_law: ohm };
+const LABS: Lab[] = [
+  { id: "pendulum", title: "Simple pendulum" },
+  { id: "ohms_law", title: "Ohm's law" },
+];
+
+/** Seeded completed run behind "See an example". */
+export const EXAMPLE_RUN_ID = "example-pendulum";
+
+type MockRun = {
+  id: string;
+  lab: string;
+  createdAt: number;
+  confirmedAt: number | null;
+  graph: ClaimGraph | null;
+};
+
+const KEY = "lablint.mock-runs";
+// Simulated pipeline timing, in ms after creation or confirmation.
+const INGEST_AT = 600;
+const EXTRACT_AT = 1500;
+const REVIEW_AT = 3200;
+const COMPUTE_FOR = 1800;
+
+function load(): Record<string, MockRun> {
+  if (typeof sessionStorage === "undefined") return {};
+  try {
+    return JSON.parse(sessionStorage.getItem(KEY) ?? "{}") as Record<string, MockRun>;
+  } catch {
+    return {};
+  }
+}
+
+function save(runs: Record<string, MockRun>) {
+  sessionStorage.setItem(KEY, JSON.stringify(runs));
+}
+
+function find(id: string): MockRun {
+  if (id === EXAMPLE_RUN_ID) return { id, lab: "pendulum", createdAt: 0, confirmedAt: 0, graph: null };
+  const found = load()[id];
+  if (!found) throw new Error("Run not found. Demo runs only live in the browser tab that created them.");
+  return found;
+}
+
+export function statusOf(run: Pick<MockRun, "createdAt" | "confirmedAt">, now = Date.now()): RunStatus {
+  if (run.confirmedAt !== null) return now - run.confirmedAt < COMPUTE_FOR ? "computing" : "completed";
+  const age = now - run.createdAt;
+  if (age < INGEST_AT) return "uploaded";
+  if (age < EXTRACT_AT) return "ingesting";
+  if (age < REVIEW_AT) return "extracting";
+  return "awaiting_confirmation";
+}
+
+function toRun(r: MockRun): Run {
+  return { id: r.id, lab: r.lab, status: statusOf(r), created_at: new Date(r.createdAt).toISOString() };
+}
+
+const fixture = (r: MockRun) => FIXTURES[r.lab] ?? bandul;
+const clone = <T,>(value: unknown): T => structuredClone(value) as T;
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function mutate(id: string, change: (r: MockRun) => void): MockRun {
+  const runs = load();
+  const found = runs[id];
+  if (!found) throw new Error("Run not found.");
+  change(found);
+  save(runs);
+  return found;
+}
+
+export const mockRunsApi: RunsApi = {
+  async listLabs() {
+    return LABS;
+  },
+  async upload(_file, onProgress) {
+    for (let i = 1; i <= 5; i++) {
+      await wait(80);
+      onProgress?.(i / 5);
+    }
+    return `upl_${crypto.randomUUID()}`;
+  },
+  async createSubmission({ uploadIds, lab, consent }) {
+    if (!consent) throw new Error("Privacy consent is required.");
+    if (uploadIds.length === 0) throw new Error("Upload a report first.");
+    const id = crypto.randomUUID();
+    const runs = load();
+    runs[id] = { id, lab, createdAt: Date.now(), confirmedAt: null, graph: null };
+    save(runs);
+    return { id: crypto.randomUUID(), run_id: id };
+  },
+  async getRun(id) {
+    return toRun(find(id));
+  },
+  async getDocument(id) {
+    return clone<DocumentModel>(fixture(find(id)).document);
+  },
+  async getClaims(id) {
+    const r = find(id);
+    return clone<ClaimGraph>(r.graph ?? fixture(r).graph);
+  },
+  async saveClaims(id, graph) {
+    mutate(id, (r) => {
+      r.graph = graph;
+    });
+    return graph;
+  },
+  async confirm(id) {
+    const r = mutate(id, (r) => {
+      if (statusOf(r) !== "awaiting_confirmation") throw new Error("Run is not awaiting confirmation.");
+      r.confirmedAt = Date.now();
+    });
+    return toRun(r);
+  },
+  async getFlags(id) {
+    const r = find(id);
+    // The fake cannot run the engine, so edits on the confirmation screen do not change these.
+    return statusOf(r) === "completed" ? clone<Flag[]>(fixture(r).flags) : [];
+  },
+};
