@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { FINGERPRINTS, formatMeasured } from "@/features/flags/format";
-import { duration, ease } from "@/lib/motion-tokens";
+import { duration, ease, spring } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { allFlags } from "./data";
 
@@ -30,10 +30,8 @@ export function FingerprintCard() {
   const [active, setActive] = useState("M-01");
   const example = allFlags.find((f) => f.fingerprint?.code === active);
   return (
-    <div>
-      <h3 className="font-medium">Error fingerprints</h3>
-      <p className="mt-1 text-sm text-muted-foreground">When a number is wrong, the engine tries known mistakes to reproduce it.</p>
-      <ul className="mt-4 grid grid-cols-4 gap-1.5" aria-label="Fingerprints">
+    <>
+      <ul className="well grid grid-cols-4 gap-1 rounded-2xl p-2" aria-label="Fingerprints">
         {CODES.map((code) => (
           <li key={code}>
             <button
@@ -43,16 +41,24 @@ export function FingerprintCard() {
               onFocus={() => setActive(code)}
               onClick={() => setActive(code)}
               className={cn(
-                "tabular w-full rounded-md border px-1 py-1 text-xs transition-colors duration-(--dur-instant)",
-                active === code ? "border-primary text-primary" : "border-border text-muted-foreground hover:text-foreground",
+                "press tabular relative isolate h-9 w-full rounded-lg text-xs",
+                active === code ? "text-foreground" : "text-muted-foreground",
               )}
             >
+              {/* One highlight that springs from code to code and can be redirected mid-flight. */}
+              {active === code && (
+                <motion.span
+                  layoutId="fingerprint-active"
+                  transition={spring.snappy}
+                  className="surface-raised absolute inset-0 -z-10 rounded-lg"
+                />
+              )}
               {code}
             </button>
           </li>
         ))}
       </ul>
-      <div className="mt-4 min-h-36 text-sm" aria-live="polite">
+      <div className="min-h-40 flex-1 px-4 pt-4 pb-3 text-sm" aria-live="polite">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={active}
@@ -62,17 +68,17 @@ export function FingerprintCard() {
             transition={{ duration: duration.fast, ease: ease.editorial }}
           >
             <p className="font-medium">
-              <span className="tabular text-primary">{active}</span> {FINGERPRINTS[active]}
+              <span className="tabular">{active}</span> {FINGERPRINTS[active]}
             </p>
             <p className="mt-1 text-muted-foreground">{HOW[active]}</p>
             {example?.reported && example.expected && (
-              <p className="tabular mt-2 rounded-md border border-border bg-background/50 px-2 py-1.5 text-xs">
+              <p className="tabular mt-3 text-xs text-muted-foreground">
                 Example report: {formatMeasured(example.reported)} written, {formatMeasured(example.expected)} expected
               </p>
             )}
           </motion.div>
         </AnimatePresence>
       </div>
-    </div>
+    </>
   );
 }

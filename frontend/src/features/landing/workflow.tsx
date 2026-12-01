@@ -4,7 +4,7 @@ import { AnimatePresence, animate, motion } from "motion/react";
 import { Check } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { formatMeasured } from "@/features/flags/format";
-import { SEVERITY_ICON, SEVERITY_TEXT } from "@/features/flags/severity";
+import { SEVERITY_BORDER, SEVERITY_ICON, SEVERITY_TEXT, SEVERITY_TINT } from "@/features/flags/severity";
 import { useDeviceTier } from "@/hooks/use-device-tier";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { duration, ease, spring, stagger } from "@/lib/motion-tokens";
@@ -36,12 +36,13 @@ export function Workflow() {
   const reduced = useReducedMotion();
   const pinned = !tier.small && !reduced;
   return (
-    <section id="workflow" aria-labelledby="workflow-title" className="relative py-24">
-      <div className="mx-auto max-w-7xl px-4">
-        <h2 id="workflow-title" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
+    <section id="workflow" aria-labelledby="workflow-title" className="relative py-24 md:py-36">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <p className="text-sm font-medium text-faint">How it works</p>
+        <h2 id="workflow-title" className="type-title mt-3 max-w-2xl">
           The AI reads. The engine decides.
         </h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">
+        <p className="type-lead mt-4 max-w-xl text-muted-foreground">
           Four steps, shown on the same synthetic pendulum report as above.
         </p>
       </div>
@@ -84,36 +85,31 @@ function PinnedWorkflow() {
 
   return (
     <div ref={pinRef} className="[--p:0]">
-      <div className="mx-auto grid min-h-screen max-w-7xl items-center gap-10 px-4 py-16 md:grid-cols-[minmax(0,22rem)_1fr]">
-        <ol className="relative space-y-8 pl-8">
-          {/* Tracing beam. */}
-          <span aria-hidden className="absolute top-1 bottom-1 left-2.5 w-px bg-border" />
+      <div className="mx-auto grid min-h-screen max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 md:grid-cols-[minmax(0,23rem)_1fr]">
+        <ol className="relative space-y-9 pl-12">
+          {/* Tracing beam: the filled part scales with scroll progress. */}
+          <span aria-hidden className="absolute top-2 bottom-2 left-3.5 w-0.5 -translate-x-1/2 rounded-full bg-border" />
           <span
             aria-hidden
-            className="absolute top-1 bottom-1 left-2.5 w-px origin-top bg-primary [transform:scaleY(var(--p))]"
+            className="absolute top-2 bottom-2 left-3.5 w-0.5 origin-top -translate-x-1/2 rounded-full bg-primary [transform:scaleY(var(--p))]"
           />
-          {STEPS.map((s, i) => (
-            <li
-              key={s.title}
-              aria-current={i === phase ? "step" : undefined}
-              className={cn("relative transition-opacity duration-(--dur-fast)", i <= phase ? "opacity-100" : "opacity-40")}
-            >
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute top-0.5 -left-8 flex size-5 items-center justify-center rounded-full border text-[11px] tabular transition-colors duration-(--dur-fast)",
-                  i <= phase ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background",
-                )}
+          {STEPS.map((s, i) => {
+            const reached = i <= phase;
+            return (
+              <li
+                key={s.title}
+                aria-current={i === phase ? "step" : undefined}
+                className={cn("relative transition-opacity duration-(--dur-fast)", reached ? "opacity-100" : "opacity-70")}
               >
-                {i + 1}
-              </span>
-              <h3 className="font-medium">
-                <span className="sr-only">Step {i + 1}: </span>
-                {s.title}
-              </h3>
-              <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
-            </li>
-          ))}
+                <StepNumber n={i + 1} reached={reached} className="absolute top-0 -left-12" />
+                <h3 className="text-xl">
+                  <span className="sr-only">Step {i + 1}: </span>
+                  {s.title}
+                </h3>
+                <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-muted-foreground">{s.text}</p>
+              </li>
+            );
+          })}
         </ol>
         <Canvas phase={phase} />
       </div>
@@ -121,24 +117,46 @@ function PinnedWorkflow() {
   );
 }
 
+/** Numbered marker. The fill is a layer that fades in, so reaching a step never animates a color. */
+function StepNumber({ n, reached, className }: { n: number; reached: boolean; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "tabular relative flex size-7 items-center justify-center overflow-hidden rounded-full border border-border bg-surface text-xs",
+        reached ? "text-primary-foreground" : "text-muted-foreground",
+        className,
+      )}
+    >
+      <span
+        className={cn(
+          "absolute inset-0 bg-primary transition-opacity duration-(--dur-fast)",
+          reached ? "opacity-100" : "opacity-0",
+        )}
+      />
+      <span className="relative">{n}</span>
+    </span>
+  );
+}
+
 function StackedWorkflow() {
   return (
-    <ol className="mx-auto mt-10 grid max-w-7xl gap-6 px-4">
+    <ol className="mx-auto mt-12 grid max-w-7xl gap-12 px-4 sm:px-6">
       {STEPS.map((s, i) => (
         <motion.li
           key={s.title}
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
+          viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: duration.normal, ease: ease.editorial }}
-          className="grid gap-4 rounded-2xl border border-border bg-card p-4 md:grid-cols-[minmax(0,18rem)_1fr]"
+          className="grid gap-5 md:grid-cols-[minmax(0,20rem)_1fr] md:gap-10"
         >
           <div>
-            <h3 className="font-medium">
-              <span className="tabular mr-2 text-primary">{i + 1}</span>
+            <h3 className="flex items-center gap-3 text-xl">
+              <StepNumber n={i + 1} reached />
               {s.title}
             </h3>
-            <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
+            <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">{s.text}</p>
           </div>
           <Canvas phase={i} />
         </motion.li>
@@ -147,28 +165,27 @@ function StackedWorkflow() {
   );
 }
 
-const KIND_LABEL = { claim: "claim", formula: "formula", statement: "statement", quantity: "quantity" } as const;
+const FILES = ["DOCX", "PDF", "XLSX", "CSV"];
 
 /** One visual that changes shape with the phase instead of swapping pictures. */
 function Canvas({ phase }: { phase: number }) {
-  const files = ["DOCX", "PDF", "XLSX", "CSV"];
   return (
-    <figure aria-label={`Step ${phase + 1}: ${STEPS[phase].title}`} className="rounded-2xl border border-border bg-card p-4">
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        {files.map((f) => (
+    <figure aria-label={`Step ${phase + 1}: ${STEPS[phase].title}`} className="surface-raised min-w-0 rounded-3xl p-2">
+      <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2 pb-3">
+        {FILES.map((f) => (
           <span
             key={f}
             className={cn(
-              "tabular rounded border px-1.5 py-0.5 text-[11px] transition-colors duration-(--dur-fast)",
-              phase === 0 && f === "DOCX" ? "border-primary text-primary" : "border-border text-muted-foreground",
+              "tabular rounded-md border px-1.5 py-0.5 text-xs",
+              phase === 0 && f === "DOCX" ? "border-primary/70 text-foreground" : "border-border text-faint",
             )}
           >
             {f}
           </span>
         ))}
-        <span className="ml-auto text-xs text-muted-foreground">{bandul.document.source.filename} · synthetic</span>
+        <span className="ml-auto text-xs text-faint">{bandul.document.source.filename}, synthetic</span>
       </div>
-      <ol className="space-y-1.5 text-[13px]">
+      <ol className="well space-y-1 rounded-2xl p-2 text-[0.8125rem]">
         {bandulLines.map((line, i) => {
           const flag = line.flag;
           const Icon = flag ? SEVERITY_ICON[flag.severity] : null;
@@ -176,30 +193,30 @@ function Canvas({ phase }: { phase: number }) {
           // Only claims and statements get a verdict; formulas are inputs, not checked statements.
           const verdict = phase === 3 && (line.kind === "claim" || line.kind === "statement");
           return (
-            <li key={line.id} className="relative flex items-start gap-2 px-2 py-1">
+            <li key={line.id} className="relative flex items-start gap-2 px-2 py-1.5">
               <AnimatePresence>
                 {boxed && (
                   <motion.span
                     aria-hidden
-                    initial={{ opacity: 0, scale: 0.92 }}
+                    initial={{ opacity: 0, scale: 0.94 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ ...spring.snappy, delay: i * stagger.tight }}
-                    className="absolute inset-0 rounded-md border border-sev-error/70 bg-sev-error/10"
+                    className={cn("absolute inset-0 rounded-lg border", SEVERITY_BORDER[flag.severity], SEVERITY_TINT[flag.severity])}
                   />
                 )}
               </AnimatePresence>
-              <span className="relative w-20 shrink-0">
+              <span className="relative w-20 shrink-0 pt-px">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
                     key={phase === 0 ? "id" : verdict ? "verdict" : "kind"}
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0, transition: { delay: i * stagger.tight } }}
                     exit={{ opacity: 0, y: -4 }}
-                    className="tabular inline-flex items-center gap-1 text-[11px] text-muted-foreground"
+                    className="tabular inline-flex items-center gap-1 text-xs text-faint"
                   >
                     {phase === 0 && line.id}
-                    {phase > 0 && !verdict && KIND_LABEL[line.kind]}
+                    {phase > 0 && !verdict && line.kind}
                     {verdict &&
                       (Icon && flag ? (
                         <span className={cn("inline-flex items-center gap-1", SEVERITY_TEXT[flag.severity])}>
@@ -216,7 +233,7 @@ function Canvas({ phase }: { phase: number }) {
               <span className="relative min-w-0">
                 {line.text}
                 {boxed && phase === 2 && flag.reported && flag.expected && (
-                  <span className="tabular block text-[11px] text-sev-error">
+                  <span className={cn("tabular block text-xs", SEVERITY_TEXT[flag.severity])}>
                     {formatMeasured(flag.reported)} → {formatMeasured(flag.expected)}
                   </span>
                 )}
@@ -225,17 +242,13 @@ function Canvas({ phase }: { phase: number }) {
           );
         })}
       </ol>
-      <figcaption className="mt-3 flex min-h-8 items-center gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
+      <figcaption className="flex min-h-12 items-center px-3 py-2 text-[0.8125rem] text-muted-foreground">
         {phase === 0 && <>{bandul.document.elements.length} elements, each with a stable anchor</>}
-        {phase === 1 && (
-          <>
-            {bandulStats.items} items read, each checked against the exact text at its anchor
-          </>
-        )}
+        {phase === 1 && <>{bandulStats.items} items read, each checked against the exact text at its anchor</>}
         {phase === 2 && <>{bandulStats.flags} mismatches found by the engine</>}
         {phase === 3 && (
-          <span className="inline-flex items-center gap-2 rounded-full border border-border px-3 py-1 text-foreground">
-            <Counter value={bandulStats.claims} /> claims recomputed · {bandulStats.flags} flags
+          <span className="text-foreground">
+            <Counter value={bandulStats.claims} /> claims recomputed, {bandulStats.flags} flags
           </span>
         )}
       </figcaption>

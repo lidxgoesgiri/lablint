@@ -3,8 +3,9 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Calculator, ScanLine, SearchCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { Segmented, type SegmentedOption } from "@/components/motion/segmented";
 import { CHECKS, FINGERPRINTS, formatMeasured, formatStep } from "@/features/flags/format";
-import { SEVERITY_ICON, SEVERITY_TEXT, SeverityBadge } from "@/features/flags/severity";
+import { SEVERITY_ICON, SEVERITY_TEXT, SEVERITY_TINT, SeverityBadge } from "@/features/flags/severity";
 import { StatusPill, issuesLabel, type PillState } from "@/features/run-status/status-pill";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { duration, ease, spring, stagger } from "@/lib/motion-tokens";
@@ -12,10 +13,10 @@ import { cn } from "@/lib/utils";
 import { bandul, bandulLines, showcaseFlag, splitNumbers } from "./data";
 
 type Preset = "scan" | "inspect" | "math";
-const PRESETS: { id: Preset; label: string; icon: typeof ScanLine }[] = [
-  { id: "scan", label: "Scan report", icon: ScanLine },
-  { id: "inspect", label: "Inspect a flag", icon: SearchCheck },
-  { id: "math", label: "Show the math", icon: Calculator },
+const PRESETS: SegmentedOption<Preset>[] = [
+  { value: "scan", label: "Scan report", icon: ScanLine },
+  { value: "inspect", label: "Inspect a flag", icon: SearchCheck },
+  { value: "math", label: "Show the math", icon: Calculator },
 ];
 
 const SCAN_MS = 1600;
@@ -29,6 +30,8 @@ export function HeroSandbox() {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  const scanMs = preset === "scan" ? SCAN_MS : SCAN_MS / 2;
 
   const run = (next: Preset) => {
     setPreset(next);
@@ -53,80 +56,71 @@ export function HeroSandbox() {
       : { kind: "idle", label: "Idle" };
 
   return (
-    <div className="relative rounded-2xl border border-border bg-card/80 shadow-2xl shadow-black/40 backdrop-blur-sm">
-      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
+    <div className="surface-raised min-w-0 rounded-3xl p-2">
+      <div className="flex items-center justify-between gap-3 px-3 pt-2 pb-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium">{bandul.document.source.filename}</p>
-          <p className="text-xs text-muted-foreground">Example report · synthetic data</p>
+          <p className="tabular truncate text-[0.8125rem] font-medium">{bandul.document.source.filename}</p>
+          <p className="text-xs text-faint">Example report, synthetic data</p>
         </div>
         <StatusPill state={pill} />
       </div>
 
-      <div role="group" aria-label="Try LabLint" className="flex flex-wrap gap-2 border-b border-border px-4 py-3">
-        {PRESETS.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={preset === id}
-            onClick={() => run(id)}
-            className={cn(
-              "relative inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs transition-colors duration-(--dur-instant)",
-              preset === id ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {preset === id && (
-              <motion.span layoutId="sandbox-preset" transition={spring.snappy} className="absolute inset-0 rounded-full bg-primary" />
-            )}
-            <Icon aria-hidden className="relative size-3.5" />
-            <span className="relative">{label}</span>
-          </button>
-        ))}
-      </div>
+      <Segmented options={PRESETS} value={preset} onChange={run} label="Try LabLint" className="block" />
 
-      <div className="relative overflow-hidden px-4 py-3">
+      <div className="well relative mt-2 overflow-hidden rounded-2xl p-2">
         {scanning && !reduced && (
           <motion.div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-10 bg-gradient-to-b from-transparent via-primary/20 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-12 bg-gradient-to-b from-transparent via-primary/14 to-transparent"
             initial={{ y: "-100%" }}
-            animate={{ y: "900%" }}
-            transition={{ duration: (preset === "scan" ? SCAN_MS : SCAN_MS / 2) / 1000, ease: ease.sharp }}
+            animate={{ y: "720%" }}
+            transition={{ duration: scanMs / 1000, ease: ease.sharp }}
           />
         )}
-        <ol className="space-y-1 text-[13px] leading-snug">
+        <ol className="text-[0.8125rem] leading-normal">
           {bandulLines.map((line, i) => {
-            const flagged = scanned && line.flag;
-            const Icon = flagged ? SEVERITY_ICON[line.flag!.severity] : null;
-            const focus = preset === "inspect" || preset === "math" ? line.id === showcaseFlag.anchor.id : false;
+            const flag = scanned ? line.flag : undefined;
+            const Icon = flag ? SEVERITY_ICON[flag.severity] : null;
+            const focus = scanned && (preset === "inspect" || preset === "math") && line.id === showcaseFlag.anchor.id;
             return (
-              <li
-                key={line.id}
-                className={cn(
-                  "flex items-start gap-1.5 rounded-sm border-l-2 px-2 py-0.5 transition-colors duration-(--dur-fast)",
-                  flagged ? "border-l-sev-error bg-sev-error/10" : "border-l-transparent",
-                  focus && "ring-1 ring-ring",
-                )}
-              >
-                {Icon ? (
-                  <Icon aria-label={line.flag!.severity} className={cn("mt-0.5 size-3.5 shrink-0", SEVERITY_TEXT[line.flag!.severity])} />
-                ) : (
-                  <span aria-hidden className="size-3.5 shrink-0" />
-                )}
-                <span>
+              <li key={line.id} className="relative flex items-start gap-2 rounded-lg px-2 py-1">
+                {/* Flag tint and focus ring are their own layers, so they fade in without repainting the text. */}
+                <motion.span
+                  aria-hidden
+                  initial={false}
+                  animate={{ opacity: flag ? 1 : 0 }}
+                  transition={{ duration: duration.fast }}
+                  className={cn("absolute inset-0 rounded-lg", line.flag && SEVERITY_TINT[line.flag.severity])}
+                />
+                <motion.span
+                  aria-hidden
+                  initial={false}
+                  animate={{ opacity: focus ? 1 : 0 }}
+                  transition={{ duration: duration.fast }}
+                  className="absolute inset-0 rounded-lg ring-1 ring-ring/70 ring-inset"
+                />
+                <span className="relative mt-0.5 flex size-4 shrink-0 items-center justify-center">
+                  <AnimatePresence>
+                    {Icon && flag && (
+                      <motion.span initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }} transition={spring.snappy}>
+                        <Icon aria-label={flag.severity} className={cn("size-4", SEVERITY_TEXT[flag.severity])} />
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
+                </span>
+                <span className="relative">
                   {splitNumbers(line.text).map((part, j) =>
                     part.number ? (
-                      <motion.span
-                        key={j}
-                        className="tabular rounded-[3px]"
-                        animate={
-                          scanning || scanned
-                            ? { backgroundColor: "color-mix(in oklch, var(--primary) 22%, transparent)" }
-                            : { backgroundColor: "rgba(0,0,0,0)" }
-                        }
-                        transition={{ delay: scanning ? i * stagger.editorial * 2 : 0, duration: duration.fast }}
-                      >
+                      <span key={j} className="tabular relative isolate inline-block px-0.5">
+                        <motion.span
+                          aria-hidden
+                          initial={false}
+                          animate={{ opacity: scanning || scanned ? 1 : 0 }}
+                          transition={{ delay: scanning ? i * stagger.editorial * 2 : 0, duration: duration.fast }}
+                          className="absolute inset-0 -z-10 rounded-[4px] bg-primary/16"
+                        />
                         {part.text}
-                      </motion.span>
+                      </span>
                     ) : (
                       <span key={j}>{part.text}</span>
                     ),
@@ -138,7 +132,14 @@ export function HeroSandbox() {
         </ol>
       </div>
 
-      <div className="h-64 overflow-y-auto border-t border-border px-4 py-3" data-lenis-prevent aria-live="polite">
+      <div
+        role="region"
+        aria-label="Sandbox result"
+        aria-live="polite"
+        tabIndex={0}
+        data-lenis-prevent
+        className="well mt-2 h-60 overflow-y-auto rounded-2xl px-4 py-3"
+      >
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={scanned ? (preset ?? "idle") : scanning ? "scanning" : "idle"}
@@ -160,13 +161,18 @@ function Detail({ preset, scanning }: { preset: Preset | null; scanning: boolean
   if (scanning) return <p className="text-sm text-muted-foreground">Reading every number and recomputing it…</p>;
   if (preset === "scan") {
     return (
-      <ul className="space-y-2 text-sm">
+      <ul className="space-y-3 text-sm">
         {bandul.flags.map((f) => (
-          <li key={f.id} className="flex flex-wrap items-center gap-2">
-            <SeverityBadge severity={f.severity} />
-            <span className="tabular">{f.check}</span>
-            <span className="text-muted-foreground">{CHECKS[f.check]}</span>
-            {f.fingerprint && <span className="tabular text-xs text-muted-foreground">· {f.fingerprint.code}</span>}
+          <li key={f.id}>
+            <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <SeverityBadge severity={f.severity} />
+              <span className="tabular">{f.check}</span>
+              <span className="text-muted-foreground">{CHECKS[f.check]}</span>
+              {f.fingerprint && <span className="tabular ml-auto text-xs text-faint">{f.fingerprint.code}</span>}
+            </span>
+            <span className="tabular mt-1 block text-xs text-muted-foreground">
+              {f.quantity}: {formatMeasured(f.reported)} → {formatMeasured(f.expected)}
+            </span>
           </li>
         ))}
       </ul>
@@ -177,7 +183,9 @@ function Detail({ preset, scanning }: { preset: Preset | null; scanning: boolean
       <div className="space-y-3 text-sm">
         <div className="flex flex-wrap items-center gap-2">
           <SeverityBadge severity={flag.severity} />
-          <span className="tabular">{flag.check}</span> {CHECKS[flag.check]} · {flag.quantity}
+          <span>
+            <span className="tabular">{flag.check}</span> {CHECKS[flag.check]}, {flag.quantity}
+          </span>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <Value label="Reported" value={formatMeasured(flag.reported)} />
@@ -185,19 +193,19 @@ function Detail({ preset, scanning }: { preset: Preset | null; scanning: boolean
         </div>
         {flag.fingerprint && (
           <p className="flex flex-wrap items-baseline gap-2">
-            <span className="tabular rounded border border-sev-warning/40 px-1.5 py-0.5 text-xs text-sev-warning">{flag.fingerprint.code}</span>
+            <span className="tabular rounded-md border border-sev-warning/40 px-1.5 py-0.5 text-xs text-sev-warning">{flag.fingerprint.code}</span>
             {FINGERPRINTS[flag.fingerprint.code]}
-            <span className="text-xs text-muted-foreground">({flag.fingerprint.confidence})</span>
+            <span className="text-xs text-faint">{flag.fingerprint.confidence}</span>
           </p>
         )}
-        <p className="text-muted-foreground">{flag.explanation}</p>
+        <p className="leading-relaxed text-muted-foreground">{flag.explanation}</p>
       </div>
     );
   }
   if (preset === "math") {
     return (
-      <div className="space-y-2 text-xs">
-        <ol className="space-y-1">
+      <div className="space-y-3 text-xs">
+        <ol className="space-y-1.5">
           {flag.trace.map((step, i) => {
             const { name, detail } = formatStep(step);
             return (
@@ -208,7 +216,7 @@ function Detail({ preset, scanning }: { preset: Preset | null; scanning: boolean
                 transition={{ ...spring.snappy, delay: i * stagger.editorial * 1.5 }}
                 className="grid grid-cols-[1.25rem_1fr] gap-1"
               >
-                <span className="tabular text-muted-foreground">{i + 1}.</span>
+                <span className="tabular text-faint">{i + 1}.</span>
                 <span>
                   <span className="font-medium">{name}</span> <span className="tabular text-muted-foreground">{detail}</span>
                 </span>
@@ -216,23 +224,23 @@ function Detail({ preset, scanning }: { preset: Preset | null; scanning: boolean
             );
           })}
         </ol>
-        <p className="tabular border-t border-border pt-2 text-sm">
+        <p className="tabular border-t border-border pt-3 text-sm">
           {formatMeasured(flag.reported)} reported → {formatMeasured(flag.expected)} expected
         </p>
       </div>
     );
   }
   return (
-    <p className="text-sm text-muted-foreground">
-      Pick a preset. This is the real engine output for a synthetic pendulum report with three planted mistakes.
+    <p className="text-sm leading-relaxed text-muted-foreground">
+      Pick a preset above. This is the real engine output for a synthetic pendulum report with three planted mistakes.
     </p>
   );
 }
 
 function Value({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-md border border-border px-2 py-1.5">
-      <div className="text-xs text-muted-foreground">{label}</div>
+    <div className="rounded-xl bg-surface-raised px-3 py-2">
+      <div className="text-xs text-faint">{label}</div>
       <div className="tabular">{value}</div>
     </div>
   );

@@ -20,14 +20,16 @@ export function HowItWorks() {
   const [active, setActive] = useState<string | null>(null);
   const current = NODES.find((n) => n.id === active);
   return (
-    <section aria-labelledby="deps-title" className="py-24">
-      <div className="mx-auto max-w-7xl px-4">
-        <h2 id="deps-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">
+    <section aria-labelledby="deps-title" className="py-24 md:py-36">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+        <h2 id="deps-title" className="type-title max-w-2xl">
           What LabLint is made of
         </h2>
-        <p className="mt-3 max-w-2xl text-muted-foreground">Every part it depends on, including the external AI model.</p>
+        <p className="type-lead mt-4 max-w-xl text-muted-foreground">
+          Every part it depends on, including the external AI model.
+        </p>
 
-        <div className="relative mt-10 hidden aspect-[2/1] w-full md:block" onMouseLeave={() => setActive(null)}>
+        <div className="relative mt-12 hidden aspect-[2/1] w-full md:block" onMouseLeave={() => setActive(null)}>
           <svg aria-hidden viewBox="0 0 100 50" preserveAspectRatio="none" className="absolute inset-0 size-full">
             {NODES.map((n) => (
               <line
@@ -38,15 +40,15 @@ export function HowItWorks() {
                 y2={n.y / 2}
                 vectorEffect="non-scaling-stroke"
                 className={cn(
-                  "stroke-primary/50 transition-opacity duration-(--dur-fast)",
+                  "stroke-primary/40 transition-opacity duration-(--dur-fast)",
                   active && active !== n.id ? "opacity-25" : "opacity-100",
                 )}
                 strokeWidth={1}
-                strokeDasharray="3 3"
+                strokeDasharray="3 4"
               />
             ))}
           </svg>
-          <div className="absolute top-1/2 left-1/2 flex size-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-primary/60 bg-card text-lg font-semibold shadow-[0_0_40px_-10px_var(--primary)]">
+          <div className="surface-raised absolute top-1/2 left-1/2 flex size-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full font-heading text-xl font-semibold tracking-tight">
             LabLint
           </div>
           {NODES.map((n) => (
@@ -59,26 +61,30 @@ export function HowItWorks() {
               aria-describedby="deps-detail"
               style={{ left: `${n.x}%`, top: `${n.y}%` }}
               className={cn(
-                "absolute w-52 -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border bg-card px-3 py-2 text-left transition-opacity duration-(--dur-fast)",
+                "surface absolute w-56 -translate-x-1/2 -translate-y-1/2 rounded-2xl px-4 py-3 text-left transition-opacity duration-(--dur-fast)",
                 active && active !== n.id ? "opacity-25" : "opacity-100",
               )}
             >
-              <span className="block text-sm font-medium">{n.title}</span>
+              <span className="block text-[0.9375rem] font-medium">{n.title}</span>
               <span className="block text-xs text-muted-foreground">{n.tech}</span>
             </button>
           ))}
         </div>
-        <p id="deps-detail" aria-live="polite" className="mt-4 hidden min-h-12 max-w-2xl text-sm text-muted-foreground md:block">
+        <p
+          id="deps-detail"
+          aria-live="polite"
+          className="mt-6 hidden min-h-14 max-w-2xl text-[0.9375rem] leading-relaxed text-muted-foreground md:block"
+        >
           {current ? current.text : "Hover or focus a part to see what it does."}
         </p>
 
         {/* Small screens: the same content as a list. */}
-        <ul className="mt-8 grid gap-3 md:hidden">
+        <ul className="mt-10 grid gap-3 md:hidden">
           {NODES.map((n) => (
-            <li key={n.id} className="rounded-xl border border-border bg-card p-4">
+            <li key={n.id} className="surface rounded-2xl p-5">
               <p className="font-medium">{n.title}</p>
               <p className="text-xs text-muted-foreground">{n.tech}</p>
-              <p className="mt-2 text-sm text-muted-foreground">{n.text}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{n.text}</p>
             </li>
           ))}
         </ul>

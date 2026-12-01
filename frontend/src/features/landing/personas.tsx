@@ -1,14 +1,16 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { useRef, useState } from "react";
-import { duration, ease, spring } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { useState } from "react";
+import { Segmented, type SegmentedOption } from "@/components/motion/segmented";
+import { duration, ease } from "@/lib/motion-tokens";
+
+type PersonaId = "student" | "ta" | "lecturer";
 
 // Personas from PRD 5, limited to what this version actually does.
-const PERSONAS = [
+const PERSONAS: (SegmentedOption<PersonaId> & { title: string; points: string[] })[] = [
   {
-    id: "student",
+    value: "student",
     label: "Student",
     title: "Check before you hand it in",
     points: [
@@ -18,7 +20,7 @@ const PERSONAS = [
     ],
   },
   {
-    id: "ta",
+    value: "ta",
     label: "Teaching assistant",
     title: "Stop recomputing by hand",
     points: [
@@ -28,7 +30,7 @@ const PERSONAS = [
     ],
   },
   {
-    id: "lecturer",
+    value: "lecturer",
     label: "Lecturer",
     title: "Know which concept to reteach",
     points: [
@@ -41,71 +43,45 @@ const PERSONAS = [
 
 /** Section 7 (docs/ui-ux.md 4.7): who LabLint is for, with a sliding segmented toggle. */
 export function Personas() {
-  const [active, setActive] = useState(PERSONAS[0].id);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const index = PERSONAS.findIndex((p) => p.id === active);
-  const persona = PERSONAS[index];
-
-  const onKey = (e: React.KeyboardEvent) => {
-    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!step) return;
-    const next = (index + step + PERSONAS.length) % PERSONAS.length;
-    setActive(PERSONAS[next].id);
-    tabs.current[next]?.focus();
-  };
+  const [active, setActive] = useState<PersonaId>("student");
+  const persona = PERSONAS.find((p) => p.value === active) ?? PERSONAS[0];
 
   return (
-    <section aria-labelledby="personas-title" className="py-24">
-      <div className="mx-auto max-w-4xl px-4 text-center">
-        <h2 id="personas-title" className="text-3xl font-semibold tracking-tight sm:text-4xl">
+    <section aria-labelledby="personas-title" className="py-24 md:py-36">
+      <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
+        <h2 id="personas-title" className="type-title">
           Who it is for
         </h2>
-        <div role="tablist" aria-label="Persona" onKeyDown={onKey} className="mx-auto mt-8 inline-flex rounded-full border border-border bg-card p-1">
-          {PERSONAS.map((p, i) => (
-            <button
-              key={p.id}
-              ref={(el) => {
-                tabs.current[i] = el;
-              }}
-              type="button"
-              role="tab"
-              id={`persona-tab-${p.id}`}
-              aria-selected={active === p.id}
-              aria-controls="persona-panel"
-              tabIndex={active === p.id ? 0 : -1}
-              onClick={() => setActive(p.id)}
-              className={cn(
-                "relative rounded-full px-4 py-1.5 text-sm transition-colors duration-(--dur-instant)",
-                active === p.id ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {active === p.id && (
-                <motion.span layoutId="persona-pill" transition={spring.snappy} className="absolute inset-0 rounded-full bg-primary" />
-              )}
-              <span className="relative">{p.label}</span>
-            </button>
-          ))}
-        </div>
+        <Segmented
+          variant="tabs"
+          options={PERSONAS}
+          value={active}
+          onChange={setActive}
+          label="Persona"
+          panelId="persona-panel"
+          tabId={(v) => `persona-tab-${v}`}
+          className="mt-10 max-w-full"
+        />
         <div
           id="persona-panel"
           role="tabpanel"
-          aria-labelledby={`persona-tab-${persona.id}`}
-          className="mx-auto mt-8 min-h-56 max-w-2xl text-left"
+          aria-labelledby={`persona-tab-${persona.value}`}
+          className="mx-auto mt-6 min-h-72 max-w-2xl text-left"
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
-              key={persona.id}
+              key={persona.value}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: duration.fast, ease: ease.editorial }}
-              className="rounded-2xl border border-border bg-card p-6"
+              className="surface rounded-3xl p-7 sm:p-8"
             >
-              <h3 className="text-xl font-medium">{persona.title}</h3>
-              <ul className="mt-4 space-y-2 text-muted-foreground">
+              <h3 className="text-2xl">{persona.title}</h3>
+              <ul className="mt-5 space-y-3 leading-relaxed text-muted-foreground">
                 {persona.points.map((pt) => (
-                  <li key={pt} className="flex gap-2">
-                    <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
+                  <li key={pt} className="flex gap-3">
+                    <span aria-hidden className="mt-[0.7em] size-1.5 shrink-0 rounded-full bg-primary/70" />
                     {pt}
                   </li>
                 ))}

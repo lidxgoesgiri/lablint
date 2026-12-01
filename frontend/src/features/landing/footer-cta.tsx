@@ -14,47 +14,50 @@ const REPO = "https://github.com/lidxgoesgiri/lablint";
 /** Section 8 (docs/ui-ux.md 4.8): magnetic CTA plus repo link, limits and privacy note. */
 export function FooterCta() {
   return (
-    <footer className="relative overflow-hidden border-t border-border">
+    <footer className="relative isolate overflow-hidden border-t border-border">
       <div
         aria-hidden
-        className="absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(ellipse_at_top,color-mix(in_oklch,var(--primary)_12%,transparent),transparent_70%)]"
+        className="absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(ellipse_at_top,rgb(255_244_230/0.06),transparent_70%)]"
       />
-      <div className="mx-auto max-w-7xl px-4 py-24 text-center">
-        <h2 className="mx-auto max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-          Find the wrong number before your grader does.
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
+      <div className="mx-auto max-w-7xl px-4 py-28 text-center sm:px-6 md:py-40">
+        <h2 className="type-title mx-auto max-w-3xl">Find the wrong number before your grader does</h2>
+        <p className="type-lead mx-auto mt-5 max-w-xl text-muted-foreground">
           Free, no account. Upload a report, confirm what was read, and get every flag with its calculation trace.
         </p>
-        <div className="mt-10 flex justify-center">
+        <div className="mt-8 flex justify-center">
           <MagneticCta />
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-7xl gap-8 border-t border-border px-4 py-12 text-sm md:grid-cols-3">
-        <div>
-          <p className="font-semibold">LabLint</p>
-          <p className="mt-2 text-muted-foreground">Every number in your lab report, recomputed.</p>
-          <a href={REPO} className="mt-3 inline-block text-primary underline-offset-4 hover:underline">
-            Source on GitHub
-          </a>
-        </div>
-        <div id="limits">
-          <h3 className="font-medium">Limits</h3>
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-muted-foreground">
-            <li>DOCX, PDFs with a text layer, XLSX and CSV. No OCR, no handwriting.</li>
-            <li>Lab profiles for the simple pendulum and Ohm&apos;s law.</li>
-            <li>The example reports on this page are synthetic.</li>
-            <li>LabLint explains mistakes. It never rewrites your report.</li>
-          </ul>
-        </div>
-        <div>
-          <h3 className="font-medium">Privacy and AI</h3>
-          <p className="mt-2 text-muted-foreground">
-            Report structure is read by free AI models through OpenRouter, which may keep what they receive. Do not
-            upload personal data. Uploaded files are deleted within 24 hours. The AI never decides whether a number is
-            right; the engine does.
-          </p>
+      <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
+        <div className="surface grid gap-x-10 gap-y-8 rounded-3xl p-7 text-sm leading-relaxed sm:p-9 md:grid-cols-3">
+          <div>
+            <p className="font-heading text-lg font-semibold tracking-tight">LabLint</p>
+            <p className="mt-2 text-muted-foreground">Every number in your lab report, recomputed.</p>
+            <a
+              href={REPO}
+              className="mt-3 inline-block rounded-sm py-1 underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground"
+            >
+              Source on GitHub
+            </a>
+          </div>
+          <div id="limits" className="scroll-mt-28">
+            <h3 className="text-base">Limits</h3>
+            <ul className="mt-2 list-disc space-y-1.5 pl-4 text-muted-foreground marker:text-faint">
+              <li>DOCX, PDFs with a text layer, XLSX and CSV. No OCR, no handwriting.</li>
+              <li>Lab profiles for the simple pendulum and Ohm&apos;s law.</li>
+              <li>The example reports on this page are synthetic.</li>
+              <li>LabLint explains mistakes. It never rewrites your report.</li>
+            </ul>
+          </div>
+          <div>
+            <h3 className="text-base">Privacy and AI</h3>
+            <p className="mt-2 text-muted-foreground">
+              Report structure is read by free AI models through OpenRouter, which may keep what they receive. Do not
+              upload personal data. Uploaded files are deleted within 24 hours. The AI never decides whether a number
+              is right; the engine does.
+            </p>
+          </div>
         </div>
       </div>
     </footer>
@@ -85,16 +88,10 @@ function MagneticCta() {
       }}
       className="p-4"
     >
-      <Link
-        href="/check"
-        className={cn(
-          buttonVariants({ size: "lg" }),
-          "group relative h-12 overflow-hidden rounded-full px-7 text-base",
-        )}
-      >
+      <Link href="/check" className={cn(buttonVariants({ size: "lg" }), "group h-13 overflow-hidden px-8 text-base")}>
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -translate-x-[120%] bg-white/40 blur-md group-hover:[animation:sheen_900ms_var(--ease-editorial)]"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/4 -translate-x-[120%] bg-white/60 blur-md group-hover:[animation:sheen_900ms_var(--ease-editorial)]"
         />
         <span className="relative">Check a report</span>
       </Link>
