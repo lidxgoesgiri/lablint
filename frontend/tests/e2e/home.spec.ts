@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { devices, expect, test } from "@playwright/test";
 
 test("landing page leads to the upload page", async ({ page }) => {
   await page.goto("/");
@@ -9,14 +9,51 @@ test("landing page leads to the upload page", async ({ page }) => {
   await expect(page).toHaveURL(/\/check$/);
 });
 
-test("reduced motion keeps every section readable", async ({ browser }) => {
+test("reduced motion keeps every section readable and hydrates cleanly", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();
+  // A server/client markup mismatch surfaces as a page error.
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
   for (const name of ["How it works", "Features"]) {
     await page.getByRole("link", { name }).click();
   }
   await expect(page.getByRole("heading", { name: "The AI reads. The engine decides." })).toBeVisible();
   await expect(page.getByText("Explain", { exact: true }).first()).toBeVisible();
+  expect(errors).toEqual([]);
+  await context.close();
+});
+
+test("the trace dialog opens centered, traps Escape and returns focus", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.getByRole("button", { name: /Open the trace/ });
+  await trigger.scrollIntoViewIfNeeded();
+  // Hovering lifts the card with a transform; the dialog must not be positioned inside it.
+  await trigger.hover();
+  await trigger.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("region", { name: "Calculation trace" })).toBeVisible();
+  await expect
+    .poll(async () => {
+      const box = await dialog.boundingBox();
+      const viewport = page.viewportSize();
+      return box && viewport ? Math.abs(box.x + box.width / 2 - viewport.width / 2) : Infinity;
+    })
+    .toBeLessThan(2);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test("no page scrolls sideways on a phone", async ({ browser }) => {
+  const context = await browser.newContext({ ...devices["iPhone 13"] });
+  const page = await context.newPage();
+  for (const path of ["/", "/check", "/runs/example-pendulum"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
   await context.close();
 });
