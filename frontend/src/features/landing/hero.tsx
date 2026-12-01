@@ -55,7 +55,6 @@ export function Hero() {
           <HeroSandbox />
         </div>
       </div>
-      {/* Last in the section, so its pause control comes after the hero's own actions in the tab order. */}
       <HeroBackdrop />
     </HeroSection>
   );

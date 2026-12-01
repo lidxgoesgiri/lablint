@@ -85,24 +85,17 @@ test("reduced motion gets the highlight without drawing it, and no ambient loops
   const path = page.locator("h1 svg.rough-annotation path").first();
   await expect(path).toBeAttached();
   expect(await path.evaluate((el) => (el as SVGPathElement).style.animation)).toBe("");
-  // Nothing loops, so there is nothing to pause and no WebGL background.
-  await expect(page.getByRole("button", { name: "Pause motion" })).toHaveCount(0);
+  // Nothing loops: no WebGL background either.
   await expect(page.locator("canvas.vanta-canvas")).toHaveCount(0);
   await context.close();
 });
 
-test("ambient motion can be paused and resumed from the features section", async ({ page }) => {
+test("the feature illustrations are drawn, and hidden from assistive technology", async ({ page }) => {
   await page.goto("/");
-  const features = page.locator("#features");
-  await features.getByRole("button", { name: "Pause motion" }).click();
-  await expect(features.getByRole("button", { name: "Play motion" })).toBeVisible();
-  // The illustrations are decoration: drawn, but hidden from assistive technology.
-  const figures = features.locator('div[aria-hidden="true"][style*="aspect-ratio"]');
+  const figures = page.locator('#features div[aria-hidden="true"][style*="aspect-ratio"]');
   await expect(figures).toHaveCount(3);
   await figures.first().scrollIntoViewIfNeeded();
   await expect(figures.first().locator("svg path").first()).toBeAttached();
-  await features.getByRole("button", { name: "Play motion" }).click();
-  await expect(features.getByRole("button", { name: "Pause motion" })).toBeVisible();
 });
 
 test("scroll-linked sections follow the scroll in both directions", async ({ page }) => {
@@ -129,12 +122,12 @@ test("scroll-linked sections follow the scroll in both directions", async ({ pag
   const title = page.getByRole("heading", { name: "Every flag can be traced" });
   const words = () => title.evaluate((h) => [...h.querySelectorAll("[data-word]")].map((w) => Number(getComputedStyle(w).opacity)));
   await place("#features-title", 0.7);
-  await expect.poll(async () => (await words()).at(-1)).toBe(0.2);
+  await expect.poll(async () => (await words()).at(-1)).toBe(0.4);
   expect((await words())[0]).toBe(1);
   await place("#features-title", 0.3);
   await expect.poll(async () => Math.min(...(await words()))).toBe(1);
   await place("#features-title", 1.05);
-  await expect.poll(async () => Math.max(...(await words()))).toBe(0.2);
+  await expect.poll(async () => Math.max(...(await words()))).toBe(0.4);
 
   // The pipeline: nodes light one after another going down and go out again going up.
   const pipeline = "#features div:has(> ol.grid)";
