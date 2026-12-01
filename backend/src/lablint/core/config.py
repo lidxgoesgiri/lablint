@@ -1,0 +1,34 @@
+from functools import lru_cache
+
+from pydantic import SecretStr, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Backend settings, read from environment variables (PRD 12.7)."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    database_url: str = "postgresql+psycopg://lablint:lablint@localhost:5432/lablint"
+    log_level: str = "INFO"
+
+    llm_base_url: str = "https://openrouter.ai/api/v1"
+    llm_api_key: SecretStr | None = None
+    llm_models: str = ""  # comma-separated, tried in order
+
+    session_secret: SecretStr | None = None
+    upload_token_secret: SecretStr | None = None
+
+    @field_validator("database_url")
+    @classmethod
+    def use_psycopg_driver(cls, value: str) -> str:
+        # Neon and Render hand out postgres:// URLs; SQLAlchemy would pick psycopg2 for those.
+        for prefix in ("postgres://", "postgresql://"):
+            if value.startswith(prefix):
+                return "postgresql+psycopg://" + value.removeprefix(prefix)
+        return value
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
