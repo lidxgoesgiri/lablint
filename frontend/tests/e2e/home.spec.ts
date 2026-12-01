@@ -164,6 +164,16 @@ test("the hero stays usable while it scrolls away, and comes back", async ({ pag
   await expect.poll(opacity).toBe(1);
 });
 
+test("a link to a section lands on it, although the pinned workflow adds its length late", async ({ page }) => {
+  await page.goto("/#features");
+  const top = () => page.locator("#features").evaluate((el) => Math.round(el.getBoundingClientRect().top));
+  // Under the fixed header, where the scroll padding puts it, and it stays there.
+  await expect.poll(top).toBe(88);
+  await page.waitForTimeout(1000);
+  expect(await top()).toBe(88);
+  await expect(page.getByRole("heading", { name: "Every flag can be traced" })).toBeInViewport();
+});
+
 test("reduced motion shows every section at rest", async ({ browser }) => {
   const context = await browser.newContext({ reducedMotion: "reduce" });
   const page = await context.newPage();

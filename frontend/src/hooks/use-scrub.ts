@@ -25,11 +25,37 @@ export type Scrub = {
 
 let loaded: Promise<{ gsap: Gsap; ScrollTrigger: ScrollTriggerPlugin }> | undefined;
 let remeasure = () => {};
+let land = () => {};
+let landing = false;
+
+/**
+ * A link to #features is followed before the pinned section has added its scroll length, so the
+ * browser's jump lands short of the target. This goes there again: right after the triggers are
+ * made and after their first measurement, and never once the visitor has scrolled.
+ */
+function landOnHash() {
+  let moved = false;
+  for (const type of ["wheel", "touchstart", "keydown", "pointerdown"]) {
+    window.addEventListener(type, () => (moved = true), { once: true, passive: true });
+  }
+  land = () => {
+    if (moved || location.hash.length < 2) return;
+    document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+  };
+}
 
 /** GSAP and ScrollTrigger, fetched once and only when a page scrolls with them (docs/ui-ux.md 7.1). */
 export function loadGsap() {
-  loaded ??= Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
+  if (loaded) return loaded;
+  landOnHash();
+  loaded = Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
     gsap.registerPlugin(ScrollTrigger);
+    const measured = () => {
+      ScrollTrigger.removeEventListener("refresh", measured);
+      land();
+      land = () => {};
+    };
+    ScrollTrigger.addEventListener("refresh", measured);
     let timer = 0;
     remeasure = () => {
       window.clearTimeout(timer);
@@ -101,6 +127,14 @@ export function useScrub<T extends HTMLElement>(setup: (scrub: Scrub) => void): 
       });
       revert = () => media.revert();
       remeasure();
+      // One microtask for the whole page: it runs after every section has made its triggers.
+      if (!landing) {
+        landing = true;
+        queueMicrotask(() => {
+          landing = false;
+          land();
+        });
+      }
     });
     return () => {
       cancelled = true;
