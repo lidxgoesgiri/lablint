@@ -66,8 +66,8 @@ export function RunView() {
   } else if (status === "failed") {
     view = {
       key: "failed",
-      title: run.data?.error?.title ?? "The check failed",
-      text: run.data?.error?.detail ?? "Try again in a moment.",
+      title: "The check failed",
+      text: run.data?.error?.message ?? "Try again in a moment.",
       body: <Retry label="Upload again" />,
     };
   } else if (status === "awaiting_confirmation" && document.data && claims.data) {

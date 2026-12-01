@@ -62,7 +62,7 @@ export function statusOf(run: Pick<MockRun, "createdAt" | "confirmedAt">, now = 
 }
 
 function toRun(r: MockRun): Run {
-  return { id: r.id, lab: r.lab, status: statusOf(r), created_at: new Date(r.createdAt).toISOString() };
+  return { id: r.id, status: statusOf(r), created_at: new Date(r.createdAt).toISOString(), error: null };
 }
 
 const fixture = (r: MockRun) => FIXTURES[r.lab] ?? bandul;
@@ -96,7 +96,7 @@ export const mockRunsApi: RunsApi = {
     const runs = load();
     runs[id] = { id, lab, createdAt: Date.now(), confirmedAt: null, graph: null };
     save(runs);
-    return { id: crypto.randomUUID(), run_id: id };
+    return { submission_id: crypto.randomUUID(), run_id: id };
   },
   async getRun(id) {
     return toRun(find(id));

@@ -1,5 +1,9 @@
-// Shapes from docs contracts v1 (document model, claim graph, flag) and PRD 14 (runs API).
-// Replace with types generated into schema.d.ts once runs-api lands.
+// Run, lab and submission shapes come from the generated OpenAPI schema, so they cannot drift.
+// The document model, claim graph and flag are still written by hand from contracts v1;
+// shortcut: switch those to the generated types when the app moves to the typed client.
+import type { components } from "./schema";
+
+type Schemas = components["schemas"];
 
 export type Cell = { id: string; text: string; unit?: string; formula?: string };
 
@@ -86,27 +90,12 @@ export type Flag = {
   explanation: string;
 };
 
-export type RunStatus =
-  | "uploaded"
-  | "ingesting"
-  | "extracting"
-  | "awaiting_confirmation"
-  | "computing"
-  | "completed"
-  | "failed";
+export type RunStatus = Schemas["RunOut"]["status"];
 
 export type Problem = { type: string; title: string; status: number; detail?: string; code?: string };
 
-export type Run = {
-  id: string;
-  status: RunStatus;
-  lab: string;
-  created_at: string;
-  error?: Problem | null;
-};
+export type Run = Pick<Schemas["RunOut"], "id" | "status" | "created_at" | "error">;
 
-export type Lab = { id: string; title: string };
+export type Lab = Schemas["LabOut"];
 
-export type UploadSlot = { id: string; upload_url: string };
-
-export type CreatedSubmission = { id: string; run_id: string };
+export type CreatedSubmission = Schemas["SubmissionCreated"];
