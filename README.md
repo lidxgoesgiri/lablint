@@ -6,6 +6,8 @@ LabLint checks student lab reports by recomputing every reported number from the
 
 Built for [SLAY HACKS 2026](https://slayy-hacks.devpost.com/).
 
+Live demo: https://lablint.vercel.app
+
 ## Repository layout
 
 | Folder | Contents |
