@@ -91,6 +91,20 @@ test("reduced motion gets the highlight without drawing it, and no ambient loops
   await context.close();
 });
 
+test("ambient motion can be paused and resumed from the features section", async ({ page }) => {
+  await page.goto("/");
+  const features = page.locator("#features");
+  await features.getByRole("button", { name: "Pause motion" }).click();
+  await expect(features.getByRole("button", { name: "Play motion" })).toBeVisible();
+  // The illustrations are decoration: drawn, but hidden from assistive technology.
+  const figures = features.locator('div[aria-hidden="true"][style*="aspect-ratio"]');
+  await expect(figures).toHaveCount(3);
+  await figures.first().scrollIntoViewIfNeeded();
+  await expect(figures.first().locator("svg path").first()).toBeAttached();
+  await features.getByRole("button", { name: "Play motion" }).click();
+  await expect(features.getByRole("button", { name: "Pause motion" })).toBeVisible();
+});
+
 test("no page scrolls sideways on a phone", async ({ browser }) => {
   const context = await browser.newContext({ ...devices["iPhone 13"] });
   const page = await context.newPage();

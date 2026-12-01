@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { AmbientToggle } from "@/components/motion/ambient-toggle";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
 import { FilterPill, FlagDetail } from "@/features/flags/flag-list";
 import { CHECKS, SEVERITIES, formatMeasured, formatStep } from "@/features/flags/format";
@@ -13,6 +14,9 @@ import { duration, ease, spring, stagger } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { allFlags, showcaseFlag } from "./data";
 import { FingerprintCard } from "./fingerprint-card";
+import { readReport, recompute, trace } from "./lottie/animations";
+import type { LottieAnimation } from "./lottie/build";
+import { LottieFigure } from "./lottie/lottie-figure";
 
 /** Section 4 (docs/ui-ux.md 4.4): bento cards 1, 2, 3 and 5. Card 4 waits for benchmark numbers. */
 export function Bento() {
@@ -23,14 +27,24 @@ export function Bento() {
         <h2 id="features-title" className="type-title mt-3 max-w-2xl">
           Every flag can be traced
         </h2>
-        <p className="type-lead mt-4 max-w-xl text-muted-foreground">
-          Flags from the two synthetic example reports, exactly as the engine raised them.
-        </p>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <p className="type-lead max-w-xl text-muted-foreground">
+            Flags from the two synthetic example reports, exactly as the engine raised them.
+          </p>
+          {/* The illustrations below loop, so the control that stops them sits right here (WCAG 2.2.2). */}
+          <AmbientToggle />
+        </div>
         <div className="mt-12 grid gap-4 lg:grid-cols-6">
-          <Card className="lg:col-span-4" index={0} title="Filter flags" text="By severity and by check.">
+          <Card className="lg:col-span-4" index={0} title="Filter flags" text="By severity and by check." figure={readReport}>
             <FilterCard />
           </Card>
-          <Card className="lg:col-span-2" index={1} title="Calculation trace" text="Every step can be checked by hand, and copied.">
+          <Card
+            className="lg:col-span-2"
+            index={1}
+            title="Calculation trace"
+            text="Every step can be checked by hand, and copied."
+            figure={trace}
+          >
             <TraceCard />
           </Card>
           <Card
@@ -38,6 +52,7 @@ export function Bento() {
             index={2}
             title="Error fingerprints"
             text="When a number is wrong, the engine tries known mistakes to reproduce it."
+            figure={recompute}
           >
             <FingerprintCard />
           </Card>
@@ -55,18 +70,23 @@ export function Bento() {
   );
 }
 
-/** A card is a shell with a text header and its content in wells below (concentric 28 / 20px radii). */
+/**
+ * A card is a shell with a text header and its content in wells below (concentric 28 / 20px radii).
+ * `figure` is a small looping illustration of the step the card is about.
+ */
 function Card({
   className,
   index,
   title,
   text,
+  figure,
   children,
 }: {
   className?: string;
   index: number;
   title: string;
   text: string;
+  figure?: LottieAnimation;
   children: React.ReactNode;
 }) {
   return (
@@ -78,9 +98,12 @@ function Card({
       className={cn("min-w-0", className)}
     >
       <SpotlightCard className="flex h-full flex-col p-2">
-        <div className="px-4 pt-4 pb-5">
-          <h3 className="text-xl">{title}</h3>
-          <p className="mt-1 text-[0.9375rem] text-muted-foreground">{text}</p>
+        <div className="flex items-start justify-between gap-4 px-4 pt-4 pb-5">
+          <div className="min-w-0">
+            <h3 className="text-xl">{title}</h3>
+            <p className="mt-1 text-[0.9375rem] text-muted-foreground">{text}</p>
+          </div>
+          {figure && <LottieFigure animation={figure} className="-mt-1 w-28" />}
         </div>
         {children}
       </SpotlightCard>
