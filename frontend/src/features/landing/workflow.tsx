@@ -3,6 +3,7 @@
 import { AnimatePresence, animate, motion } from "motion/react";
 import { Check } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { RoughHighlight } from "@/components/motion/rough-highlight";
 import { formatMeasured } from "@/features/flags/format";
 import { SEVERITY_BORDER, SEVERITY_ICON, SEVERITY_TEXT, SEVERITY_TINT } from "@/features/flags/severity";
 import { useDeviceTier } from "@/hooks/use-device-tier";
@@ -40,7 +41,8 @@ export function Workflow() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <p className="text-sm font-medium text-faint">How it works</p>
         <h2 id="workflow-title" className="type-title mt-3 max-w-2xl">
-          The AI reads. The engine decides.
+          The AI reads. The engine{" "}
+          <RoughHighlight className="-mx-1.5 px-1.5">decides.</RoughHighlight>
         </h2>
         <p className="type-lead mt-4 max-w-xl text-muted-foreground">
           Four steps, shown on the same synthetic pendulum report as above.

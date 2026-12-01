@@ -1,21 +1,18 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { RoughHighlight } from "@/components/motion/rough-highlight";
 import { buttonVariants } from "@/components/ui/button";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { EXAMPLE_RUN_ID } from "@/lib/api/runs-mock";
 import { HeroBackdrop } from "./hero-backdrop";
 import { HeroSandbox } from "./hero-sandbox";
 
 const LINES = ["Every number in", "your lab report,"];
 const KEYWORD = "recomputed.";
-const GLYPHS = "0123456789±σΔ";
 
-/** Section 1 (docs/ui-ux.md 4.1). The headline is CSS-animated so it never waits for JS (LCP). */
+/**
+ * Section 1 (docs/ui-ux.md 4.1). The headline is server-rendered text with a CSS line reveal, so
+ * the largest paint never waits for JavaScript; the highlight and the background arrive after it.
+ */
 export function Hero() {
-  const reduced = useReducedMotion();
-
   return (
     <section aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-28 pb-20 md:pt-40 md:pb-28">
       <div className="mx-auto grid w-full max-w-7xl items-center gap-x-12 gap-y-14 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr]">
@@ -33,11 +30,10 @@ export function Hero() {
             ))}
             <span className="-mx-3 block overflow-hidden px-3 pb-[0.12em]">
               <span className="hero-line block" style={{ animationDelay: "140ms" }}>
-                {/* The keyword is shaded like a number the scan has read. */}
-                <span className="relative isolate inline-block text-primary">
-                  <span aria-hidden className="absolute -inset-x-2.5 inset-y-[0.06em] -z-10 rounded-[0.22em] bg-primary/12" />
-                  <Decrypt text={KEYWORD} enabled={!reduced} />
-                </span>
+                {/* Marked like a number the engine has read. The stroke draws once the reveal (740 ms) is done. */}
+                <RoughHighlight delay={800} className="-mx-2 px-2">
+                  {KEYWORD}
+                </RoughHighlight>
               </span>
             </span>
           </h1>
@@ -59,41 +55,5 @@ export function Hero() {
       {/* Last in the section, so its pause control comes after the hero's own actions in the tab order. */}
       <HeroBackdrop />
     </section>
-  );
-}
-
-/** Short scramble on the keyword. Screen readers always get the real word. */
-function Decrypt({ text, enabled }: { text: string; enabled: boolean }) {
-  const [shown, setShown] = useState(text);
-  useEffect(() => {
-    if (!enabled) return;
-    const start = performance.now();
-    const total = 520;
-    let frame = 0;
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / total);
-      const fixed = Math.floor(t * text.length);
-      setShown(
-        text
-          .split("")
-          .map((c, i) => (i < fixed || c === "." ? c : GLYPHS[Math.floor(Math.random() * GLYPHS.length)]))
-          .join(""),
-      );
-      if (t < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [text, enabled]);
-  // The real word keeps its place (and its width) while the scramble runs on top of it.
-  const scrambling = shown !== text;
-  return (
-    <span className="relative inline-block">
-      <span className={scrambling ? "opacity-0" : undefined}>{text}</span>
-      {scrambling && (
-        <span aria-hidden className="absolute inset-0 whitespace-nowrap">
-          {shown}
-        </span>
-      )}
-    </span>
   );
 }

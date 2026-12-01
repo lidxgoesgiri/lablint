@@ -59,6 +59,38 @@ test("crossing the phone breakpoint swaps the pinned workflow for the stacked on
   expect(errors).toEqual([]);
 });
 
+test("the headline keyword gets a decorative highlight that leaves the text alone", async ({ page }) => {
+  await page.goto("/");
+  const stroke = page.locator("h1 svg.rough-annotation");
+  await expect(stroke.locator("path").first()).toBeAttached();
+  await expect(stroke).toHaveAttribute("aria-hidden", "true");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Every number inyour lab report,recomputed.");
+  // A narrower viewport shrinks the headline: the stroke has to follow the word.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(() =>
+      page.locator("h1").evaluate((h1) => {
+        const band = h1.querySelector("span[aria-hidden]")!.getBoundingClientRect();
+        const mark = h1.querySelector("svg.rough-annotation path")!.getBoundingClientRect();
+        return Math.abs(mark.left - band.left) + Math.abs(mark.right - band.right);
+      }),
+    )
+    .toBeLessThan(24);
+});
+
+test("reduced motion gets the highlight without drawing it, and no ambient loops", async ({ browser }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await page.goto("/");
+  const path = page.locator("h1 svg.rough-annotation path").first();
+  await expect(path).toBeAttached();
+  expect(await path.evaluate((el) => (el as SVGPathElement).style.animation)).toBe("");
+  // Nothing loops, so there is nothing to pause and no WebGL background.
+  await expect(page.getByRole("button", { name: "Pause motion" })).toHaveCount(0);
+  await expect(page.locator("canvas.vanta-canvas")).toHaveCount(0);
+  await context.close();
+});
+
 test("no page scrolls sideways on a phone", async ({ browser }) => {
   const context = await browser.newContext({ ...devices["iPhone 13"] });
   const page = await context.newPage();

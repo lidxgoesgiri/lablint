@@ -332,3 +332,18 @@ html.lenis body {
     scroll-behavior: auto !important;
   }
 }
+
+/* rough-notation highlight (docs/ui-ux.md 4.1). The library animates these keyframes; defining
+   them here means it never has to inject a <style> element. The marker is the sand accent at 28%:
+   over --background that blends to about #4a463f, and --foreground text on it stays near 8:1. */
+@keyframes rough-notation-dash {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.rough-annotation {
+  opacity: 0.28;
+}
+.rough-annotation path {
+  stroke: var(--primary);
+}
