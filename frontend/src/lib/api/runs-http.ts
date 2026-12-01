@@ -1,0 +1,70 @@
+import type { RunsApi } from "./runs";
+import type { ClaimGraph, Problem } from "./types";
+
+// Same-origin requests: /api/* is rewritten to the backend by next.config.ts (ADR-10).
+// shortcut: plain fetch with contract types; switch to the typed `api` client once schema.d.ts has these paths.
+const BASE = "/api/v1";
+
+export class ApiError extends Error {
+  constructor(readonly problem: Problem) {
+    super(problem.detail ?? problem.title);
+  }
+}
+
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    credentials: "include",
+    ...init,
+    headers: init?.body ? { "Content-Type": "application/json", ...init.headers } : init?.headers,
+  });
+  if (!res.ok) {
+    const problem = (await res.json().catch(() => null)) as Problem | null;
+    throw new ApiError(problem ?? { type: "about:blank", title: res.statusText, status: res.status });
+  }
+  return (await res.json()) as T;
+}
+
+function put(url: string, file: File, onProgress?: (f: number) => void): Promise<void> {
+  // XHR because fetch has no upload progress events.
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", url);
+    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress?.(e.loaded / e.total);
+    };
+    xhr.onload = () =>
+      xhr.status < 300
+        ? resolve()
+        : reject(new ApiError({ type: "about:blank", title: "Upload failed", status: xhr.status }));
+    xhr.onerror = () => reject(new ApiError({ type: "about:blank", title: "Upload failed", status: 0 }));
+    xhr.send(file);
+  });
+}
+
+const run = (id: string, rest = "") => `/runs/${encodeURIComponent(id)}${rest}`;
+
+export const httpRunsApi: RunsApi = {
+  listLabs: () => call("/labs"),
+  async upload(file, onProgress) {
+    const slot = await call<{ id: string; upload_url: string }>("/uploads", {
+      method: "POST",
+      body: JSON.stringify({ filename: file.name, content_type: file.type, size: file.size }),
+    });
+    await put(slot.upload_url, file, onProgress);
+    return slot.id;
+  },
+  createSubmission: ({ uploadIds, lab, consent }) =>
+    call("/submissions", {
+      method: "POST",
+      body: JSON.stringify({ upload_ids: uploadIds, lab, privacy_consent: consent }),
+    }),
+  getRun: (id) => call(run(id)),
+  getDocument: (id) => call(run(id, "/document")),
+  // The API wraps the graph with its version, source and the items the validator rejected.
+  getClaims: async (id) => (await call<{ graph: ClaimGraph }>(run(id, "/claims"))).graph,
+  saveClaims: async (id, graph) =>
+    (await call<{ graph: ClaimGraph }>(run(id, "/claims"), { method: "PUT", body: JSON.stringify({ graph }) })).graph,
+  confirm: (id) => call(run(id, "/confirm"), { method: "POST" }),
+  getFlags: (id) => call(run(id, "/flags")),
+};

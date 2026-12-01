@@ -1,0 +1,186 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, CircleAlert } from "lucide-react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { AnimatePresence, motion } from "motion/react";
+import { buttonVariants } from "@/components/ui/button";
+import { runsApi } from "@/lib/api/runs";
+import type { ClaimGraph, RunStatus } from "@/lib/api/types";
+import { ConfirmScreen } from "@/features/claim-review/confirm-screen";
+import { ResultsView } from "@/features/flags/results-view";
+import { duration, spring } from "@/lib/motion-tokens";
+import { cn } from "@/lib/utils";
+import { PanelsSkeleton } from "./run-skeleton";
+import { StatusPill, type PillState } from "./status-pill";
+import { pillFor, useRun } from "./use-run";
+
+const STEPS: { status: RunStatus; label: string }[] = [
+  { status: "uploaded", label: "Upload" },
+  { status: "ingesting", label: "Read the document" },
+  { status: "extracting", label: "Read the structure (AI)" },
+  { status: "awaiting_confirmation", label: "You confirm" },
+  { status: "computing", label: "Recompute (engine)" },
+  { status: "completed", label: "Results" },
+];
+
+/** One run, from status polling through confirmation to results. */
+export function RunView() {
+  const { id } = useParams<{ id: string }>();
+  const run = useRun(id);
+  const status = run.data?.status;
+  const ready = status === "awaiting_confirmation" || status === "completed";
+
+  const document = useQuery({
+    queryKey: ["run", id, "document"],
+    queryFn: () => runsApi.getDocument(id),
+    enabled: ready,
+    staleTime: Infinity,
+  });
+  const claims = useQuery({
+    queryKey: ["run", id, "claims"],
+    queryFn: () => runsApi.getClaims(id),
+    enabled: status === "awaiting_confirmation",
+  });
+  const flags = useQuery({
+    queryKey: ["run", id, "flags"],
+    queryFn: () => runsApi.getFlags(id),
+    enabled: status === "completed",
+  });
+
+  const client = useQueryClient();
+  const confirm = useMutation({
+    mutationFn: async (graph: ClaimGraph) => {
+      await runsApi.saveClaims(id, graph);
+      return runsApi.confirm(id);
+    },
+    onSuccess: (next) => client.setQueryData(["run", id], next),
+  });
+
+  let pill: PillState = pillFor(status, flags.data?.length);
+  let view: { key: string; title: string; text: string; body: React.ReactNode };
+  if (run.isError) {
+    pill = { kind: "failed", label: "Not found" };
+    view = { key: "missing", title: "This run could not be loaded", text: run.error.message, body: <Retry label="Check a report" /> };
+  } else if (status === "failed") {
+    view = {
+      key: "failed",
+      title: "The check failed",
+      text: run.data?.error?.message ?? "Try again in a moment.",
+      body: <Retry label="Upload again" />,
+    };
+  } else if (status === "awaiting_confirmation" && document.data && claims.data) {
+    view = {
+      key: "confirm",
+      title: "Check what was read",
+      text: "Confirm the numbers LabLint found before the engine recomputes them.",
+      body: (
+        <>
+          <ConfirmScreen
+            document={document.data}
+            graph={claims.data}
+            confirming={confirm.isPending}
+            onConfirm={(g) => confirm.mutate(g)}
+          />
+          {confirm.isError && (
+            <p role="alert" className="mt-4 flex items-center gap-2 text-sm text-sev-error">
+              <CircleAlert aria-hidden className="size-4 shrink-0" />
+              {confirm.error.message}
+            </p>
+          )}
+        </>
+      ),
+    };
+  } else if (status === "completed" && document.data && flags.data) {
+    view = {
+      key: "results",
+      title: "Results",
+      text: "Select a flag to see the expected value, the calculation trace and why it was flagged.",
+      body: <ResultsView document={document.data} flags={flags.data} />,
+    };
+  } else {
+    view = {
+      key: "progress",
+      title: "Checking your report",
+      text: "This page updates by itself. Reading usually takes under a minute.",
+      body: <Progress status={status} />,
+    };
+  }
+
+  return (
+    <div className="mx-auto w-full max-w-7xl px-4 pt-8 pb-24 sm:px-6 sm:pt-10">
+      {/* The status pill stays mounted across every state, so it can morph and announce changes. */}
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+        <motion.div
+          key={view.key}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: duration.fast }}
+        >
+          <h1 className="text-3xl sm:text-4xl">{view.title}</h1>
+          <p className="mt-2 max-w-xl text-muted-foreground">{view.text}</p>
+        </motion.div>
+        <StatusPill state={pill} />
+      </div>
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={view.key}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: duration.fast }}
+        >
+          {view.body}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Retry({ label }: { label: string }) {
+  return (
+    <Link href="/check" className={buttonVariants({ size: "lg" })}>
+      {label}
+    </Link>
+  );
+}
+
+/** Stepper plus a skeleton with the same two-panel dimensions as the next screen, so nothing jumps (CLS). */
+function Progress({ status }: { status: RunStatus | undefined }) {
+  const current = STEPS.findIndex((s) => s.status === status);
+  return (
+    <div>
+      <ol aria-label="Progress" className="mb-8 flex flex-wrap gap-1.5">
+        {STEPS.map((s, i) => {
+          const done = current > i;
+          const now = current === i;
+          return (
+            <li
+              key={s.status}
+              aria-current={now ? "step" : undefined}
+              className={cn(
+                "relative isolate flex h-9 items-center gap-2 rounded-full px-3.5 text-[0.8125rem]",
+                now ? "font-medium text-foreground" : done ? "text-muted-foreground" : "text-faint",
+              )}
+            >
+              {/* One highlight that springs along the steps as the run advances. */}
+              {now && (
+                <motion.span
+                  layoutId="run-step"
+                  transition={spring.snappy}
+                  style={{ borderRadius: 999 }}
+                  className="surface-raised absolute inset-0 -z-10"
+                />
+              )}
+              {done ? <Check aria-hidden className="size-3.5 text-ok" /> : <span className="tabular text-xs">{i + 1}</span>}
+              {s.label}
+              {done && <span className="sr-only"> (done)</span>}
+            </li>
+          );
+        })}
+      </ol>
+      <PanelsSkeleton />
+    </div>
+  );
+}

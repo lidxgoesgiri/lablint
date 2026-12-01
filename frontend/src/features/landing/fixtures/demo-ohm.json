@@ -1,0 +1,373 @@
+{
+  "id": "demo-ohm",
+  "synthetic": true,
+  "document": {
+    "version": 1,
+    "source": {
+      "kind": "docx",
+      "filename": "demo-ohm.docx",
+      "sha256": "0426ce6582a0937dae962ba51c3dd56ae81ad619127cfb7066de934e112ae73b"
+    },
+    "locale": "id",
+    "elements": [
+      {
+        "id": "p-1",
+        "type": "paragraph",
+        "text": "Laporan Praktikum Fisika Dasar: Hukum Ohm"
+      },
+      {
+        "id": "p-2",
+        "type": "paragraph",
+        "text": "DATA SINTETIS. Laporan ini dibuat otomatis untuk pengujian LabLint, bukan laporan mahasiswa asli."
+      },
+      {
+        "id": "p-3",
+        "type": "paragraph",
+        "text": "Penyusun: Mahasiswa Sintetis 51 (fiktif)"
+      },
+      {
+        "id": "p-4",
+        "type": "paragraph",
+        "text": "A. Data pengamatan"
+      },
+      {
+        "id": "p-5",
+        "type": "paragraph",
+        "text": "Resistor yang diuji bernilai nominal 220 ohm."
+      },
+      {
+        "id": "t-1",
+        "type": "table",
+        "rows": [
+          [
+            {
+              "id": "t-1:r0:c0",
+              "text": "No."
+            },
+            {
+              "id": "t-1:r0:c1",
+              "text": "I (mA)",
+              "unit": "mA"
+            },
+            {
+              "id": "t-1:r0:c2",
+              "text": "V (V)",
+              "unit": "V"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r1:c0",
+              "text": "1"
+            },
+            {
+              "id": "t-1:r1:c1",
+              "text": "4,8"
+            },
+            {
+              "id": "t-1:r1:c2",
+              "text": "1,11"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r2:c0",
+              "text": "2"
+            },
+            {
+              "id": "t-1:r2:c1",
+              "text": "15,1"
+            },
+            {
+              "id": "t-1:r2:c2",
+              "text": "3,29"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r3:c0",
+              "text": "3"
+            },
+            {
+              "id": "t-1:r3:c1",
+              "text": "25,0"
+            },
+            {
+              "id": "t-1:r3:c2",
+              "text": "5,66"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r4:c0",
+              "text": "4"
+            },
+            {
+              "id": "t-1:r4:c1",
+              "text": "25,0"
+            },
+            {
+              "id": "t-1:r4:c2",
+              "text": "5,66"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r5:c0",
+              "text": "5"
+            },
+            {
+              "id": "t-1:r5:c1",
+              "text": "34,9"
+            },
+            {
+              "id": "t-1:r5:c2",
+              "text": "7,83"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r6:c0",
+              "text": "6"
+            },
+            {
+              "id": "t-1:r6:c1",
+              "text": "45,0"
+            },
+            {
+              "id": "t-1:r6:c2",
+              "text": "10,20"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r7:c0",
+              "text": "7"
+            },
+            {
+              "id": "t-1:r7:c1",
+              "text": "55,0"
+            },
+            {
+              "id": "t-1:r7:c2",
+              "text": "12,41"
+            }
+          ]
+        ]
+      },
+      {
+        "id": "p-6",
+        "type": "paragraph",
+        "text": "B. Pengolahan data"
+      },
+      {
+        "id": "p-7",
+        "type": "paragraph",
+        "text": "Grafik V terhadap I difit dengan regresi linear V = R·I + b."
+      },
+      {
+        "id": "p-8",
+        "type": "paragraph",
+        "text": "Kemiringan: R = 0,2264 ± 0,0014 ohm"
+      },
+      {
+        "id": "p-9",
+        "type": "paragraph",
+        "text": "Titik potong: b = -0,03 ± 0,05 V"
+      },
+      {
+        "id": "p-10",
+        "type": "paragraph",
+        "text": "Koefisien determinasi: R² = 0,9998"
+      },
+      {
+        "id": "p-11",
+        "type": "paragraph",
+        "text": "C. Kesimpulan"
+      },
+      {
+        "id": "p-12",
+        "type": "paragraph",
+        "text": "Grafik V terhadap I berbentuk garis lurus, sesuai hukum Ohm."
+      }
+    ]
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "I",
+        "kind": "data_column",
+        "unit": "mA",
+        "values": [
+          4.8,
+          15.1,
+          25.0,
+          25.0,
+          34.9,
+          45.0,
+          55.0
+        ],
+        "value": null,
+        "uncertainty": null,
+        "anchor_id": "t-1",
+        "source_text": "I (mA)"
+      },
+      {
+        "name": "V",
+        "kind": "data_column",
+        "unit": "V",
+        "values": [
+          1.11,
+          3.29,
+          5.66,
+          5.66,
+          7.83,
+          10.2,
+          12.41
+        ],
+        "value": null,
+        "uncertainty": null,
+        "anchor_id": "t-1",
+        "source_text": "V (V)"
+      }
+    ],
+    "formulas": [],
+    "claims": [
+      {
+        "quantity": "R",
+        "stat": "slope",
+        "value": 0.2264,
+        "uncertainty": 0.0014,
+        "unit": "ohm",
+        "decimals": 4,
+        "anchor_id": "p-8",
+        "source_text": "Kemiringan: R = 0,2264 ± 0,0014 ohm",
+        "x": "I",
+        "y": "V"
+      },
+      {
+        "quantity": "b",
+        "stat": "intercept",
+        "value": -0.03,
+        "uncertainty": 0.05,
+        "unit": "V",
+        "decimals": 2,
+        "anchor_id": "p-9",
+        "source_text": "Titik potong: b = -0,03 ± 0,05 V",
+        "x": "I",
+        "y": "V"
+      },
+      {
+        "quantity": "R",
+        "stat": "r2",
+        "value": 0.9998,
+        "uncertainty": null,
+        "unit": null,
+        "decimals": 4,
+        "anchor_id": "p-10",
+        "source_text": "Koefisien determinasi: R² = 0,9998",
+        "x": "I",
+        "y": "V"
+      }
+    ],
+    "statements": []
+  },
+  "profile": {
+    "propagation": "quadrature",
+    "uncertainty_sig_figs": "one_or_two_if_leading_one",
+    "value_rounding": "match_uncertainty_decimals",
+    "compatibility": {
+      "rule": "z_score",
+      "compatible_max": 2.0,
+      "incompatible_min": 3.0
+    },
+    "require_uncertainty_with_percent_error": true,
+    "angle_unit": "rad",
+    "locale": "en",
+    "lab": null
+  },
+  "flags": [
+    {
+      "id": "flg_c46b5f38",
+      "check": "F-01",
+      "severity": "error",
+      "anchor": {
+        "id": "p-8",
+        "kind": null,
+        "span": null
+      },
+      "quantity": "R",
+      "reported": {
+        "value": 0.2264,
+        "uncertainty": 0.0014,
+        "unit": "ohm"
+      },
+      "expected": {
+        "value": 226.4,
+        "uncertainty": 1.4,
+        "unit": "ohm"
+      },
+      "trace": [
+        {
+          "step": "fit",
+          "method": "linregress",
+          "x": "I",
+          "y": "V",
+          "n": 7
+        },
+        {
+          "step": "result",
+          "stat": "slope",
+          "value": 226.376,
+          "uncertainty": 1.42265,
+          "unit": "ohm"
+        },
+        {
+          "step": "fingerprint",
+          "code": "M-05",
+          "mistake": "wrong unit prefix",
+          "candidate": 0.226376,
+          "factor": "10^-3"
+        }
+      ],
+      "fingerprint": {
+        "code": "M-05",
+        "confidence": "likely",
+        "reproduced": 0.2264
+      },
+      "explanation_key": "F-01.M-05",
+      "alternatives": [],
+      "explanation": "The slope of V against I is 226.376. Yours (0.2264) is off by a factor of 10^-3; check the unit prefixes of the columns."
+    },
+    {
+      "id": "flg_dc30c7e4",
+      "check": "H-02",
+      "severity": "info",
+      "anchor": {
+        "id": "t-1",
+        "kind": null,
+        "span": null
+      },
+      "quantity": "I, V",
+      "reported": null,
+      "expected": null,
+      "trace": [
+        {
+          "step": "rows",
+          "columns": "I, V",
+          "duplicates": [
+            [
+              3,
+              4
+            ]
+          ]
+        }
+      ],
+      "fingerprint": null,
+      "explanation_key": "H-02",
+      "alternatives": [],
+      "explanation": "Rows 3 & 4 of the table (I, V) are identical. Check whether a row was copied."
+    }
+  ]
+}

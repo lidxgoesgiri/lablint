@@ -1,0 +1,71 @@
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { allFlags } from "@/features/landing/data";
+import { FlagList } from "./flag-list";
+import { traceToText } from "./format";
+
+function Harness({ onShow = () => {} }: { onShow?: (id: string) => void }) {
+  const [selected, setSelected] = useState<string | null>(null);
+  return (
+    <FlagList
+      flags={allFlags}
+      selectedId={selected}
+      onSelect={(id) => setSelected((cur) => (cur === id ? null : id))}
+      onShowInReport={(f) => onShow(f.anchor.id)}
+    />
+  );
+}
+
+beforeEach(() => {
+  Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
+});
+afterEach(cleanup);
+
+const card = (check: string) => screen.getByRole("article", { name: new RegExp(`^${check}`) });
+
+describe("FlagList", () => {
+  it("names the severity in text, not only in color", () => {
+    render(<Harness />);
+    expect(within(card("H-02")).getByText("Info")).toBeTruthy();
+    expect(within(card("B-01")).getByText("Error")).toBeTruthy();
+  });
+
+  it("shows reported and expected values", () => {
+    render(<Harness />);
+    const b01 = card("B-01");
+    expect(within(b01).getByText("9.35 ± 0.03 m/s^2")).toBeTruthy();
+    expect(within(b01).getByText("9.35 ± 0.05 m/s^2")).toBeTruthy();
+  });
+
+  it("filters by severity", async () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: /Error/, pressed: true }));
+    await waitFor(() => expect(screen.queryByRole("article", { name: /^B-01/ })).toBeNull());
+    expect(card("H-02")).toBeTruthy();
+  });
+
+  it("copies the trace as text", async () => {
+    render(<Harness />);
+    fireEvent.click(within(card("B-01")).getByRole("button", { name: "Copy trace" }));
+    const b01 = allFlags.find((f) => f.check === "B-01")!;
+    await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith(traceToText(b01)));
+    expect(await within(card("B-01")).findByRole("button", { name: "Copied" })).toBeTruthy();
+  });
+
+  it("Explain opens the detail with fingerprint, explanation and trace", async () => {
+    render(<Harness />);
+    fireEvent.click(within(card("B-01")).getByRole("button", { name: "Explain" }));
+    const b01 = card("B-01");
+    expect(await within(b01).findByText(/power factor 2 on T is dropped/)).toBeTruthy();
+    expect(within(b01).getByText("Power factor dropped")).toBeTruthy();
+    expect(within(b01).getByRole("region", { name: "Calculation trace" })).toBeTruthy();
+  });
+
+  it("Show in report hands over the anchor", () => {
+    const onShow = vi.fn();
+    render(<Harness onShow={onShow} />);
+    fireEvent.click(within(card("B-01")).getByRole("button", { name: "Show in report" }));
+    expect(onShow).toHaveBeenCalledWith("p-13");
+  });
+});
