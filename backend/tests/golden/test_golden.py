@@ -53,8 +53,9 @@ def _expected_key(e: dict[str, Any]) -> Key:
 
 def test_samples_cover_the_plan() -> None:
     manifest = _load(SYNTHETIC / "manifest.json")
-    assert len(TRUTHS) == len(manifest["reports"]) == 3 * 20 + 5
+    assert len(TRUTHS) == len(manifest["reports"]) == 3 * 20 + 5 + len(gen.SHOWCASE)
     assert len(manifest["demo_batch"]) == 20
+    assert all((SYNTHETIC / "demo" / f"{rid}.json").is_file() for rid in manifest["showcase"])
     codes = {
         e["fingerprint"]["code"]
         for path in TRUTHS
