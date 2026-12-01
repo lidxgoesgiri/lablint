@@ -4,17 +4,19 @@
 
 Kontrak data antarfitur ada di [contracts.md](contracts.md). Kontrak ini disepakati sebelum fitur mana pun mulai dikerjakan.
 
-| Fitur | Branch | Milestone | Bergantung pada |
-|---|---|---|---|
-| [infra](infra.md) | `feat/infra` | M0 | - |
-| [engine](engine.md) | `feat/engine` | M1 | infra |
-| [ingestion](ingestion.md) | `feat/ingestion` | M2, bisa mulai di M1 | infra |
-| [extraction](extraction.md) | `feat/extraction` | M2 | infra, engine (parser rumus dan satuan) |
-| [auth-courses](auth-courses.md) | `feat/auth-courses` | M3 | infra |
-| [runs-api](runs-api.md) | `feat/runs-api` | M3 | infra, auth-courses, engine, ingestion, extraction |
-| [web-student](web-student.md) | `feat/web-student` | M3 | infra, runs-api |
-| [batch-dashboard](batch-dashboard.md) | `feat/batch-dashboard` | M4 | runs-api, auth-courses |
-| [samples-benchmark](samples-benchmark.md) | `feat/samples-benchmark` | M0–M5 | infra |
+Sejak 1 Desember 2026 target lomba adalah SLAY HACKS 2026, dengan batas submit 8 Desember 2026, 05:00 WIB. Scope dipotong di [ADR-14](../adr/0014-slay-hacks-2026.md), dan spesifikasi UI/UX ada di [docs/ui-ux.md](../ui-ux.md).
+
+| Fitur | Branch | Milestone | Status | Bergantung pada |
+|---|---|---|---|---|
+| [infra](infra.md) | `feat/infra` | M0 | Di `main`. Deploy publik dicek ulang di M2. | - |
+| [engine](engine.md) | `feat/engine` | M1 | Di `main` | infra |
+| [ingestion](ingestion.md) | `feat/ingestion` | M1 | Di `main` | infra |
+| [extraction](extraction.md) | `feat/extraction` | M2 (1–2 Des) | Dikerjakan | infra, engine (parser rumus dan satuan) |
+| [auth-courses](auth-courses.md) | `feat/auth-courses` | Setelah submit | Ditunda (ADR-14) | infra |
+| [runs-api](runs-api.md) | `feat/runs-api` | M3 (3–4 Des) | Belum mulai | infra, engine, ingestion, extraction |
+| [web-student](web-student.md) | `feat/web-student` | M3–M4 (3–5 Des) | Belum mulai | infra, runs-api |
+| [batch-dashboard](batch-dashboard.md) | `feat/batch-dashboard` | M5 (6 Des), hanya kalau sempat | S, disederhanakan (ADR-14) | runs-api |
+| [samples-benchmark](samples-benchmark.md) | `feat/samples-benchmark` | M2 (1–2 Des), benchmark di M4 | Dikerjakan | infra |
 
 ## Urutan merge
 
@@ -27,10 +29,8 @@ flowchart LR
   engine --> extraction
   ingestion --> extraction
   extraction --> runs[runs-api]
-  auth --> runs
   runs --> web[web-student]
   runs --> batch[batch-dashboard]
-  auth --> batch
 ```
 
 Panah berarti "di-merge lebih dulu". Pengerjaannya bisa lebih awal dari urutan merge:

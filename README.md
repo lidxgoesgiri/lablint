@@ -4,7 +4,7 @@ Every number in your lab report, recomputed.
 
 LabLint checks student lab reports by recomputing every reported number from the report's own raw data. It flags wrong uncertainty propagation, unit errors, rounding and significant-figure errors, and conclusions the data does not support. Every flag comes with a calculation trace. The LLM only reads the report's structure; every verdict comes from a deterministic engine.
 
-Built for Arbiter Hacks V1 (General track).
+Built for [SLAY HACKS 2026](https://slayy-hacks.devpost.com/). Submission deadline: 7 December 2026, 17:00 EST.
 
 ## Repository layout
 

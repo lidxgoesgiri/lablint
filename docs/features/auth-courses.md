@@ -2,7 +2,7 @@
 
 | Branch | Milestone | Referensi PRD |
 |---|---|---|
-| `feat/auth-courses` | M3 | 7.3, 8.3, 9.5, 13, 14, 15 |
+| `feat/auth-courses` | Ditunda sampai setelah submit ([ADR-14](../adr/0014-slay-hacks-2026.md)) | 7.3, 8.3, 9.5, 13, 14, 15 |
 
 ## Tujuan
 

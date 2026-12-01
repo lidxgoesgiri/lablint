@@ -2,7 +2,7 @@
 
 | Branch | Milestone | Referensi PRD |
 |---|---|---|
-| `feat/batch-dashboard` | M4 | 8.2, 9.1 (FR-UP-2), 9.4, 14, 15 |
+| `feat/batch-dashboard` | M5 (6 Des), hanya kalau sempat. Lingkup sebelum submit dipersempit di [ADR-14](../adr/0014-slay-hacks-2026.md): satu batch demo yang di-seed, tanpa login, tanpa upload ZIP. | 8.2, 9.1 (FR-UP-2), 9.4, 14, 15 |
 
 ## Tujuan
 

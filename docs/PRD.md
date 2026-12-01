@@ -2,14 +2,14 @@
 
 | Item | Isi |
 |---|---|
-| Versi | 0.4 (draft): spesifikasi per fitur di `docs/features/`, aturan Git dan pull request |
-| Tanggal | 28 November 2026 |
+| Versi | 0.5 (draft): pindah ke SLAY HACKS 2026, scope dipotong ke 6 hari (ADR-14), spesifikasi UI/UX di `docs/ui-ux.md` |
+| Tanggal | 1 Desember 2026 |
 | Status | Draft. Jawaban pertanyaan terbuka sudah dimasukkan (lihat [bagian 22](#22-keputusan-dan-pertanyaan-terbuka)). |
 | Tim | Solo, dibantu AI coding assistant |
-| Target | Arbiter Hacks V1, General track |
-| Batas submit | 21 Desember 2026, 12:00 GMT+7 |
-| Deliverable lomba | Repo publik, MVP yang berjalan, video demo 2–3 menit |
-| Rubrik General track | Technical 35%, innovation 25%, completeness 25%, presentation 15% |
+| Target | SLAY HACKS 2026 ([ringkasan rules](slay-hacks-2026-rules.md)) |
+| Batas submit | 7 Desember 2026, 17:00 EST (8 Desember 2026, 05:00 WIB). Target internal: 7 Desember, 21:00 WIB. |
+| Deliverable lomba | Repo publik dengan dokumentasi setup, prototipe yang berjalan di URL publik, video demo 2–4 menit, screenshot, write-up Devpost yang mengungkap keterbatasan dan dependensi eksternal |
+| Rubrik (rules bagian 9) | Innovation and Originality 25%, Technical Implementation 25%, Real World Impact 20%, AI Integration and Responsible Use 15%, User Experience and Presentation 15% |
 
 ---
 
@@ -251,7 +251,7 @@ Prioritas memakai MoSCoW: M = must, S = should, C = could.
 | ID | Kebutuhan | Prioritas | Kriteria penerimaan |
 |---|---|---|---|
 | FR-UP-1 | Upload satu laporan DOCX atau PDF beserta nol atau lebih file XLSX atau CSV | M | Batas 10 MB per file dan 25 MB per submission. Tipe file dicek dari isi file, bukan hanya ekstensinya. File dikirim langsung dari browser ke object storage (lihat [12.7](#127-deployment-dan-hosting)). |
-| FR-UP-2 | Upload batch dalam bentuk ZIP | M | Maksimal 60 laporan dan 200 MB per batch. Struktur ZIP divalidasi sebelum diproses. |
+| FR-UP-2 | Upload batch dalam bentuk ZIP | C (ADR-14) | Maksimal 60 laporan dan 200 MB per batch. Struktur ZIP divalidasi sebelum diproses. |
 | FR-UP-3 | DOCX diubah menjadi model dokumen dengan anchor yang stabil | M | Paragraf, tabel, sel, dan persamaan Word (OMML) sebagai teks linear. Setiap elemen punya ID. |
 | FR-UP-4 | XLSX dan CSV diubah menjadi tabel | M | Header dan unit dari header dikenali, misalnya `T (s)` atau `L / cm` |
 | FR-UP-5 | PDF diubah menjadi model dokumen | M | Hanya PDF dengan lapisan teks, maksimal 30 halaman. Setiap baris teks dan sel tabel punya ID dan koordinat halaman. PDF hasil scan ditolak dengan pesan yang jelas (lihat 8.4). |
@@ -266,7 +266,7 @@ Prioritas memakai MoSCoW: M = must, S = should, C = could.
 | FR-EX-3 | Rumus di-parse dengan grammar aman milik sendiri | M | Lihat [bagian 15](#15-keamanan-dan-privasi). Ekspresi yang tidak valid ditandai di layar konfirmasi. |
 | FR-CF-1 | Layar konfirmasi dengan sorotan dua arah antara dokumen dan daftar item | M | Klik item menyorot dokumen. Klik sorotan memilih item. |
 | FR-CF-2 | Edit, hapus, dan tambah item | M | Perubahan tersimpan sebagai versi claim graph yang dikonfirmasi |
-| FR-CF-3 | Auto-confirm di mode batch kalau semua validator lolos | M | Yang tidak lolos masuk daftar "Perlu ditinjau" |
+| FR-CF-3 | Auto-confirm di mode batch kalau semua validator lolos | S (ADR-14) | Yang tidak lolos masuk daftar "Perlu ditinjau" |
 
 ### 9.3 Mesin hitung
 
@@ -290,19 +290,19 @@ Spesifikasi lengkap ada di [bagian 10](#10-spesifikasi-mesin-hitung).
 |---|---|---|---|
 | FR-RS-1 | Dokumen dengan sorotan per tingkat keparahan | M | Warna dan ikon berbeda per tingkat. Tidak bergantung pada warna saja. |
 | FR-RS-2 | Panel detail flag: nilai dilaporkan, nilai diharapkan, jejak hitungan, sidik jari, penjelasan | M | Jejak hitungan bisa disalin sebagai teks |
-| FR-RS-3 | Perbandingan antar versi submission | S | Flag ditandai hilang, baru, atau tetap |
-| FR-BT-1 | Dashboard batch dengan peta kesalahan kelas | M | Persentase per kode cek dan per sidik jari |
-| FR-BT-2 | Asisten bisa menolak flag dengan alasan | S | Penolakan dicatat beserta pelaku dan waktunya |
-| FR-XP-1 | Ekspor CSV feedback per laporan | M | Aman dari CSV injection (lihat 15) |
+| FR-RS-3 | Perbandingan antar versi submission | C (ADR-14) | Flag ditandai hilang, baru, atau tetap |
+| FR-BT-1 | Dashboard batch dengan peta kesalahan kelas | S, hanya batch demo yang di-seed (ADR-14) | Persentase per kode cek dan per sidik jari |
+| FR-BT-2 | Asisten bisa menolak flag dengan alasan | C (ADR-14) | Penolakan dicatat beserta pelaku dan waktunya |
+| FR-XP-1 | Ekspor CSV feedback per laporan | S (ADR-14) | Aman dari CSV injection (lihat 15) |
 
 ### 9.5 Akun dan mata kuliah
 
 | ID | Kebutuhan | Prioritas |
 |---|---|---|
-| FR-AU-1 | Daftar dan login dengan email dan password, sesi lewat cookie | M |
-| FR-AU-2 | Peran per mata kuliah: student, assistant, instructor | M |
-| FR-AU-3 | Gabung mata kuliah dengan kode kelas | M |
-| FR-CO-1 | Edit profil mata kuliah dan profil praktikum | M |
+| FR-AU-1 | Daftar dan login dengan email dan password, sesi lewat cookie | C (ADR-14). Sebelum submit, run dibuka lewat ID acak di URL. |
+| FR-AU-2 | Peran per mata kuliah: student, assistant, instructor | C (ADR-14) |
+| FR-AU-3 | Gabung mata kuliah dengan kode kelas | C (ADR-14) |
+| FR-CO-1 | Edit profil mata kuliah dan profil praktikum | C (ADR-14). Profil praktikum dimuat dari file seed. |
 | FR-AU-4 | SSO kampus | C |
 
 ---
@@ -587,6 +587,7 @@ sequenceDiagram
 | Lapisan | Pilihan | Alasan |
 |---|---|---|
 | Frontend | Next.js (App Router), TypeScript, Tailwind CSS, shadcn/ui | Standar industri, cepat untuk membangun UI |
+| Animasi | Motion (`motion/react`), GSAP ScrollTrigger, Lenis | Spring yang bisa diinterupsi, scroll storytelling di landing page. Spesifikasi di [docs/ui-ux.md](ui-ux.md). |
 | Data fetching | TanStack Query | Cache, polling status, retry |
 | Klien API | `openapi-typescript` dan `openapi-fetch`, di-generate dari OpenAPI backend | Tipe frontend selalu sinkron dengan backend |
 | Test frontend | Vitest dan Testing Library (unit), Playwright (e2e) | |
@@ -891,7 +892,7 @@ Base path `/api/v1`. Semua respons JSON. Error memakai format RFC 9457 (`applica
 | Prompt injection lewat isi laporan | LLM tidak punya tools. Output divalidasi skema dan anchor. Angka harus muncul persis di dokumen. Vonis selalu deterministik. |
 | CSV injection di file ekspor | Sel yang diawali `=`, `+`, `-`, `@`, tab atau carriage return diberi awalan tanda kutip tunggal |
 | XSS dari isi laporan | Model dokumen dirender sebagai teks. Tidak ada `dangerouslySetInnerHTML`. Header CSP diaktifkan. |
-| Akses lintas pengguna | Pemeriksaan peran dan kepemilikan di setiap route, lewat dependency FastAPI. Mahasiswa hanya melihat miliknya. Asisten hanya melihat mata kuliahnya. |
+| Akses lintas pengguna | Sebelum submit (ADR-14): submission dan run hanya bisa dibuka lewat ID acak 128 bit, dan pembuatan submission diberi rate limit per IP. Setelah login ditambahkan: pemeriksaan peran dan kepemilikan di setiap route, lewat dependency FastAPI. |
 | Pencurian sesi dan brute force | Hash password argon2id. Cookie `HttpOnly`, `Secure`, `SameSite=Lax`, disetel di domain frontend lewat rewrite (ADR-10). Token CSRF double-submit. Rate limit di endpoint login. |
 | Kebocoran rahasia | API key hanya di variabel environment. Repo hanya berisi `.env.example`. |
 | Sampel laporan asli dari kampus | Hanya dipakai dengan izin pemilik laporan dan asisten. Nama, NIM dan data pribadi dihapus sebelum dipakai. Disimpan di `samples/private/`, yang masuk `.gitignore`, jadi tidak pernah masuk repo publik, video atau README. Sampel ini hanya dipakai untuk test ingestion dan tidak pernah dikirim ke LLM gratis. |
@@ -966,7 +967,18 @@ Sampel asli tidak pernah dikirim ke LLM gratis. Test ingestion berjalan tanpa LL
 **Untuk lomba:**
 - Demo berjalan end-to-end dengan tiga percobaan.
 - Benchmark dipublikasikan di README.
-- Video 2–3 menit menunjukkan momen sidik jari kesalahan dan peta kesalahan kelas.
+- Video 2–4 menit menunjukkan momen sidik jari kesalahan, jejak hitungan, dan peta kesalahan kelas kalau dashboard batch sempat dibuat.
+- Write-up Devpost mengikuti checklist di [ringkasan rules](slay-hacks-2026-rules.md#7-checklist-submission).
+
+**Pemetaan ke kriteria penilaian SLAY HACKS 2026:**
+
+| Kriteria | Bobot | Yang ditunjukkan |
+|---|---|---|
+| Innovation and Originality | 25% | Menghitung ulang laporan bebas tanpa template, sidik jari kesalahan, cek kesimpulan terhadap data (bagian 3) |
+| Technical Implementation | 25% | Engine deterministik dengan grammar rumus aman, rambatan tiga konvensi, oracle Monte Carlo, CI hijau, deploy publik |
+| Real World Impact | 20% | Data kesulitan mahasiswa dan beban asisten (bagian 2), feedback yang menjelaskan, peta kesalahan kelas |
+| AI Integration and Responsible Use | 15% | LLM hanya membaca struktur, tanpa tools. Validator anchor. Vonis dari kode yang diuji. Peringatan privasi. Data asli tidak dikirim ke LLM. |
+| User Experience and Presentation | 15% | Landing page dan aplikasi sesuai [docs/ui-ux.md](ui-ux.md), WCAG 2.2 AA, video demo |
 
 **Untuk produk (setelah lomba):**
 - Waktu sampai feedback pertama bagi mahasiswa.
@@ -976,18 +988,20 @@ Sampel asli tidak pernah dikirim ke LLM gratis. Test ingestion berjalan tanpa LL
 
 ---
 
-## 19. Timeline (28 November – 21 Desember 2026)
+## 19. Timeline (28 November – 7 Desember 2026)
 
-| Milestone | Tanggal | Isi | Selesai kalau |
+Batas submit SLAY HACKS 2026: 7 Desember 2026, 17:00 EST (8 Desember 2026, 05:00 WIB). Target internal submit: 7 Desember, 21:00 WIB. Scope dipotong di [ADR-14](adr/0014-slay-hacks-2026.md).
+
+| Milestone | Tanggal (WIB) | Isi | Selesai kalau |
 |---|---|---|---|
-| M0 | 28–29 Nov | Scaffold repo, CI, Docker Compose, generator laporan sintetis, skema profil. Kerangka aplikasi di-deploy ke Vercel, Render Free dan Neon. Ping cron-job.org dipasang. | `make dev` jalan, sampel pertama ter-generate, `/health` terbuka dari URL publik lewat rewrite, dan memori awal backend tercatat |
-| M1 | 30 Nov–4 Des | Engine: grammar rumus, satuan, pembulatan, rambatan (tiga konvensi), regresi, kesesuaian, sidik jari | Semua unit test, golden test dan oracle Monte Carlo hijau |
-| M2 | 5–9 Des | Ingestion DOCX, PDF, XLSX dan CSV, model dokumen, ekstraksi lewat OpenRouter, cache ekstraksi, validator. Pilih model gratis utama dan cadangannya. | Benchmark ekstraksi tercatat, terpisah untuk DOCX dan PDF. Model terpilih dicatat di ADR. |
-| M3 | 10–13 Des | API, pelaksana run, database, upload bertoken. Frontend: upload dengan peringatan privasi, status, konfirmasi, viewer hasil. | Alur mahasiswa jalan end-to-end di URL publik |
-| M4 | 14–15 Des | Mode batch, dashboard, ekspor CSV, profil mata kuliah dan praktikum | Alur asisten jalan end-to-end |
-| M5 | 16–17 Des | Hardening keamanan, state error, aksesibilitas, laporan benchmark, uji memori dan durasi batch di hosting gratis, seed akun demo, proses batch demo | Checklist bagian 15 dan 16 terpenuhi |
-| M6 | 18–19 Des | Rekam video demo, README, write-up Devpost | Video final dan README lengkap |
-| Buffer | 20 Des | Perbaikan terakhir, lalu submit | Submit paling lambat 20 Des malam, bukan di hari terakhir |
+| M0 | 28–29 Nov | Scaffold repo, CI, Docker Compose. Kerangka aplikasi di-deploy ke Vercel, Render Free dan Neon. | Selesai, kecuali deploy publik yang dicek ulang di M2 |
+| M1 | 30 Nov–1 Des | Engine dan ingestion | Selesai, sudah di `main` |
+| M2 | 1–2 Des | Ekstraksi lewat OpenRouter, cache, validator. Generator sampel sintetis dan golden test. Cek deploy: `/health` terbuka dari URL publik lewat rewrite, Neon tersambung, ping cron-job.org jalan. | PR extraction dan samples-benchmark hijau dan di-merge. Deploy publik jalan. |
+| M3 | 3–4 Des | runs-api tanpa login (ADR-14): upload bertoken, submission, pelaksana run, pipeline. Frontend: fondasi UI/UX, landing page inti, upload, status, konfirmasi dengan mock API. | Alur run penuh jalan di lokal dengan LLM tiruan |
+| M4 | 5 Des | Frontend tersambung ke API sungguhan: hasil, panel flag, jejak hitungan. Benchmark model gratis, model dicatat di ADR. Seed contoh hasil untuk landing page dan demo. | Alur mahasiswa jalan end-to-end di URL publik |
+| M5 | 6 Des | Hardening keamanan (bagian 15), state error, aksesibilitas dan reduced motion, audit performa ([docs/ui-ux.md](ui-ux.md) bagian 7). Item S kalau sempat: dashboard batch demo, ekspor CSV. Freeze fitur malam hari. | Checklist bagian 15 dan definisi selesai di docs/ui-ux.md terpenuhi |
+| M6 | 7 Des | Rekam video demo 2–4 menit, screenshot, README dengan setup, benchmark, keterbatasan dan dependensi. Write-up Devpost sesuai [checklist submission](slay-hacks-2026-rules.md#7-checklist-submission). | Submit paling lambat 21:00 WIB |
+| Buffer | 7 Des 21:00 – 8 Des 05:00 | Hanya perbaikan link atau teks submission | |
 
 **Aturan kerja (solo, dibantu AI coding assistant):**
 - Kerjakan per fitur sesuai [docs/features/](features/README.md). Setiap fitur punya lingkup, folder yang dimiliki, kontrak, dan definisi selesai sendiri, jadi beberapa fitur bisa dikerjakan paralel.
@@ -995,7 +1009,7 @@ Sampel asli tidak pernah dikirim ke LLM gratis. Test ingestion berjalan tanpa LL
 - Kode yang menyentuh keamanan dibaca baris per baris sebelum merge: auth, cek peran, grammar rumus, batas file, token upload.
 - Hemat kuota LLM: test dan pengembangan UI memakai fixture ekstraksi. LLM sungguhan hanya dipanggil untuk benchmark, uji end-to-end, dan demo.
 - Setiap keputusan yang menyimpang dari PRD dicatat di `docs/adr/`.
-- Kalau terlambat lebih dari satu hari, potong dari bawah daftar prioritas: perbandingan versi (S), menolak flag (S), H-02 dan H-03 (C), lalu antarmuka bahasa Indonesia (S).
+- Kalau terlambat lebih dari setengah hari, potong berurutan: item S di docs/ui-ux.md, dashboard batch demo dan ekspor CSV, lalu section 3 landing page diganti versi tanpa pin. Alur mahasiswa (upload, konfirmasi, hasil) tidak pernah dipotong.
 
 **Aturan Git dan pull request:**
 1. **Satu branch per fitur.** Namanya `feat/<nama-fitur>`, sama dengan nama file di `docs/features/` (misalnya `feat/engine` untuk `engine.md`). Branch dibuat dari `main` terbaru.
@@ -1031,11 +1045,12 @@ Narasi video dalam bahasa Inggris, karena juri internasional. Demo memakai URL p
 | Tabel dan persamaan di PDF sulit dibaca | Klaim terlewat atau rumus salah baca | Anchor tetap divalidasi ke lapisan teks. Rumus dari PDF selalu dikonfirmasi pengguna. Akurasi PDF dilaporkan terpisah. Generator sampel memakai tabel bergaris, yang lebih mudah dibaca `pdfplumber`. |
 | Konvensi angka penting dan rambatan berbeda antar kampus | False positive | Profil mata kuliah. Sidik jari M-09 sebagai info kalau konvensi tertukar. |
 | Persamaan Word (OMML) sulit dibaca | Rumus tidak terbaca | Walker OMML sederhana. Rumus dari profil praktikum diutamakan. Konfirmasi manual. |
+| Landing page atau write-up menyiratkan fitur yang tidak ada | Diskualifikasi (rules 6.11) | Semua demo memakai output engine sungguhan. Bagian addendum UI/UX yang melebih-lebihkan sudah diganti (docs/ui-ux.md bagian 9). Keterbatasan diungkap di README dan Devpost. |
 | Juri menganggap Labflow sudah menyelesaikan masalah ini | Skor inovasi turun | Tegaskan perbedaannya di pitch: laporan bebas, tanpa template, lintas disiplin, sidik jari, dan cek kesimpulan |
 | Mahasiswa memakai tool untuk "memperbaiki angka" tanpa paham | Kekhawatiran integritas akademik | Tool hanya menjelaskan dan tidak pernah menulis ulang. Mode asisten memberi dosen gambaran yang sama. |
 | Model gratis: kuota 50 request per hari, model hilang dari daftar, atau kualitas ekstraksi rendah | Ekstraksi gagal atau demo terhenti | Cache ekstraksi. Daftar model cadangan di `LLM_MODELS`. Fixture untuk test. Layar konfirmasi dan input manual. Batch demo diproses lebih dulu. Kalau perlu, beli kredit OpenRouter $10 satu kali untuk limit 1.000 request per hari. |
 | Pengguna demo meng-upload data pribadi ke model gratis | Isi laporan tersimpan di provider | Peringatan dan centang persetujuan di halaman upload (FR-UP-6). Sampel asli tidak pernah dikirim ke LLM. |
-| Scope terlalu besar untuk 23 hari, dikerjakan sendirian | Demo tidak selesai | Prioritas MoSCoW dan urutan pemotongan di bagian 19. Engine dikerjakan paling awal. Deploy sejak M0. |
+| Scope terlalu besar untuk sisa 6 hari, dikerjakan sendirian | Demo tidak selesai | Scope dipotong di ADR-14. Urutan pemotongan berikutnya di bagian 19. Deploy dicek sebelum fitur aplikasi dibuat. |
 | Kode buatan AI punya bug halus di engine | Flag salah, dan kredibilitas di depan juri hilang | Test lebih dulu, nilai harapan dihitung manual, oracle Monte Carlo, import-linter, CI wajib hijau (bagian 19) |
 | Masalah hosting gratis: CPU 0,1, RAM 512 MB, restart tiba-tiba, ping gagal, atau kuota Neon habis | Demo publik lambat atau gagal | Deploy sejak M0. Memori diukur sejak M0. Run diproses ulang saat server menyala. `/health` tidak menyentuh database. Video demo direkam sebagai cadangan. Kalau perlu, naikkan backend ke Render Starter $7 per bulan. |
 
@@ -1054,10 +1069,14 @@ Narasi video dalam bahasa Inggris, karena juri internasional. Demo memakai URL p
 | 5 | PDF | Wajib untuk demo | FR-UP-5 jadi M. Ingestion PDF di 11.1, ADR-12, timeline M2. |
 | 6 | Model AI | OpenRouter dengan model gratis, karena anggaran $0. Hanya untuk data sintetis. | 11.2, 11.4, ADR-13, FR-UP-6, bagian 15 dan 21 |
 | 7 | Nama produk | **LabLint**, dengan tagline "Every number in your lab report, recomputed." Nama ini menegaskan bahwa produknya adalah linter untuk laporan praktikum. Pada 29 November 2026 tidak ditemukan proyek bernama persis `lablint` di GitHub, npm maupun PyPI. Nama lain yang dicek sudah dipakai: Rederive, Deltaproof, Provenum. | Nama package Python `lablint`, folder `src/lablint/`. Ketersediaan domain belum dicek. |
+| 8 | Lomba dan batas waktu (1 Desember 2026) | Pindah ke SLAY HACKS 2026, submit paling lambat 7 Desember 21:00 WIB. Login, mode batch penuh dan beberapa S dipotong. | Header, 9, 12.4, 15, 18, 19, 21, [ADR-14](adr/0014-slay-hacks-2026.md), [docs/ui-ux.md](ui-ux.md) |
 
 ### 22.2 Pertanyaan terbuka
 
-1. Urutan final tiga kandidat model di 11.2. Diputuskan di M2 lewat benchmark, karena daftar model gratis sering berubah.
+1. Urutan final tiga kandidat model di 11.2. Diputuskan lewat benchmark pada 5 Desember, karena daftar model gratis sering berubah.
+2. Eligibility: halaman overview menulis "Students only". Pastikan status mahasiswa sebelum submit.
+3. Best Beginner Hack ($500) hanya untuk peserta yang baru pertama kali ikut hackathon. Pastikan apakah ini berlaku.
+4. Rules tidak mengatur apakah proyek yang sama boleh disubmit ke lomba lain. Kalau tetap ikut Arbiter Hacks, tanyakan ke panitia dulu.
 
 ---
 
