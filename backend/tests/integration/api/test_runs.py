@@ -1,0 +1,312 @@
+"""runs-api against a real Postgres, with a scripted LLM. Needs TEST_DATABASE_URL."""
+
+import json
+import os
+import time
+import uuid
+from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from sqlalchemy import text, update
+
+from lablint.core.config import get_settings
+from lablint.db.session import get_engine
+from lablint.extraction.client import TransientError
+from lablint.main import create_app
+from lablint.models.runs import CheckRun, File
+from lablint.services import rate_limit, run_pipeline
+from lablint.services.settings import get_run_settings
+from lablint.storage import path_for
+from tests.unit.extraction.conftest import FakeProvider, Script, make_client, ok
+
+pytestmark = pytest.mark.skipif(
+    not os.getenv("TEST_DATABASE_URL"), reason="TEST_DATABASE_URL not set"
+)
+
+BACKEND = Path(__file__).parents[3]
+SAMPLE = BACKEND.parent / "samples" / "synthetic" / "bandul" / "bandul-01"
+DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+TABLES = "flags, claim_graphs, run_documents, files, check_runs, submissions, uploads"
+
+
+def llm_output(graph: dict[str, Any]) -> dict[str, Any]:
+    """The sample's true claim graph in the LLM output shape, where every field is present."""
+    blanks: dict[str, dict[str, None]] = {
+        "quantities": dict.fromkeys(("unit", "values", "value", "uncertainty")),
+        "formulas": {},
+        "claims": dict.fromkeys(("uncertainty", "unit", "x", "y")),
+        "statements": {"reference": None},
+    }
+    return {key: [blank | item for item in graph[key]] for key, blank in blanks.items()}
+
+
+@pytest.fixture(scope="module")
+def database() -> Iterator[None]:
+    mp = pytest.MonkeyPatch()
+    mp.setenv("DATABASE_URL", os.environ["TEST_DATABASE_URL"])
+    get_settings.cache_clear()
+    get_engine.cache_clear()
+    mp.chdir(BACKEND)
+    command.upgrade(Config("alembic.ini"), "head")
+    yield
+    mp.undo()
+    get_settings.cache_clear()
+    get_engine.cache_clear()
+
+
+@pytest.fixture
+def client(database: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    monkeypatch.setenv("STORAGE_DIR", str(tmp_path))
+    get_run_settings.cache_clear()
+    rate_limit.reset()
+    with get_engine().begin() as conn:
+        conn.execute(text(f"TRUNCATE {TABLES}, extraction_cache"))
+    # No lifespan: the executor is not started, so runs are processed inline and tests are
+    # deterministic. test_restart_recovers_stuck_run starts it.
+    yield TestClient(create_app())
+    get_run_settings.cache_clear()
+
+
+def fake_llm(monkeypatch: pytest.MonkeyPatch, script: Script) -> FakeProvider:
+    llm, provider = make_client(script)
+    monkeypatch.setattr(run_pipeline, "llm_client", lambda: llm)
+    return provider
+
+
+def sample_reply() -> dict[str, Any]:
+    reply = llm_output(json.loads(SAMPLE.with_suffix(".json").read_text("utf-8"))["graph"])
+    for quantity in reply["quantities"]:
+        if quantity["kind"] == "data_column":
+            quantity["uncertainty"] = None  # computed by the generator, not written in the report
+    return reply
+
+
+def upload(client: TestClient, path: Path, mime: str) -> str:
+    data = path.read_bytes()
+    slot = client.post(
+        "/api/v1/uploads", json={"filename": path.name, "size": len(data), "content_type": mime}
+    )
+    assert slot.status_code == 201, slot.text
+    put = client.put(slot.json()["upload_url"], content=data, headers={"Content-Type": mime})
+    assert put.status_code == 200, put.text
+    upload_id: str = slot.json()["id"]
+    return upload_id
+
+
+def submit(client: TestClient, upload_ids: list[str], lab: str = "pendulum") -> dict[str, Any]:
+    response = client.post(
+        "/api/v1/submissions",
+        json={"upload_ids": upload_ids, "lab": lab, "privacy_consent": True},
+    )
+    assert response.status_code == 202, response.text
+    body: dict[str, Any] = response.json()
+    return body
+
+
+def test_full_run_with_fake_llm(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    provider = fake_llm(monkeypatch, [ok(sample_reply())])
+    report = upload(client, SAMPLE.with_suffix(".docx"), DOCX)
+    data = upload(client, SAMPLE.with_suffix(".csv"), "text/csv")
+
+    created = submit(client, [data, report])
+    run_url = f"/api/v1/runs/{created['run_id']}"
+
+    run = client.get(run_url).json()
+    assert run["status"] == "awaiting_confirmation", run
+    assert run["editable"] and run["extractor_model"] == "model-a"
+    assert len(provider.calls) == 1
+    doc = client.get(f"{run_url}/document").json()
+    assert doc["source"]["filename"] == "bandul-01.docx"
+    assert any(el["id"].startswith("d1:") for el in doc["elements"])
+    claims = client.get(f"{run_url}/claims").json()
+    assert claims["version"] == 1 and claims["graph"]["claims"]
+    assert client.get(f"{run_url}/flags").status_code == 409
+
+    edited = client.put(f"{run_url}/claims", json={"graph": claims["graph"]})
+    assert edited.status_code == 200 and edited.json()["version"] == 2
+
+    confirmed = client.post(f"{run_url}/confirm")
+    assert confirmed.status_code == 202
+    run = client.get(run_url).json()
+    assert run["status"] == "completed" and run["engine_version"]
+    flags = client.get(f"{run_url}/flags").json()
+    assert "H-01" in {f["check"] for f in flags}  # resolution from the pendulum lab profile
+    assert all(f["explanation"] for f in flags)
+    assert client.post(f"{run_url}/confirm").status_code == 409
+
+    submission = client.get(f"/api/v1/submissions/{created['submission_id']}").json()
+    assert [f["role"] for f in submission["files"]] == ["report", "data"]
+    assert submission["runs"][0]["id"] == created["run_id"]
+
+
+def test_same_document_uses_extraction_cache(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    provider = fake_llm(monkeypatch, [ok(sample_reply())])
+    for _ in range(2):
+        run_id = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])["run_id"]
+        assert client.get(f"/api/v1/runs/{run_id}").json()["status"] == "awaiting_confirmation"
+    assert len(provider.calls) == 1
+
+
+def test_extraction_failure_allows_manual_entry(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_llm(monkeypatch, [TransientError("429")] * 4)
+    run_id = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])["run_id"]
+
+    run = client.get(f"/api/v1/runs/{run_id}").json()
+    assert run["status"] == "failed"
+    assert run["error"]["code"] == "extraction_failed"
+    assert run["editable"]
+    assert client.post(f"/api/v1/runs/{run_id}/confirm").json()["code"] == "no_claims"
+
+    graph: dict[str, list[Any]] = {"quantities": [], "formulas": [], "claims": [], "statements": []}
+    assert client.put(f"/api/v1/runs/{run_id}/claims", json={"graph": graph}).status_code == 200
+    assert client.post(f"/api/v1/runs/{run_id}/confirm").status_code == 202
+    assert client.get(f"/api/v1/runs/{run_id}").json()["status"] == "completed"
+
+
+def test_rejected_file_fails_run_with_reason(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    fake = tmp_path / "report.pdf"
+    fake.write_bytes(b"not a pdf at all")
+    run_id = submit(client, [upload(client, fake, "application/pdf")])["run_id"]
+
+    run = client.get(f"/api/v1/runs/{run_id}").json()
+    assert run["status"] == "failed"
+    assert run["error"]["code"] == "file_rejected.unsupported_type"
+    assert not run["editable"]
+
+
+def test_restart_recovers_stuck_run_once(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    provider = fake_llm(monkeypatch, [ok(sample_reply())])
+    with monkeypatch.context() as m:
+        m.setattr(run_pipeline, "enqueue", lambda *_: None)  # queued, never processed
+        run_id = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])["run_id"]
+    # The process died while extracting: the run still holds a claim.
+    with get_engine().begin() as conn:
+        conn.execute(
+            update(CheckRun)
+            .where(CheckRun.id == uuid.UUID(run_id))
+            .values(status="extracting", claim_id=uuid.uuid4(), attempts=1)
+        )
+
+    with TestClient(create_app()) as restarted:  # lifespan: executor plus recovery
+        deadline = time.monotonic() + 30
+        while restarted.get(f"/api/v1/runs/{run_id}").json()["status"] != "awaiting_confirmation":
+            assert time.monotonic() < deadline, "run was not recovered"
+            time.sleep(0.1)
+        run_pipeline.process(uuid.UUID(run_id))  # a second worker finds nothing to do
+
+    assert len(provider.calls) == 1
+
+
+def test_upload_token_is_single_use_and_expires(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    body = {"filename": "data.csv", "size": 3, "content_type": "text/csv"}
+    slot = client.post("/api/v1/uploads", json=body).json()
+    headers = {"Content-Type": "text/csv"}
+
+    assert client.put(slot["upload_url"], content=b"a,b", headers=headers).status_code == 200
+    again = client.put(slot["upload_url"], content=b"a,b", headers=headers)
+    assert again.status_code == 409 and again.json()["code"] == "upload_token_used"
+
+    forged = slot["upload_url"].replace("token=", "token=1")
+    assert client.put(forged, content=b"a,b", headers=headers).status_code == 403
+
+    monkeypatch.setenv("UPLOAD_TOKEN_TTL_S", "-1")
+    get_run_settings.cache_clear()
+    expired = client.post("/api/v1/uploads", json=body).json()
+    response = client.put(expired["upload_url"], content=b"a,b", headers=headers)
+    assert response.status_code == 410 and response.json()["code"] == "upload_token_expired"
+
+
+def test_upload_larger_than_declared_is_stopped(client: TestClient) -> None:
+    body = {"filename": "data.csv", "size": 4, "content_type": "text/csv"}
+    slot = client.post("/api/v1/uploads", json=body).json()
+
+    def chunks() -> Iterator[bytes]:
+        yield b"a,b\n"
+        yield b"1,2\n"
+
+    response = client.put(
+        slot["upload_url"], content=chunks(), headers={"Content-Type": "text/csv"}
+    )
+    assert response.status_code == 413
+    assert response.json()["code"] == "file_rejected.too_large"
+    assert not path_for(uuid.UUID(slot["id"]).hex).exists()
+
+
+def test_upload_and_submission_rules(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    def slot(filename: str, size: int = 10) -> Any:
+        body = {"filename": filename, "size": size, "content_type": "x/y"}
+        return client.post("/api/v1/uploads", json=body).json()
+
+    assert slot("report.docm")["code"] == "file_rejected.macro_enabled"
+    assert slot("notes.txt")["code"] == "file_rejected.unsupported_type"
+    assert slot("big.pdf", 11 * 1024 * 1024)["code"] == "file_rejected.too_large"
+
+    data = upload(client, SAMPLE.with_suffix(".csv"), "text/csv")
+    no_consent = {"upload_ids": [data], "lab": "pendulum", "privacy_consent": False}
+    assert client.post("/api/v1/submissions", json=no_consent).json()["code"] == (
+        "consent_required"
+    )
+    unknown_lab = no_consent | {"privacy_consent": True, "lab": "chemistry"}
+    assert client.post("/api/v1/submissions", json=unknown_lab).json()["code"] == "unknown_lab"
+    only_data = no_consent | {"privacy_consent": True}
+    assert client.post("/api/v1/submissions", json=only_data).json()["code"] == (
+        "one_report_required"
+    )
+    missing = only_data | {"upload_ids": [str(uuid.uuid4())]}
+    assert client.post("/api/v1/submissions", json=missing).json()["code"] == "upload_not_ready"
+    assert client.get(f"/api/v1/runs/{uuid.uuid4()}").json()["code"] == "run_not_found"
+    assert {lab["id"] for lab in client.get("/api/v1/labs").json()} >= {"pendulum", "ohms_law"}
+
+
+def test_submissions_are_rate_limited_per_ip(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SUBMISSIONS_PER_HOUR", "2")
+    get_run_settings.cache_clear()
+    body = {"upload_ids": [str(uuid.uuid4())], "lab": "pendulum", "privacy_consent": True}
+    codes = [client.post("/api/v1/submissions", json=body).status_code for _ in range(3)]
+    other_ip = client.post(
+        "/api/v1/submissions", json=body, headers={"X-Forwarded-For": "203.0.113.9"}
+    )
+
+    assert codes == [409, 409, 429]
+    assert other_ip.status_code == 409
+
+
+def test_cleanup_deletes_old_files_and_unused_uploads(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from lablint.jobs.cleanup import cleanup
+
+    fake_llm(monkeypatch, [ok(sample_reply())])
+    created = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])
+    unused = client.post(
+        "/api/v1/uploads", json={"filename": "d.csv", "size": 3, "content_type": "text/csv"}
+    ).json()
+    client.put(unused["upload_url"], content=b"a,b", headers={"Content-Type": "text/csv"})
+    old = datetime.now(UTC) - timedelta(hours=25)
+    with get_engine().begin() as conn:
+        conn.execute(update(File).values(created_at=old))
+        conn.execute(text("UPDATE uploads SET expires_at = :old"), {"old": old})
+
+    cleanup()
+
+    submission = client.get(f"/api/v1/submissions/{created['submission_id']}").json()
+    assert all(f["deleted"] for f in submission["files"])
+    assert list(get_run_settings().storage_dir.iterdir()) == []

@@ -1,0 +1,14 @@
+{
+  "pendulum": {
+    "title": "Simple pendulum",
+    "profile": { "locale": "en", "lab": { "resolution": { "T": 0.01 } } }
+  },
+  "ohms_law": {
+    "title": "Ohm's law",
+    "profile": { "locale": "en" }
+  },
+  "density": {
+    "title": "Density",
+    "profile": { "locale": "en" }
+  }
+}
