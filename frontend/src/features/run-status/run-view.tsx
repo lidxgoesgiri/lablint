@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { buttonVariants } from "@/components/ui/button";
 import { runsApi } from "@/lib/api/runs";
+import { ApiError } from "@/lib/api/runs-http";
 import type { ClaimGraph, RunStatus } from "@/lib/api/types";
 import { ConfirmScreen } from "@/features/claim-review/confirm-screen";
 import { ResultsView } from "@/features/flags/results-view";
@@ -25,23 +26,32 @@ const STEPS: { status: RunStatus; label: string }[] = [
   { status: "completed", label: "Results" },
 ];
 
+const NO_CLAIMS: ClaimGraph = { version: 1, quantities: [], formulas: [], claims: [], statements: [] };
+
 /** One run, from status polling through confirmation to results. */
 export function RunView() {
   const { id } = useParams<{ id: string }>();
   const run = useRun(id);
   const status = run.data?.status;
-  const ready = status === "awaiting_confirmation" || status === "completed";
+  // Extraction failed, but the report was read: the claims can still be entered by hand (PRD 8.4).
+  const manual = status === "failed" && run.data?.editable === true;
+  const reviewing = status === "awaiting_confirmation" || manual;
 
   const document = useQuery({
     queryKey: ["run", id, "document"],
     queryFn: () => runsApi.getDocument(id),
-    enabled: ready,
+    enabled: reviewing || status === "completed",
     staleTime: Infinity,
   });
   const claims = useQuery({
     queryKey: ["run", id, "claims"],
-    queryFn: () => runsApi.getClaims(id),
-    enabled: status === "awaiting_confirmation",
+    // With nothing extracted and nothing saved yet, the API has no claims: start from none.
+    queryFn: () =>
+      runsApi.getClaims(id).catch((error: unknown) => {
+        if (manual && error instanceof ApiError && error.problem.code === "not_ready") return NO_CLAIMS;
+        throw error;
+      }),
+    enabled: reviewing,
   });
   const flags = useQuery({
     queryKey: ["run", id, "flags"],
@@ -58,25 +68,26 @@ export function RunView() {
     onSuccess: (next) => client.setQueryData(["run", id], next),
   });
 
-  let pill: PillState = pillFor(status, flags.data?.length);
+  let pill: PillState = manual ? { kind: "failed", label: "Extraction failed" } : pillFor(status, flags.data?.length);
   let view: { key: string; title: string; text: string; body: React.ReactNode };
   if (run.isError) {
     pill = { kind: "failed", label: "Not found" };
     view = { key: "missing", title: "This run could not be loaded", text: run.error.message, body: <Retry label="Check a report" /> };
-  } else if (status === "failed") {
-    view = {
-      key: "failed",
-      title: "The check failed",
-      text: run.data?.error?.message ?? "Try again in a moment.",
-      body: <Retry label="Upload again" />,
-    };
-  } else if (status === "awaiting_confirmation" && document.data && claims.data) {
+  } else if (reviewing && document.data && claims.data) {
     view = {
       key: "confirm",
-      title: "Check what was read",
-      text: "Confirm the numbers LabLint found before the engine recomputes them.",
+      title: manual ? "Enter the claims by hand" : "Check what was read",
+      text: manual
+        ? "The report was read, but its numbers could not be extracted. Add the values it states, then check them."
+        : "Confirm the numbers LabLint found before the engine recomputes them.",
       body: (
         <>
+          {manual && (
+            <p role="alert" className="mb-4 flex items-center gap-2 text-sm text-sev-warning">
+              <CircleAlert aria-hidden className="size-4 shrink-0" />
+              {run.data?.error?.message}
+            </p>
+          )}
           <ConfirmScreen
             document={document.data}
             graph={claims.data}
@@ -91,6 +102,13 @@ export function RunView() {
           )}
         </>
       ),
+    };
+  } else if (status === "failed" && !manual) {
+    view = {
+      key: "failed",
+      title: "The check failed",
+      text: run.data?.error?.message ?? "Try again in a moment.",
+      body: <Retry label="Upload again" />,
     };
   } else if (status === "completed" && document.data && flags.data) {
     view = {
