@@ -1,0 +1,105 @@
+"""Extraction: document model to a validated claim graph through an LLM (PRD 11.2, 11.3).
+
+See docs/features/extraction.md.
+"""
+
+import json
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+from pydantic_settings import BaseSettings
+
+from lablint.core.config import get_settings
+from lablint.extraction.cache import ExtractionCache, MemoryCache, cache_key
+from lablint.extraction.client import (
+    DailyQuota,
+    ExtractionError,
+    ExtractionFailed,
+    LLMClient,
+    OpenRouterProvider,
+    QuotaExhausted,
+    RateLimiter,
+)
+from lablint.extraction.schema import ExtractionResult, RejectedItem, output_schema
+from lablint.extraction.validators import validate
+from lablint.ingestion.document_model import DocumentModel, Table
+
+__all__ = [
+    "PROMPT_VERSION",
+    "ExtractionCache",
+    "ExtractionError",
+    "ExtractionFailed",
+    "ExtractionResult",
+    "MemoryCache",
+    "QuotaExhausted",
+    "RejectedItem",
+    "default_client",
+    "extract",
+]
+
+PROMPT_VERSION = "v1"
+_PROMPTS = Path(__file__).parent / "prompts"
+
+
+class LimitSettings(BaseSettings):
+    """Self-imposed limits under OpenRouter's free tier: 20 per minute and 50 per day."""
+
+    llm_requests_per_minute: int = 15
+    llm_daily_quota: int = 50  # 1000 after a one-time $10 credit purchase (PRD 11.4)
+
+
+@lru_cache
+def default_client() -> LLMClient:
+    """The process-wide client, so the rate limit and quota cover every run."""
+    settings, limits = get_settings(), LimitSettings()
+    if settings.llm_api_key is None:
+        raise ExtractionFailed("LLM_API_KEY is not set")
+    models = [m.strip() for m in settings.llm_models.split(",") if m.strip()]
+    return LLMClient(
+        OpenRouterProvider(settings.llm_base_url, settings.llm_api_key.get_secret_value()),
+        models,
+        limiter=RateLimiter(limits.llm_requests_per_minute),
+        quota=DailyQuota(limits.llm_daily_quota),
+    )
+
+
+def messages(doc: DocumentModel) -> list[dict[str, str]]:
+    system = (_PROMPTS / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
+    return [{"role": "system", "content": system}, {"role": "user", "content": _user(doc)}]
+
+
+def _user(doc: DocumentModel) -> str:
+    # Layout (page, bbox) and file details do not help extraction and cost tokens.
+    elements: list[dict[str, Any]] = []
+    for el in doc.elements:
+        if isinstance(el, Table):
+            rows = [[c.model_dump(exclude_none=True) for c in row] for row in el.rows]
+            elements.append({"id": el.id, "type": el.type, "rows": rows})
+        else:
+            elements.append({"id": el.id, "type": el.type, "text": el.text})
+    body = json.dumps({"locale": doc.locale, "elements": elements}, ensure_ascii=False)
+    return f"<document>\n{body}\n</document>"
+
+
+def extract(
+    doc: DocumentModel, *, cache: ExtractionCache, client: LLMClient | None = None
+) -> ExtractionResult:
+    """Extract and validate the claim graph of ``doc``.
+
+    Raises ExtractionFailed when every model fails, QuotaExhausted when the daily quota is used.
+    A cache hit returns the stored graph with no rejected items and costs no quota.
+    """
+    client = client or default_client()
+    for model in client.models:
+        hit = cache.get(cache_key(doc, PROMPT_VERSION, model))
+        if hit is not None:
+            return ExtractionResult(
+                graph=hit, rejected_items=[], model=model, prompt_version=PROMPT_VERSION
+            )
+    model, output = client.run(messages(doc), output_schema())
+    graph, rejected = validate(doc, output)
+    cache.put(cache_key(doc, PROMPT_VERSION, model), graph)
+    return ExtractionResult(
+        graph=graph, rejected_items=rejected, model=model, prompt_version=PROMPT_VERSION
+    )
