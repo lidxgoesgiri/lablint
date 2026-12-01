@@ -6,10 +6,14 @@ from typing import Any
 
 import yaml
 
+from lablint.engine.flag import Flag
+
 LOCALES = ("en", "id")
 # Templates ship inside the package; they are read once at import, never user files.
-TEMPLATES: dict[str, dict] = {
-    loc: yaml.safe_load(files("lablint.explain").joinpath("templates", f"{loc}.yaml").read_text("utf-8"))
+TEMPLATES: dict[str, dict[str, Any]] = {
+    loc: yaml.safe_load(
+        files("lablint.explain").joinpath("templates", f"{loc}.yaml").read_text("utf-8")
+    )
     for loc in LOCALES
 }
 _NUMERIC_TEXT = re.compile(r"^[\d.,±\s+eE-]+$")
@@ -25,7 +29,9 @@ def _fmt(value: Any, locale: str) -> str:
     elif isinstance(value, dict):
         return ", ".join(f"{k}: {_fmt(v, locale)}" for k, v in value.items())
     elif isinstance(value, (list, tuple)):
-        return ", ".join(" & ".join(map(str, v)) if isinstance(v, list) else _fmt(v, locale) for v in value)
+        return ", ".join(
+            " & ".join(map(str, v)) if isinstance(v, list) else _fmt(v, locale) for v in value
+        )
     else:
         text = str(value)
         if not _NUMERIC_TEXT.match(text):
@@ -33,14 +39,14 @@ def _fmt(value: Any, locale: str) -> str:
     return text.replace(".", ",") if locale == "id" else text
 
 
-class _Keep(dict):
+class _Keep(dict[str, str]):
     """Leaves unknown placeholders visible as {name}, so a missing field never crashes a run."""
 
     def __missing__(self, key: str) -> str:
         return "{" + key + "}"
 
 
-def _context(flag, locale: str, templates: dict) -> _Keep:
+def _context(flag: Flag, locale: str, templates: dict[str, Any]) -> _Keep:
     ctx = _Keep(quantity=flag.quantity or "")
     for prefix, reading in (("reported", flag.reported), ("expected", flag.expected)):
         ctx[f"{prefix}_value"] = _fmt(reading.value if reading else None, locale)
@@ -58,7 +64,7 @@ def _context(flag, locale: str, templates: dict) -> _Keep:
     return ctx
 
 
-def render(flag, locale: str = "en") -> str:
+def render(flag: Flag, locale: str = "en") -> str:
     templates = TEMPLATES.get(locale, TEMPLATES["en"])
     locale = locale if locale in TEMPLATES else "en"
     ctx = _context(flag, locale, templates)

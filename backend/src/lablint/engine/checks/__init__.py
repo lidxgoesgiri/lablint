@@ -1,22 +1,37 @@
 """Check groups A, B, D, E, F, G, H (PRD 10.2). Each module has ``run(ctx) -> list[Flag]``."""
 
 import hashlib
+from collections.abc import Iterable, Iterator
+from typing import Any
 
 from lablint.engine.context import Context, Derivation
 from lablint.engine.fingerprints import Decision, sig
 from lablint.engine.flag import Anchor, Flag, Reading
+from lablint.engine.graph import Claim, Formula, Quantity, Statement
 from lablint.engine.rounding import decimals_in, round_decimals, round_sig
 
 ASSUMPTION = {"step": "assumption", "text": "inputs are independent (no covariance)"}
 
 
-def make_flag(check, severity, source, *, quantity=None, reported=None, expected=None, trace=(),
-              decision: Decision | None = None, key=()) -> Flag:
+def make_flag(
+    check: str,
+    severity: str,
+    source: Claim | Quantity | Formula | Statement,
+    *,
+    quantity: str | None = None,
+    reported: Reading | None = None,
+    expected: Reading | None = None,
+    trace: Iterable[dict[str, Any]] = (),
+    decision: Decision | None = None,
+    key: Iterable[object] = (),
+) -> Flag:
     fingerprint = decision.fingerprint if decision else None
     if decision and decision.severity:
         severity = decision.severity
     likely = fingerprint is not None and fingerprint.code and fingerprint.confidence == "likely"
-    digest = hashlib.sha1("|".join(map(str, (check, source.anchor_id, quantity, *key))).encode()).hexdigest()
+    digest = hashlib.sha1(
+        "|".join(map(str, (check, source.anchor_id, quantity, *key))).encode()
+    ).hexdigest()
     return Flag(
         id=f"flg_{digest[:8]}",
         check=check,
@@ -28,41 +43,62 @@ def make_flag(check, severity, source, *, quantity=None, reported=None, expected
         trace=[*trace, *(decision.steps if decision else [])],
         fingerprint=fingerprint,
         alternatives=decision.alternatives if decision else [],
-        explanation_key=f"{check}.{fingerprint.code}" if likely else check,
+        explanation_key=f"{check}.{fingerprint.code}" if fingerprint and likely else check,
     )
 
 
-def reported(claim) -> Reading:
+def reported(claim: Claim) -> Reading:
     return Reading(value=claim.value, uncertainty=claim.uncertainty, unit=claim.unit)
 
 
-def expected(value: float, uncertainty: float | None, unit: str | None, rule: str, decimals: int) -> Reading:
-    """Recomputed numbers written the way the profile asks: u to its sig figs, value to u's decimals."""
+def expected(
+    value: float, uncertainty: float | None, unit: str | None, rule: str, decimals: int
+) -> Reading:
+    """Recomputed numbers written the way the profile asks.
+
+    u is rounded to its sig figs and the value to u's decimals.
+    """
     if uncertainty is None:
         return Reading(value=float(round_decimals(value, decimals)), unit=unit)
     u = round_sig(uncertainty, rule)
-    return Reading(value=float(round_decimals(value, decimals_in(u))), uncertainty=float(u), unit=unit)
+    return Reading(
+        value=float(round_decimals(value, decimals_in(u))), uncertainty=float(u), unit=unit
+    )
 
 
-def derived_expected(ctx: Context, der: Derivation, claim) -> Reading:
+def derived_expected(ctx: Context, der: Derivation, claim: Claim) -> Reading:
     prop = der.recomputed(ctx.profile.propagation)
-    return expected(der.value, prop.uncertainty if prop else None, der.unit, ctx.profile.uncertainty_sig_figs,
-                    claim.decimals)
+    return expected(
+        der.value,
+        prop.uncertainty if prop else None,
+        der.unit,
+        ctx.profile.uncertainty_sig_figs,
+        claim.decimals,
+    )
 
 
-def formula_steps(ctx: Context, der: Derivation) -> list[dict]:
+def formula_steps(ctx: Context, der: Derivation) -> list[dict[str, Any]]:
     return [
-        {"step": "formula", "target": der.target, "expr": ctx.formula_text.get(der.target, str(der.expr))},
+        {
+            "step": "formula",
+            "target": der.target,
+            "expr": ctx.formula_text.get(der.target, str(der.expr)),
+        },
         {"step": "inputs", **{n: [der.raw[n], der.raw_u[n], der.units[n]] for n in der.raw}},
     ]
 
 
-def compare_step(reported_value: float, computed: float, decimals: int) -> dict:
-    return {"step": "compare", "reported": reported_value, "computed": sig(computed), "decimals": decimals,
-            "tolerance": 0.5 * 10.0**-decimals}
+def compare_step(reported_value: float, computed: float, decimals: int) -> dict[str, Any]:
+    return {
+        "step": "compare",
+        "reported": reported_value,
+        "computed": sig(computed),
+        "decimals": decimals,
+        "tolerance": 0.5 * 10.0**-decimals,
+    }
 
 
-def derived_claims(ctx: Context):
+def derived_claims(ctx: Context) -> Iterator[tuple[Claim, Derivation]]:
     """Claims of a value for a quantity that has a formula, with its derivation."""
     for claim in ctx.graph.claims:
         if claim.stat in ("value", "mean") and claim.quantity in ctx.formulas:

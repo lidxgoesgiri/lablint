@@ -1,8 +1,9 @@
 """Numeric evaluation of parsed formulas over floats, numpy arrays or pint quantities."""
 
 import operator
+from collections.abc import Mapping
 from functools import reduce
-from typing import Any, Mapping
+from typing import Any
 
 import numpy as np
 import sympy
@@ -52,10 +53,17 @@ def evaluate(expr: sympy.Expr, env: Mapping[str, Any]) -> Any:
     """Evaluate ``expr`` with variable values from ``env``. Raises ExprError on any failure."""
     try:
         with np.errstate(all="ignore"):
-            result = _walk(expr, {k: np.float64(v) if isinstance(v, (int, float)) else v for k, v in env.items()})
+            result = _walk(
+                expr,
+                {k: np.float64(v) if isinstance(v, (int, float)) else v for k, v in env.items()},
+            )
     except ExprError:
         raise
-    except (ArithmeticError, TypeError, ValueError) as exc:  # pint DimensionalityError is a TypeError/ValueError
+    except (
+        ArithmeticError,
+        TypeError,
+        ValueError,
+    ) as exc:  # pint DimensionalityError is a TypeError/ValueError
         raise ExprError(str(exc)) from exc
     magnitude = getattr(result, "magnitude", result)
     if not np.all(np.isfinite(magnitude)):

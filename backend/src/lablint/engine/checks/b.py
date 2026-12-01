@@ -1,12 +1,20 @@
 """B: uncertainty propagation. B-01 wrong propagated uncertainty, B-02 uncertainty missing."""
 
 from lablint.engine import fingerprints as fp
-from lablint.engine.checks import ASSUMPTION, derived_claims, derived_expected, formula_steps, make_flag, reported
+from lablint.engine.checks import (
+    ASSUMPTION,
+    derived_claims,
+    derived_expected,
+    formula_steps,
+    make_flag,
+    reported,
+)
 from lablint.engine.context import Context, dimensional
+from lablint.engine.flag import Flag
 from lablint.engine.rounding import consistent, round_sig, written
 
 
-def run(ctx: Context) -> list:
+def run(ctx: Context) -> list[Flag]:
     flags = []
     method, rule = ctx.profile.propagation, ctx.profile.uncertainty_sig_figs
     for claim, der in derived_claims(ctx):
@@ -15,8 +23,17 @@ def run(ctx: Context) -> list:
         prop = der.recomputed(method)
         if claim.uncertainty is None:
             if any(der.raw_u.values()):
-                flags.append(make_flag("B-02", "warning", claim, quantity=claim.quantity, reported=reported(claim),
-                                       expected=derived_expected(ctx, der, claim), trace=formula_steps(ctx, der)))
+                flags.append(
+                    make_flag(
+                        "B-02",
+                        "warning",
+                        claim,
+                        quantity=claim.quantity,
+                        reported=reported(claim),
+                        expected=derived_expected(ctx, der, claim),
+                        trace=formula_steps(ctx, der),
+                    )
+                )
             continue
         if prop is None:
             continue  # an input has no stated uncertainty, so δ cannot be verified
@@ -26,15 +43,33 @@ def run(ctx: Context) -> list:
         relative = prop.uncertainty / abs(prop.value) if prop.value else None
         trace = [
             *formula_steps(ctx, der),
-            {"step": "relative_terms", **{n: fp.sig(c / abs(prop.value)) if prop.value else None
-                                          for n, c in prop.contributions.items()}},
-            {"step": "combine", "method": method, "relative": fp.sig(relative) if relative else None,
-             "absolute": fp.sig(prop.uncertainty)},
+            {
+                "step": "relative_terms",
+                **{
+                    n: fp.sig(c / abs(prop.value)) if prop.value else None
+                    for n, c in prop.contributions.items()
+                },
+            },
+            {
+                "step": "combine",
+                "method": method,
+                "relative": fp.sig(relative) if relative else None,
+                "absolute": fp.sig(prop.uncertainty),
+            },
             {"step": "round", "rule": rule, "result": str(round_sig(prop.uncertainty, rule))},
             ASSUMPTION,
         ]
         candidates = fp.derived_uncertainty(ctx, der, prop, dimensional(der.unit))
-        flags.append(make_flag("B-01", "error", claim, quantity=claim.quantity, reported=reported(claim),
-                               expected=derived_expected(ctx, der, claim), trace=trace,
-                               decision=fp.decide(claim.uncertainty, decimals, candidates)))
+        flags.append(
+            make_flag(
+                "B-01",
+                "error",
+                claim,
+                quantity=claim.quantity,
+                reported=reported(claim),
+                expected=derived_expected(ctx, der, claim),
+                trace=trace,
+                decision=fp.decide(claim.uncertainty, decimals, candidates),
+            )
+        )
     return flags

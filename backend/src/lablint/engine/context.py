@@ -9,9 +9,9 @@ import sympy
 from lablint.engine.expr import ExprError, evaluate, parse
 from lablint.engine.graph import Claim, ClaimGraph, Quantity
 from lablint.engine.profile import Profile
-from lablint.engine.propagation import Propagation, PropagationError, propagate
+from lablint.engine.propagation import Method, Propagation, PropagationError, propagate
 from lablint.engine.rounding import consistent
-from lablint.engine.units import UnitError, parse_unit, ureg
+from lablint.engine.units import Unit, UnitError, parse_unit, ureg
 
 _TRIG = (sympy.sin, sympy.cos, sympy.tan)
 _INVERSE = (sympy.asin, sympy.acos, sympy.atan)
@@ -19,16 +19,19 @@ DEGREE = sympy.pi / 180
 
 
 def scale_angles(expr: sympy.Expr, factor: sympy.Expr) -> sympy.Expr:
-    """Trig arguments × factor and inverse-trig results ÷ factor: a calculator in another angle mode."""
+    """Trig arguments × factor and inverse-trig results ÷ factor.
+
+    Models a calculator left in another angle mode.
+    """
     expr = expr.replace(lambda e: e.func in _TRIG, lambda e: e.func(e.args[0] * factor))
     return expr.replace(lambda e: e.func in _INVERSE, lambda e: e / factor)
 
 
 def has_angles(expr: sympy.Expr) -> bool:
-    return expr.has(*_TRIG, *_INVERSE)
+    return bool(expr.has(*_TRIG, *_INVERSE))
 
 
-def unit_or_none(text: str | None):
+def unit_or_none(text: str | None) -> Unit | None:
     """Parsed unit, or None when the unit is missing or not whitelisted."""
     if text is None:
         return None
@@ -38,8 +41,11 @@ def unit_or_none(text: str | None):
         return None
 
 
-def conversion(source, target_text: str | None) -> float | None:
-    """Factor from unit ``source`` (text or pint unit) to ``target_text``; None if unknown or incompatible."""
+def conversion(source: str | Unit | None, target_text: str | None) -> float | None:
+    """Factor from unit ``source`` (text or pint unit) to ``target_text``.
+
+    None if either unit is unknown or they are incompatible.
+    """
     src = unit_or_none(source) if isinstance(source, str) or source is None else source
     dst = unit_or_none(target_text)
     if src is None or dst is None or src.dimensionality != dst.dimensionality:
@@ -63,7 +69,8 @@ class Derivation:
     """A derived quantity: its formula expanded down to measured inputs, ready to evaluate."""
 
     target: str
-    expr: sympy.Expr  # evaluation form: SI base units, or written numbers with the profile's angle unit
+    # evaluation form: SI base units, or written numbers with the profile's angle unit
+    expr: sympy.Expr
     raw: dict[str, float]  # input values as written (column means)
     raw_u: dict[str, float | None]  # input uncertainties as written, None when unknown
     units: dict[str, str | None]
@@ -72,13 +79,15 @@ class Derivation:
     out_factor: float  # evaluation result ÷ out_factor = claim unit
     unit: str | None
     si: bool
-    dims_error: dict | None = None
-    _props: dict = field(default_factory=dict, repr=False)
+    dims_error: dict[str, str] | None = None
+    _props: dict[Method, Propagation | None] = field(default_factory=dict, repr=False)
 
     def env(self, raw: dict[str, float] | None = None) -> dict[str, float]:
         return {k: v * self.factor[k] for k, v in (raw or self.raw).items()}
 
-    def value_of(self, expr: sympy.Expr | None = None, raw: dict[str, float] | None = None) -> float:
+    def value_of(
+        self, expr: sympy.Expr | None = None, raw: dict[str, float] | None = None
+    ) -> float:
         return float(evaluate(self.expr if expr is None else expr, self.env(raw))) / self.out_factor
 
     @cached_property
@@ -99,15 +108,26 @@ class Derivation:
     def has_uncertainty(self) -> bool:
         return all(u is not None for u in self.raw_u.values())
 
-    def propagate(self, method, expr=None, raw=None, raw_u=None) -> Propagation:
+    def propagate(
+        self,
+        method: Method,
+        expr: sympy.Expr | None = None,
+        raw: dict[str, float] | None = None,
+        raw_u: dict[str, float | None] | None = None,
+    ) -> Propagation:
         raw_u = self.raw_u if raw_u is None else raw_u
         uncs = {k: (u or 0.0) * self.factor[k] for k, u in raw_u.items()}
         p = propagate(self.expr if expr is None else expr, self.env(raw), uncs, method)
         k = self.out_factor
-        return Propagation(p.value / k, p.uncertainty / k, method, {n: c / k for n, c in p.contributions.items()})
+        return Propagation(
+            p.value / k, p.uncertainty / k, method, {n: c / k for n, c in p.contributions.items()}
+        )
 
-    def recomputed(self, method) -> Propagation | None:
-        """Propagated uncertainty with the profile's convention; None when an input uncertainty is unknown."""
+    def recomputed(self, method: Method) -> Propagation | None:
+        """Propagated uncertainty with the profile's convention.
+
+        None when an input uncertainty is unknown.
+        """
         if method not in self._props:
             try:
                 self._props[method] = self.propagate(method) if self.has_uncertainty else None
@@ -125,7 +145,7 @@ class Derivation:
 
 
 class Context:
-    def __init__(self, graph: ClaimGraph, profile: Profile):
+    def __init__(self, graph: ClaimGraph, profile: Profile) -> None:
         self.graph = graph
         self.profile = profile
         self.quantities: dict[str, Quantity] = {q.name: q for q in graph.quantities}
@@ -139,10 +159,13 @@ class Context:
                 self.formula_text[f.target] = f.expr
             except ExprError:
                 pass  # extraction validates formulas; an invalid one is skipped, not fatal
-        self._derivations: dict[tuple, Derivation | None] = {}
+        self._derivations: dict[tuple[str, str | None], Derivation | None] = {}
 
     def claimed_value(self, name: str) -> Claim | None:
-        return next((c for c in self.graph.claims if c.quantity == name and c.stat in ("value", "mean")), None)
+        return next(
+            (c for c in self.graph.claims if c.quantity == name and c.stat in ("value", "mean")),
+            None,
+        )
 
     def base(self, name: str) -> tuple[float, float | None] | None:
         """Value and uncertainty of a measured or given quantity, as written."""
@@ -191,34 +214,47 @@ class Context:
             raw[name], raw_u[name] = base
             units[name] = self.quantities[name].unit
             if len(self.quantities[name].values or []) > 1:
-                columns[name] = list(self.quantities[name].values)
+                columns[name] = list(self.quantities[name].values or [])
         if unit_text is None and target in self.quantities:
             unit_text = self.quantities[target].unit
         in_units = {n: unit_or_none(units[n]) for n in names}
         out_unit = unit_or_none(unit_text)
         si = out_unit is not None and all(u is not None for u in in_units.values())
-        if si:
-            factor = {n: float(ureg.Quantity(1.0, in_units[n]).to_base_units().magnitude) for n in names}
+        if si and out_unit is not None:  # si implies out_unit; restated for the type checker
+            factor = {
+                n: float(ureg.Quantity(1.0, in_units[n]).to_base_units().magnitude) for n in names
+            }
             out_factor = float(ureg.Quantity(1.0, out_unit).to_base_units().magnitude)
             dims_error = self._dimensions(expr, raw, in_units, out_unit)
         else:
             factor, out_factor, dims_error = dict.fromkeys(names, 1.0), 1.0, None
             if self.profile.angle_unit == "deg":
                 expr = scale_angles(expr, DEGREE)
-        der = Derivation(target, expr, raw, raw_u, units, columns, factor, out_factor, unit_text, si, dims_error)
+        der = Derivation(
+            target, expr, raw, raw_u, units, columns, factor, out_factor, unit_text, si, dims_error
+        )
         if dims_error is None:
             try:
-                der.value
+                _ = der.value  # evaluate now so an ExprError rejects the derivation
             except ExprError:
                 return None
         return der
 
     @staticmethod
-    def _dimensions(expr, raw, in_units, out_unit) -> dict | None:
+    def _dimensions(
+        expr: sympy.Expr,
+        raw: dict[str, float],
+        in_units: dict[str, Unit | None],
+        out_unit: Unit,
+    ) -> dict[str, str] | None:
         try:
             result = evaluate(expr, {n: ureg.Quantity(raw[n], in_units[n]) for n in raw})
         except ExprError as exc:
-            return {"formula": "inconsistent", "claim": str(out_unit.dimensionality), "reason": str(exc)}
+            return {
+                "formula": "inconsistent",
+                "claim": str(out_unit.dimensionality),
+                "reason": str(exc),
+            }
         dims = getattr(result, "dimensionality", ureg.dimensionless.dimensionality)
         if dims != out_unit.dimensionality:
             return {"formula": str(dims), "claim": str(out_unit.dimensionality)}

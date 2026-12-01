@@ -3,6 +3,7 @@
 import re
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal, localcontext
+from typing import cast
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _PLUS_MINUS = re.compile(r"±|\+/-|\+-")
@@ -14,15 +15,18 @@ def consistent(reported: float, computed: float, decimals: int) -> bool:
 
 
 def _decimal(x: float) -> Decimal:
-    return Decimal(repr(float(x)))  # repr is the shortest form, i.e. how the number would be written
+    return Decimal(
+        repr(float(x))
+    )  # repr is the shortest form, i.e. how the number would be written
 
 
 def decimals_of(x: float) -> int:
-    return max(0, -_decimal(x).normalize().as_tuple().exponent)
+    # exponent is an int for finite numbers; NaN/inf were never valid input here
+    return max(0, -cast(int, _decimal(x).normalize().as_tuple().exponent))
 
 
 def decimals_in(d: Decimal) -> int:
-    return max(0, -d.as_tuple().exponent)
+    return max(0, -cast(int, d.as_tuple().exponent))
 
 
 def round_decimals(x: float, decimals: int) -> Decimal:
@@ -71,7 +75,9 @@ def _from_digits(integer: str, fraction: str) -> Written:
     digits = (integer + fraction).lstrip("0") or "0"
     if not fraction:
         digits = digits.rstrip("0") or "0"  # trailing zeros of an integer are not significant
-    return Written(decimals=len(fraction), sig_figs=len(digits), leading=int(digits[0]), digits=digits)
+    return Written(
+        decimals=len(fraction), sig_figs=len(digits), leading=int(digits[0]), digits=digits
+    )
 
 
 def _read(token: str, number: float) -> Written | None:
