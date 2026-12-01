@@ -1,0 +1,42 @@
+"""Background work in the API process: the run executor and the cleanup loop (ADR-3)."""
+
+import threading
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+import structlog
+from fastapi import FastAPI
+
+from lablint.jobs import executor
+from lablint.jobs.cleanup import cleanup
+from lablint.services.run_pipeline import recover_runs
+from lablint.services.settings import get_run_settings
+
+log = structlog.get_logger(__name__)
+
+
+@asynccontextmanager
+async def run_jobs(_: FastAPI) -> AsyncIterator[None]:
+    settings = get_run_settings()
+    executor.start(settings.run_workers)
+    stop = threading.Event()
+    threading.Thread(
+        target=_background, args=(stop, settings.cleanup_interval_s), daemon=True
+    ).start()
+    yield
+    stop.set()
+    executor.stop()
+
+
+def _background(stop: threading.Event, interval: float) -> None:
+    # Off the startup path: a sleeping Neon database must not delay the first request.
+    for job in (recover_runs, cleanup):
+        try:
+            job()
+        except Exception:
+            log.exception("job_failed", job=job.__name__)
+    while not stop.wait(interval):
+        try:
+            cleanup()
+        except Exception:
+            log.exception("job_failed", job="cleanup")

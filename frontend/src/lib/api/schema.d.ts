@@ -44,10 +44,464 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Upload
+         * @description Make a slot for one file. Send the file body with `PUT upload_url` within 5 minutes.
+         */
+        post: operations["create_upload_api_v1_uploads_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads/{upload_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Upload
+         * @description Receive the file body. The token works once, and writing stops past the declared size.
+         */
+        put: operations["put_upload_api_v1_uploads__upload_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/labs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Labs
+         * @description Lab profiles to choose from on the upload page.
+         */
+        get: operations["list_labs_api_v1_labs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Submission
+         * @description Create a submission from received uploads and queue its first run.
+         */
+        post: operations["create_submission_api_v1_submissions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/submissions/{submission_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Submission */
+        get: operations["get_submission_api_v1_submissions__submission_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Run
+         * @description Status and progress. Poll every 2 seconds while the run is working (ADR-8).
+         */
+        get: operations["get_run_api_v1_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Document
+         * @description The document model: the report, then each data file with element IDs prefixed d1:, d2:.
+         */
+        get: operations["get_document_api_v1_runs__run_id__document_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Claims
+         * @description The latest claim graph version, with the items the validators rejected.
+         */
+        get: operations["get_claims_api_v1_runs__run_id__claims_get"];
+        /**
+         * Save Claims
+         * @description Save the user's edits as a new version. Allowed while the run awaits confirmation, or
+         *     after extraction failed, so claims can be entered by hand (PRD 8.4).
+         */
+        put: operations["save_claims_api_v1_runs__run_id__claims_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm
+         * @description Confirm the latest claim graph and start computing.
+         */
+        post: operations["confirm_api_v1_runs__run_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/runs/{run_id}/flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Flags
+         * @description The flags of a completed run, in the engine's order.
+         */
+        get: operations["get_flags_api_v1_runs__run_id__flags_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Anchor */
+        Anchor: {
+            /** Id */
+            id: string;
+            /** Kind */
+            kind?: string | null;
+            /** Span */
+            span?: [
+                number,
+                number
+            ] | null;
+        };
+        /** Cell */
+        Cell: {
+            /** Id */
+            id: string;
+            /** Text */
+            text: string;
+            /** Unit */
+            unit?: string | null;
+            /** Formula */
+            formula?: string | null;
+        };
+        /** Claim */
+        Claim: {
+            /** Quantity */
+            quantity: string;
+            /**
+             * Stat
+             * @enum {string}
+             */
+            stat: "value" | "mean" | "sd" | "se" | "n" | "slope" | "intercept" | "r2" | "percent_error";
+            /** Value */
+            value: number;
+            /** Uncertainty */
+            uncertainty?: number | null;
+            /** Unit */
+            unit?: string | null;
+            /** Decimals */
+            decimals: number;
+            /** Anchor Id */
+            anchor_id: string;
+            /** Source Text */
+            source_text: string;
+            /** X */
+            x?: string | null;
+            /** Y */
+            y?: string | null;
+        };
+        /** ClaimGraph */
+        ClaimGraph: {
+            /**
+             * Version
+             * @default 1
+             * @constant
+             */
+            version: 1;
+            /**
+             * Quantities
+             * @default []
+             */
+            quantities: components["schemas"]["Quantity"][];
+            /**
+             * Formulas
+             * @default []
+             */
+            formulas: components["schemas"]["Formula"][];
+            /**
+             * Claims
+             * @default []
+             */
+            claims: components["schemas"]["Claim"][];
+            /**
+             * Statements
+             * @default []
+             */
+            statements: components["schemas"]["Statement"][];
+        };
+        /** ClaimsIn */
+        ClaimsIn: {
+            graph: components["schemas"]["ClaimGraph"];
+        };
+        /** ClaimsOut */
+        ClaimsOut: {
+            /** Version */
+            version: number;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "extracted" | "edited";
+            /** Confirmed */
+            confirmed: boolean;
+            graph: components["schemas"]["ClaimGraph"];
+            /** Rejected Items */
+            rejected_items: components["schemas"]["RejectedItem"][];
+        };
+        /** DocumentModel */
+        DocumentModel: {
+            /**
+             * Version
+             * @default 1
+             * @constant
+             */
+            version: 1;
+            source: components["schemas"]["Source"];
+            /**
+             * Locale
+             * @enum {string}
+             */
+            locale: "id" | "en";
+            /** Elements */
+            elements: (components["schemas"]["Paragraph"] | components["schemas"]["Line"] | components["schemas"]["Table"] | components["schemas"]["Equation"])[];
+        };
+        /** Equation */
+        Equation: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "equation";
+            /** Text */
+            text: string;
+        };
+        /** FileOut */
+        FileOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "report" | "data";
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "docx" | "pdf" | "xlsx" | "csv";
+            /** Filename */
+            filename: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Deleted */
+            deleted: boolean;
+        };
+        /** Fingerprint */
+        Fingerprint: {
+            /** Code */
+            code?: string | null;
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "likely" | "possible" | "unclassified";
+            /** Reproduced */
+            reproduced?: number | null;
+        };
+        /** Flag */
+        Flag: {
+            /** Id */
+            id: string;
+            /** Check */
+            check: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "error" | "warning" | "info";
+            anchor: components["schemas"]["Anchor"];
+            /** Quantity */
+            quantity?: string | null;
+            reported?: components["schemas"]["Reading"] | null;
+            expected?: components["schemas"]["Reading"] | null;
+            /**
+             * Trace
+             * @default []
+             */
+            trace: {
+                [key: string]: unknown;
+            }[];
+            fingerprint?: components["schemas"]["Fingerprint"] | null;
+            /** Explanation Key */
+            explanation_key: string;
+            /**
+             * Alternatives
+             * @default []
+             */
+            alternatives: components["schemas"]["Fingerprint"][];
+            /** Explanation */
+            explanation?: string | null;
+        };
+        /** Formula */
+        Formula: {
+            /** Target */
+            target: string;
+            /** Expr */
+            expr: string;
+            /** Anchor Id */
+            anchor_id: string;
+            /** Source Text */
+            source_text: string;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
+        /** LabOut */
+        LabOut: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+        };
+        /** Line */
+        Line: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "line";
+            /** Text */
+            text: string;
+            /** Page */
+            page: number;
+            /** Bbox */
+            bbox: [
+                number,
+                number,
+                number,
+                number
+            ];
+        };
+        /** Paragraph */
+        Paragraph: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "paragraph";
+            /** Text */
+            text: string;
+        };
         /** Problem */
         Problem: {
             /**
@@ -64,6 +518,150 @@ export interface components {
             /** Code */
             code: string;
         };
+        /** Quantity */
+        Quantity: {
+            /** Name */
+            name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "data_column" | "constant" | "derived";
+            /** Unit */
+            unit?: string | null;
+            /** Values */
+            values?: number[] | null;
+            /** Value */
+            value?: number | null;
+            /** Uncertainty */
+            uncertainty?: number | null;
+            /** Anchor Id */
+            anchor_id: string;
+            /** Source Text */
+            source_text: string;
+        };
+        /** Reading */
+        Reading: {
+            /** Value */
+            value?: number | null;
+            /** Uncertainty */
+            uncertainty?: number | null;
+            /** Unit */
+            unit?: string | null;
+        };
+        /** Received */
+        Received: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Status
+             * @default received
+             * @constant
+             */
+            status: "received";
+            /** Size */
+            size: number;
+        };
+        /**
+         * RejectedItem
+         * @description An item the validators kept away from the engine. Shown for review, never computed.
+         */
+        RejectedItem: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "quantity" | "formula" | "claim" | "statement";
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "schema" | "anchor" | "number" | "ambiguous_number" | "formula" | "unit" | "duplicate";
+            /** Detail */
+            detail: string;
+            /** Item */
+            item: {
+                [key: string]: unknown;
+            };
+        };
+        /** RunError */
+        RunError: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+        };
+        /** RunOut */
+        RunOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Submission Id
+             * Format: uuid
+             */
+            submission_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "uploaded" | "ingesting" | "extracting" | "awaiting_confirmation" | "computing" | "completed" | "failed";
+            error: components["schemas"]["RunError"] | null;
+            /** Editable */
+            editable: boolean;
+            /** Attempts */
+            attempts: number;
+            /** Extractor Model */
+            extractor_model: string | null;
+            /** Prompt Version */
+            prompt_version: string | null;
+            /** Engine Version */
+            engine_version: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+        };
+        /** Source */
+        Source: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "docx" | "pdf" | "xlsx" | "csv";
+            /** Filename */
+            filename: string;
+            /** Sha256 */
+            sha256: string;
+            /** Pages */
+            pages?: number | null;
+        };
+        /** Statement */
+        Statement: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "agrees" | "disagrees" | "percent_error_only";
+            /** Quantity */
+            quantity: string;
+            /** Reference */
+            reference?: string | null;
+            /** Anchor Id */
+            anchor_id: string;
+            /** Source Text */
+            source_text: string;
+        };
         /** Status */
         Status: {
             /**
@@ -72,6 +670,127 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** SubmissionCreated */
+        SubmissionCreated: {
+            /**
+             * Submission Id
+             * Format: uuid
+             */
+            submission_id: string;
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+        };
+        /** SubmissionIn */
+        SubmissionIn: {
+            /**
+             * Upload Ids
+             * @description One DOCX or PDF report, plus XLSX or CSV data
+             */
+            upload_ids: string[];
+            /**
+             * Lab
+             * @description A lab profile ID from GET /labs
+             */
+            lab: string;
+            /**
+             * Privacy Consent
+             * @description The user ticked the privacy notice (FR-UP-6)
+             */
+            privacy_consent: boolean;
+        };
+        /** SubmissionOut */
+        SubmissionOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Lab */
+            lab: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Files */
+            files: components["schemas"]["FileOut"][];
+            /** Runs */
+            runs: components["schemas"]["RunOut"][];
+        };
+        /** Table */
+        Table: {
+            /** Id */
+            id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "table";
+            /** Rows */
+            rows: components["schemas"]["Cell"][][];
+            /** Page */
+            page?: number | null;
+            /** Bbox */
+            bbox?: [
+                number,
+                number,
+                number,
+                number
+            ] | null;
+        };
+        /** UploadIn */
+        UploadIn: {
+            /** Filename */
+            filename: string;
+            /**
+             * Size
+             * @description Size in bytes, at most 10 MB
+             */
+            size: number;
+            /** Content Type */
+            content_type: string;
+        };
+        /** UploadOut */
+        UploadOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "docx" | "pdf" | "xlsx" | "csv";
+            /** Status */
+            status: string;
+            /**
+             * Upload Url
+             * @description PUT the file body here, on the API origin
+             */
+            upload_url: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
     };
     responses: never;
@@ -128,6 +847,374 @@ export interface operations {
                 content: {
                     "application/problem+json": unknown;
                     "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    create_upload_api_v1_uploads_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_upload_api_v1_uploads__upload_id__put: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path: {
+                upload_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Received"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_labs_api_v1_labs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LabOut"][];
+                };
+            };
+        };
+    };
+    create_submission_api_v1_submissions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmissionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionCreated"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_submission_api_v1_submissions__submission_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submission_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmissionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_run_api_v1_runs__run_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_document_api_v1_runs__run_id__document_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentModel"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_claims_api_v1_runs__run_id__claims_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_claims_api_v1_runs__run_id__claims_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClaimsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_api_v1_runs__run_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_flags_api_v1_runs__run_id__flags_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Flag"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
