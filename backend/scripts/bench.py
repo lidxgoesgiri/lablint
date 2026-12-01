@@ -1,23 +1,26 @@
 """Extraction benchmark on the synthetic samples (PRD 17.2).
 
-Every report in ``samples/synthetic/`` is read as DOCX and as PDF, extracted by the configured LLM
-models (``LLM_MODELS``) through a file cache, and checked by the engine. The flags are compared
-with the ground truth of the report. The output is Markdown: precision and recall per check and
-per fingerprint, for DOCX and PDF separately. Run from ``backend/``, or with ``make bench``:
+A stratified sample of ``samples/synthetic/`` (the first N reports of each experiment, and as many
+of the reports without errors) is read as DOCX and as PDF, extracted by the configured LLM models
+(``LLM_MODELS``) through a file cache, and checked by the engine. The flags are compared with the
+ground truth of the report. The output is Markdown: precision and recall per check and per
+fingerprint, for DOCX and PDF separately. Run from ``backend/``, or with ``make bench``:
 
-    uv run python scripts/bench.py
+    uv run python scripts/bench.py [--reports N]
 
-The free models allow 50 requests a day (``LLM_DAILY_QUOTA``), fewer than the 130 documents.
-Extractions are cached, so when the quota runs out the tables cover the documents extracted so
-far, and a run on a later day continues with the rest. ``LLM_DAILY_QUOTA=0`` sends nothing and
-scores the cache alone.
+The free tier allows 50 requests a day for the whole account, so a run asks for at most
+``DAILY_BUDGET`` extractions per UTC day, however often it is started. Extractions are cached:
+when the budget is spent the tables cover the documents extracted so far, and a run on a later
+day continues with the rest. ``LLM_DAILY_QUOTA=0`` sends nothing and scores the cache alone.
 """
 
+import argparse
 import json
 import sys
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -40,21 +43,38 @@ SYNTHETIC = Path(__file__).resolve().parents[2] / "samples" / "synthetic"
 FOLDERS = ("bandul", "ohm", "massa_jenis", "bersih")  # demo/ holds the showcase reports
 KINDS: tuple[FileKind, ...] = ("docx", "pdf")
 CACHE = Path.home() / ".cache" / "lablint" / "extraction"  # same as lablint.extraction.benchmark
-# Free models are often rate limited upstream for some seconds, and failing fast through the
-# next documents would only use up the quota of the run.
+# 12 is the smallest sample that has every check: 41 of the 65 reports, three days of budget.
+REPORTS = 12
+DAILY_BUDGET = 30  # extractions per UTC day; the rest of the free tier's 50 is for the app
+# Free models are often rate limited upstream for some seconds, so wait before the next document.
+# When they keep refusing, the run stops asking instead.
 FAILURE_PAUSE_S = 30.0
+MAX_FAILURES_IN_A_ROW = 3
 
 Key = tuple[str, str]  # check or fingerprint code, place of the flag in the report
 Tally = Counter[tuple[str, str]]  # (code, "tp" | "fp" | "fn")
 
 
-def samples() -> list[Path]:
-    """Ground-truth files, taking one report of each folder in turn.
+def _number(path: Path) -> int:
+    return int(path.stem.rsplit("-", 1)[1])
 
-    A run that the quota cuts short then still covers every experiment.
+
+def samples(per_folder: int | None = None) -> list[Path]:
+    """Ground truth of the first ``per_folder`` reports of each folder (all of them when None).
+
+    One report of each folder in turn, so a run that the budget cuts short still covers every
+    experiment.
     """
     paths = [path for folder in FOLDERS for path in (SYNTHETIC / folder).glob("*.json")]
-    return sorted(paths, key=lambda path: (path.stem.rsplit("-", 1)[1], path.stem))
+    if per_folder is not None:
+        paths = [path for path in paths if _number(path) <= per_folder]
+    return sorted(paths, key=lambda path: (_number(path), path.stem))
+
+
+def spent_today(cache: Path) -> int:
+    """Extractions cached since 00:00 UTC, the day the provider's limit counts."""
+    midnight = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+    return sum(path.stat().st_mtime >= midnight for path in cache.glob("*.json"))
 
 
 def places(doc: DocumentModel) -> dict[str, str]:
@@ -118,6 +138,7 @@ def run(truths: list[Path], client: LLMClient, cache: ExtractionCache) -> dict[s
     for path in truths:
         ensure_not_private(path)  # all of them, before the first request
     results: dict[str, Result] = {kind: Result() for kind in KINDS}
+    failures = 0
     for path in truths:
         truth = json.loads(path.read_text(encoding="utf-8"))
         profile = Profile.model_validate(truth["profile"])
@@ -132,13 +153,19 @@ def run(truths: list[Path], client: LLMClient, cache: ExtractionCache) -> dict[s
             try:
                 extraction = extract(doc, cache=cache, client=client)
             except QuotaExhausted:
+                client.quota.limit = 0  # whichever limit it was, this run asks nothing more
                 result.pending.append(path.stem)
                 continue
             except ExtractionError as exc:
                 result.failed.append(path.stem)
                 print(f"{path.stem}.{kind}: {exc}", file=sys.stderr)
-                client.sleep(FAILURE_PAUSE_S)
+                failures += 1
+                if failures == MAX_FAILURES_IN_A_ROW:
+                    client.quota.limit = 0
+                else:
+                    client.sleep(FAILURE_PAUSE_S)
                 continue
+            failures = 0
             flags = run_checks(extraction.graph, profile)
             found = keys(
                 (
@@ -190,11 +217,11 @@ def table(title: str, tallies: list[Tally]) -> list[str]:
 
 
 def report(results: dict[str, Result], reports: int) -> str:
-    """The benchmark as Markdown, for the README."""
+    """The benchmark as Markdown, for the README. ``reports`` is the size of the whole set."""
     by_kind = list(results.values())
     models = sum((r.models for r in by_kind), Counter[str]())
     summary = {
-        "Reports extracted": [f"{sum(r.models.values())} of {reports}" for r in by_kind],
+        "Reports scored": [f"{sum(r.models.values())} of {reports}" for r in by_kind],
         "Extraction failed": [str(len(r.failed)) for r in by_kind],
         "Claim F1": [f1(r.claims) for r in by_kind],
         "Reports without planted errors that got no flag": [
@@ -221,12 +248,21 @@ def report(results: dict[str, Result], reports: int) -> str:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0] if __doc__ else None)
+    parser.add_argument(
+        "--reports",
+        type=int,
+        default=REPORTS,
+        help="reports per experiment, and as many of the 5 reports without errors",
+    )
+    args = parser.parse_args()
     try:
         client = default_client()
     except ExtractionError as exc:  # LLM_API_KEY or LLM_MODELS is missing
         sys.exit(str(exc))
-    truths = samples()
-    print(report(run(truths, client, FileCache(CACHE)), len(truths)))
+    client.quota.limit = min(client.quota.limit, max(0, DAILY_BUDGET - spent_today(CACHE)))
+    print(f"{client.quota.limit} requests left for this run", file=sys.stderr)
+    print(report(run(samples(args.reports), client, FileCache(CACHE)), len(samples())))
 
 
 if __name__ == "__main__":

@@ -16,9 +16,10 @@ lint:
 	cd frontend && pnpm lint && pnpm typecheck
 
 # Extraction benchmark on samples/synthetic. Needs LLM_API_KEY and LLM_MODELS in backend/.env.
-# Extractions are cached: when the daily quota runs out, run it again on a later day.
+# Extractions are cached: when the daily budget is spent, run it again on a later day.
+# make bench ARGS="--reports 3" scores a smaller sample.
 bench:
-	cd backend && uv run python scripts/bench.py
+	cd backend && uv run python scripts/bench.py $(ARGS)
 
 # Needs a running backend (make dev). Regenerates the typed API client schema.
 api-types:
