@@ -7,13 +7,31 @@ import { ReadAlong } from "@/components/motion/read-along";
 import { buttonVariants } from "@/components/ui/button";
 import { useDeviceTier } from "@/hooks/use-device-tier";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useScrub } from "@/hooks/use-scrub";
 import { spring } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 
 const REPO = "https://github.com/lidxgoesgiri/lablint";
 
-/** Section 8 (docs/ui-ux.md 4.8): magnetic CTA plus repo link, limits and privacy note. */
+/**
+ * Section 8 (docs/ui-ux.md 4.8): magnetic CTA plus repo link, limits and privacy note. The panel
+ * with the notes opens to its full width as it scrolls in.
+ */
 export function FooterCta() {
+  const panel = useScrub<HTMLDivElement>(({ gsap, root, small, scrub }) => {
+    gsap.fromTo(
+      root,
+      { clipPath: `inset(0% ${small ? 3 : 6}% round 32px)` },
+      {
+        clipPath: "inset(0% 0% round 24px)",
+        ease: "none",
+        // The panel is the last thing on the page: it is open by the time its bottom edge is in
+        // view, which the end of the page always reaches.
+        scrollTrigger: { trigger: root, start: "clamp(top bottom)", end: "clamp(bottom bottom)", scrub },
+      },
+    );
+  });
+
   return (
     <footer className="relative isolate overflow-hidden border-t border-border">
       <div
@@ -31,7 +49,11 @@ export function FooterCta() {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
-        <div className="surface grid gap-x-10 gap-y-8 rounded-3xl p-7 text-sm leading-relaxed sm:p-9 md:grid-cols-3">
+        <div
+          ref={panel}
+          data-reveal
+          className="surface grid gap-x-10 gap-y-8 rounded-3xl p-7 text-sm leading-relaxed sm:p-9 md:grid-cols-3"
+        >
           <div>
             <p translate="no" className="font-heading text-lg font-semibold tracking-tight">
               LabLint

@@ -283,6 +283,7 @@
 [data-reveal]:has(:focus-visible) {
   opacity: 1 !important;
   transform: none !important;
+  clip-path: none !important;
 }
 
 /* Sheen on the footer CTA. */
