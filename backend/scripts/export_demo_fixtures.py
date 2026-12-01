@@ -45,7 +45,8 @@ def main() -> None:
     for path in sorted(DEMO.glob("demo-*.json")):
         data = export(path.stem)
         target = args.out / f"{path.stem}.json"
-        target.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+        target.write_text(text, encoding="utf-8", newline="\n")
         print(f"{target.relative_to(ROOT)}: {len(data['flags'])} flags")  # type: ignore[arg-type]
 
 
