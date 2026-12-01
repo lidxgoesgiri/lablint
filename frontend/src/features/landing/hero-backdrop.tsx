@@ -41,16 +41,16 @@ function token(name: string): number {
  * Hero background (docs/ui-ux.md 4.1): a Vanta NET network in brand colors over a static gradient.
  *
  * The gradient and grid are plain CSS and always there: they are the whole background under
- * reduced motion, without GPU WebGL, on weak devices, on one-column layouts, and until Vanta has
- * loaded. Vanta and three.js load in an idle moment after the headline has painted, so they never
- * sit on the critical path. Vanta has no pause, so the effect is destroyed while the hero is off
- * screen, the tab is hidden or the visitor paused motion, and built again when it is needed.
+ * reduced motion, without GPU WebGL, on weak devices, and until Vanta has loaded. Vanta and
+ * three.js load in an idle moment after the headline has painted, so they never sit on the
+ * critical path. Vanta has no pause, so the effect is destroyed while the hero is off screen, the
+ * tab is hidden or the visitor paused motion, and built again when it is needed.
  *
- * Contrast decides where the network may show. Its lines add up and its dots are lit, so single
- * pixels reach pure white. Muted copy keeps 4.5:1 over white only while the layer stays under
- * about 20% opacity. On two columns a mask holds it below that across the copy and lets it reach
- * full strength beside the example card. On one column the copy covers the whole hero, and a
- * network that faint is not worth a WebGL context on a phone, so it does not load there at all.
+ * Contrast decides how strong the network may be. Its lines add up and its dots are lit, so single
+ * pixels reach pure white, and the lamp glow already lifts the background under the copy. On one
+ * column the copy covers the whole hero, so the whole layer stays at 14%: there muted copy and
+ * the highlighted keyword keep 4.5:1 even over a white pixel. On two columns the layer is
+ * stronger, and a mask holds it under that limit across the copy.
  */
 export function HeroBackdrop() {
   const host = useRef<HTMLDivElement>(null);
@@ -61,19 +61,17 @@ export function HeroBackdrop() {
   const [live, setLive] = useState(false);
   // Once the network has run on this device, keep the pause control around so it can be resumed.
   const [capable, setCapable] = useState(false);
-  const { low, coarse } = tier;
+  const { low, small, coarse } = tier;
 
   useEffect(() => {
     const root = host.current;
     const el = mount.current;
     if (!root || !el || reduced || low || paused) return;
-    // Tailwind's `lg`: from here up the hero has two columns.
-    const columns = window.matchMedia("(min-width: 64rem)");
     let effect: VantaEffect | null = null;
     let visible = false;
     let disposed = false;
 
-    const wanted = () => visible && !document.hidden && columns.matches;
+    const wanted = () => visible && !document.hidden;
     const start = async () => {
       if (effect || !hasGpuWebGL()) return;
       const [{ default: NET }, THREE] = await Promise.all([import("vanta/dist/vanta.net.min"), import("./vanta-three")]);
@@ -86,9 +84,11 @@ export function HeroBackdrop() {
           mouseControls: !coarse,
           touchControls: false,
           gyroControls: false,
-          points: 9,
-          maxDistance: 21,
-          spacing: 17,
+          // Phones draw fewer points, at half the device pixel ratio.
+          scaleMobile: 2,
+          points: small ? 6 : 9,
+          maxDistance: small ? 19 : 21,
+          spacing: small ? 19 : 17,
           color: token("--primary"),
           backgroundColor: token("--background"),
           backgroundAlpha: 0,
@@ -123,7 +123,6 @@ export function HeroBackdrop() {
     const hasIdle = typeof window.requestIdleCallback === "function";
     const idle = hasIdle ? window.requestIdleCallback(begin, { timeout: 2500 }) : window.setTimeout(begin, 300);
     document.addEventListener("visibilitychange", sync);
-    columns.addEventListener("change", sync);
 
     return () => {
       disposed = true;
@@ -131,10 +130,9 @@ export function HeroBackdrop() {
       else window.clearTimeout(idle);
       io.disconnect();
       document.removeEventListener("visibilitychange", sync);
-      columns.removeEventListener("change", sync);
       stop();
     };
-  }, [reduced, low, coarse, paused]);
+  }, [reduced, low, small, coarse, paused]);
 
   const showNetwork = live && !paused && !reduced;
 
@@ -149,14 +147,14 @@ export function HeroBackdrop() {
             showNetwork ? "opacity-0" : "opacity-100",
           )}
         />
-        {/* Vanta appends its canvas here. The mask is the contrast rule above: at the right edge of
-            the copy (about 52% along this gradient at 1024px, less on wider screens) it passes 39%,
-            which leaves the network at 18% there. */}
+        {/* Vanta appends its canvas here. The opacity and the mask are the contrast rule above. On
+            two columns the right edge of the copy lies about 52% along the mask's gradient at
+            1024px (less on wider screens), where it passes 39% and leaves the network at 18%. */}
         <div
           ref={mount}
           className={cn(
-            "absolute inset-0 transition-opacity duration-1000 [mask-image:linear-gradient(100deg,transparent_34%,black_80%)]",
-            showNetwork ? "opacity-45" : "opacity-0",
+            "absolute inset-0 transition-opacity duration-1000 lg:[mask-image:linear-gradient(100deg,transparent_34%,black_80%)]",
+            showNetwork ? "opacity-14 lg:opacity-45" : "opacity-0",
           )}
         />
       </div>
