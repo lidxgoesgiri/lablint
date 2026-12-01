@@ -8,7 +8,7 @@ type Node = { id: string; title: string; tech: string; text: string; x: number; 
 // Real components and external dependencies (hackathon rules 6.7). Positions are % of the map.
 const NODES: Node[] = [
   { id: "inputs", title: "Your files", tech: "DOCX · PDF · XLSX · CSV", text: "PDFs need a text layer. No OCR and no handwriting.", x: 14, y: 22 },
-  { id: "ingestion", title: "Ingestion", tech: "python-docx · pdfplumber · openpyxl", text: "Turns each file into a document model with stable anchors. Files are deleted within 24 hours.", x: 14, y: 78 },
+  { id: "ingestion", title: "Ingestion", tech: "python-docx · pdfplumber · openpyxl", text: "Turns each file into a document model with stable anchors. Files are deleted within 24\u00a0hours.", x: 14, y: 78 },
   { id: "llm", title: "AI extraction", tech: "Free models via OpenRouter", text: "Reads quantities, formulas, claims and statements as JSON. It has no tools and never judges a number. Free providers may keep what they receive.", x: 50, y: 10 },
   { id: "engine", title: "Check engine", tech: "Python · SymPy · pint · SciPy", text: "Recomputes statistics, propagation, units, rounding, fits and conclusions. Pure, deterministic, unit tested.", x: 86, y: 22 },
   { id: "explain", title: "Explanations", tech: "Templates, no AI", text: "Each explanation is filled from the calculation trace, so it cannot mention a number the engine did not compute.", x: 86, y: 78 },
@@ -48,7 +48,10 @@ export function HowItWorks() {
               />
             ))}
           </svg>
-          <div className="surface-raised absolute top-1/2 left-1/2 flex size-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full font-heading text-xl font-semibold tracking-tight">
+          <div
+            translate="no"
+            className="surface-raised absolute top-1/2 left-1/2 flex size-28 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full font-heading text-xl font-semibold tracking-tight"
+          >
             LabLint
           </div>
           {NODES.map((n) => (

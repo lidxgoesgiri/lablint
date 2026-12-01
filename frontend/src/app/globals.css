@@ -127,6 +127,17 @@
   }
   html {
     @apply font-sans;
+    /* Keep focused elements and anchor targets clear of the sticky header and the sticky action bar (WCAG 2.4.11). */
+    scroll-padding-block: 5.5rem 6.5rem;
+    /* Press feedback is drawn by the controls themselves. */
+    -webkit-tap-highlight-color: transparent;
+  }
+  a,
+  button,
+  input,
+  select,
+  label {
+    touch-action: manipulation;
   }
   body {
     @apply bg-background text-foreground;
@@ -266,15 +277,15 @@
   animation: hero-rise 600ms var(--ease-editorial) both;
 }
 
-/* Pipeline card: a lit layer fades in on each node in turn while a beam travels the line. */
+/* Pipeline card: one pass. A lit layer fades in and out on each node in turn while a beam travels the line. */
 @keyframes node-lit {
   0%,
-  12% {
-    opacity: 1;
-  }
-  22%,
   100% {
     opacity: 0;
+  }
+  20%,
+  70% {
+    opacity: 1;
   }
 }
 @keyframes beam-move {
@@ -284,9 +295,6 @@
   to {
     transform: translateX(500%);
   }
-}
-[data-paused="true"] * {
-  animation-play-state: paused !important;
 }
 
 /* Sheen on the footer CTA. */

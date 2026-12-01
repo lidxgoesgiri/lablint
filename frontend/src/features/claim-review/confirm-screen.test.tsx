@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bandul } from "@/features/landing/data";
 import { ConfirmScreen } from "./confirm-screen";
@@ -53,6 +53,18 @@ describe("ConfirmScreen", () => {
     expect(graph.claims.find((c: { quantity: string }) => c.quantity === "g").uncertainty).toBe(0.05);
     expect(graph.claims.some((c: { quantity: string }) => c.quantity === "h")).toBe(false);
     expect(graph.formulas.at(-1)).toMatchObject({ target: "T_mean", expr: "T" });
+  });
+
+  it("brings a deleted item back in its place with Undo", async () => {
+    const onConfirm = setup();
+    const row = () => screen.queryByRole("button", { name: /^T \(sd\) = 0\.0097 s/ });
+    fireEvent.click(screen.getByRole("button", { name: /^Delete T \(sd\)/ }));
+    // The row leaves with an exit animation, so it is gone a moment later.
+    await waitFor(() => expect(row()).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(row()).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Looks right, check the numbers" }));
+    expect(onConfirm.mock.calls[0][0]).toEqual(bandul.graph);
   });
 
   it("rejects a value that is not a number", () => {

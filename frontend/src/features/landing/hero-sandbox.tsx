@@ -77,7 +77,7 @@ export function HeroSandbox() {
             transition={{ duration: scanMs / 1000, ease: ease.sharp }}
           />
         )}
-        <ol className="text-[0.8125rem] leading-normal">
+        <ol translate="no" className="text-[0.8125rem] leading-normal">
           {bandulLines.map((line, i) => {
             const flag = scanned ? line.flag : undefined;
             const Icon = flag ? SEVERITY_ICON[flag.severity] : null;

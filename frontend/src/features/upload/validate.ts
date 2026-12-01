@@ -12,9 +12,9 @@ export function validateFiles(report: File | null, data: File[]): string[] {
     if (!["xlsx", "csv"].includes(ext(f.name))) problems.push(`${f.name}: data files must be XLSX or CSV.`);
   }
   for (const f of [...(report ? [report] : []), ...data]) {
-    if (f.size > MAX_FILE) problems.push(`${f.name} is larger than 10 MB.`);
+    if (f.size > MAX_FILE) problems.push(`${f.name} is larger than 10\u00a0MB.`);
   }
   const total = [...(report ? [report] : []), ...data].reduce((s, f) => s + f.size, 0);
-  if (total > MAX_TOTAL) problems.push("All files together must stay under 25 MB.");
+  if (total > MAX_TOTAL) problems.push("All files together must stay under 25\u00a0MB.");
   return problems;
 }

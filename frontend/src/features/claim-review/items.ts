@@ -53,6 +53,13 @@ export function withoutItem(graph: ClaimGraph, kind: ItemKind, index: number): C
   return { ...graph, [kind]: graph[kind].filter((_, i) => i !== index) };
 }
 
+/** Puts a removed item back at the position it had (undo). */
+export function withRestored(graph: ClaimGraph, item: Item): ClaimGraph {
+  const list = [...graph[item.kind]] as Item["data"][];
+  list.splice(Math.min(item.index, list.length), 0, item.data);
+  return { ...graph, [item.kind]: list };
+}
+
 /** Text of an anchorable element or table cell, used as `source_text` of manual items. */
 export function anchorText(doc: DocumentModel, id: string): string {
   for (const el of doc.elements) {

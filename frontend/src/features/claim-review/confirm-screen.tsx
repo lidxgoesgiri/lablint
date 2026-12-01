@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ClaimGraph, DocumentModel } from "@/lib/api/types";
 import { ReportPanel, showAnchor, type Mark } from "@/features/report-viewer/report-viewer";
@@ -18,6 +18,7 @@ import {
   itemsOf,
   summary,
   withItem,
+  withRestored,
   withoutItem,
   type Item,
   type ItemKind,
@@ -60,6 +61,17 @@ export function ConfirmScreen({ document, graph: initial, onConfirm, confirming 
   const [editing, setEditing] = useState<string | null>(null);
   const [newKey, setNewKey] = useState<string | null>(null);
   const [addKind, setAddKind] = useState<ItemKind>("claims");
+  // The last deleted item, kept so one click brings it back.
+  const [removed, setRemoved] = useState<Item | null>(null);
+
+  // Edits live in this screen until they are confirmed, so warn before a reload or tab close drops them.
+  const dirty = graph !== initial;
+  useEffect(() => {
+    if (!dirty || confirming) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, confirming]);
 
   const items = useMemo(() => KINDS.flatMap((k) => itemsOf(graph, k)), [graph]);
   const byKey = new Map(items.map((it) => [itemKey(it.kind, it.index), it]));
@@ -93,10 +105,17 @@ export function ConfirmScreen({ document, graph: initial, onConfirm, confirming 
     if (it) showAnchor(it.data.anchor_id);
   };
 
-  const remove = (it: Item) => {
+  const remove = (it: Item, undoable = true) => {
     setGraph((g) => withoutItem(g, it.kind, it.index));
+    setRemoved(undoable ? it : null);
     setSelected(null);
     setEditing(null);
+  };
+
+  const undo = () => {
+    if (!removed) return;
+    setGraph((g) => withRestored(g, removed));
+    setRemoved(null);
   };
 
   const add = () => {
@@ -111,7 +130,8 @@ export function ConfirmScreen({ document, graph: initial, onConfirm, confirming 
   };
 
   const cancelEdit = (it: Item) => {
-    if (newKey === itemKey(it.kind, it.index)) remove(it);
+    // A blank item that was never saved just goes away; there is nothing to undo.
+    if (newKey === itemKey(it.kind, it.index)) remove(it, false);
     setEditing(null);
     setNewKey(null);
   };
@@ -186,8 +206,12 @@ export function ConfirmScreen({ document, graph: initial, onConfirm, confirming 
                             onClick={() => selectItem(key)}
                             className="hover-wash min-w-0 flex-1 rounded-xl px-3 py-2 text-left"
                           >
-                            <span className="tabular block text-sm">{summary(it) || "New item"}</span>
-                            <span className="mt-0.5 block truncate text-xs text-muted-foreground">“{it.data.source_text}”</span>
+                            <span translate="no" className="tabular block text-sm break-words">
+                              {summary(it) || "New item"}
+                            </span>
+                            <span translate="no" className="mt-0.5 block truncate text-xs text-muted-foreground">
+                              “{it.data.source_text}”
+                            </span>
                           </button>
                           <Button
                             type="button"
@@ -231,6 +255,19 @@ export function ConfirmScreen({ document, graph: initial, onConfirm, confirming 
           );
         })}
 
+        <div aria-live="polite">
+          {removed && (
+            <p className="surface flex items-center justify-between gap-3 rounded-2xl py-2 pr-2 pl-4 text-sm">
+              <span className="min-w-0 truncate">
+                Removed <span translate="no" className="tabular">{summary(removed)}</span>
+              </span>
+              <Button type="button" variant="outline" size="sm" onClick={undo}>
+                Undo
+              </Button>
+            </p>
+          )}
+        </div>
+
         <div className="well flex flex-wrap items-end gap-2 rounded-2xl p-3">
           <div className="min-w-0 flex-1">
             <label htmlFor="add-kind" className="mb-1.5 block text-[0.8125rem] text-muted-foreground">
@@ -240,7 +277,7 @@ export function ConfirmScreen({ document, graph: initial, onConfirm, confirming 
               id="add-kind"
               value={addKind}
               onChange={(e) => setAddKind(e.target.value as ItemKind)}
-              className="h-9 w-full rounded-lg border border-input bg-surface px-2.5 text-sm"
+              className="h-9 w-full rounded-lg border border-input bg-surface px-2.5 text-sm text-foreground"
             >
               {KINDS.map((k) => (
                 <option key={k} value={k}>

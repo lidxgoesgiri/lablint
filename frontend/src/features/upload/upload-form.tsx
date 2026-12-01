@@ -24,10 +24,12 @@ export function UploadForm() {
   const [consent, setConsent] = useState(false);
   const [progress, setProgress] = useState(0);
   const [touched, setTouched] = useState(false);
-  const ids = { report: useId(), data: useId(), lab: useId(), consent: useId(), gate: useId() };
+  const ids = { report: useId(), data: useId(), lab: useId(), consent: useId() };
 
   const fileProblems = validateFiles(report, data);
   const labProblems = lab ? [] : ["Choose the lab this report is for."];
+  // Nothing is uploaded without consent (FR-UP-6): submit stops here and says what is missing.
+  const consentProblems = consent ? [] : ["Tick the box to confirm that your upload has no personal data."];
 
   const submit = useMutation({
     mutationFn: async () => {
@@ -51,9 +53,16 @@ export function UploadForm() {
       onSubmit={(e) => {
         e.preventDefault();
         setTouched(true);
-        if (fileProblems.length === 0 && labProblems.length === 0) return submit.mutate();
+        const firstProblem = fileProblems.length
+          ? ids.report
+          : labProblems.length
+            ? `${ids.lab}-0`
+            : consentProblems.length
+              ? ids.consent
+              : null;
+        if (!firstProblem) return submit.mutate();
         // Send keyboard and screen reader users straight to the first thing to fix.
-        document.getElementById(fileProblems.length ? ids.report : `${ids.lab}-0`)?.focus();
+        document.getElementById(firstProblem)?.focus();
       }}
       className="space-y-4"
     >
@@ -61,7 +70,7 @@ export function UploadForm() {
         <Dropzone
           id={ids.report}
           label="Lab report"
-          hint="DOCX or PDF with a text layer, up to 10 MB"
+          hint={"DOCX or PDF with a text layer, up to 10\u00a0MB"}
           accept=".docx,.pdf"
           icon={<FileText className="size-5" />}
           files={report ? [report] : []}
@@ -124,11 +133,19 @@ export function UploadForm() {
               </label>
             );
           })}
-          {labs.isError && <p className="px-2 text-sm text-sev-error">Labs could not be loaded.</p>}
+          {labs.isError && (
+            <p className="px-2 text-sm text-sev-error">Labs could not be loaded. Reload the page to try again.</p>
+          )}
         </div>
       </Step>
 
-      <Step n={3} title="Privacy" icon={<ShieldAlert aria-hidden className="size-4 text-sev-warning" />} warning>
+      <Step
+        n={3}
+        title="Privacy"
+        icon={<ShieldAlert aria-hidden className="size-4 text-sev-warning" />}
+        warning
+        problems={touched ? consentProblems : []}
+      >
         <div className="space-y-2 px-4 pb-3 text-[0.9375rem] leading-relaxed">
           <p>
             This demo reads reports with a free AI model through OpenRouter. Free model providers may store what they
@@ -136,7 +153,7 @@ export function UploadForm() {
             such as names, student IDs or signatures. Use a copy without them, or a synthetic report.
           </p>
           <p className="text-[0.8125rem] text-muted-foreground">
-            Uploaded files are deleted within 24 hours. Anyone with the link to a run can open it.
+            Uploaded files are deleted within 24{"\u00a0"}hours. Anyone with the link to a run can open it.
           </p>
         </div>
         <label
@@ -177,14 +194,9 @@ export function UploadForm() {
       )}
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pt-3">
-        <Button type="submit" size="lg" disabled={!consent || busy} aria-describedby={consent ? undefined : ids.gate}>
+        <Button type="submit" size="lg" disabled={busy}>
           {submit.isPending ? "Uploading…" : "Check my report"}
         </Button>
-        {!consent && (
-          <p id={ids.gate} className="text-[0.8125rem] text-muted-foreground">
-            Tick the privacy box to continue
-          </p>
-        )}
         {busy && (
           <div className="flex min-w-48 flex-1 items-center gap-3">
             <progress
@@ -324,7 +336,10 @@ function Dropzone({
             >
               <Check aria-hidden className="size-3.5 shrink-0 text-ok" />
               <span className="min-w-0 flex-1 truncate">{f.name}</span>
-              <span className="tabular shrink-0 text-xs text-muted-foreground">{(f.size / 1024 / 1024).toFixed(2)} MB</span>
+              <span className="tabular shrink-0 text-xs text-muted-foreground">
+                {(f.size / 1024 / 1024).toFixed(2)}
+                {"\u00a0"}MB
+              </span>
               <Button type="button" variant="ghost" size="icon-xs" aria-label={`Remove ${f.name}`} onClick={() => onRemove(i)}>
                 <X aria-hidden />
               </Button>

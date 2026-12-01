@@ -110,11 +110,12 @@ export function ItemEditor({ item, document, onSave, onCancel }: Props) {
           const describedBy = [f.hint && `${id}-hint`, err && `${id}-err`].filter(Boolean).join(" ") || undefined;
           const common = {
             id,
+            name: f.key,
             value: values[f.key] ?? "",
             "aria-invalid": err ? true : undefined,
             "aria-describedby": describedBy,
             className:
-              "h-9 w-full rounded-lg border border-input bg-well px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-sev-error",
+              "h-9 w-full rounded-lg border border-input bg-well px-2.5 text-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-sev-error",
           };
           return (
             <div key={f.key} className={f.type === "numbers" || f.key === "expr" ? "col-span-2" : undefined}>
@@ -133,6 +134,8 @@ export function ItemEditor({ item, document, onSave, onCancel }: Props) {
               ) : (
                 <input
                   {...common}
+                  autoComplete="off"
+                  spellCheck={false}
                   inputMode={f.type === "text" ? undefined : "decimal"}
                   onChange={(e) => setValues({ ...values, [f.key]: e.target.value })}
                   className={`${common.className} ${f.type !== "text" || f.key === "expr" ? "tabular" : ""}`}
@@ -157,9 +160,10 @@ export function ItemEditor({ item, document, onSave, onCancel }: Props) {
           </label>
           <select
             id={`${formId}-anchor`}
+            name="anchor_id"
             value={values.anchor_id}
             onChange={(e) => setValues({ ...values, anchor_id: e.target.value })}
-            className="h-9 w-full rounded-lg border border-input bg-well px-2.5 text-sm"
+            className="h-9 w-full rounded-lg border border-input bg-well px-2.5 text-sm text-foreground"
           >
             {anchorOptions(document).map((o) => (
               <option key={o.id} value={o.id}>

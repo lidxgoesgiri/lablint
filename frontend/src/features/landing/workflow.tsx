@@ -185,7 +185,7 @@ function Canvas({ phase }: { phase: number }) {
         ))}
         <span className="ml-auto text-xs text-faint">{bandul.document.source.filename}, synthetic</span>
       </div>
-      <ol className="well space-y-1 rounded-2xl p-2 text-[0.8125rem]">
+      <ol translate="no" className="well space-y-1 rounded-2xl p-2 text-[0.8125rem]">
         {bandulLines.map((line, i) => {
           const flag = line.flag;
           const Icon = flag ? SEVERITY_ICON[flag.severity] : null;

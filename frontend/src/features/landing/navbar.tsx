@@ -53,7 +53,7 @@ export function Navbar() {
           )}
         />
         <motion.div layout="position" transition={spring.fluid}>
-          <Link href="/" className="inline-flex h-9 items-center font-heading text-lg font-semibold tracking-tight">
+          <Link href="/" translate="no" className="inline-flex h-9 items-center font-heading text-lg font-semibold tracking-tight">
             LabLint
           </Link>
         </motion.div>

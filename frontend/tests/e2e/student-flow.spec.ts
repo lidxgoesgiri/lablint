@@ -12,8 +12,15 @@ test("upload, confirm and read the results", async ({ page, context }) => {
     buffer: Buffer.from("synthetic"),
   });
   await page.getByRole("radio", { name: "Simple pendulum" }).check();
-  await expect(submit).toBeDisabled();
-  await page.getByLabel("I understand, and my upload contains no personal data.").check();
+
+  // Without consent nothing is uploaded (FR-UP-6): the form explains and moves focus to the checkbox.
+  const consent = page.getByLabel("I understand, and my upload contains no personal data.");
+  await submit.click();
+  await expect(page.getByRole("alert").filter({ hasText: "no personal data" })).toBeVisible();
+  await expect(consent).toBeFocused();
+  await expect(page).toHaveURL(/\/check$/);
+
+  await consent.check();
   await submit.click();
 
   await expect(page).toHaveURL(/\/runs\/[0-9a-f-]{36}$/);

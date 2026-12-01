@@ -24,7 +24,7 @@ const PERSONAS: (SegmentedOption<PersonaId> & { title: string; points: string[] 
     label: "Teaching assistant",
     title: "Stop recomputing by hand",
     points: [
-      "Open a student's run link and see each wrong number with its calculation trace.",
+      "Open a student’s run link and see each wrong number with its calculation trace.",
       "Copy the trace into your feedback instead of writing it out.",
       "The same checks run on every report, so grading stays consistent.",
     ],

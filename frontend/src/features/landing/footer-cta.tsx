@@ -32,7 +32,9 @@ export function FooterCta() {
       <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
         <div className="surface grid gap-x-10 gap-y-8 rounded-3xl p-7 text-sm leading-relaxed sm:p-9 md:grid-cols-3">
           <div>
-            <p className="font-heading text-lg font-semibold tracking-tight">LabLint</p>
+            <p translate="no" className="font-heading text-lg font-semibold tracking-tight">
+              LabLint
+            </p>
             <p className="mt-2 text-muted-foreground">Every number in your lab report, recomputed.</p>
             <a
               href={REPO}
@@ -45,7 +47,7 @@ export function FooterCta() {
             <h3 className="text-base">Limits</h3>
             <ul className="mt-2 list-disc space-y-1.5 pl-4 text-muted-foreground marker:text-faint">
               <li>DOCX, PDFs with a text layer, XLSX and CSV. No OCR, no handwriting.</li>
-              <li>Lab profiles for the simple pendulum and Ohm&apos;s law.</li>
+              <li>Lab profiles for the simple pendulum and Ohm’s law.</li>
               <li>The example reports on this page are synthetic.</li>
               <li>LabLint explains mistakes. It never rewrites your report.</li>
             </ul>
@@ -54,7 +56,7 @@ export function FooterCta() {
             <h3 className="text-base">Privacy and AI</h3>
             <p className="mt-2 text-muted-foreground">
               Report structure is read by free AI models through OpenRouter, which may keep what they receive. Do not
-              upload personal data. Uploaded files are deleted within 24 hours. The AI never decides whether a number
+              upload personal data. Uploaded files are deleted within 24{"\u00a0"}hours. The AI never decides whether a number
               is right; the engine does.
             </p>
           </div>

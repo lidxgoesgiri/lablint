@@ -196,7 +196,9 @@ function Value({ label, value }: { label: string; value: string }) {
   return (
     <span className="block">
       <span className="block text-xs text-faint">{label}</span>
-      <span className="tabular text-[0.9375rem]">{value}</span>
+      <span translate="no" className="tabular text-[0.9375rem]">
+        {value}
+      </span>
     </span>
   );
 }
@@ -271,7 +273,7 @@ export function FlagDetail({
   return (
     <div className="space-y-5 px-3 pt-2 pb-3 text-sm">
       <section aria-label="Explanation">
-        <h4 className="mb-1.5 text-xs font-medium text-faint">Explanation</h4>
+        <p className="mb-1.5 text-xs font-medium text-faint">Explanation</p>
         <p
           ref={explanationRef}
           tabIndex={-1}
@@ -282,7 +284,7 @@ export function FlagDetail({
         </p>
       </section>
       <section aria-label="Error fingerprint">
-        <h4 className="mb-1.5 text-xs font-medium text-faint">Error fingerprint</h4>
+        <p className="mb-1.5 text-xs font-medium text-faint">Error fingerprint</p>
         {fp ? (
           <ul className="space-y-1.5">
             {[fp, ...flag.alternatives].map((f) => (
@@ -305,8 +307,8 @@ export function FlagDetail({
         )}
       </section>
       <section aria-label="Calculation trace">
-        <h4 className="mb-1.5 text-xs font-medium text-faint">Calculation trace</h4>
-        <ol className="well space-y-1.5 rounded-xl p-3 text-xs leading-relaxed">
+        <p className="mb-1.5 text-xs font-medium text-faint">Calculation trace</p>
+        <ol translate="no" className="well space-y-1.5 rounded-xl p-3 text-xs leading-relaxed">
           {flag.trace.map((step, i) => {
             const { name, detail } = formatStep(step);
             return (

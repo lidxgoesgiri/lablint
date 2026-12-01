@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowUpRight, RotateCcw, X } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
@@ -154,28 +154,47 @@ function FilterCard() {
 const NODES = ["Read", "Extract", "Validate", "Recompute", "Explain"];
 const NODE_NOTE = ["ingestion", "AI model", "anchors", "engine", "templates"];
 
-/** Card 2: the pipeline, with a beam lighting each node in turn. Paused when off screen. */
+/**
+ * Card 2: the pipeline. A beam lights each node in turn, once when the card scrolls into view and
+ * again on Replay. Nothing loops, so there is no moving content to pause (WCAG 2.2.2).
+ */
 function PipelineCard() {
   const ref = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(true);
+  // 0 = not played yet; every increment replays one pass by remounting the animated list.
+  const [pass, setPass] = useState(0);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const io = new IntersectionObserver(([entry]) => setPaused(!entry.isIntersecting || document.hidden));
-    const vis = () => setPaused(document.hidden);
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setPass((p) => p || 1);
+        io.disconnect();
+      },
+      { threshold: 0.6 },
+    );
     io.observe(el);
-    document.addEventListener("visibilitychange", vis);
-    return () => {
-      io.disconnect();
-      document.removeEventListener("visibilitychange", vis);
-    };
+    return () => io.disconnect();
   }, []);
 
   return (
-    <div ref={ref} data-paused={paused} className="well flex flex-1 items-center rounded-2xl p-4 sm:p-6">
-      <ol className="relative grid w-full grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
+    <div ref={ref} className="well relative flex flex-1 items-center rounded-2xl px-4 pt-12 pb-6 sm:px-6">
+      <button
+        type="button"
+        onClick={() => setPass((p) => p + 1)}
+        className="hover-wash press absolute top-2 right-2 inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground hover:text-foreground motion-reduce:hidden"
+      >
+        <RotateCcw aria-hidden className="size-3.5" />
+        Replay
+      </button>
+      <ol key={pass} className="relative grid w-full grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
         <span aria-hidden className="absolute top-1/2 right-[10%] left-[10%] hidden h-px overflow-hidden bg-border sm:block">
-          <span className="absolute inset-y-0 left-0 w-1/5 bg-gradient-to-r from-transparent via-primary to-transparent [animation:beam-move_5s_linear_infinite]" />
+          <span
+            className={cn(
+              "absolute inset-y-0 left-0 w-1/5 -translate-x-full bg-gradient-to-r from-transparent via-primary to-transparent",
+              pass > 0 && "[animation:beam-move_3.8s_linear_both]",
+            )}
+          />
         </span>
         {NODES.map((n, i) => (
           <li
@@ -185,8 +204,11 @@ function PipelineCard() {
             {/* The lit state is a layer whose opacity animates; the node itself never changes color. */}
             <span
               aria-hidden
-              className="absolute -inset-px rounded-[inherit] border border-primary/70 bg-primary/8 opacity-0 [animation:node-lit_5s_linear_infinite]"
-              style={{ animationDelay: `${i}s` }}
+              className={cn(
+                "absolute -inset-px rounded-[inherit] border border-primary/70 bg-primary/8 opacity-0",
+                pass > 0 && "[animation:node-lit_1s_ease-out_both]",
+              )}
+              style={{ animationDelay: `${i * 0.7}s` }}
             />
             <span className="relative block text-sm font-medium">{n}</span>
             <span className="relative block text-xs text-muted-foreground">{NODE_NOTE[i]}</span>
@@ -318,7 +340,7 @@ function TraceDialog({ onClose }: { onClose: () => void }) {
         aria-labelledby="trace-dialog-title"
         data-lenis-prevent
         style={{ borderRadius: 28 }}
-        className="surface-raised relative max-h-[85vh] w-full max-w-xl overflow-y-auto p-2"
+        className="surface-raised relative max-h-[85vh] w-full max-w-xl overflow-y-auto overscroll-contain p-2"
       >
         <div className="flex items-start justify-between gap-3 px-4 pt-3 pb-4">
           <div>

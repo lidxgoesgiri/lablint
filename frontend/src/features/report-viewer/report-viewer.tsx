@@ -52,10 +52,17 @@ export function ReportViewer({ document, marks, selectedId, onSelect, className 
   return (
     <article
       aria-label={`Report: ${document.source.filename}`}
+      // The student's own words and numbers: browser translation would break the match with the anchors.
+      translate="no"
       className={cn("space-y-0.5 text-[0.9375rem] leading-relaxed", className)}
     >
       {pages.map(([page, elements]) => (
-        <section key={page ?? "all"} aria-label={page ? `Page ${page}` : undefined} className="space-y-0.5">
+        <section
+          key={page ?? "all"}
+          aria-label={page ? `Page ${page}` : undefined}
+          // Long PDFs: pages far from the viewport skip layout and paint until they are needed.
+          className={cn("space-y-0.5", page !== null && "[contain-intrinsic-size:auto_50rem] [content-visibility:auto]")}
+        >
           {page !== null && (
             <p className="tabular px-3 pt-4 pb-1 text-xs text-faint" aria-hidden>
               Page {page}
@@ -155,7 +162,7 @@ function Marked({
   if (!mark) {
     if (block) return null;
     return (
-      <p id={anchorDomId(id)} tabIndex={-1} className={cn("rounded-lg outline-none", pad)}>
+      <p id={anchorDomId(id)} className={pad}>
         {children}
       </p>
     );
