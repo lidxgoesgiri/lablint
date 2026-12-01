@@ -8,7 +8,7 @@ LLM cannot add a number that is not written in the document at the anchor it poi
 import math
 import re
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, get_args
 
 from pydantic import BaseModel, ValidationError
 
@@ -162,7 +162,29 @@ def _unit(unit: str | None) -> None:
         raise Rejected("unit", str(exc)) from None
 
 
-def _quantity(q: Quantity, anchors: _Anchors) -> None:
+def _same_unit(a: str | None, b: str | None) -> bool:
+    try:
+        return a is None or b is None or parse_unit(a) == parse_unit(b)
+    except UnitError:
+        return False
+
+
+def _stated_se(q: Quantity, claims: list[Claim]) -> list[float]:
+    """Numbers the report gives as the standard error of column ``q``, in the unit of ``q``.
+
+    Reports state the uncertainty of a column in a sentence of its own (``u_T = 0,004 s``), not
+    in the table. The claim was validated, so the number is written in the document.
+    """
+    if q.kind != "data_column":
+        return []
+    return [
+        c.value
+        for c in claims
+        if c.stat == "se" and c.quantity == q.name and _same_unit(c.unit, q.unit)
+    ]
+
+
+def _quantity(q: Quantity, anchors: _Anchors, claims: list[Claim]) -> None:
     anchors.check(q.anchor_id, q.source_text)
     if q.values:
         numbers = anchors.column_numbers(q.anchor_id, q.source_text)
@@ -170,7 +192,7 @@ def _quantity(q: Quantity, anchors: _Anchors) -> None:
             _check_number(v, numbers, f"{q.name} value")
     if q.value is not None:
         _check_number(q.value, anchors.numbers(q.anchor_id), q.name)
-    if q.uncertainty:
+    if q.uncertainty and not any(_close(q.uncertainty, se) for se in _stated_se(q, claims)):
         _check_number(q.uncertainty, anchors.numbers(q.anchor_id), "uncertainty")
     _unit(q.unit)
 
@@ -196,13 +218,23 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
             RejectedItem(kind=kind, reason=exc.reason, detail=exc.detail, item=_dump(item))
         )
 
+    # Claims go first: a column may take its uncertainty from its own SE claim.
+    claims = []
+    for raw_c in output.claims:
+        try:
+            c = _model(Claim, raw_c)
+            _claim(c, anchors)
+            claims.append(c)
+        except Rejected as exc:
+            reject("claim", raw_c, exc)
+
     quantities: list[Quantity] = []
     for raw_q in output.quantities:
         try:
             q = _model(Quantity, raw_q)
             if any(q.name == other.name for other in quantities):
                 raise Rejected("duplicate", f"quantity {q.name!r} defined twice")
-            _quantity(q, anchors)
+            _quantity(q, anchors, claims)
             quantities.append(q)
         except Rejected as exc:
             reject("quantity", raw_q, exc)
@@ -228,15 +260,6 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
         else:
             formulas.append(f)
 
-    claims = []
-    for raw_c in output.claims:
-        try:
-            c = _model(Claim, raw_c)
-            _claim(c, anchors)
-            claims.append(c)
-        except Rejected as exc:
-            reject("claim", raw_c, exc)
-
     statements = []
     for raw_s in output.statements:
         try:
@@ -249,6 +272,8 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
     graph = ClaimGraph(
         quantities=quantities, formulas=formulas, claims=claims, statements=statements
     )
+    kinds = get_args(ItemKind)
+    rejected.sort(key=lambda r: kinds.index(r.kind))  # stable: listed in the order of the graph
     return graph, rejected
 
 
