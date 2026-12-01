@@ -29,12 +29,16 @@ function answerFor(name) {
 
 const pendulum = JSON.stringify(answerFor("demo-bandul.json"));
 
+// Completions asked for so far: lets a test tell an extraction answered from the cache from a new one.
+let calls = 0;
+
 createServer((request, response) => {
   const send = (status, body) => {
     response.writeHead(status, { "Content-Type": "application/json" });
     response.end(JSON.stringify(body));
   };
-  if (request.method === "GET") return send(200, { status: "ok" });
+  if (request.method === "GET") return send(200, { status: "ok", calls });
+  calls += 1;
   let body = "";
   request.on("data", (chunk) => (body += chunk));
   request.on("end", () => {

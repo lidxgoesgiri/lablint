@@ -1,9 +1,13 @@
 import path from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 // Runs against the real API (see playwright.live.config.ts). The files are the synthetic showcase
 // reports; what the page shows is what the backend read and computed from them.
 const DEMO = path.resolve(process.cwd(), "../samples/synthetic/demo");
+
+/** Completions the stand-in provider has been asked for so far. */
+const asked = async (request: APIRequestContext) =>
+  ((await (await request.get("http://127.0.0.1:8099")).json()) as { calls: number }).calls;
 
 async function submit(page: Page, file: string, lab: string) {
   await page.goto("/check");
@@ -12,6 +16,16 @@ async function submit(page: Page, file: string, lab: string) {
   await page.getByLabel("I understand, and my upload contains no personal data.").check();
   await page.getByRole("button", { name: "Check my report" }).click();
   await expect(page).toHaveURL(/\/runs\/[0-9a-f-]{36}$/);
+}
+
+/** Enters one constant by hand: the least the engine can be asked to check. */
+async function addQuantity(page: Page, name: string, value: string) {
+  await page.getByLabel("Missing something?").selectOption({ label: "Quantity" });
+  await page.getByRole("button", { name: "Add item" }).click();
+  const editor = page.getByRole("form", { name: "Edit item" });
+  await editor.getByLabel("Name", { exact: true }).fill(name);
+  await editor.getByLabel("Value (optional)", { exact: true }).fill(value);
+  await editor.getByRole("button", { name: "Save" }).click();
 }
 
 test("a report goes through upload, confirmation and results on the real API", async ({ page }) => {
@@ -66,24 +80,42 @@ test("when extraction fails, the claims can be entered by hand and checked", asy
   // The report was still read: its text is on the page.
   await expect(page.getByRole("article", { name: /^Report/ })).toContainText("ohm");
 
-  await page.getByLabel("Missing something?").selectOption({ label: "Quantity" });
-  await page.getByRole("button", { name: "Add item" }).click();
-  const editor = page.getByRole("form", { name: "Edit item" });
-  await editor.getByLabel("Name", { exact: true }).fill("R_ref");
-  await editor.getByLabel("Value (optional)", { exact: true }).fill("220");
-  await editor.getByRole("button", { name: "Save" }).click();
-
+  await addQuantity(page, "R_ref", "220");
   await page.getByRole("button", { name: "Looks right, check the numbers" }).click();
   // A constant on its own gives the engine nothing to disagree with.
   await expect(page.getByRole("status")).toHaveText("All numbers check out", { timeout: 30_000 });
 });
 
-test("the example run needs no API", async ({ page }) => {
+test("uploading the same report again costs no new model call", async ({ page, request }) => {
+  await submit(page, "demo-bandul.docx", "Simple pendulum");
+  await expect(page.getByRole("status")).toHaveText("Needs review", { timeout: 30_000 });
+  const first = page.url();
+  const before = await asked(request);
+
+  await submit(page, "demo-bandul.docx", "Simple pendulum");
+  await expect(page.getByRole("status")).toHaveText("Needs review", { timeout: 30_000 });
+  // A run of its own, with the same items read, and the provider was not asked for them again.
+  expect(page.url()).not.toBe(first);
+  await expect(page.getByRole("button", { name: /^g \(value\) = 9\.35/ })).toBeVisible();
+  expect(await asked(request)).toBe(before);
+});
+
+test("the example on the landing page needs neither the API nor a model", async ({ page, request }) => {
+  const before = await asked(request);
   const calls: string[] = [];
-  page.on("request", (request) => request.url().includes("/api/") && calls.push(request.url()));
-  await page.goto("/runs/example-pendulum");
+  page.on("request", (sent) => sent.url().includes("/api/") && calls.push(sent.url()));
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "See an example" }).click();
+  await expect(page).toHaveURL(/\/runs\/example-pendulum$/);
   await expect(page.getByRole("status")).toHaveText("3 issues found");
+  // A full result: the flag opens with its explanation.
+  const a01 = page.getByRole("article", { name: /^A-01/ });
+  await a01.getByRole("button", { name: "Explain" }).click();
+  await expect(a01.getByText("Population and sample SD swapped", { exact: true })).toBeVisible();
+
   expect(calls).toEqual([]);
+  expect(await asked(request)).toBe(before);
 });
 
 test("a file the API cannot read ends as a failed check with a way back", async ({ page }) => {
@@ -101,4 +133,35 @@ test("a file the API cannot read ends as a failed check with a way back", async 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("The check failed");
   await expect(page.getByText("not-a-report.docx: The file is not a valid DOCX")).toBeVisible();
   await expect(page.getByRole("link", { name: "Upload again" })).toBeVisible();
+});
+
+// Keep this test last: it spends what is left of the day's quota of the API under test.
+test("when the day's quota is spent, the page says so calmly and stays useful", async ({ page }) => {
+  const title = page.getByRole("heading", { level: 1 });
+
+  await test.step("the quota runs out", async () => {
+    // A failed extraction is never cached, so each upload of this report spends one of the three
+    // calls a day the API under test may make (playwright.live.config.ts).
+    for (let upload = 0; upload < 4; upload++) {
+      await submit(page, "demo-ohm.docx", "Ohm's law");
+      await expect(title).toHaveText(/quota is used up|by hand/, { timeout: 30_000 });
+      if ((await title.textContent())?.includes("quota")) break;
+    }
+    await expect(title).toHaveText("Today's free AI quota is used up");
+    await expect(page.getByRole("status")).toHaveText("Daily limit reached");
+    // A notice, not an error: the API's message is not announced as an alert.
+    await expect(page.getByRole("alert").filter({ hasText: "quota" })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Open the example report" })).toHaveAttribute("href", "/runs/example-pendulum");
+  });
+
+  await test.step("numbers entered by hand are still checked", async () => {
+    await addQuantity(page, "R_ref", "220");
+    await page.getByRole("button", { name: "Looks right, check the numbers" }).click();
+    await expect(page.getByRole("status")).toHaveText("All numbers check out", { timeout: 30_000 });
+  });
+
+  await test.step("a report read before still opens, from the cache", async () => {
+    await submit(page, "demo-bandul.docx", "Simple pendulum");
+    await expect(page.getByRole("status")).toHaveText("Needs review", { timeout: 30_000 });
+  });
 });

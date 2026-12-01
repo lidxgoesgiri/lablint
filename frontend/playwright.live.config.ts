@@ -35,6 +35,9 @@ export default defineConfig({
         LLM_BASE_URL: `${LLM}/v1`,
         LLM_API_KEY: "not-a-real-key",
         LLM_MODELS: "fixture/model",
+        // Enough for the reports the suite has read (two at most), few enough for its last test to
+        // run out of.
+        LLM_DAILY_QUOTA: "3",
         UPLOAD_TOKEN_SECRET: secret(),
         SESSION_SECRET: secret(),
         STORAGE_DIR: path.join(tmpdir(), "lablint-e2e-uploads"),
