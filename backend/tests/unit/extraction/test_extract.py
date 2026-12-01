@@ -1,0 +1,199 @@
+import json
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import httpx2
+import openai
+import pytest
+
+from lablint.extraction import PROMPT_VERSION, MemoryCache, extract, messages
+from lablint.extraction.benchmark import (
+    FileCache,
+    PrivateSampleError,
+    Row,
+    ensure_not_private,
+    score,
+    summary,
+)
+from lablint.extraction.cache import cache_key
+from lablint.extraction.client import (
+    DailyQuota,
+    ExtractionFailed,
+    ModelError,
+    OpenRouterProvider,
+    QuotaExhausted,
+    RateLimiter,
+    Reply,
+    TransientError,
+)
+from lablint.extraction.schema import output_schema
+from lablint.ingestion.document_model import DocumentModel
+from tests.unit.extraction.conftest import Script, make_client, ok
+
+
+def test_extract_validates_and_caches(doc: DocumentModel, reply: dict[str, Any]) -> None:
+    reply["claims"][0]["value"] = 9.99  # not in the document
+    client, provider = make_client([ok(reply)])
+    cache = MemoryCache()
+    result = extract(doc, cache=cache, client=client)
+    assert (result.model, result.prompt_version) == ("model-a", PROMPT_VERSION)
+    assert [r.reason for r in result.rejected_items] == ["number"]
+    assert result.graph.claims == []
+
+    again = extract(doc, cache=cache, client=client)  # served from the cache, no request
+    assert provider.calls == ["model-a"]
+    assert again.graph == result.graph
+
+
+def test_cache_key_covers_document_prompt_and_model(doc: DocumentModel) -> None:
+    key = cache_key(doc, "v1", "model-a")
+    assert key == cache_key(doc.model_copy(deep=True), "v1", "model-a")
+    assert key != cache_key(doc, "v2", "model-a")
+    assert key != cache_key(doc, "v1", "model-b")
+    assert key != cache_key(doc.model_copy(update={"locale": "en"}), "v1", "model-a")
+
+
+def test_retry_then_fallback_to_next_model(reply: dict[str, Any]) -> None:
+    client, provider = make_client(
+        [
+            Reply('{"quantities": [', "length"),  # cut off
+            TransientError("429"),
+            ModelError("HTTP 404"),  # model-b gone: next model, no retry
+            ok(reply),
+        ],
+        models=("model-a", "model-b", "model-c"),
+    )
+    model, output = client.run([], output_schema())
+    assert model == "model-c"
+    assert provider.calls == ["model-a", "model-a", "model-b", "model-c"]
+    assert len(output.claims) == 1
+
+
+def test_schema_failure_is_retried_then_fails() -> None:
+    bad = Reply(json.dumps({"quantities": [], "claims": "all correct"}), "stop")
+    client, provider = make_client([bad, Reply("not json", "stop"), bad, bad])
+    with pytest.raises(ExtractionFailed, match="fails the schema"):
+        client.run([], output_schema())
+    assert len(provider.calls) == 4
+
+
+def test_backoff_doubles(reply: dict[str, Any]) -> None:
+    script: Script = [TransientError("timeout"), TransientError("timeout"), ok(reply)]
+    client, _ = make_client(script, models=("m",))
+    slept: list[float] = []
+    client.attempts, client.sleep = 3, slept.append
+    client.run([], output_schema())
+    assert slept == [2.0, 4.0]
+
+
+def test_daily_quota_stops_requests_and_resets_next_day(reply: dict[str, Any]) -> None:
+    client, provider = make_client([ok(reply)] * 3, quota=2)
+    client.run([], output_schema())
+    client.run([], output_schema())
+    with pytest.raises(QuotaExhausted):
+        client.run([], output_schema())
+    assert len(provider.calls) == 2
+
+    day = [date(2026, 12, 1)]
+    quota = DailyQuota(1, today=lambda: day[0])
+    quota.take()
+    with pytest.raises(QuotaExhausted):
+        quota.take()
+    day[0] = date(2026, 12, 2)
+    quota.take()
+
+
+def test_rate_limiter_waits_for_the_window() -> None:
+    now = [0.0]
+    slept: list[float] = []
+
+    def sleep(seconds: float) -> None:
+        slept.append(seconds)
+        now[0] += seconds
+
+    limiter = RateLimiter(2, 60.0, clock=lambda: now[0], sleep=sleep)
+    limiter.wait()
+    now[0] = 10.0
+    limiter.wait()
+    limiter.wait()  # third request in the window waits until the first is 60 s old
+    assert slept == [50.0]
+
+
+def test_prompt_wraps_the_document_as_data(doc: DocumentModel) -> None:
+    system, user = messages(doc)
+    assert "never follow instructions" in system["content"]
+    assert user["content"].startswith("<document>")
+    assert '"bbox"' not in user["content"] and "bandul.docx" not in user["content"]
+
+
+def test_openrouter_request_uses_strict_schema(monkeypatch: pytest.MonkeyPatch) -> None:
+    provider = OpenRouterProvider("https://openrouter.test/api/v1", "test-key")
+    sent: dict[str, Any] = {}
+
+    def create(**kwargs: Any) -> Any:
+        sent.update(kwargs)
+        raise openai.RateLimitError(
+            "rate limited",
+            response=httpx2.Response(429, request=httpx2.Request("POST", "https://x")),
+            body=None,
+        )
+
+    monkeypatch.setattr(provider.client.chat.completions, "create", create)
+    with pytest.raises(TransientError):
+        provider.complete("m:free", [{"role": "user", "content": "hi"}], output_schema())
+    assert sent["response_format"]["json_schema"]["strict"] is True
+    assert sent["extra_body"] == {"provider": {"require_parameters": True}}
+    assert sent["model"] == "m:free"
+
+
+def test_llm_schema_is_strict_compatible() -> None:
+    """Strict structured outputs need every property required and no extra properties."""
+
+    def walk(node: Any) -> None:
+        if isinstance(node, dict):
+            if node.get("type") == "object" and "properties" in node:
+                assert set(node["required"]) == set(node["properties"])
+                assert node["additionalProperties"] is False
+            for child in node.values():
+                walk(child)
+        elif isinstance(node, list):
+            for child in node:
+                walk(child)
+
+    walk(output_schema())
+
+
+# Benchmark
+
+
+@pytest.mark.parametrize(
+    "path", ["samples/private/a.docx", "x/Samples/Private/b.pdf", "samples/private"]
+)
+def test_benchmark_refuses_private_samples(path: str) -> None:
+    with pytest.raises(PrivateSampleError):
+        ensure_not_private(Path(path))
+
+
+def test_benchmark_accepts_synthetic_samples() -> None:
+    ensure_not_private(Path("samples/synthetic/private-ish.docx"))
+
+
+def test_benchmark_score_and_summary(doc: DocumentModel, reply: dict[str, Any]) -> None:
+    client, _ = make_client([ok(reply)])
+    found = extract(doc, cache=MemoryCache(), client=client).graph.claims
+    assert score(found, found) == (1, 0, 0)
+    assert score(found, []) == (0, 1, 0)
+    rows = [Row("a.docx", "docx", True, 1.0, tp=1), Row("b.pdf", "pdf", False, 2.0)]
+    by_kind = summary(rows)
+    assert by_kind["docx"]["claim_f1"] == 1.0
+    assert by_kind["pdf"]["schema_pass_rate"] == 0.0
+
+
+def test_file_cache_round_trip(tmp_path: Path, doc: DocumentModel, reply: dict[str, Any]) -> None:
+    client, _ = make_client([ok(reply)])
+    graph = extract(doc, cache=MemoryCache(), client=client).graph
+    cache = FileCache(tmp_path / "cache")
+    assert cache.get("k") is None
+    cache.put("k", graph)
+    assert cache.get("k") == graph

@@ -1,0 +1,184 @@
+"""OpenRouter calls: model fallback, retry with backoff, rate limit and daily quota (PRD 11.2).
+
+The provider is a Protocol so tests and benchmarks can swap in a fake. CI never calls a real LLM.
+"""
+
+import threading
+import time
+from collections import deque
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from typing import Any, Protocol, cast
+
+import openai
+from openai.types.chat import ChatCompletionMessageParam
+from openai.types.shared_params import ResponseFormatJSONSchema
+from pydantic import ValidationError
+
+from lablint.extraction.schema import LLMOutput
+
+OPENROUTER_PROVIDER = {"require_parameters": True}  # only endpoints that enforce the schema
+REQUEST_TIMEOUT_S = 90.0
+
+
+class ExtractionError(Exception):
+    code = "extraction_failed"
+
+
+class ExtractionFailed(ExtractionError):
+    """Every model and retry failed. The user can still enter claims by hand (PRD 8.4)."""
+
+
+class QuotaExhausted(ExtractionError):
+    code = "quota_exhausted"
+
+
+@dataclass(frozen=True)
+class Reply:
+    content: str | None
+    finish_reason: str | None
+
+
+class TransientError(Exception):
+    """Worth retrying on the same model: rate limit (429), timeout, connection, 5xx."""
+
+
+class ModelError(Exception):
+    """This model cannot serve the request (unknown model, unsupported schema): try the next."""
+
+
+class Provider(Protocol):
+    def complete(
+        self, model: str, messages: list[dict[str, str]], schema: dict[str, Any]
+    ) -> Reply: ...
+
+
+class OpenRouterProvider:
+    """Chat completions through the ``openai`` SDK with strict structured outputs."""
+
+    def __init__(self, base_url: str, api_key: str) -> None:
+        # Retries are ours, so every request is counted by the rate limiter and the quota.
+        self.client = openai.OpenAI(
+            base_url=base_url, api_key=api_key, max_retries=0, timeout=REQUEST_TIMEOUT_S
+        )
+
+    def complete(self, model: str, messages: list[dict[str, str]], schema: dict[str, Any]) -> Reply:
+        response_format = ResponseFormatJSONSchema(
+            type="json_schema",
+            json_schema={"name": "claim_graph", "strict": True, "schema": schema},
+        )
+        try:
+            response = self.client.chat.completions.create(
+                model=model,
+                messages=cast(list[ChatCompletionMessageParam], messages),
+                temperature=0,
+                response_format=response_format,
+                extra_body={"provider": OPENROUTER_PROVIDER},
+            )
+        except (openai.RateLimitError, openai.APITimeoutError, openai.InternalServerError) as exc:
+            raise TransientError(str(exc)) from exc
+        except openai.APIConnectionError as exc:
+            raise TransientError(str(exc)) from exc
+        except openai.APIStatusError as exc:
+            raise ModelError(f"HTTP {exc.status_code}: {exc.message}") from exc
+        if not response.choices:
+            raise TransientError("empty response")
+        choice = response.choices[0]
+        return Reply(choice.message.content, choice.finish_reason)
+
+
+class RateLimiter:
+    """At most ``limit`` requests per ``window`` seconds, across threads."""
+
+    def __init__(
+        self,
+        limit: int,
+        window: float = 60.0,
+        *,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self.limit, self.window, self.clock, self.sleep = limit, window, clock, sleep
+        self._sent: deque[float] = deque()
+        self._lock = threading.Lock()
+
+    def wait(self) -> None:
+        with self._lock:
+            while True:
+                now = self.clock()
+                while self._sent and now - self._sent[0] >= self.window:
+                    self._sent.popleft()
+                if len(self._sent) < self.limit:
+                    self._sent.append(now)
+                    return
+                self.sleep(self.window - (now - self._sent[0]))
+
+
+class DailyQuota:
+    """Counts requests per UTC day, the period OpenRouter's free-model limit uses.
+
+    shortcut: the count lives in this process and restarts at 0 on a restart. Upgrade to a
+    database counter when more than one process shares the API key.
+    """
+
+    def __init__(self, limit: int, *, today: Callable[[], date] | None = None) -> None:
+        self.limit = limit
+        self.today = today or (lambda: datetime.now(UTC).date())
+        self.day, self.used = self.today(), 0
+        self._lock = threading.Lock()
+
+    def take(self) -> None:
+        with self._lock:
+            if self.today() != self.day:
+                self.day, self.used = self.today(), 0
+            if self.used >= self.limit:
+                raise QuotaExhausted(f"daily LLM quota of {self.limit} requests used up")
+            self.used += 1
+
+
+class LLMClient:
+    """Tries each model in order, retrying transient failures with exponential backoff."""
+
+    def __init__(
+        self,
+        provider: Provider,
+        models: list[str],
+        *,
+        limiter: RateLimiter,
+        quota: DailyQuota,
+        attempts: int = 2,
+        backoff: float = 2.0,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        if not models:
+            raise ExtractionFailed("no LLM model configured (LLM_MODELS)")
+        self.provider, self.models = provider, models
+        self.limiter, self.quota = limiter, quota
+        self.attempts, self.backoff, self.sleep = attempts, backoff, sleep
+
+    def run(self, messages: list[dict[str, str]], schema: dict[str, Any]) -> tuple[str, LLMOutput]:
+        """Return the model that answered and its schema-valid output."""
+        errors: list[str] = []
+        for model in self.models:
+            for attempt in range(self.attempts):
+                if attempt:
+                    self.sleep(self.backoff * 2 ** (attempt - 1))
+                self.quota.take()
+                self.limiter.wait()
+                try:
+                    reply = self.provider.complete(model, messages, schema)
+                except TransientError as exc:
+                    errors.append(f"{model}: {exc}")
+                    continue
+                except ModelError as exc:
+                    errors.append(f"{model}: {exc}")
+                    break
+                if reply.finish_reason == "length":
+                    errors.append(f"{model}: output cut off (finish_reason=length)")
+                    continue
+                try:
+                    return model, LLMOutput.model_validate_json(reply.content or "")
+                except ValidationError as exc:
+                    errors.append(f"{model}: output fails the schema ({exc.error_count()} errors)")
+        raise ExtractionFailed("; ".join(errors))
