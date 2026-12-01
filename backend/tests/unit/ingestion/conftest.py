@@ -3,6 +3,7 @@
 import zipfile
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import docx
 import openpyxl
@@ -35,11 +36,11 @@ def docx_path(tmp_path: Path) -> Path:
     d.add_paragraph("Percepatan gravitasi dihitung dengan ")._p.append(parse_xml(OMML_PENDULUM))
     d.add_paragraph("Hasil: g = 9,62 ± 0,06 m/s².")
     path = tmp_path / "bandul.docx"
-    d.save(path)
+    d.save(str(path))
     return path
 
 
-def _pdf(pages: int = 1, text: bool = True, table: bool = True, **encryption) -> FPDF:
+def _pdf(pages: int = 1, text: bool = True, table: bool = True, **encryption: Any) -> FPDF:
     pdf = FPDF()
     pdf.set_font("Helvetica", size=12)
     if encryption:
@@ -64,7 +65,7 @@ def _pdf(pages: int = 1, text: bool = True, table: bool = True, **encryption) ->
 
 @pytest.fixture
 def make_pdf(tmp_path: Path) -> Callable[..., Path]:
-    def make(name: str = "bandul.pdf", **options) -> Path:
+    def make(name: str = "bandul.pdf", **options: Any) -> Path:
         path = tmp_path / name
         _pdf(**options).output(str(path))
         return path
@@ -73,7 +74,7 @@ def make_pdf(tmp_path: Path) -> Callable[..., Path]:
 
 
 @pytest.fixture
-def pdf_path(make_pdf) -> Path:
+def pdf_path(make_pdf: Callable[..., Path]) -> Path:
     return make_pdf(pages=2)
 
 
@@ -81,6 +82,7 @@ def pdf_path(make_pdf) -> Path:
 def xlsx_path(tmp_path: Path) -> Path:
     wb = openpyxl.Workbook()
     ws = wb.active
+    assert ws is not None
     ws.append(["T (s)", "L / cm", "m [kg]", "2T"])
     ws.append([2.031, 100.5, 0.25, "=A2*2"])  # openpyxl stores no cached value for formulas
     ws.append([1.795, 80.25, 0.25, None])
@@ -101,7 +103,12 @@ def csv_path(tmp_path: Path) -> Path:
 def rezip(tmp_path: Path) -> Callable[..., Path]:
     """Copy an Office file, replacing or adding ZIP entries."""
 
-    def make(src: Path, name: str, replace: dict[str, bytes] | None = None, add: dict[str, bytes] | None = None) -> Path:
+    def make(
+        src: Path,
+        name: str,
+        replace: dict[str, bytes] | None = None,
+        add: dict[str, bytes] | None = None,
+    ) -> Path:
         replace, add = replace or {}, add or {}
         out = tmp_path / name
         with zipfile.ZipFile(src) as zin, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as zout:

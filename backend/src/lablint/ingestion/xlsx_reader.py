@@ -23,19 +23,24 @@ def read_xlsx(data: bytes, deadline: Deadline) -> list[Element]:
 
     elements: list[Element] = []
     try:
-        for ws_values, ws_formulas in zip(values.worksheets, formulas.worksheets):
+        for ws_values, ws_formulas in zip(values.worksheets, formulas.worksheets, strict=False):
             grid = []
             for row_values, row_formulas in zip(
-                ws_values.iter_rows(values_only=True), ws_formulas.iter_rows(values_only=True)
+                ws_values.iter_rows(values_only=True),
+                ws_formulas.iter_rows(values_only=True),
+                strict=False,
             ):
                 deadline.check()
-                grid.append([_cell(v, f) for v, f in zip(row_values, row_formulas)])
+                grid.append([_cell(v, f) for v, f in zip(row_values, row_formulas, strict=False)])
             grid = _trim(grid)
             if not grid:
                 continue
             table_id = f"t-{len(elements) + 1}"
             rows = [
-                [Cell(id=f"{table_id}:r{r}:c{c}", text=text, formula=formula) for c, (text, formula) in enumerate(row)]
+                [
+                    Cell(id=f"{table_id}:r{r}:c{c}", text=text, formula=formula)
+                    for c, (text, formula) in enumerate(row)
+                ]
                 for r, row in enumerate(grid)
             ]
             for cell in rows[0]:
@@ -49,14 +54,14 @@ def read_xlsx(data: bytes, deadline: Deadline) -> list[Element]:
     return elements
 
 
-def _cell(value, formula) -> tuple[str, str | None]:
+def _cell(value: object, formula: object) -> tuple[str, str | None]:
     formula = getattr(formula, "text", formula)  # ArrayFormula keeps its text in .text
     if value is None and isinstance(formula, str) and formula.startswith("="):
         return "", formula
     return _text(value), None
 
 
-def _text(value) -> str:
+def _text(value: object) -> str:
     if value is None:
         return ""
     if isinstance(value, bool):

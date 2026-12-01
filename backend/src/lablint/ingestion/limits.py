@@ -63,7 +63,9 @@ class Deadline:
             raise RejectedFile("parse_timeout", "Reading the file took too long.")
 
 
-def unsupported(message: str = "The file is not a valid DOCX, PDF, XLSX or CSV file.") -> RejectedFile:
+def unsupported(
+    message: str = "The file is not a valid DOCX, PDF, XLSX or CSV file.",
+) -> RejectedFile:
     return RejectedFile("unsupported_type", message)
 
 
@@ -100,7 +102,9 @@ def check_office_zip(data: bytes, kind: Literal["docx", "xlsx"], deadline: Deadl
             if sum(i.file_size for i in infos) > MAX_UNZIPPED_BYTES:
                 raise _zip_bomb()
             for i in infos:
-                if i.file_size > RATIO_MIN_BYTES and i.file_size > MAX_COMPRESSION_RATIO * max(i.compress_size, 1):
+                if i.file_size > RATIO_MIN_BYTES and i.file_size > MAX_COMPRESSION_RATIO * max(
+                    i.compress_size, 1
+                ):
                     raise _zip_bomb()
             if any(i.flag_bits & 0x1 for i in infos):
                 raise unsupported("Password-protected Office files are not supported.")
@@ -133,11 +137,15 @@ def _check_xml_prolog(zf: zipfile.ZipFile, info: zipfile.ZipInfo) -> None:
             for _ in safe_et.iterparse(f, events=("start",), forbid_dtd=True):
                 break
         except DefusedXmlException:
-            raise RejectedFile("xml_unsafe", "The file contains unsafe XML (DTD or entities).") from None
+            raise RejectedFile(
+                "xml_unsafe", "The file contains unsafe XML (DTD or entities)."
+            ) from None
 
 
 def _too_large() -> RejectedFile:
-    return RejectedFile("too_large", f"The file is larger than {MAX_FILE_BYTES // (1024 * 1024)} MB.")
+    return RejectedFile(
+        "too_large", f"The file is larger than {MAX_FILE_BYTES // (1024 * 1024)} MB."
+    )
 
 
 def _zip_bomb() -> RejectedFile:
