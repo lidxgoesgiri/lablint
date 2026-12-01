@@ -6,6 +6,9 @@
 # Private samples (never committed)
 samples/private/
 
+# Private product docs (kept locally only)
+docs/
+
 # Node
 node_modules/
 .next/

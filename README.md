@@ -4,7 +4,7 @@ Every number in your lab report, recomputed.
 
 LabLint checks student lab reports by recomputing every reported number from the report's own raw data. It flags wrong uncertainty propagation, unit errors, rounding and significant-figure errors, and conclusions the data does not support. Every flag comes with a calculation trace. The LLM only reads the report's structure; every verdict comes from a deterministic engine.
 
-Built for Arbiter Hacks V1 (General track).
+Built for [SLAY HACKS 2026](https://slayy-hacks.devpost.com/).
 
 ## Repository layout
 
@@ -12,11 +12,8 @@ Built for Arbiter Hacks V1 (General track).
 |---|---|
 | `frontend/` | Next.js web app |
 | `backend/` | FastAPI API, in-process run executor and the check engine |
-| `docs/` | Product requirements, per-feature specs (`docs/features/`) and architecture decisions |
 | `samples/` | Synthetic lab reports with ground truth, for demos and benchmarks |
 | `infra/` | Docker Compose and environment templates |
-
-The full folder structure is in [docs/PRD.md, section 12.6](docs/PRD.md#126-struktur-repo-dan-folder).
 
 ## Development
 
@@ -52,4 +49,4 @@ The extraction benchmark (precision and recall per check and per fingerprint, DO
 
 ## Status
 
-Milestone M0: the app skeleton (frontend, API, database, CI and deployment config) is in place. Feature work follows the plan in [docs/features/](docs/features/README.md).
+In place: the check engine, document ingestion (DOCX, PDF, XLSX, CSV), LLM extraction with validators, and the synthetic sample generator. In progress: the runs API and the web app.
