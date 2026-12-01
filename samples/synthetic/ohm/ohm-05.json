@@ -1,0 +1,102 @@
+{
+  "id": "ohm-05",
+  "experiment": "ohm",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "E-01"
+  ],
+  "files": {
+    "docx": "ohm-05.docx",
+    "pdf": "ohm-05.pdf",
+    "xlsx": "ohm-05.xlsx",
+    "csv": "ohm-05.csv"
+  },
+  "profile": {
+    "locale": "id"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "I",
+        "kind": "data_column",
+        "unit": "mA",
+        "values": [
+          9.9,
+          15.0,
+          19.9,
+          25.0,
+          30.0,
+          34.9,
+          40.1
+        ],
+        "anchor_id": "t-1",
+        "source_text": "I (mA)"
+      },
+      {
+        "name": "V",
+        "kind": "data_column",
+        "unit": "V",
+        "values": [
+          0.47,
+          0.73,
+          0.94,
+          1.19,
+          1.43,
+          1.68,
+          1.93
+        ],
+        "anchor_id": "t-1",
+        "source_text": "V (V)"
+      }
+    ],
+    "formulas": [],
+    "claims": [
+      {
+        "quantity": "R",
+        "stat": "slope",
+        "x": "I",
+        "y": "V",
+        "value": 48.2,
+        "uncertainty": 0.386,
+        "unit": "ohm",
+        "decimals": 1,
+        "anchor_id": "p-8",
+        "source_text": "Kemiringan: R = 48,2 ± 0,386 ohm"
+      },
+      {
+        "quantity": "b",
+        "stat": "intercept",
+        "x": "I",
+        "y": "V",
+        "value": -0.008,
+        "uncertainty": 0.01,
+        "unit": "V",
+        "decimals": 3,
+        "anchor_id": "p-9",
+        "source_text": "Titik potong: b = -0,008 ± 0,010 V"
+      },
+      {
+        "quantity": "R",
+        "stat": "r2",
+        "x": "I",
+        "y": "V",
+        "value": 0.9997,
+        "decimals": 4,
+        "anchor_id": "p-10",
+        "source_text": "Koefisien determinasi: R² = 0,9997"
+      }
+    ],
+    "statements": []
+  },
+  "expected_flags": [
+    {
+      "check": "E-01",
+      "severity": "warning",
+      "anchor_id": "p-8",
+      "quantity": "R",
+      "fingerprint": null
+    }
+  ]
+}

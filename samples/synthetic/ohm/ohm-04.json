@@ -1,0 +1,103 @@
+{
+  "id": "ohm-04",
+  "experiment": "ohm",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "F-01:u"
+  ],
+  "files": {
+    "docx": "ohm-04.docx",
+    "pdf": "ohm-04.pdf",
+    "xlsx": "ohm-04.xlsx",
+    "csv": "ohm-04.csv"
+  },
+  "profile": {
+    "locale": "id"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "I",
+        "kind": "data_column",
+        "unit": "mA",
+        "values": [
+          9.9,
+          19.9,
+          29.9,
+          39.9,
+          49.9,
+          60.2
+        ],
+        "anchor_id": "t-1",
+        "source_text": "I (mA)"
+      },
+      {
+        "name": "V",
+        "kind": "data_column",
+        "unit": "V",
+        "values": [
+          0.55,
+          1.13,
+          1.71,
+          2.27,
+          2.83,
+          3.43
+        ],
+        "anchor_id": "t-1",
+        "source_text": "V (V)"
+      }
+    ],
+    "formulas": [],
+    "claims": [
+      {
+        "quantity": "R",
+        "stat": "slope",
+        "x": "I",
+        "y": "V",
+        "value": 57.1,
+        "uncertainty": 0.9,
+        "unit": "ohm",
+        "decimals": 1,
+        "anchor_id": "p-8",
+        "source_text": "Kemiringan: R = 57,1 ± 0,9 ohm"
+      },
+      {
+        "quantity": "b",
+        "stat": "intercept",
+        "x": "I",
+        "y": "V",
+        "value": -0.008,
+        "uncertainty": 0.008,
+        "unit": "V",
+        "decimals": 3,
+        "anchor_id": "p-9",
+        "source_text": "Titik potong: b = -0,008 ± 0,008 V"
+      },
+      {
+        "quantity": "R",
+        "stat": "r2",
+        "x": "I",
+        "y": "V",
+        "value": 0.9999,
+        "decimals": 4,
+        "anchor_id": "p-10",
+        "source_text": "Koefisien determinasi: R² = 0,9999"
+      }
+    ],
+    "statements": []
+  },
+  "expected_flags": [
+    {
+      "check": "F-01",
+      "severity": "error",
+      "anchor_id": "p-8",
+      "quantity": "R",
+      "fingerprint": {
+        "code": null,
+        "confidence": "unclassified"
+      }
+    }
+  ]
+}

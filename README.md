@@ -42,6 +42,14 @@ Install dependencies once with `uv sync` in `backend/` and `pnpm install` in `fr
 
 Health endpoints: `GET /api/v1/health` never touches the database; `GET /api/v1/ready` checks it.
 
+## Benchmark
+
+The benchmark runs on 65 synthetic reports (pendulum, Ohm's law and density, 20 each with planted errors, plus 5 without errors), described in [samples/README.md](samples/README.md). All of them are synthetic data, not real student reports.
+
+The engine is already checked against the ground truth in CI (`backend/tests/golden/`): on the correct claim graphs it raises exactly the expected flags for all 65 reports.
+
+The extraction benchmark (precision and recall per check and per fingerprint, DOCX and PDF separately) is not run yet. It needs the extraction step; the results table will go here with the date, model and prompt version.
+
 ## Status
 
 Milestone M0: the app skeleton (frontend, API, database, CI and deployment config) is in place. Feature work follows the plan in [docs/features/](docs/features/README.md).

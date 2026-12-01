@@ -1,0 +1,108 @@
+{
+  "id": "ohm-18",
+  "experiment": "ohm",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "H-02"
+  ],
+  "files": {
+    "docx": "ohm-18.docx",
+    "pdf": "ohm-18.pdf",
+    "xlsx": "ohm-18.xlsx",
+    "csv": "ohm-18.csv"
+  },
+  "profile": {
+    "locale": "id"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "I",
+        "kind": "data_column",
+        "unit": "mA",
+        "values": [
+          4.9,
+          10.1,
+          15.0,
+          20.1,
+          25.1,
+          30.1,
+          35.1,
+          40.2,
+          44.9,
+          44.9
+        ],
+        "anchor_id": "t-1",
+        "source_text": "I (mA)"
+      },
+      {
+        "name": "V",
+        "kind": "data_column",
+        "unit": "V",
+        "values": [
+          0.77,
+          1.47,
+          2.16,
+          2.96,
+          3.74,
+          4.41,
+          5.18,
+          5.94,
+          6.67,
+          6.67
+        ],
+        "anchor_id": "t-1",
+        "source_text": "V (V)"
+      }
+    ],
+    "formulas": [],
+    "claims": [
+      {
+        "quantity": "R",
+        "stat": "slope",
+        "x": "I",
+        "y": "V",
+        "value": 148.4,
+        "uncertainty": 0.8,
+        "unit": "ohm",
+        "decimals": 1,
+        "anchor_id": "p-8",
+        "source_text": "Kemiringan: R = 148,4 ± 0,8 ohm"
+      },
+      {
+        "quantity": "b",
+        "stat": "intercept",
+        "x": "I",
+        "y": "V",
+        "value": -0.02,
+        "uncertainty": 0.02,
+        "unit": "V",
+        "decimals": 2,
+        "anchor_id": "p-9",
+        "source_text": "Titik potong: b = -0,02 ± 0,02 V"
+      },
+      {
+        "quantity": "R",
+        "stat": "r2",
+        "x": "I",
+        "y": "V",
+        "value": 0.9998,
+        "decimals": 4,
+        "anchor_id": "p-10",
+        "source_text": "Koefisien determinasi: R² = 0,9998"
+      }
+    ],
+    "statements": []
+  },
+  "expected_flags": [
+    {
+      "check": "H-02",
+      "severity": "info",
+      "anchor_id": "t-1",
+      "quantity": "I, V",
+      "fingerprint": null
+    }
+  ]
+}
