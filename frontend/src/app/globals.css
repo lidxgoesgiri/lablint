@@ -7,9 +7,14 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, sans-serif;
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-well: var(--well);
+  --color-border-strong: var(--border-strong);
+  --color-faint: var(--faint);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -43,56 +48,69 @@
   --color-sev-warning: var(--sev-warning);
   --color-sev-info: var(--sev-info);
   --color-ok: var(--ok);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  /* Radii step by the padding between nested surfaces, so corners stay concentric:
+     a 28px card with 8px padding holds a 20px well, a 20px card with 4px padding a 16px row. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+  --radius-3xl: 28px;
+  --radius-4xl: 36px;
 }
 
 :root {
-  /* Obsidian Technical Dark (docs/ui-ux.md section 2). The light theme is a "could". */
+  /* Obsidian dark, tinted warm (docs/ui-ux.md 2, tone of 2 Dec): graphite surfaces and sand ink.
+     The chrome has no hue of its own, so the only colors on screen are the flag severities. */
   color-scheme: dark;
-  --background: #06070a;
-  --foreground: oklch(0.96 0.005 250);
-  --card: #0a0c12;
-  --card-foreground: oklch(0.96 0.005 250);
-  --popover: #0d1017;
-  --popover-foreground: oklch(0.96 0.005 250);
-  --primary: oklch(0.86 0.12 195);
-  --primary-foreground: #06070a;
-  --secondary: oklch(0.22 0.01 255);
-  --secondary-foreground: oklch(0.96 0.005 250);
-  --muted: oklch(0.2 0.008 255);
-  --muted-foreground: oklch(0.74 0.012 255);
-  --accent: oklch(0.24 0.012 255);
-  --accent-foreground: oklch(0.96 0.005 250);
-  --destructive: oklch(0.7 0.19 22);
-  --border: rgb(255 255 255 / 0.08);
-  --input: rgb(255 255 255 / 0.14);
-  --ring: oklch(0.86 0.12 195);
-  --chart-1: oklch(0.86 0.12 195);
-  --chart-2: oklch(0.8 0.15 75);
-  --chart-3: oklch(0.72 0.17 22);
-  --chart-4: oklch(0.78 0.11 240);
-  --chart-5: oklch(0.8 0.15 150);
-  --radius: 0.625rem;
-  --sidebar: #0a0c12;
-  --sidebar-foreground: oklch(0.96 0.005 250);
-  --sidebar-primary: oklch(0.86 0.12 195);
-  --sidebar-primary-foreground: #06070a;
-  --sidebar-accent: oklch(0.24 0.012 255);
-  --sidebar-accent-foreground: oklch(0.96 0.005 250);
-  --sidebar-border: rgb(255 255 255 / 0.08);
-  --sidebar-ring: oklch(0.86 0.12 195);
+  --background: #0c0b0a;
+  --foreground: #f3eee6;
+  --surface: #141311;
+  --surface-raised: #1b1917;
+  --well: #0f0e0d;
+  --card: #141311;
+  --card-foreground: #f3eee6;
+  --popover: #1b1917;
+  --popover-foreground: #f3eee6;
+  --primary: #e8dcc7;
+  --primary-foreground: #1a1713;
+  --secondary: #23201d;
+  --secondary-foreground: #f3eee6;
+  --muted: #1f1d1a;
+  --muted-foreground: #b7afa3;
+  --faint: #958d82;
+  --accent: #262320;
+  --accent-foreground: #f3eee6;
+  --destructive: oklch(0.74 0.16 25);
+  --border: rgb(255 244 230 / 0.09);
+  --border-strong: rgb(255 244 230 / 0.18);
+  /* Form control boundaries reach 3:1 against every surface (WCAG 1.4.11). */
+  --input: rgb(255 244 230 / 0.36);
+  --ring: #e8dcc7;
+  --chart-1: #e8dcc7;
+  --chart-2: oklch(0.83 0.13 80);
+  --chart-3: oklch(0.74 0.16 25);
+  --chart-4: oklch(0.79 0.09 240);
+  --chart-5: oklch(0.8 0.12 152);
+  --radius: 0.75rem;
+  --sidebar: #141311;
+  --sidebar-foreground: #f3eee6;
+  --sidebar-primary: #e8dcc7;
+  --sidebar-primary-foreground: #1a1713;
+  --sidebar-accent: #262320;
+  --sidebar-accent-foreground: #f3eee6;
+  --sidebar-border: rgb(255 244 230 / 0.09);
+  --sidebar-ring: #e8dcc7;
+
+  /* Layered surface: hairline border, a faint top highlight, a soft neutral drop. */
+  --shadow-surface: inset 0 1px 0 rgb(255 244 230 / 0.05), 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-raised: inset 0 1px 0 rgb(255 244 230 / 0.07), 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -24px rgb(0 0 0 / 0.7);
 
   /* Flag severity. Always paired with an icon and a text label (FR-RS-1). */
-  --sev-error: oklch(0.72 0.18 22);
-  --sev-warning: oklch(0.82 0.15 75);
-  --sev-info: oklch(0.78 0.11 240);
-  --ok: oklch(0.8 0.15 150);
+  --sev-error: oklch(0.74 0.16 25);
+  --sev-warning: oklch(0.83 0.13 80);
+  --sev-info: oklch(0.79 0.09 240);
+  --ok: oklch(0.8 0.12 152);
 
   /* Motion tokens shared with src/lib/motion-tokens.ts */
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
@@ -107,17 +125,39 @@
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
   }
-}
-
-@layer base {
+  body {
+    @apply bg-background text-foreground;
+    line-height: 1.6;
+  }
+  /* Headings: Bricolage Grotesque. Tracking tightens with size and stays neutral on small text. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-optical-sizing: auto;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  h1 {
+    letter-spacing: -0.03em;
+    line-height: 1.04;
+  }
+  h2 {
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  h3 {
+    letter-spacing: -0.015em;
+    line-height: 1.3;
+  }
+  p {
+    text-wrap: pretty;
+  }
   ::selection {
-    background: color-mix(in oklch, var(--primary) 35%, transparent);
+    background: color-mix(in oklch, var(--primary) 30%, transparent);
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -125,63 +165,161 @@
   }
 }
 
+/* Numbers, formulas and traces: Geist Mono with fixed-width figures. */
 @utility tabular {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
-@utility hairline {
+/* Type roles. Sizes are fluid between a 375px and a 1440px viewport.
+   Named `type-*`, not `text-*`, so class merging never mistakes one for a text color. */
+@utility type-display {
+  font-size: clamp(2.75rem, 1.6rem + 4.9vw, 5rem);
+}
+@utility type-title {
+  font-size: clamp(2rem, 1.55rem + 1.9vw, 3rem);
+}
+@utility type-lead {
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+/* Tactile surfaces (docs/ui-ux.md 2). A card is a shell that holds wells; radii are set per use. */
+@utility surface {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-surface);
+}
+@utility surface-raised {
+  background: var(--surface-raised);
+  border: 1px solid rgb(255 244 230 / 0.11);
+  box-shadow: var(--shadow-raised);
+}
+@utility well {
+  background: var(--well);
   border: 1px solid var(--border);
 }
 
-/* Slow shimmer for skeletons (docs/ui-ux.md section 5). */
+/* Hover and press feedback that stays on the compositor: a wash layer fades in (opacity) and the
+   control scales down a little when pressed (transform). Colors themselves never animate. */
+@utility hover-wash {
+  position: relative;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-instant) ease-out;
+  }
+  @media (hover: hover) {
+    &:hover::after {
+      opacity: 0.07;
+    }
+  }
+  &:active::after {
+    opacity: 0.11;
+  }
+}
+@utility press {
+  transition: scale var(--dur-instant) ease-out;
+  &:active {
+    scale: 0.97;
+  }
+}
+
+/* Slow shimmer for skeletons (docs/ui-ux.md 5): a highlight slides across with a transform. */
 @keyframes shimmer {
-  from { background-position: 200% 0; }
-  to { background-position: -200% 0; }
+  to {
+    transform: translateX(100%);
+  }
 }
 .skeleton {
-  background: linear-gradient(90deg, var(--muted) 0%, var(--accent) 50%, var(--muted) 100%);
-  background-size: 200% 100%;
-  animation: shimmer 1.8s linear infinite;
+  position: relative;
+  overflow: hidden;
+  background: var(--muted);
 }
-
-/* Lenis (https://github.com/darkroomengineering/lenis, MIT) recommended base styles. */
-html.lenis, html.lenis body { height: auto; }
-.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
-.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
-.lenis.lenis-smooth iframe { pointer-events: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(255 244 230 / 0.07), transparent);
+  transform: translateX(-100%);
+  animation: shimmer 1.8s linear infinite;
 }
 
 /* Hero masked line reveal, under 800 ms and independent of hydration (docs/ui-ux.md 4.1). */
 @keyframes hero-rise {
-  from { transform: translateY(105%); }
-  to { transform: translateY(0); }
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 .hero-line {
   animation: hero-rise 600ms var(--ease-editorial) both;
 }
 
-/* Pipeline beam in bento card 2: each node lights up in turn. */
-@keyframes node-glow {
-  0%, 12% { border-color: var(--primary); color: var(--foreground); box-shadow: 0 0 18px -4px var(--primary); }
-  22%, 100% { border-color: var(--border); color: var(--muted-foreground); box-shadow: none; }
+/* Pipeline card: a lit layer fades in on each node in turn while a beam travels the line. */
+@keyframes node-lit {
+  0%,
+  12% {
+    opacity: 1;
+  }
+  22%,
+  100% {
+    opacity: 0;
+  }
 }
 @keyframes beam-move {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(500%); }
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(500%);
+  }
 }
-[data-paused="true"] * { animation-play-state: paused !important; }
+[data-paused="true"] * {
+  animation-play-state: paused !important;
+}
 
-/* Shimmer on the footer CTA. */
+/* Sheen on the footer CTA. */
 @keyframes sheen {
-  from { transform: translateX(-120%) skewX(-20deg); }
-  to { transform: translateX(220%) skewX(-20deg); }
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(320%) skewX(-20deg);
+  }
+}
+
+/* Lenis (https://github.com/darkroomengineering/lenis, MIT) recommended base styles. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
