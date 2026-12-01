@@ -15,8 +15,10 @@ lint:
 	cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy && uv run lint-imports
 	cd frontend && pnpm lint && pnpm typecheck
 
+# Extraction benchmark on samples/synthetic. Needs LLM_API_KEY and LLM_MODELS in backend/.env.
+# Extractions are cached: when the daily quota runs out, run it again on a later day.
 bench:
-	@echo "not implemented"
+	cd backend && uv run python scripts/bench.py
 
 # Needs a running backend (make dev). Regenerates the typed API client schema.
 api-types:
