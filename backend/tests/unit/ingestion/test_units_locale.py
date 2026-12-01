@@ -1,5 +1,6 @@
 import pytest
 
+from lablint.ingestion.document_model import Locale
 from lablint.ingestion.locale_detect import detect_locale, number_style
 from lablint.ingestion.units import header_unit
 
@@ -18,7 +19,7 @@ from lablint.ingestion.units import header_unit
         ("(s)", None),
     ],
 )
-def test_header_unit(header, unit):
+def test_header_unit(header: str, unit: str | None) -> None:
     assert header_unit(header) == unit
 
 
@@ -36,7 +37,7 @@ def test_header_unit(header, unit):
         ("29.11.2026", None),
     ],
 )
-def test_number_style(token, style):
+def test_number_style(token: str, style: Locale | None) -> None:
     assert number_style(token) == style
 
 
@@ -51,5 +52,5 @@ def test_number_style(token, style):
         ([], "id"),
     ],
 )
-def test_detect_locale(texts, locale):
+def test_detect_locale(texts: list[str], locale: Locale) -> None:
     assert detect_locale(texts) == locale

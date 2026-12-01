@@ -7,10 +7,11 @@ from pathlib import Path
 import pytest
 
 from lablint.ingestion import RejectedFile, read_document
+from lablint.ingestion.document_model import FileKind
 
 SAMPLES = Path(__file__).resolve().parents[4] / "samples"
 PRIVATE = SAMPLES / "private"
-KINDS = {".docx": "docx", ".pdf": "pdf", ".xlsx": "xlsx", ".csv": "csv"}
+KINDS: dict[str, FileKind] = {".docx": "docx", ".pdf": "pdf", ".xlsx": "xlsx", ".csv": "csv"}
 
 
 def _files(root: Path) -> list[Path]:
@@ -23,7 +24,7 @@ SYNTHETIC = [p for p in _files(SAMPLES) if PRIVATE not in p.parents]
 
 
 @pytest.mark.parametrize("path", SYNTHETIC, ids=lambda p: p.relative_to(SAMPLES).as_posix())
-def test_synthetic_sample_is_read(path):
+def test_synthetic_sample_is_read(path: Path) -> None:
     doc = read_document(path, KINDS[path.suffix.lower()])
 
     if doc.source.kind in ("docx", "pdf"):
@@ -31,8 +32,10 @@ def test_synthetic_sample_is_read(path):
 
 
 @pytest.mark.local
-@pytest.mark.skipif(not PRIVATE.is_dir() or "CI" in os.environ, reason="samples/private/ is local only, never in CI")
-def test_private_samples_read_without_crash(capsys):
+@pytest.mark.skipif(
+    not PRIVATE.is_dir() or "CI" in os.environ, reason="samples/private/ is local only, never in CI"
+)
+def test_private_samples_read_without_crash(capsys: pytest.CaptureFixture[str]) -> None:
     files = _files(PRIVATE)
     failures: Counter[str] = Counter()
     for path in files:
@@ -44,5 +47,8 @@ def test_private_samples_read_without_crash(capsys):
             failures[f"crash:{type(e).__name__}"] += 1
 
     with capsys.disabled():
-        print(f"\nsamples/private: {len(files)} files, {sum(failures.values())} failed, reasons: {dict(sorted(failures.items()))}")
+        print(
+            f"\nsamples/private: {len(files)} files, {sum(failures.values())} failed, "
+            f"reasons: {dict(sorted(failures.items()))}"
+        )
     assert not [reason for reason in failures if reason.startswith("crash:")]

@@ -1,10 +1,13 @@
 """PDF to lines and tables with page coordinates, using pdfplumber. No OCR."""
 
+from collections.abc import Iterable
 from io import BytesIO
 
 import pdfplumber
 from pdfminer.pdfdocument import PDFPasswordIncorrect
 from pdfminer.psparser import PSException
+from pdfplumber.page import Page
+from pdfplumber.pdf import PDF
 from pdfplumber.utils.exceptions import MalformedPDFException, PdfminerException
 
 from lablint.ingestion.document_model import BBox, Cell, Element, Line, Table
@@ -27,7 +30,7 @@ def read_pdf(data: bytes, deadline: Deadline) -> tuple[list[Element], int]:
         raise unsupported() from None
 
 
-def _read(pdf, deadline: Deadline) -> tuple[list[Element], int]:
+def _read(pdf: PDF, deadline: Deadline) -> tuple[list[Element], int]:
     if pdf.doc.encryption is not None:
         raise _encrypted()
     pages = pdf.pages
@@ -45,14 +48,14 @@ def _read(pdf, deadline: Deadline) -> tuple[list[Element], int]:
     return elements, len(pages)
 
 
-def _has_chars(page, deadline: Deadline) -> bool:
+def _has_chars(page: Page, deadline: Deadline) -> bool:
     deadline.check()
     return bool(page.chars)
 
 
-def _page_elements(page, deadline: Deadline) -> list[Element]:
+def _page_elements(page: Page, deadline: Deadline) -> list[Element]:
     p = page.page_number
-    tables = []
+    tables: list[Table] = []
     rest = page
     for n, found in enumerate(page.find_tables(), start=1):
         deadline.check()
@@ -69,14 +72,26 @@ def _page_elements(page, deadline: Deadline) -> list[Element]:
 
     deadline.check()
     lines = [
-        Line(id=f"pg-{p}:l{n}", text=line["text"], page=p, bbox=_bbox((line["x0"], line["top"], line["x1"], line["bottom"])))
+        Line(
+            id=f"pg-{p}:l{n}",
+            text=line["text"],
+            page=p,
+            bbox=_bbox((line["x0"], line["top"], line["x1"], line["bottom"])),
+        )
         for n, line in enumerate(rest.extract_text_lines(return_chars=False), start=1)
     ]
     # Reading order on the page: top to bottom, tables placed where they start.
-    return sorted([*lines, *tables], key=lambda el: el.bbox[1])
+    placed: list[Line | Table] = [*lines, *tables]
+    ordered = sorted(placed, key=_top)
+    return [*ordered]
 
 
-def _bbox(box) -> BBox:
+def _top(el: Line | Table) -> float:
+    assert el.bbox is not None  # every PDF table gets a bbox above
+    return el.bbox[1]
+
+
+def _bbox(box: Iterable[float]) -> BBox:
     x0, top, x1, bottom = (round(float(v), 2) for v in box)
     return (x0, top, x1, bottom)
 

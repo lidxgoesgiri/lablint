@@ -1,4 +1,7 @@
-"""Ingestion: DOCX, PDF, XLSX and CSV to a document model with stable IDs (docs/features/ingestion.md)."""
+"""Ingestion: DOCX, PDF, XLSX and CSV to a document model with stable IDs.
+
+See docs/features/ingestion.md.
+"""
 
 import hashlib
 from collections.abc import Iterator
@@ -8,7 +11,13 @@ from typing import get_args
 from lablint.ingestion.csv_reader import read_csv
 from lablint.ingestion.document_model import DocumentModel, Element, FileKind, Source, Table
 from lablint.ingestion.docx_reader import read_docx
-from lablint.ingestion.limits import PARSE_TIMEOUT_S, Deadline, RejectedFile, RejectReason, read_checked
+from lablint.ingestion.limits import (
+    PARSE_TIMEOUT_S,
+    Deadline,
+    RejectedFile,
+    RejectReason,
+    read_checked,
+)
 from lablint.ingestion.locale_detect import detect_locale
 from lablint.ingestion.pdf_reader import read_pdf
 from lablint.ingestion.xlsx_reader import read_xlsx
@@ -32,7 +41,9 @@ def read_document(path: Path, kind: FileKind, *, timeout: float = PARSE_TIMEOUT_
     else:
         elements = read_csv(data, deadline)
     return DocumentModel(
-        source=Source(kind=kind, filename=path.name, sha256=hashlib.sha256(data).hexdigest(), pages=pages),
+        source=Source(
+            kind=kind, filename=path.name, sha256=hashlib.sha256(data).hexdigest(), pages=pages
+        ),
         locale=detect_locale(_texts(elements)),
         elements=elements,
     )

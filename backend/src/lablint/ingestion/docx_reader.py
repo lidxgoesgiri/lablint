@@ -2,6 +2,7 @@
 
 import re
 import zipfile
+from collections.abc import Iterator
 from io import BytesIO
 
 import docx
@@ -18,7 +19,17 @@ _R = qn("w:r")
 _OMATH, _OMATH_PARA = qn("m:oMath"), qn("m:oMathPara")
 # Inline wrappers whose runs are part of the visible text. w:del and w:moveFrom are not.
 _INLINE_CONTAINERS = {
-    qn(t) for t in ("w:hyperlink", "w:ins", "w:moveTo", "w:smartTag", "w:sdt", "w:sdtContent", "w:fldSimple", "w:customXml")
+    qn(t)
+    for t in (
+        "w:hyperlink",
+        "w:ins",
+        "w:moveTo",
+        "w:smartTag",
+        "w:sdt",
+        "w:sdtContent",
+        "w:fldSimple",
+        "w:customXml",
+    )
 }
 _BLOCK_CONTAINERS = {qn(t) for t in ("w:sdt", "w:sdtContent", "w:customXml")}
 _M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
@@ -50,7 +61,7 @@ def read_docx(data: bytes, deadline: Deadline) -> list[Element]:
     return elements
 
 
-def _blocks(parent):
+def _blocks(parent: etree._Element) -> Iterator[etree._Element]:
     for child in parent:
         if child.tag in (_P, _TBL):
             yield child
@@ -58,7 +69,7 @@ def _blocks(parent):
             yield from _blocks(child)
 
 
-def _table(tbl, table_id: str) -> Table:
+def _table(tbl: etree._Element, table_id: str) -> Table:
     # Direct children only: a nested table stays inside its cell's text.
     rows = [
         [
@@ -73,15 +84,15 @@ def _table(tbl, table_id: str) -> Table:
     return Table(id=table_id, rows=rows)
 
 
-def _inline_text(el, equations: list[str] | None = None) -> str:
+def _inline_text(el: etree._Element, equations: list[str] | None = None) -> str:
     """Visible text of a paragraph in document order.
 
     Equations go to `equations` when it is given, and stay inline otherwise (table cells).
     """
-    parts = []
+    parts: list[str] = []
     for child in el:
         if child.tag == _R:
-            parts.append(child.text)
+            parts.append(child.text or "")  # CT_R.text joins the run's text nodes
         elif child.tag in (_OMATH, _OMATH_PARA):
             maths = [child] if child.tag == _OMATH else child.iter(_OMATH)
             linear = [omml_to_text(m) for m in maths]
@@ -94,7 +105,7 @@ def _inline_text(el, equations: list[str] | None = None) -> str:
     return "".join(parts)
 
 
-def omml_to_text(el) -> str:
+def omml_to_text(el: etree._Element) -> str:
     """Linear text of an OMML element, e.g. a fraction becomes "(num)/(den)"."""
     tag = el.tag.removeprefix(_M)
 
@@ -149,6 +160,6 @@ def _wrap(s: str) -> str:
     return s if re.fullmatch(r"\w+", s) else f"({s})"
 
 
-def _prop(pr, name: str, default: str) -> str:
+def _prop(pr: etree._Element | None, name: str, default: str) -> str:
     node = pr.find(_M + name) if pr is not None else None
     return node.get(_M + "val", default) if node is not None else default

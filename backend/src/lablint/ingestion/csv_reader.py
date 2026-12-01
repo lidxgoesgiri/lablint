@@ -17,7 +17,9 @@ def read_csv(data: bytes, deadline: Deadline) -> list[Element]:
     delimiter = detect_delimiter(text)
     try:
         # Ragged rows are common in hand-made CSV, so name enough columns for the widest row.
-        width = max((len(row) for row in csv.reader(StringIO(text), delimiter=delimiter)), default=0)
+        width = max(
+            (len(row) for row in csv.reader(StringIO(text), delimiter=delimiter)), default=0
+        )
         if width == 0:
             return []
         frame = pd.read_csv(
