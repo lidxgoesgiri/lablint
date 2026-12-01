@@ -170,7 +170,7 @@ function Marked({
       aria-pressed={selected}
       aria-label={`${mark.label}: ${typeof children === "string" ? children : "table"}`}
       onClick={() => onSelect?.(id)}
-      className={cn("hover-wash flex w-full items-start gap-2 rounded-lg text-left", pad, MARK_FILL[kind])}
+      className={cn("hover-wash relative flex w-full items-start gap-2 rounded-lg text-left", pad, MARK_FILL[kind])}
     >
       <span aria-hidden className={cn("absolute inset-y-1.5 left-0 w-0.5 rounded-full", MARK_BAR[kind])} />
       {Icon && mark.severity && <Icon aria-hidden className={cn("mt-1 size-4 shrink-0", SEVERITY_TEXT[mark.severity])} />}

@@ -95,11 +95,11 @@ export function UploadForm() {
               <label
                 key={l.id}
                 className={cn(
-                  "hover-wash press flex cursor-pointer items-center gap-3 rounded-2xl border p-4 has-focus-visible:ring-2 has-focus-visible:ring-ring",
+                  "hover-wash press relative flex cursor-pointer items-center gap-3 rounded-2xl border p-4 has-focus-visible:ring-2 has-focus-visible:ring-ring",
                   checked ? "border-primary/60 bg-surface-raised" : "border-border bg-well",
                 )}
               >
-                {/* The real input covers the card, so the whole card is the click and touch target. */}
+                {/* The real input covers the card (hence `relative` on the label), so the whole card is the click and touch target. */}
                 <input
                   id={`${ids.lab}-${i}`}
                   type="radio"
@@ -142,7 +142,7 @@ export function UploadForm() {
         <label
           htmlFor={ids.consent}
           className={cn(
-            "hover-wash press flex cursor-pointer items-center gap-3 rounded-2xl border p-4 has-focus-visible:ring-2 has-focus-visible:ring-ring",
+            "hover-wash press relative flex cursor-pointer items-center gap-3 rounded-2xl border p-4 has-focus-visible:ring-2 has-focus-visible:ring-ring",
             consent ? "border-primary/60 bg-surface-raised" : "border-border bg-well",
           )}
         >
@@ -282,7 +282,7 @@ function Dropzone({
 }) {
   return (
     <div>
-      <div className="hover-wash flex items-center gap-3 rounded-2xl border border-dashed border-input bg-well p-4 has-focus-visible:ring-2 has-focus-visible:ring-ring">
+      <div className="hover-wash relative flex items-center gap-3 rounded-2xl border border-dashed border-input bg-well p-4 has-focus-visible:ring-2 has-focus-visible:ring-ring">
         <span aria-hidden className="surface-raised flex size-10 shrink-0 items-center justify-center rounded-xl text-muted-foreground">
           {icon}
         </span>

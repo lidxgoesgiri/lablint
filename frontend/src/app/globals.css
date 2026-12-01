@@ -201,7 +201,8 @@
 }
 
 /* Hover and press feedback that stays on the compositor: a wash layer fades in (opacity) and the
-   control scales down a little when pressed (transform). Colors themselves never animate. */
+   control scales down a little when pressed (transform). Colors themselves never animate.
+   Elements that position children absolutely still say `relative` themselves; they do not lean on this. */
 @utility hover-wash {
   position: relative;
   isolation: isolate;

@@ -88,7 +88,7 @@ function MagneticCta() {
       }}
       className="p-4"
     >
-      <Link href="/check" className={cn(buttonVariants({ size: "lg" }), "group h-13 overflow-hidden px-8 text-base")}>
+      <Link href="/check" className={cn(buttonVariants({ size: "lg" }), "group relative h-13 overflow-hidden px-8 text-base")}>
         <span
           aria-hidden
           className="pointer-events-none absolute inset-y-0 left-0 w-1/4 -translate-x-[120%] bg-white/60 blur-md group-hover:[animation:sheen_900ms_var(--ease-editorial)]"
