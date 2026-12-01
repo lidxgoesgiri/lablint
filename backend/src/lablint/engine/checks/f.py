@@ -1,0 +1,89 @@
+"""F-01: linear regression, recomputed from the two columns."""
+
+from lablint.engine import fingerprints as fp
+from lablint.engine.checks import expected, make_flag, reported
+from lablint.engine.context import Context, conversion, dimensional, unit_or_none
+from lablint.engine.flag import Flag
+from lablint.engine.graph import Claim
+from lablint.engine.regression import fit
+from lablint.engine.rounding import consistent, written
+from lablint.engine.units import Unit
+
+
+def _unit_of(ctx: Context, claim: Claim) -> Unit | None:
+    """Unit of slope (y/x), intercept (y) or r² (none) from the columns."""
+    assert claim.x and claim.y  # run() only calls this for claims with both axes
+    ux, uy = (unit_or_none(ctx.quantities[n].unit) for n in (claim.x, claim.y))
+    if claim.stat == "r2" or uy is None:
+        return None
+    return uy if claim.stat == "intercept" else (uy / ux if ux is not None else None)
+
+
+def run(ctx: Context) -> list[Flag]:
+    flags = []
+    for claim in ctx.graph.claims:
+        if claim.stat not in ("slope", "intercept", "r2") or not (claim.x and claim.y):
+            continue
+        qx, qy = ctx.quantities.get(claim.x), ctx.quantities.get(claim.y)
+        if not (qx and qy and qx.values and qy.values):
+            continue
+        try:
+            result = fit(qx.values, qy.values, qy.uncertainty or None)
+        except ValueError:
+            continue
+        factor = (conversion(_unit_of(ctx, claim), claim.unit) if claim.unit else None) or 1.0
+        value, u = {
+            "slope": (result.slope, result.slope_u),
+            "intercept": (result.intercept, result.intercept_u),
+            "r2": (result.r2, None),
+        }[claim.stat]
+        value, u = value * factor, (u * factor if u is not None else None)
+        value_ok = consistent(claim.value, value, claim.decimals)
+        u_ok = (
+            claim.uncertainty is None
+            or u is None
+            or consistent(
+                claim.uncertainty, u, written(claim.uncertainty, claim.source_text).decimals
+            )
+        )
+        if value_ok and u_ok:
+            continue
+        candidates = fp.regression(qx.values, qy.values, claim.stat) + fp.scaled(
+            value, dimensional(claim.unit)
+        )
+        decision = (
+            fp.unclassified() if value_ok else fp.decide(claim.value, claim.decimals, candidates)
+        )
+        trace = [
+            {
+                "step": "fit",
+                "method": result.method,
+                "x": claim.x,
+                "y": claim.y,
+                "n": len(qx.values),
+                **({"sigma_y": qy.uncertainty} if result.method == "weighted" else {}),
+            },
+            {
+                "step": "result",
+                "stat": claim.stat,
+                "value": fp.sig(value),
+                "uncertainty": fp.sig(u) if u is not None else None,
+                "unit": claim.unit,
+            },
+        ]
+        flags.append(
+            make_flag(
+                "F-01",
+                "error",
+                claim,
+                quantity=claim.quantity,
+                reported=reported(claim),
+                expected=expected(
+                    value, u, claim.unit, ctx.profile.uncertainty_sig_figs, claim.decimals
+                ),
+                trace=trace,
+                decision=decision,
+                key=(claim.stat,),
+            )
+        )
+    return flags
