@@ -1,5 +1,7 @@
 """Units through pint, restricted to a whitelist of lab units (PRD 10.5)."""
 
+from typing import cast
+
 import pint
 
 ureg = pint.UnitRegistry()  # no cache folder: pint only reads its bundled definitions
@@ -7,12 +9,35 @@ Unit = pint.Unit
 
 MAX_LENGTH = 40
 MAX_POWER = 4
-BASE_UNITS = frozenset({
-    "meter", "gram", "second", "minute", "hour", "ampere", "kelvin", "mole",
-    "newton", "joule", "watt", "pascal", "volt", "ohm", "coulomb", "farad", "tesla",
-    "hertz", "radian", "degree", "liter", "percent",
-})
-PREFIXES = frozenset({"", "pico", "nano", "micro", "milli", "centi", "deci", "kilo", "mega", "giga"})
+BASE_UNITS = frozenset(
+    {
+        "meter",
+        "gram",
+        "second",
+        "minute",
+        "hour",
+        "ampere",
+        "kelvin",
+        "mole",
+        "newton",
+        "joule",
+        "watt",
+        "pascal",
+        "volt",
+        "ohm",
+        "coulomb",
+        "farad",
+        "tesla",
+        "hertz",
+        "radian",
+        "degree",
+        "liter",
+        "percent",
+    }
+)
+PREFIXES = frozenset(
+    {"", "pico", "nano", "micro", "milli", "centi", "deci", "kilo", "mega", "giga"}
+)
 
 
 class UnitError(ValueError):
@@ -32,6 +57,11 @@ def parse_unit(text: str | None) -> pint.Unit:
         raise UnitError(f"unknown unit: {text!r}") from exc
     for name, power in unit._units.items():
         prefix, base, suffix = ureg.parse_unit_name(name)[0]
-        if base not in BASE_UNITS or prefix not in PREFIXES or suffix or abs(power) > MAX_POWER:
+        if (
+            base not in BASE_UNITS
+            or prefix not in PREFIXES
+            or suffix
+            or abs(cast(float, power)) > MAX_POWER
+        ):
             raise UnitError(f"unit not allowed: {text!r}")
     return unit

@@ -5,8 +5,9 @@ Inputs are treated as independent (no covariance); every trace states this.
 
 import itertools
 import math
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
-from typing import Iterable, Literal, Mapping
+from typing import Literal
 
 import sympy
 
@@ -35,7 +36,9 @@ def combine(contributions: Iterable[float], method: Method) -> float:
     return math.hypot(*values) if method == "quadrature" else sum(abs(c) for c in values)
 
 
-def contributions(expr: sympy.Expr, values: Mapping[str, float], uncertainties: Mapping[str, float]) -> dict[str, float]:
+def contributions(
+    expr: sympy.Expr, values: Mapping[str, float], uncertainties: Mapping[str, float]
+) -> dict[str, float]:
     terms = {}
     for sym in sorted(expr.free_symbols, key=lambda s: s.name):
         u = uncertainties.get(sym.name) or 0.0
@@ -43,14 +46,16 @@ def contributions(expr: sympy.Expr, values: Mapping[str, float], uncertainties: 
     return terms
 
 
-def _max_min(expr: sympy.Expr, values: Mapping[str, float], uncertainties: Mapping[str, float]) -> float:
+def _max_min(
+    expr: sympy.Expr, values: Mapping[str, float], uncertainties: Mapping[str, float]
+) -> float:
     uncertain = sorted(s.name for s in expr.free_symbols if uncertainties.get(s.name))
     if len(uncertain) > MAX_MIN_INPUTS:
         raise PropagationError(f"max_min supports at most {MAX_MIN_INPUTS} uncertain inputs")
     results = []
     for signs in itertools.product((-1, 1), repeat=len(uncertain)):
         env = dict(values)
-        for name, sign in zip(uncertain, signs):
+        for name, sign in zip(uncertain, signs, strict=True):
             env[name] = values[name] + sign * uncertainties[name]
         results.append(float(evaluate(expr, env)))
     return (max(results) - min(results)) / 2
@@ -64,7 +69,11 @@ def propagate(
 ) -> Propagation:
     value = float(evaluate(expr, values))
     terms = contributions(expr, values, uncertainties)
-    u = _max_min(expr, values, uncertainties) if method == "max_min" else combine(terms.values(), method)
+    u = (
+        _max_min(expr, values, uncertainties)
+        if method == "max_min"
+        else combine(terms.values(), method)
+    )
     return Propagation(value=value, uncertainty=u, method=method, contributions=terms)
 
 

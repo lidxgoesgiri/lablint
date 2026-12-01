@@ -76,7 +76,7 @@ def _checked(node: sympy.Expr) -> sympy.Expr:
 
 
 @v_args(inline=True)
-class _ToSympy(Transformer):
+class _ToSympy(Transformer[Token, sympy.Expr]):
     def number(self, token: Token) -> sympy.Expr:
         match = _EXPONENT.search(token)
         if match and abs(int(match.group(1))) > 300:
@@ -95,28 +95,28 @@ class _ToSympy(Transformer):
             raise ExprError(f"function not allowed: {token}")
         return _checked(FUNCTIONS[token](arg))
 
-    def add(self, a, b):
+    def add(self, a: sympy.Expr, b: sympy.Expr) -> sympy.Expr:
         return _checked(a + b)
 
-    def sub(self, a, b):
+    def sub(self, a: sympy.Expr, b: sympy.Expr) -> sympy.Expr:
         return _checked(a - b)
 
-    def mul(self, a, b):
+    def mul(self, a: sympy.Expr, b: sympy.Expr) -> sympy.Expr:
         return _checked(a * b)
 
-    def div(self, a, b):
+    def div(self, a: sympy.Expr, b: sympy.Expr) -> sympy.Expr:
         return _checked(a / b)
 
-    def neg(self, a):
+    def neg(self, a: sympy.Expr) -> sympy.Expr:
         return -a
 
-    def pow(self, base, exponent):
+    def pow(self, base: sympy.Expr, exponent: sympy.Expr) -> sympy.Expr:
         if exponent.is_number and abs(exponent) > MAX_EXPONENT:
             raise ExprError("exponent too large")
         return _checked(base**exponent)
 
 
-def _depth(tree: Tree) -> int:
+def _depth(tree: Tree[Token]) -> int:
     deepest, stack = 0, [(tree, 1)]
     while stack:
         node, depth = stack.pop()
@@ -134,7 +134,10 @@ def _paren_depth(text: str) -> int:
 
 
 def parse(text: str) -> sympy.Expr:
-    """Parse a formula into a SymPy expression. Raises ExprError for anything outside the grammar."""
+    """Parse a formula into a SymPy expression.
+
+    Raises ExprError for anything outside the grammar.
+    """
     if not isinstance(text, str) or not text.strip():
         raise ExprError("empty expression")
     if len(text) > MAX_LENGTH:

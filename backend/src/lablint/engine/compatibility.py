@@ -41,7 +41,13 @@ def verdict(x: float, ux: float, ref: float, uref: float, rule: Compatibility) -
         ratio = _ratio(abs(x - ref), ux + uref)
         return Verdict("range_overlap", ratio, "compatible" if ratio <= 1 else "incompatible")
     z = z_score(x, ux, ref, uref)
-    result: Result = "compatible" if z <= rule.compatible_max else "incompatible" if z >= rule.incompatible_min else "tension"
+    result: Result = (
+        "compatible"
+        if z <= rule.compatible_max
+        else "incompatible"
+        if z >= rule.incompatible_min
+        else "tension"
+    )
     return Verdict("z_score", z, result)
 
 
