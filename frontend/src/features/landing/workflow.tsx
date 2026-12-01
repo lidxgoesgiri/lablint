@@ -173,6 +173,8 @@ function Canvas({ phase }: { phase: number }) {
           const flag = line.flag;
           const Icon = flag ? SEVERITY_ICON[flag.severity] : null;
           const boxed = phase >= 2 && flag;
+          // Only claims and statements get a verdict; formulas are inputs, not checked statements.
+          const verdict = phase === 3 && (line.kind === "claim" || line.kind === "statement");
           return (
             <li key={line.id} className="relative flex items-start gap-2 px-2 py-1">
               <AnimatePresence>
@@ -190,15 +192,15 @@ function Canvas({ phase }: { phase: number }) {
               <span className="relative w-20 shrink-0">
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.span
-                    key={phase === 0 ? "id" : phase === 3 ? "verdict" : "kind"}
+                    key={phase === 0 ? "id" : verdict ? "verdict" : "kind"}
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0, transition: { delay: i * stagger.tight } }}
                     exit={{ opacity: 0, y: -4 }}
                     className="tabular inline-flex items-center gap-1 text-[11px] text-muted-foreground"
                   >
                     {phase === 0 && line.id}
-                    {(phase === 1 || phase === 2) && KIND_LABEL[line.kind]}
-                    {phase === 3 &&
+                    {phase > 0 && !verdict && KIND_LABEL[line.kind]}
+                    {verdict &&
                       (Icon && flag ? (
                         <span className={cn("inline-flex items-center gap-1", SEVERITY_TEXT[flag.severity])}>
                           <Icon aria-hidden className="size-3.5" /> {flag.check}
