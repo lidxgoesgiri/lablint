@@ -2,8 +2,6 @@
 
 import type { VantaEffect } from "vanta/dist/vanta.net.min";
 import { useEffect, useRef, useState } from "react";
-import { AmbientToggle } from "@/components/motion/ambient-toggle";
-import { useAmbientPaused } from "@/hooks/use-ambient-motion";
 import { useDeviceTier } from "@/hooks/use-device-tier";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
@@ -43,8 +41,8 @@ function token(name: string): number {
  * The gradient and grid are plain CSS and always there: they are the whole background under
  * reduced motion, without GPU WebGL, on weak devices, and until Vanta has loaded. Vanta and
  * three.js load in an idle moment after the headline has painted, so they never sit on the
- * critical path. Vanta has no pause, so the effect is destroyed while the hero is off screen, the
- * tab is hidden or the visitor paused motion, and built again when it is needed.
+ * critical path. Vanta has no pause, so the effect is destroyed while the hero is off screen or
+ * the tab is hidden, and built again when it is needed.
  *
  * Contrast decides how strong the network may be. Its lines add up and its dots are lit, so single
  * pixels reach pure white, and the lamp glow already lifts the background under the copy. On one
@@ -57,16 +55,13 @@ export function HeroBackdrop() {
   const mount = useRef<HTMLDivElement>(null);
   const tier = useDeviceTier();
   const reduced = useReducedMotion();
-  const paused = useAmbientPaused();
   const [live, setLive] = useState(false);
-  // Once the network has run on this device, keep the pause control around so it can be resumed.
-  const [capable, setCapable] = useState(false);
   const { low, small, coarse } = tier;
 
   useEffect(() => {
     const root = host.current;
     const el = mount.current;
-    if (!root || !el || reduced || low || paused) return;
+    if (!root || !el || reduced || low) return;
     let effect: VantaEffect | null = null;
     let visible = false;
     let disposed = false;
@@ -97,7 +92,6 @@ export function HeroBackdrop() {
         return; // no usable WebGL context after all: the static background stays
       }
       setLive(true);
-      setCapable(true);
     };
     const stop = () => {
       if (!effect) return;
@@ -132,34 +126,30 @@ export function HeroBackdrop() {
       document.removeEventListener("visibilitychange", sync);
       stop();
     };
-  }, [reduced, low, small, coarse, paused]);
+  }, [reduced, low, small, coarse]);
 
-  const showNetwork = live && !paused && !reduced;
+  const showNetwork = live && !reduced;
 
   return (
-    <>
-      <div ref={host} aria-hidden data-hero="backdrop" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        {/* Static fallback: a soft desk-lamp light, and graph paper that steps back once the network is up. */}
-        <div className="absolute inset-0 bg-[radial-gradient(60rem_circle_at_72%_28%,rgb(255_244_230/0.075),transparent_65%)]" />
-        <div
-          className={cn(
-            "absolute inset-0 transition-opacity duration-1000 [background-image:linear-gradient(rgb(255_244_230/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(255_244_230/0.04)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]",
-            showNetwork ? "opacity-0" : "opacity-100",
-          )}
-        />
-        {/* Vanta appends its canvas here. The opacity and the mask are the contrast rule above. On
-            two columns the right edge of the copy lies about 52% along the mask's gradient at
-            1024px (less on wider screens), where it passes 39% and leaves the network at 18%. */}
-        <div
-          ref={mount}
-          className={cn(
-            "absolute inset-0 transition-opacity duration-1000 lg:[mask-image:linear-gradient(100deg,transparent_34%,black_80%)]",
-            showNetwork ? "opacity-14 lg:opacity-45" : "opacity-0",
-          )}
-        />
-      </div>
-      {/* Its label sits where the network is strongest, so it gets a solid backing of its own. */}
-      {capable && <AmbientToggle className="absolute right-4 bottom-4 z-10 border border-border bg-surface" />}
-    </>
+    <div ref={host} aria-hidden data-hero="backdrop" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      {/* Static fallback: a soft desk-lamp light, and graph paper that steps back once the network is up. */}
+      <div className="absolute inset-0 bg-[radial-gradient(60rem_circle_at_72%_28%,rgb(255_244_230/0.075),transparent_65%)]" />
+      <div
+        className={cn(
+          "absolute inset-0 transition-opacity duration-1000 [background-image:linear-gradient(rgb(255_244_230/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(255_244_230/0.04)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]",
+          showNetwork ? "opacity-0" : "opacity-100",
+        )}
+      />
+      {/* Vanta appends its canvas here. The opacity and the mask are the contrast rule above. On
+          two columns the right edge of the copy lies about 52% along the mask's gradient at
+          1024px (less on wider screens), where it passes 39% and leaves the network at 18%. */}
+      <div
+        ref={mount}
+        className={cn(
+          "absolute inset-0 transition-opacity duration-1000 lg:[mask-image:linear-gradient(100deg,transparent_34%,black_80%)]",
+          showNetwork ? "opacity-14 lg:opacity-45" : "opacity-0",
+        )}
+      />
+    </div>
   );
 }

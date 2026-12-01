@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, X } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { AmbientToggle } from "@/components/motion/ambient-toggle";
 import { ReadAlong } from "@/components/motion/read-along";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
 import { FilterPill, FlagDetail } from "@/features/flags/flag-list";
@@ -27,13 +26,9 @@ export function Bento() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <p className="text-sm font-medium text-faint">Features</p>
         <ReadAlong id="features-title" className="mt-3 max-w-2xl" text="Every flag can be traced" />
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-          <p className="type-lead max-w-xl text-muted-foreground">
-            Flags from the two synthetic example reports, exactly as the engine raised them.
-          </p>
-          {/* The illustrations below loop, so the control that stops them sits right here (WCAG 2.2.2). */}
-          <AmbientToggle />
-        </div>
+        <p className="type-lead mt-4 max-w-xl text-muted-foreground">
+          Flags from the two synthetic example reports, exactly as the engine raised them.
+        </p>
         <div className="mt-12 grid gap-4 lg:grid-cols-6">
           <Card className="lg:col-span-4" index={0} title="Filter flags" text="By severity and by check." figure={readReport}>
             <FilterCard />

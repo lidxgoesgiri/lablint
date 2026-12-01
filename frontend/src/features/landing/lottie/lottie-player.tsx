@@ -10,7 +10,7 @@ type Props = {
   animation: LottieAnimation;
   /** Loop while true; otherwise hold still. */
   playing: boolean;
-  /** While not playing, show the finished picture instead of the frame it stopped on. */
+  /** While not playing, show the finished picture instead of the frame it stopped on (reduced motion). */
   still: boolean;
 };
 

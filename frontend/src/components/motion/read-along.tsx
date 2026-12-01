@@ -7,6 +7,10 @@ import { RoughHighlight } from "./rough-highlight";
 
 type Run = { words: string[]; marked: boolean };
 
+// Where a word starts before the scroll reaches it. 40% of the title ink over the page background
+// is 3.4:1, above the 3:1 large text needs (WCAG 1.4.3), so a title can be read before it lights up.
+const START = 0.4;
+
 /** The words of a title in reading order. The phrase to highlight, if any, stays one run. */
 export function titleRuns(text: string, highlight?: string): Run[] {
   const at = highlight ? text.indexOf(highlight) : -1;
@@ -42,7 +46,7 @@ export function ReadAlong({ text, highlight, id, className }: Props) {
   const ref = useScrub<HTMLHeadingElement>(({ gsap, root, scrub }) => {
     gsap.fromTo(
       "[data-word]",
-      { opacity: 0.2 },
+      { opacity: START },
       {
         opacity: 1,
         ease: "none",
