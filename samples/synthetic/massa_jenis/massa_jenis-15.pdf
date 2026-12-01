@@ -1,0 +1,165 @@
+%PDF-1.3
+%éëñ¿
+1 0 obj
+<<
+/Count 1
+/Kids [3 0 R]
+/MediaBox [0 0 595.28 841.89]
+/Type /Pages
+>>
+endobj
+2 0 obj
+<<
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+/Pages 1 0 R
+/Type /Catalog
+>>
+endobj
+3 0 obj
+<<
+/Contents 4 0 R
+/Parent 1 0 R
+/Resources 7 0 R
+/Type /Page
+>>
+endobj
+4 0 obj
+<<
+/Length 2764
+>>
+stream
+2 J
+0.57 w
+BT /F1 14.00 Tf ET
+BT 31.18 796.59 Td (Laporan Praktikum Fisika Dasar: Massa Jenis Silinder Aluminium) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 774.81 Td (DATA SINTETIS. Laporan ini dibuat otomatis untuk pengujian LabLint, bukan laporan mahasiswa asli.) Tj ET
+BT 31.18 754.97 Td (Penyusun: Mahasiswa Sintetis 15 \(fiktif\)) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 731.99 Td (A. Data pengamatan) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 709.61 Td (Massa silinder: m = 31,4 ± 0,1 g) Tj ET
+28.35 685.98 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 31.18 691.19 Td (No.) Tj ET
+113.39 685.98 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 116.22 691.19 Td (d \(cm\)) Tj ET
+198.43 685.98 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 201.26 691.19 Td (h \(cm\)) Tj ET
+28.35 668.98 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 674.18 Td (1) Tj ET
+113.39 668.98 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 674.18 Td (2,065) Tj ET
+198.43 668.98 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 674.18 Td (3,463) Tj ET
+28.35 651.97 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 657.17 Td (2) Tj ET
+113.39 651.97 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 657.17 Td (2,064) Tj ET
+198.43 651.97 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 657.17 Td (3,460) Tj ET
+28.35 634.96 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 640.16 Td (3) Tj ET
+113.39 634.96 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 640.16 Td (2,071) Tj ET
+198.43 634.96 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 640.16 Td (3,471) Tj ET
+28.35 617.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 623.16 Td (4) Tj ET
+113.39 617.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 623.16 Td (2,071) Tj ET
+198.43 617.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 623.16 Td (3,469) Tj ET
+28.35 600.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 606.15 Td (5) Tj ET
+113.39 600.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 606.15 Td (2,070) Tj ET
+198.43 600.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 606.15 Td (3,474) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 576.09 Td (B. Pengolahan data) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 553.71 Td (Rata-rata diameter: d = 2,068 cm) Tj ET
+BT 31.18 533.87 Td (Ketidakpastian diameter: u_d = s_d/akar\(n\) = 0,0015 cm) Tj ET
+BT 31.18 514.02 Td (Rata-rata tinggi: h = 3,460 cm) Tj ET
+BT 31.18 494.18 Td (Ketidakpastian tinggi: u_h = s_h/akar\(n\) = 0,0026 cm) Tj ET
+BT 31.18 474.34 Td (Rumus: rho = 4·m/\(pi·d²·h\)) Tj ET
+BT 31.18 454.50 Td (Hasil: rho = 2,696 ± 0,010 g/cm²) Tj ET
+BT 31.18 434.65 Td (Nilai acuan aluminium: rho_ref = 2,70 g/cm³) Tj ET
+BT 31.18 414.81 Td (Persentase kesalahan terhadap rho_ref: 0,1 %) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 391.83 Td (C. Kesimpulan) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 369.46 Td (Nilai rho hasil percobaan tidak sesuai dengan nilai acuan aluminium.) Tj ET
+
+endstream
+endobj
+5 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/Font <</F1 5 0 R
+/F2 6 0 R>>
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+>>
+endobj
+8 0 obj
+<<
+/Author (LabLint \(data sintetis\))
+/CreationDate (D:20260101000000Z)
+/Title (Laporan Praktikum Fisika Dasar: Massa Jenis Silinder Aluminium)
+>>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000102 00000 n 
+0000000205 00000 n 
+0000000285 00000 n 
+0000003101 00000 n 
+0000003203 00000 n 
+0000003300 00000 n 
+0000003397 00000 n 
+trailer
+<<
+/Size 9
+/Root 2 0 R
+/Info 8 0 R
+/ID [<4EBF3F0454A8DD66B5321BC70520600C><4EBF3F0454A8DD66B5321BC70520600C>]
+>>
+startxref
+3560
+%%EOF

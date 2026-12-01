@@ -1,0 +1,124 @@
+{
+  "id": "ohm-10",
+  "experiment": "ohm",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "M-12",
+    "F-01:b",
+    "H-02"
+  ],
+  "files": {
+    "docx": "ohm-10.docx",
+    "pdf": "ohm-10.pdf",
+    "xlsx": "ohm-10.xlsx",
+    "csv": "ohm-10.csv"
+  },
+  "profile": {
+    "locale": "id"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "I",
+        "kind": "data_column",
+        "unit": "mA",
+        "values": [
+          9.9,
+          9.9,
+          15.0,
+          20.0,
+          25.0,
+          30.0,
+          34.8
+        ],
+        "anchor_id": "t-1",
+        "source_text": "I (mA)"
+      },
+      {
+        "name": "V",
+        "kind": "data_column",
+        "unit": "V",
+        "values": [
+          0.7,
+          0.7,
+          1.02,
+          1.38,
+          1.71,
+          2.06,
+          2.38
+        ],
+        "anchor_id": "t-1",
+        "source_text": "V (V)"
+      }
+    ],
+    "formulas": [],
+    "claims": [
+      {
+        "quantity": "R",
+        "stat": "slope",
+        "x": "I",
+        "y": "V",
+        "value": 14.77,
+        "uncertainty": 0.09,
+        "unit": "ohm",
+        "decimals": 2,
+        "anchor_id": "p-8",
+        "source_text": "Kemiringan: R = 14,77 ± 0,09 ohm"
+      },
+      {
+        "quantity": "b",
+        "stat": "intercept",
+        "x": "I",
+        "y": "V",
+        "value": -0.023,
+        "uncertainty": 0.01,
+        "unit": "V",
+        "decimals": 3,
+        "anchor_id": "p-9",
+        "source_text": "Titik potong: b = -0,023 ± 0,010 V"
+      },
+      {
+        "quantity": "R",
+        "stat": "r2",
+        "x": "I",
+        "y": "V",
+        "value": 0.9998,
+        "decimals": 4,
+        "anchor_id": "p-10",
+        "source_text": "Koefisien determinasi: R² = 0,9998"
+      }
+    ],
+    "statements": []
+  },
+  "expected_flags": [
+    {
+      "check": "H-02",
+      "severity": "info",
+      "anchor_id": "t-1",
+      "quantity": "I, V",
+      "fingerprint": null
+    },
+    {
+      "check": "F-01",
+      "severity": "error",
+      "anchor_id": "p-8",
+      "quantity": "R",
+      "fingerprint": {
+        "code": "M-12",
+        "confidence": "likely"
+      }
+    },
+    {
+      "check": "F-01",
+      "severity": "error",
+      "anchor_id": "p-9",
+      "quantity": "b",
+      "fingerprint": {
+        "code": null,
+        "confidence": "unclassified"
+      }
+    }
+  ]
+}

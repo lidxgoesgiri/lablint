@@ -1,0 +1,127 @@
+{
+  "id": "ohm-06",
+  "experiment": "ohm",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "E-02",
+    "H-02",
+    "M-08"
+  ],
+  "files": {
+    "docx": "ohm-06.docx",
+    "pdf": "ohm-06.pdf",
+    "xlsx": "ohm-06.xlsx",
+    "csv": "ohm-06.csv"
+  },
+  "profile": {
+    "locale": "id"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "I",
+        "kind": "data_column",
+        "unit": "mA",
+        "values": [
+          5.0,
+          5.0,
+          9.8,
+          14.9,
+          20.0,
+          25.1,
+          30.1,
+          35.0,
+          40.1,
+          44.7
+        ],
+        "anchor_id": "t-1",
+        "source_text": "I (mA)"
+      },
+      {
+        "name": "V",
+        "kind": "data_column",
+        "unit": "V",
+        "values": [
+          0.36,
+          0.36,
+          0.7,
+          1.03,
+          1.39,
+          1.74,
+          2.08,
+          2.43,
+          2.79,
+          3.09
+        ],
+        "anchor_id": "t-1",
+        "source_text": "V (V)"
+      }
+    ],
+    "formulas": [],
+    "claims": [
+      {
+        "quantity": "R",
+        "stat": "slope",
+        "x": "I",
+        "y": "V",
+        "value": 68.9149,
+        "uncertainty": 0.19,
+        "unit": "ohm",
+        "decimals": 4,
+        "anchor_id": "p-8",
+        "source_text": "Kemiringan: R = 68,9149 ± 0,19 ohm"
+      },
+      {
+        "quantity": "b",
+        "stat": "intercept",
+        "x": "I",
+        "y": "V",
+        "value": 0.014,
+        "uncertainty": 0.005,
+        "unit": "V",
+        "decimals": 3,
+        "anchor_id": "p-9",
+        "source_text": "Titik potong: b = 0,014 ± 0,005 V"
+      },
+      {
+        "quantity": "R",
+        "stat": "r2",
+        "x": "I",
+        "y": "V",
+        "value": 99.99,
+        "decimals": 2,
+        "anchor_id": "p-10",
+        "source_text": "Koefisien determinasi: R² = 99,99"
+      }
+    ],
+    "statements": []
+  },
+  "expected_flags": [
+    {
+      "check": "H-02",
+      "severity": "info",
+      "anchor_id": "t-1",
+      "quantity": "I, V",
+      "fingerprint": null
+    },
+    {
+      "check": "E-02",
+      "severity": "warning",
+      "anchor_id": "p-8",
+      "quantity": "R",
+      "fingerprint": null
+    },
+    {
+      "check": "F-01",
+      "severity": "error",
+      "anchor_id": "p-10",
+      "quantity": "R",
+      "fingerprint": {
+        "code": "M-08",
+        "confidence": "likely"
+      }
+    }
+  ]
+}

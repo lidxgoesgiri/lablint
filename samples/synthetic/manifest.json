@@ -1,0 +1,689 @@
+{
+  "seed": 2026,
+  "synthetic": true,
+  "demo_batch": [
+    "bandul-01",
+    "bandul-02",
+    "bandul-03",
+    "bandul-04",
+    "bandul-05",
+    "bandul-06",
+    "bandul-07",
+    "bandul-08",
+    "bandul-09",
+    "bandul-10",
+    "bandul-11",
+    "bandul-12",
+    "bandul-13",
+    "bandul-14",
+    "bandul-15",
+    "bandul-16",
+    "bandul-17",
+    "bandul-18",
+    "bandul-19",
+    "bandul-20"
+  ],
+  "showcase": [
+    "demo-bandul",
+    "demo-ohm"
+  ],
+  "reports": [
+    {
+      "id": "bandul-01",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "M-01",
+        "H-01"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "bandul-02",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "M-02",
+        "M-08"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "bandul-03",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "M-07",
+        "M-10:sd",
+        "A-01"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "bandul-04",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "M-09"
+      ],
+      "expected_flags": 1
+    },
+    {
+      "id": "bandul-05",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "M-10",
+        "H-01"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "bandul-06",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "E-01",
+        "A-02"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "bandul-07",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "B-02"
+      ],
+      "expected_flags": 1
+    },
+    {
+      "id": "bandul-08",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "M-06",
+        "M-07"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "bandul-09",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "E-02",
+        "M-10:sd",
+        "M-08"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "bandul-10",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "A-02",
+        "A-01"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "bandul-11",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "D-02",
+        "M-03"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "bandul-12",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "M-03"
+      ],
+      "expected_flags": 1
+    },
+    {
+      "id": "bandul-13",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "M-04"
+      ],
+      "expected_flags": 1
+    },
+    {
+      "id": "bandul-14",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "M-10:sd",
+        "M-02",
+        "G-01"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "bandul-15",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "A-01",
+        "A-02",
+        "M-04"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "bandul-16",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "M-11"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "bandul-17",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "G-01",
+        "M-10:sd"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "bandul-18",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "G-02",
+        "M-01"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "bandul-19",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "G-03",
+        "M-09",
+        "A-02"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "bandul-20",
+      "experiment": "bandul",
+      "folder": "bandul",
+      "planted": [
+        "M-08",
+        "M-07"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "ohm-01",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "M-12",
+        "F-01:b",
+        "H-02"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "ohm-02",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "M-05",
+        "H-02"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "ohm-03",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "F-01:value",
+        "M-08"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "ohm-04",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "F-01:u"
+      ],
+      "expected_flags": 1
+    },
+    {
+      "id": "ohm-05",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "E-01"
+      ],
+      "expected_flags": 1
+    },
+    {
+      "id": "ohm-06",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "E-02",
+        "H-02",
+        "M-08"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "ohm-07",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "F-01:b",
+        "M-05"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "ohm-08",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "M-08",
+        "F-01:b"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "ohm-09",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "H-02",
+        "F-01:u"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "ohm-10",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "M-12",
+        "F-01:b",
+        "H-02"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "ohm-11",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "M-05",
+        "F-01:b"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "ohm-12",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "F-01:value",
+        "F-01:b"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "ohm-13",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "F-01:u",
+        "F-01:value",
+        "F-01:b"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "ohm-14",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "E-01"
+      ],
+      "expected_flags": 1
+    },
+    {
+      "id": "ohm-15",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "E-02",
+        "F-01:b"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "ohm-16",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "F-01:b"
+      ],
+      "expected_flags": 1
+    },
+    {
+      "id": "ohm-17",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "M-08",
+        "E-01"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "ohm-18",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "H-02"
+      ],
+      "expected_flags": 1
+    },
+    {
+      "id": "ohm-19",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "M-12",
+        "H-02"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "ohm-20",
+      "experiment": "ohm",
+      "folder": "ohm",
+      "planted": [
+        "M-05"
+      ],
+      "expected_flags": 1
+    },
+    {
+      "id": "massa_jenis-01",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "M-01",
+        "M-04",
+        "G-02"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "massa_jenis-02",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "M-02",
+        "A-01",
+        "M-04"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "massa_jenis-03",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "M-07",
+        "G-02"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "massa_jenis-04",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "M-09",
+        "G-01"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "massa_jenis-05",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "M-10"
+      ],
+      "expected_flags": 1
+    },
+    {
+      "id": "massa_jenis-06",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "E-01",
+        "G-02"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "massa_jenis-07",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "B-02"
+      ],
+      "expected_flags": 1
+    },
+    {
+      "id": "massa_jenis-08",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "M-06",
+        "M-07"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "massa_jenis-09",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "E-02",
+        "M-08",
+        "A-01"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "massa_jenis-10",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "A-02",
+        "G-03"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "massa_jenis-11",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "D-01",
+        "G-01"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "massa_jenis-12",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "M-05",
+        "D-01"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "massa_jenis-13",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "M-03",
+        "A-02"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "massa_jenis-14",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "M-04",
+        "M-05",
+        "M-10"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "massa_jenis-15",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "A-01",
+        "D-01",
+        "G-02"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "massa_jenis-16",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "G-01",
+        "E-02"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "massa_jenis-17",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "G-02",
+        "A-01"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "massa_jenis-18",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "G-03",
+        "M-04"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "massa_jenis-19",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "M-08"
+      ],
+      "expected_flags": 1
+    },
+    {
+      "id": "massa_jenis-20",
+      "experiment": "massa_jenis",
+      "folder": "massa_jenis",
+      "planted": [
+        "M-01",
+        "G-03",
+        "M-08"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "bersih-01",
+      "experiment": "bandul",
+      "folder": "bersih",
+      "planted": [],
+      "expected_flags": 0
+    },
+    {
+      "id": "bersih-02",
+      "experiment": "ohm",
+      "folder": "bersih",
+      "planted": [],
+      "expected_flags": 0
+    },
+    {
+      "id": "bersih-03",
+      "experiment": "massa_jenis",
+      "folder": "bersih",
+      "planted": [],
+      "expected_flags": 0
+    },
+    {
+      "id": "bersih-04",
+      "experiment": "bandul",
+      "folder": "bersih",
+      "planted": [],
+      "expected_flags": 0
+    },
+    {
+      "id": "bersih-05",
+      "experiment": "massa_jenis",
+      "folder": "bersih",
+      "planted": [],
+      "expected_flags": 0
+    },
+    {
+      "id": "demo-bandul",
+      "experiment": "bandul",
+      "folder": "demo",
+      "planted": [
+        "M-01",
+        "G-01",
+        "M-04"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "demo-ohm",
+      "experiment": "ohm",
+      "folder": "demo",
+      "planted": [
+        "M-05",
+        "H-02"
+      ],
+      "expected_flags": 2
+    }
+  ]
+}

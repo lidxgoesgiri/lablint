@@ -1,0 +1,206 @@
+%PDF-1.3
+%éëñ¿
+1 0 obj
+<<
+/Count 1
+/Kids [3 0 R]
+/MediaBox [0 0 595.28 841.89]
+/Type /Pages
+>>
+endobj
+2 0 obj
+<<
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+/Pages 1 0 R
+/Type /Catalog
+>>
+endobj
+3 0 obj
+<<
+/Contents 4 0 R
+/Parent 1 0 R
+/Resources 7 0 R
+/Type /Page
+>>
+endobj
+4 0 obj
+<<
+/Length 3683
+>>
+stream
+2 J
+0.57 w
+BT /F1 14.00 Tf ET
+BT 31.18 796.59 Td (Laporan Praktikum Fisika Dasar: Hukum Ohm) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 774.81 Td (DATA SINTETIS. Laporan ini dibuat otomatis untuk pengujian LabLint, bukan laporan mahasiswa asli.) Tj ET
+BT 31.18 754.97 Td (Penyusun: Mahasiswa Sintetis 06 \(fiktif\)) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 731.99 Td (A. Data pengamatan) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 709.61 Td (Resistor yang diuji bernilai nominal 68 ohm.) Tj ET
+28.35 685.98 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 31.18 691.19 Td (No.) Tj ET
+113.39 685.98 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 116.22 691.19 Td (I \(mA\)) Tj ET
+198.43 685.98 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 201.26 691.19 Td (V \(V\)) Tj ET
+28.35 668.98 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 674.18 Td (1) Tj ET
+113.39 668.98 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 674.18 Td (5,0) Tj ET
+198.43 668.98 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 674.18 Td (0,36) Tj ET
+28.35 651.97 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 657.17 Td (2) Tj ET
+113.39 651.97 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 657.17 Td (5,0) Tj ET
+198.43 651.97 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 657.17 Td (0,36) Tj ET
+28.35 634.96 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 640.16 Td (3) Tj ET
+113.39 634.96 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 640.16 Td (9,8) Tj ET
+198.43 634.96 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 640.16 Td (0,70) Tj ET
+28.35 617.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 623.16 Td (4) Tj ET
+113.39 617.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 623.16 Td (14,9) Tj ET
+198.43 617.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 623.16 Td (1,03) Tj ET
+28.35 600.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 606.15 Td (5) Tj ET
+113.39 600.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 606.15 Td (20,0) Tj ET
+198.43 600.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 606.15 Td (1,39) Tj ET
+28.35 583.94 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 589.14 Td (6) Tj ET
+113.39 583.94 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 589.14 Td (25,1) Tj ET
+198.43 583.94 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 589.14 Td (1,74) Tj ET
+28.35 566.93 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 572.13 Td (7) Tj ET
+113.39 566.93 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 572.13 Td (30,1) Tj ET
+198.43 566.93 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 572.13 Td (2,08) Tj ET
+28.35 549.92 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 555.13 Td (8) Tj ET
+113.39 549.92 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 555.13 Td (35,0) Tj ET
+198.43 549.92 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 555.13 Td (2,43) Tj ET
+28.35 532.91 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 538.12 Td (9) Tj ET
+113.39 532.91 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 538.12 Td (40,1) Tj ET
+198.43 532.91 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 538.12 Td (2,79) Tj ET
+28.35 515.91 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 521.11 Td (10) Tj ET
+113.39 515.91 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 521.11 Td (44,7) Tj ET
+198.43 515.91 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 521.11 Td (3,09) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 491.05 Td (B. Pengolahan data) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 468.67 Td (Grafik V terhadap I difit dengan regresi linear V = R·I + b.) Tj ET
+BT 31.18 448.83 Td (Kemiringan: R = 68,9149 ± 0,19 ohm) Tj ET
+BT 31.18 428.98 Td (Titik potong: b = 0,014 ± 0,005 V) Tj ET
+BT 31.18 409.14 Td (Koefisien determinasi: R² = 99,99) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 386.16 Td (C. Kesimpulan) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 363.79 Td (Grafik V terhadap I berbentuk garis lurus, sesuai hukum Ohm.) Tj ET
+
+endstream
+endobj
+5 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/Font <</F1 5 0 R
+/F2 6 0 R>>
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+>>
+endobj
+8 0 obj
+<<
+/Author (LabLint \(data sintetis\))
+/CreationDate (D:20260101000000Z)
+/Title (Laporan Praktikum Fisika Dasar: Hukum Ohm)
+>>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000102 00000 n 
+0000000205 00000 n 
+0000000285 00000 n 
+0000004020 00000 n 
+0000004122 00000 n 
+0000004219 00000 n 
+0000004316 00000 n 
+trailer
+<<
+/Size 9
+/Root 2 0 R
+/Info 8 0 R
+/ID [<0C37ED8FDE6F8FB06503CAC19B829D78><0C37ED8FDE6F8FB06503CAC19B829D78>]
+>>
+startxref
+4458
+%%EOF

@@ -1,0 +1,174 @@
+{
+  "id": "massa_jenis-01",
+  "experiment": "massa_jenis",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "M-01",
+    "M-04",
+    "G-02"
+  ],
+  "files": {
+    "docx": "massa_jenis-01.docx",
+    "pdf": "massa_jenis-01.pdf",
+    "xlsx": "massa_jenis-01.xlsx",
+    "csv": "massa_jenis-01.csv"
+  },
+  "profile": {
+    "locale": "id"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "m",
+        "kind": "constant",
+        "unit": "g",
+        "value": 52.2,
+        "uncertainty": 0.1,
+        "anchor_id": "p-5",
+        "source_text": "Massa silinder: m = 52,2 ± 0,1 g"
+      },
+      {
+        "name": "d",
+        "kind": "data_column",
+        "unit": "cm",
+        "values": [
+          2.509,
+          2.5,
+          2.512,
+          2.502,
+          2.5
+        ],
+        "uncertainty": 0.0022,
+        "anchor_id": "t-1",
+        "source_text": "d (cm)"
+      },
+      {
+        "name": "h",
+        "kind": "data_column",
+        "unit": "cm",
+        "values": [
+          3.918,
+          3.919,
+          3.926,
+          3.928,
+          3.921
+        ],
+        "uncertainty": 0.002,
+        "anchor_id": "t-1",
+        "source_text": "h (cm)"
+      },
+      {
+        "name": "rho_ref",
+        "kind": "constant",
+        "unit": "g/cm^3",
+        "value": 2.7,
+        "anchor_id": "p-13",
+        "source_text": "Nilai acuan aluminium: rho_ref = 2,70 g/cm³"
+      }
+    ],
+    "formulas": [
+      {
+        "target": "rho",
+        "expr": "4*m/(pi*d^2*h)",
+        "anchor_id": "p-11",
+        "source_text": "Rumus: rho = 4·m/(pi·d²·h)"
+      }
+    ],
+    "claims": [
+      {
+        "quantity": "d",
+        "stat": "mean",
+        "value": 2.505,
+        "unit": "cm",
+        "decimals": 3,
+        "anchor_id": "p-7",
+        "source_text": "Rata-rata diameter: d = 2,505 cm"
+      },
+      {
+        "quantity": "d",
+        "stat": "se",
+        "value": 0.0022,
+        "unit": "cm",
+        "decimals": 4,
+        "anchor_id": "p-8",
+        "source_text": "Ketidakpastian diameter: u_d = s_d/akar(n) = 0,0022 cm"
+      },
+      {
+        "quantity": "h",
+        "stat": "mean",
+        "value": 3.922,
+        "unit": "cm",
+        "decimals": 3,
+        "anchor_id": "p-9",
+        "source_text": "Rata-rata tinggi: h = 3,922 cm"
+      },
+      {
+        "quantity": "h",
+        "stat": "se",
+        "value": 0.002,
+        "unit": "cm",
+        "decimals": 4,
+        "anchor_id": "p-10",
+        "source_text": "Ketidakpastian tinggi: u_h = s_h/akar(n) = 0,0020 cm"
+      },
+      {
+        "quantity": "rho",
+        "stat": "value",
+        "value": 2.701,
+        "uncertainty": 0.006,
+        "unit": "g/cm^3",
+        "decimals": 3,
+        "anchor_id": "p-12",
+        "source_text": "Hasil: rho = 2,701 ± 0,006 g/cm³"
+      },
+      {
+        "quantity": "rho",
+        "stat": "percent_error",
+        "value": 0.0,
+        "decimals": 1,
+        "anchor_id": "p-14",
+        "source_text": "Persentase kesalahan terhadap rho_ref: 0,0 %"
+      }
+    ],
+    "statements": [
+      {
+        "kind": "disagrees",
+        "quantity": "rho",
+        "reference": "rho_ref",
+        "anchor_id": "p-16",
+        "source_text": "Nilai rho hasil percobaan tidak sesuai dengan nilai acuan aluminium."
+      }
+    ]
+  },
+  "expected_flags": [
+    {
+      "check": "A-01",
+      "severity": "error",
+      "anchor_id": "p-8",
+      "quantity": "d",
+      "fingerprint": {
+        "code": "M-04",
+        "confidence": "likely"
+      }
+    },
+    {
+      "check": "B-01",
+      "severity": "error",
+      "anchor_id": "p-12",
+      "quantity": "rho",
+      "fingerprint": {
+        "code": "M-01",
+        "confidence": "likely"
+      }
+    },
+    {
+      "check": "G-02",
+      "severity": "info",
+      "anchor_id": "p-16",
+      "quantity": "rho",
+      "fingerprint": null
+    }
+  ]
+}

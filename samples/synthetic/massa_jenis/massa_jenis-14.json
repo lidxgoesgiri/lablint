@@ -1,0 +1,177 @@
+{
+  "id": "massa_jenis-14",
+  "experiment": "massa_jenis",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "M-04",
+    "M-05",
+    "M-10"
+  ],
+  "files": {
+    "docx": "massa_jenis-14.docx",
+    "pdf": "massa_jenis-14.pdf",
+    "xlsx": "massa_jenis-14.xlsx",
+    "csv": "massa_jenis-14.csv"
+  },
+  "profile": {
+    "locale": "id"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "m",
+        "kind": "constant",
+        "unit": "g",
+        "value": 46.2,
+        "uncertainty": 0.1,
+        "anchor_id": "p-5",
+        "source_text": "Massa silinder: m = 46,2 ± 0,1 g"
+      },
+      {
+        "name": "d",
+        "kind": "data_column",
+        "unit": "cm",
+        "values": [
+          2.169,
+          2.174,
+          2.172,
+          2.176,
+          2.161
+        ],
+        "uncertainty": 0.0023,
+        "anchor_id": "t-1",
+        "source_text": "d (cm)"
+      },
+      {
+        "name": "h",
+        "kind": "data_column",
+        "unit": "cm",
+        "values": [
+          4.637,
+          4.63,
+          4.639,
+          4.631,
+          4.636
+        ],
+        "uncertainty": 0.0017,
+        "anchor_id": "t-1",
+        "source_text": "h (cm)"
+      },
+      {
+        "name": "rho_ref",
+        "kind": "constant",
+        "unit": "g/cm^3",
+        "value": 2.7,
+        "anchor_id": "p-13",
+        "source_text": "Nilai acuan aluminium: rho_ref = 2,70 g/cm³"
+      }
+    ],
+    "formulas": [
+      {
+        "target": "rho",
+        "expr": "4*m/(pi*d^2*h)",
+        "anchor_id": "p-11",
+        "source_text": "Rumus: rho = 4·m/(pi·d²·h)"
+      }
+    ],
+    "claims": [
+      {
+        "quantity": "d",
+        "stat": "mean",
+        "value": 21.7,
+        "unit": "cm",
+        "decimals": 2,
+        "anchor_id": "p-7",
+        "source_text": "Rata-rata diameter: d = 21,70 cm"
+      },
+      {
+        "quantity": "d",
+        "stat": "se",
+        "value": 0.0023,
+        "unit": "cm",
+        "decimals": 4,
+        "anchor_id": "p-8",
+        "source_text": "Ketidakpastian diameter: u_d = s_d/akar(n) = 0,0023 cm"
+      },
+      {
+        "quantity": "h",
+        "stat": "mean",
+        "value": 4.635,
+        "unit": "cm",
+        "decimals": 3,
+        "anchor_id": "p-9",
+        "source_text": "Rata-rata tinggi: h = 4,635 cm"
+      },
+      {
+        "quantity": "h",
+        "stat": "se",
+        "value": 0.0017,
+        "unit": "cm",
+        "decimals": 4,
+        "anchor_id": "p-10",
+        "source_text": "Ketidakpastian tinggi: u_h = s_h/akar(n) = 0,0017 cm"
+      },
+      {
+        "quantity": "rho",
+        "stat": "value",
+        "value": 2.694,
+        "uncertainty": 0.02,
+        "unit": "g/cm^3",
+        "decimals": 3,
+        "anchor_id": "p-12",
+        "source_text": "Hasil: rho = 2,694 ± 0,020 g/cm³"
+      },
+      {
+        "quantity": "rho",
+        "stat": "percent_error",
+        "value": 0.2,
+        "decimals": 1,
+        "anchor_id": "p-14",
+        "source_text": "Persentase kesalahan terhadap rho_ref: 0,2 %"
+      }
+    ],
+    "statements": [
+      {
+        "kind": "agrees",
+        "quantity": "rho",
+        "reference": "rho_ref",
+        "anchor_id": "p-16",
+        "source_text": "Nilai rho hasil percobaan sesuai dengan nilai acuan aluminium dalam batas ketidakpastian."
+      }
+    ]
+  },
+  "expected_flags": [
+    {
+      "check": "A-01",
+      "severity": "error",
+      "anchor_id": "p-7",
+      "quantity": "d",
+      "fingerprint": {
+        "code": "M-05",
+        "confidence": "likely"
+      }
+    },
+    {
+      "check": "A-01",
+      "severity": "error",
+      "anchor_id": "p-8",
+      "quantity": "d",
+      "fingerprint": {
+        "code": "M-04",
+        "confidence": "likely"
+      }
+    },
+    {
+      "check": "B-01",
+      "severity": "error",
+      "anchor_id": "p-12",
+      "quantity": "rho",
+      "fingerprint": {
+        "code": "M-10",
+        "confidence": "likely"
+      }
+    }
+  ]
+}
