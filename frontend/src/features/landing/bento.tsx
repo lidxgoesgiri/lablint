@@ -1,16 +1,18 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, RotateCcw, X } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ArrowUpRight, X } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { AmbientToggle } from "@/components/motion/ambient-toggle";
+import { ReadAlong } from "@/components/motion/read-along";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
 import { FilterPill, FlagDetail } from "@/features/flags/flag-list";
 import { CHECKS, SEVERITIES, formatMeasured, formatStep } from "@/features/flags/format";
 import { SeverityBadge } from "@/features/flags/severity";
+import { useScrub } from "@/hooks/use-scrub";
 import type { Severity } from "@/lib/api/types";
-import { duration, ease, spring, stagger } from "@/lib/motion-tokens";
+import { duration, spring } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { allFlags, showcaseFlag } from "./data";
 import { FingerprintCard } from "./fingerprint-card";
@@ -24,9 +26,7 @@ export function Bento() {
     <section id="features" aria-labelledby="features-title" className="py-24 md:py-36">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <p className="text-sm font-medium text-faint">Features</p>
-        <h2 id="features-title" className="type-title mt-3 max-w-2xl">
-          Every flag can be traced
-        </h2>
+        <ReadAlong id="features-title" className="mt-3 max-w-2xl" text="Every flag can be traced" />
         <div className="mt-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <p className="type-lead max-w-xl text-muted-foreground">
             Flags from the two synthetic example reports, exactly as the engine raised them.
@@ -73,6 +73,9 @@ export function Bento() {
 /**
  * A card is a shell with a text header and its content in wells below (concentric 28 / 20px radii).
  * `figure` is a small looping illustration of the step the card is about.
+ *
+ * Each card rises into place over its own stretch of scroll. The two cards of a row start one
+ * after the other, by `index`.
  */
 function Card({
   className,
@@ -89,25 +92,36 @@ function Card({
   figure?: LottieAnimation;
   children: React.ReactNode;
 }) {
+  const ref = useScrub<HTMLDivElement>(({ gsap, root, scrub, travel }) => {
+    const late = (index % 2) * travel(60);
+    gsap.fromTo(
+      "[data-reveal]",
+      { y: travel(60), opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        ease: "none",
+        scrollTrigger: { trigger: root, start: `top+=${late} 96%`, end: `top+=${late} 64%`, scrub },
+      },
+    );
+  });
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: duration.normal, ease: ease.editorial, delay: index * stagger.editorial }}
-      className={cn("min-w-0", className)}
-    >
-      <SpotlightCard className="flex h-full flex-col p-2">
-        <div className="flex items-start justify-between gap-4 px-4 pt-4 pb-5">
-          <div className="min-w-0">
-            <h3 className="text-xl">{title}</h3>
-            <p className="mt-1 text-[0.9375rem] text-muted-foreground">{text}</p>
+    // The grid cell stays where it is and is the trigger. What moves is the layer inside it.
+    <div ref={ref} className={cn("min-w-0", className)}>
+      <div data-reveal className="h-full">
+        <SpotlightCard className="flex h-full flex-col p-2">
+          <div className="flex items-start justify-between gap-4 px-4 pt-4 pb-5">
+            <div className="min-w-0">
+              <h3 className="text-xl">{title}</h3>
+              <p className="mt-1 text-[0.9375rem] text-muted-foreground">{text}</p>
+            </div>
+            {figure && <LottieFigure animation={figure} className="-mt-1 w-28" />}
           </div>
-          {figure && <LottieFigure animation={figure} className="-mt-1 w-28" />}
-        </div>
-        {children}
-      </SpotlightCard>
-    </motion.div>
+          {children}
+        </SpotlightCard>
+      </div>
+    </div>
   );
 }
 
@@ -178,60 +192,39 @@ const NODES = ["Read", "Extract", "Validate", "Recompute", "Explain"];
 const NODE_NOTE = ["ingestion", "AI model", "anchors", "engine", "templates"];
 
 /**
- * Card 2: the pipeline. A beam lights each node in turn, once when the card scrolls into view and
- * again on Replay. Nothing loops, so there is no moving content to pause (WCAG 2.2.2).
+ * Card 2: the pipeline, tied to the scroll. A beam crosses the row while the card moves up the
+ * screen and each node lights as the beam reaches it; scrolling back up puts them out again.
+ * Nothing moves on its own, so there is nothing to pause (WCAG 2.2.2).
  */
 function PipelineCard() {
-  const ref = useRef<HTMLDivElement>(null);
-  // 0 = not played yet; every increment replays one pass by remounting the animated list.
-  const [pass, setPass] = useState(0);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        setPass((p) => p || 1);
-        io.disconnect();
-      },
-      { threshold: 0.6 },
+  const ref = useScrub<HTMLDivElement>(({ gsap, root, scrub }) => {
+    // `--p` runs from 0 to 1. The beam and every node work out their own state from it in CSS.
+    gsap.fromTo(
+      root,
+      { "--p": 0 },
+      { "--p": 1, ease: "none", scrollTrigger: { trigger: root, start: "top 82%", end: "top 36%", scrub } },
     );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+  });
 
   return (
-    <div ref={ref} className="well relative flex flex-1 items-center rounded-2xl px-4 pt-12 pb-6 sm:px-6">
-      <button
-        type="button"
-        onClick={() => setPass((p) => p + 1)}
-        className="hover-wash press absolute top-2 right-2 inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground hover:text-foreground motion-reduce:hidden"
-      >
-        <RotateCcw aria-hidden className="size-3.5" />
-        Replay
-      </button>
-      <ol key={pass} className="relative grid w-full grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
+    // Without the scroll link (reduced motion, no script) `--p` stays 1: every node lit.
+    <div ref={ref} className="well relative flex flex-1 items-center rounded-2xl px-4 py-6 [--p:1] sm:px-6">
+      <ol className="relative grid w-full grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
         <span aria-hidden className="absolute top-1/2 right-[10%] left-[10%] hidden h-px overflow-hidden bg-border sm:block">
-          <span
-            className={cn(
-              "absolute inset-y-0 left-0 w-1/5 -translate-x-full bg-gradient-to-r from-transparent via-primary to-transparent",
-              pass > 0 && "[animation:beam-move_3.8s_linear_both]",
-            )}
-          />
+          {/* A fifth of the track wide: it enters from the left edge at 0 and has left on the right at 1. */}
+          <span className="absolute inset-y-0 left-0 w-1/5 bg-gradient-to-r from-transparent via-primary to-transparent [transform:translateX(calc(var(--p)*600%_-_100%))]" />
         </span>
         {NODES.map((n, i) => (
           <li
             key={n}
             className="surface relative rounded-xl px-2 py-3.5 text-center last:col-span-2 sm:last:col-span-1"
           >
-            {/* The lit state is a layer whose opacity animates; the node itself never changes color. */}
+            {/* The lit state is a layer whose opacity follows the beam (it reaches node i at
+                (1.25i + 0.5) / 6); the node itself never changes color. */}
             <span
               aria-hidden
-              className={cn(
-                "absolute -inset-px rounded-[inherit] border border-primary/70 bg-primary/8 opacity-0",
-                pass > 0 && "[animation:node-lit_1s_ease-out_both]",
-              )}
-              style={{ animationDelay: `${i * 0.7}s` }}
+              style={{ "--i": i } as CSSProperties}
+              className="absolute -inset-px rounded-[inherit] border border-primary/70 bg-primary/8 opacity-[clamp(0,(var(--p)*6_-_var(--i)*1.25_-_0.2)*3,1)]"
             />
             <span className="relative block text-sm font-medium">{n}</span>
             <span className="relative block text-xs text-muted-foreground">{NODE_NOTE[i]}</span>

@@ -2,7 +2,9 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
+import { ReadAlong } from "@/components/motion/read-along";
 import { Segmented, type SegmentedOption } from "@/components/motion/segmented";
+import { useScrub } from "@/hooks/use-scrub";
 import { duration, ease } from "@/lib/motion-tokens";
 
 type PersonaId = "student" | "ta" | "lecturer";
@@ -41,17 +43,25 @@ const PERSONAS: (SegmentedOption<PersonaId> & { title: string; points: string[] 
   },
 ];
 
-/** Section 7 (docs/ui-ux.md 4.7): who LabLint is for, with a sliding segmented toggle. */
+/**
+ * Section 7 (docs/ui-ux.md 4.7): who LabLint is for, with a sliding segmented toggle. The panel
+ * rises a little into place with the scroll; switching persona is a separate, timed transition.
+ */
 export function Personas() {
   const [active, setActive] = useState<PersonaId>("student");
   const persona = PERSONAS.find((p) => p.value === active) ?? PERSONAS[0];
+  const ref = useScrub<HTMLDivElement>(({ gsap, root, scrub, travel }) => {
+    gsap.fromTo(
+      "[data-reveal]",
+      { y: travel(40) },
+      { y: 0, ease: "none", scrollTrigger: { trigger: root, start: "top 75%", end: "top 35%", scrub } },
+    );
+  });
 
   return (
     <section aria-labelledby="personas-title" className="py-24 md:py-36">
-      <div className="mx-auto max-w-3xl px-4 text-center sm:px-6">
-        <h2 id="personas-title" className="type-title">
-          Who it is for
-        </h2>
+      <div ref={ref} className="mx-auto max-w-3xl px-4 text-center sm:px-6">
+        <ReadAlong id="personas-title" text="Who it is for" />
         <Segmented
           variant="tabs"
           options={PERSONAS}
@@ -64,6 +74,7 @@ export function Personas() {
         />
         <div
           id="persona-panel"
+          data-reveal
           role="tabpanel"
           aria-labelledby={`persona-tab-${persona.value}`}
           className="mx-auto mt-6 min-h-72 max-w-2xl text-left"

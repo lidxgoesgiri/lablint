@@ -2,6 +2,7 @@
 
 import { LottieLight, type LottieHandle } from "lottie-react";
 import { useEffect, useRef, useState } from "react";
+import { refreshScroll } from "@/hooks/use-scrub";
 import { STILL_FRAME } from "./animations";
 import type { LottieAnimation } from "./build";
 
@@ -36,7 +37,13 @@ export default function LottiePlayer({ animation, playing, still }: Props) {
       speed={0.6}
       autoplay={false}
       lottieRef={handle}
-      subscriptions={{ ready: () => setReady(true) }}
+      subscriptions={{
+        ready: () => {
+          setReady(true);
+          // The box is reserved, so nothing should move, but late content is how trigger positions go stale.
+          refreshScroll();
+        },
+      }}
       className="size-full"
     />
   );

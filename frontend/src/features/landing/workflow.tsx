@@ -2,12 +2,13 @@
 
 import { AnimatePresence, animate, motion } from "motion/react";
 import { Check } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { RoughHighlight } from "@/components/motion/rough-highlight";
+import { useEffect, useRef, useState } from "react";
+import { ReadAlong } from "@/components/motion/read-along";
 import { formatMeasured } from "@/features/flags/format";
 import { SEVERITY_BORDER, SEVERITY_ICON, SEVERITY_TEXT, SEVERITY_TINT } from "@/features/flags/severity";
 import { useDeviceTier } from "@/hooks/use-device-tier";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
+import { useScrub } from "@/hooks/use-scrub";
 import { duration, ease, spring, stagger } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { bandul, bandulLines, bandulStats } from "./data";
@@ -40,10 +41,7 @@ export function Workflow() {
     <section id="workflow" aria-labelledby="workflow-title" className="relative py-24 md:py-36">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <p className="text-sm font-medium text-faint">How it works</p>
-        <h2 id="workflow-title" className="type-title mt-3 max-w-2xl">
-          The AI reads. The engine{" "}
-          <RoughHighlight className="-mx-1.5 px-1.5">decides.</RoughHighlight>
-        </h2>
+        <ReadAlong id="workflow-title" className="mt-3 max-w-2xl" text="The AI reads. The engine decides." highlight="decides." />
         <p className="type-lead mt-4 max-w-xl text-muted-foreground">
           Four steps, shown on the same synthetic pendulum report as above.
         </p>
@@ -54,38 +52,28 @@ export function Workflow() {
 }
 
 function PinnedWorkflow() {
-  const pinRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState(0);
-
-  // A layout effect, because its cleanup must run before React detaches this block: ScrollTrigger
-  // moves the block into a spacer, and React cannot remove a node from a parent it no longer has.
-  useLayoutEffect(() => {
-    const el = pinRef.current;
-    if (!el) return;
-    let revert = () => {};
-    let cancelled = false;
-    void Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
-      if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
-      const ctx = gsap.context(() => {
-        const state = { p: 0 };
-        gsap.to(state, {
-          p: 1,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top top", end: "+=300%", pin: true, scrub: 0.8 },
-          onUpdate: () => {
-            el.style.setProperty("--p", String(state.p));
-            setPhase(Math.min(3, Math.floor(state.p * 4)));
-          },
-        });
-      }, el);
-      revert = () => ctx.revert();
+  const pinRef = useScrub<HTMLDivElement>(({ gsap, root, small, scrub }) => {
+    // Small screens get the stacked version; when the page is that narrow this one is on its way out.
+    if (small) return;
+    const state = { p: 0 };
+    gsap.to(state, {
+      p: 1,
+      ease: "none",
+      scrollTrigger: { trigger: root, start: "top top", end: "+=300%", pin: true, scrub },
+      onUpdate: () => {
+        const at = state.p * STEPS.length;
+        const step = Math.min(STEPS.length - 1, Math.floor(at));
+        // How far the scroll is from the nearest change of step, as a share of one step: the canvas
+        // dips while a change is close and has settled again a fifth of a step later.
+        const since = step > 0 ? at - step : 1;
+        const until = step < STEPS.length - 1 ? step + 1 - at : 1;
+        root.style.setProperty("--p", String(state.p));
+        root.style.setProperty("--settle", Math.min(1, Math.min(since, until) / 0.2).toFixed(3));
+        setPhase(step);
+      },
     });
-    return () => {
-      cancelled = true;
-      revert();
-    };
-  }, []);
+  });
 
   return (
     <div ref={pinRef} className="[--p:0]">
@@ -144,26 +132,33 @@ function StepNumber({ n, reached, className }: { n: number; reached: boolean; cl
 }
 
 function StackedWorkflow() {
+  const ref = useScrub<HTMLOListElement>(({ gsap, root, scrub }) => {
+    // One trigger per step, so every card comes up as it arrives, however tall the ones above are.
+    for (const step of root.querySelectorAll(":scope > li")) {
+      gsap.fromTo(
+        step.firstElementChild,
+        { y: 40, opacity: 0 },
+        { y: 0, opacity: 1, ease: "none", scrollTrigger: { trigger: step, start: "top 94%", end: "top 66%", scrub } },
+      );
+    }
+  });
+
   return (
-    <ol className="mx-auto mt-12 grid max-w-7xl gap-12 px-4 sm:px-6">
+    <ol ref={ref} className="mx-auto mt-12 grid max-w-7xl gap-12 px-4 sm:px-6">
       {STEPS.map((s, i) => (
-        <motion.li
-          key={s.title}
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: duration.normal, ease: ease.editorial }}
-          className="grid gap-5 md:grid-cols-[minmax(0,20rem)_1fr] md:gap-10"
-        >
-          <div>
-            <h3 className="flex items-center gap-3 text-xl">
-              <StepNumber n={i + 1} reached />
-              {s.title}
-            </h3>
-            <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">{s.text}</p>
+        // The item stays where it is and is the trigger. What moves is the layer inside it.
+        <li key={s.title}>
+          <div data-reveal className="grid gap-5 md:grid-cols-[minmax(0,20rem)_1fr] md:gap-10">
+            <div>
+              <h3 className="flex items-center gap-3 text-xl">
+                <StepNumber n={i + 1} reached />
+                {s.title}
+              </h3>
+              <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted-foreground">{s.text}</p>
+            </div>
+            <Canvas phase={i} />
           </div>
-          <Canvas phase={i} />
-        </motion.li>
+        </li>
       ))}
     </ol>
   );
@@ -171,7 +166,13 @@ function StackedWorkflow() {
 
 const FILES = ["DOCX", "PDF", "XLSX", "CSV"];
 
-/** One visual that changes shape with the phase instead of swapping pictures. */
+/**
+ * One visual that changes shape with the phase instead of swapping pictures.
+ *
+ * When pinned, `--settle` (0 right at a change of step, 1 once the scroll is a fifth of a step
+ * away from it) dims and lowers the content a little around every change, so a step never just
+ * jumps in. Stacked, the variable is not set and the content stays put.
+ */
 function Canvas({ phase }: { phase: number }) {
   return (
     <figure aria-label={`Step ${phase + 1}: ${STEPS[phase].title}`} className="surface-raised min-w-0 rounded-3xl p-2">
@@ -189,64 +190,69 @@ function Canvas({ phase }: { phase: number }) {
         ))}
         <span className="ml-auto text-xs text-faint">{bandul.document.source.filename}, synthetic</span>
       </div>
-      <ol translate="no" className="well space-y-1 rounded-2xl p-2 text-[0.8125rem]">
-        {bandulLines.map((line, i) => {
-          const flag = line.flag;
-          const Icon = flag ? SEVERITY_ICON[flag.severity] : null;
-          const boxed = phase >= 2 && flag;
-          // Only claims and statements get a verdict; formulas are inputs, not checked statements.
-          const verdict = phase === 3 && (line.kind === "claim" || line.kind === "statement");
-          return (
-            <li key={line.id} className="relative flex items-start gap-2 px-2 py-1.5">
-              <AnimatePresence>
-                {boxed && (
-                  <motion.span
-                    aria-hidden
-                    initial={{ opacity: 0, scale: 0.94 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ ...spring.snappy, delay: i * stagger.tight }}
-                    className={cn("absolute inset-0 rounded-lg border", SEVERITY_BORDER[flag.severity], SEVERITY_TINT[flag.severity])}
-                  />
-                )}
-              </AnimatePresence>
-              <span className="relative w-20 shrink-0 pt-px">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.span
-                    key={phase === 0 ? "id" : verdict ? "verdict" : "kind"}
-                    initial={{ opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0, transition: { delay: i * stagger.tight } }}
-                    exit={{ opacity: 0, y: -4 }}
-                    className="tabular inline-flex items-center gap-1 text-xs text-faint"
-                  >
-                    {phase === 0 && line.id}
-                    {phase > 0 && !verdict && line.kind}
-                    {verdict &&
-                      (Icon && flag ? (
-                        <span className={cn("inline-flex items-center gap-1", SEVERITY_TEXT[flag.severity])}>
-                          <Icon aria-hidden className="size-3.5" /> {flag.check}
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-ok">
-                          <Check aria-hidden className="size-3.5" /> holds
-                        </span>
-                      ))}
-                  </motion.span>
+      <div className="well overflow-hidden rounded-2xl p-2">
+        <ol
+          translate="no"
+          className="space-y-1 text-[0.8125rem] opacity-[calc(0.4_+_0.6*var(--settle,1))] [transform:translateY(calc((1_-_var(--settle,1))*8px))]"
+        >
+          {bandulLines.map((line, i) => {
+            const flag = line.flag;
+            const Icon = flag ? SEVERITY_ICON[flag.severity] : null;
+            const boxed = phase >= 2 && flag;
+            // Only claims and statements get a verdict; formulas are inputs, not checked statements.
+            const verdict = phase === 3 && (line.kind === "claim" || line.kind === "statement");
+            return (
+              <li key={line.id} className="relative flex items-start gap-2 px-2 py-1.5">
+                <AnimatePresence>
+                  {boxed && (
+                    <motion.span
+                      aria-hidden
+                      initial={{ opacity: 0, scale: 0.94 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ ...spring.snappy, delay: i * stagger.tight }}
+                      className={cn("absolute inset-0 rounded-lg border", SEVERITY_BORDER[flag.severity], SEVERITY_TINT[flag.severity])}
+                    />
+                  )}
                 </AnimatePresence>
-              </span>
-              <span className="relative min-w-0">
-                {line.text}
-                {boxed && phase === 2 && flag.reported && flag.expected && (
-                  <span className={cn("tabular block text-xs", SEVERITY_TEXT[flag.severity])}>
-                    {formatMeasured(flag.reported)} → {formatMeasured(flag.expected)}
-                  </span>
-                )}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
-      <figcaption className="flex min-h-12 items-center px-3 py-2 text-[0.8125rem] text-muted-foreground">
+                <span className="relative w-20 shrink-0 pt-px">
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={phase === 0 ? "id" : verdict ? "verdict" : "kind"}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0, transition: { delay: i * stagger.tight } }}
+                      exit={{ opacity: 0, y: -4 }}
+                      className="tabular inline-flex items-center gap-1 text-xs text-faint"
+                    >
+                      {phase === 0 && line.id}
+                      {phase > 0 && !verdict && line.kind}
+                      {verdict &&
+                        (Icon && flag ? (
+                          <span className={cn("inline-flex items-center gap-1", SEVERITY_TEXT[flag.severity])}>
+                            <Icon aria-hidden className="size-3.5" /> {flag.check}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-ok">
+                            <Check aria-hidden className="size-3.5" /> holds
+                          </span>
+                        ))}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+                <span className="relative min-w-0">
+                  {line.text}
+                  {boxed && phase === 2 && flag.reported && flag.expected && (
+                    <span className={cn("tabular block text-xs", SEVERITY_TEXT[flag.severity])}>
+                      {formatMeasured(flag.reported)} → {formatMeasured(flag.expected)}
+                    </span>
+                  )}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <figcaption className="flex min-h-12 items-center px-3 py-2 text-[0.8125rem] text-muted-foreground opacity-[calc(0.4_+_0.6*var(--settle,1))]">
         {phase === 0 && <>{bandul.document.elements.length} elements, each with a stable anchor</>}
         {phase === 1 && <>{bandulStats.items} items read, each checked against the exact text at its anchor</>}
         {phase === 2 && <>{bandulStats.flags} mismatches found by the engine</>}

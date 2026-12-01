@@ -277,24 +277,13 @@
   animation: hero-rise 600ms var(--ease-editorial) both;
 }
 
-/* Pipeline card: one pass. A lit layer fades in and out on each node in turn while a beam travels the line. */
-@keyframes node-lit {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  20%,
-  70% {
-    opacity: 1;
-  }
-}
-@keyframes beam-move {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(500%);
-  }
+/* Scroll-linked reveals (hooks/use-scrub.ts) leave an element partly faded and off its place
+   while it is low on the screen. Keyboard focus must never land in something half visible, so
+   focus inside one shows it in full. !important, because the scrubbed values are inline styles. */
+[data-reveal]:has(:focus-visible) {
+  opacity: 1 !important;
+  transform: none !important;
+  clip-path: none !important;
 }
 
 /* Sheen on the footer CTA. */
