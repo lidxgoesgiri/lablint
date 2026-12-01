@@ -16,12 +16,26 @@ export const SEVERITY_TEXT: Record<Severity, string> = {
   info: "text-sev-info",
 };
 
+/** Translucent fill behind flagged content. */
+export const SEVERITY_TINT: Record<Severity, string> = {
+  error: "bg-sev-error/12",
+  warning: "bg-sev-warning/12",
+  info: "bg-sev-info/12",
+};
+
+export const SEVERITY_BORDER: Record<Severity, string> = {
+  error: "border-sev-error/60",
+  warning: "border-sev-warning/60",
+  info: "border-sev-info/60",
+};
+
 export function SeverityBadge({ severity, className }: { severity: Severity; className?: string }) {
   const Icon = SEVERITY_ICON[severity];
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border border-current/30 px-2 py-0.5 text-xs font-medium",
+        "inline-flex h-6 items-center gap-1 rounded-full px-2 text-xs font-medium",
+        SEVERITY_TINT[severity],
         SEVERITY_TEXT[severity],
         className,
       )}

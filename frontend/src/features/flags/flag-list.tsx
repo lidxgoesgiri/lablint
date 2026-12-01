@@ -1,13 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Copy, FileSearch, MessageSquareText } from "lucide-react";
+import { Check, ChevronDown, Copy, FileSearch, MessageSquareText } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Flag, Severity } from "@/lib/api/types";
 import { duration, spring, stagger } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
-import { CHECKS, FINGERPRINTS, SEVERITIES, countBySeverity, formatMeasured, formatStep, traceToText } from "./format";
-import { SEVERITY_TEXT, SeverityBadge } from "./severity";
+import { CHECKS, FINGERPRINTS, SEVERITIES, SEVERITY_LABEL, countBySeverity, formatMeasured, formatStep, traceToText } from "./format";
+import { SEVERITY_ICON, SEVERITY_TEXT, SeverityBadge } from "./severity";
 
 type Props = {
   flags: Flag[];
@@ -32,39 +32,64 @@ export function FlagList({ flags, selectedId, onSelect, onShowInReport }: Props)
 
   return (
     <div className="space-y-3">
-      <div role="group" aria-label="Filter by severity" className="flex flex-wrap gap-2">
-        {SEVERITIES.map((s) => (
-          <FilterPill key={s} pressed={!hidden.has(s)} onClick={() => toggle(s)}>
-            <SeverityBadge severity={s} className="border-0 px-0 py-0" />
-            <span className="tabular">{counts[s]}</span>
-          </FilterPill>
-        ))}
-      </div>
-      <motion.ul className="space-y-2" aria-label="Flags">
-        <AnimatePresence initial={true} mode="popLayout">
-          {visible.map((flag, i) => (
-            <motion.li
-              key={flag.id}
-              layout
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0, transition: { ...spring.snappy, delay: i * stagger.tight } }}
-              exit={{ opacity: 0, x: -16, transition: { duration: duration.fast } }}
+      {/* The summary is the filter: each tile shows a count and toggles that severity. */}
+      <div role="group" aria-label="Filter by severity" className="grid grid-cols-3 gap-1.5">
+        {SEVERITIES.map((s) => {
+          const on = !hidden.has(s);
+          const Icon = SEVERITY_ICON[s];
+          return (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={on}
+              onClick={() => toggle(s)}
+              className={cn(
+                "hover-wash press rounded-2xl border px-3.5 py-3 text-left",
+                on ? "border-border bg-surface shadow-(--shadow-surface)" : "border-dashed border-border-strong opacity-80",
+              )}
             >
-              <FlagCard
-                flag={flag}
-                selected={flag.id === selectedId}
-                onSelect={() => onSelect(flag.id)}
-                onShowInReport={() => onShowInReport(flag)}
-              />
-            </motion.li>
-          ))}
+              <span className="tabular block text-2xl leading-none">{counts[s]}</span>
+              <span className={cn("mt-2 flex items-center gap-1 text-xs font-medium", SEVERITY_TEXT[s], !on && "line-through")}>
+                <Icon aria-hidden className="size-3.5" />
+                {SEVERITY_LABEL[s]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <ul className="relative space-y-2" aria-label="Flags">
+        <AnimatePresence initial={true} mode="popLayout">
+          {visible.map((flag, i) => {
+            const selected = flag.id === selectedId;
+            return (
+              // The card resizes with a FLIP transform when its detail opens, so nothing animates height.
+              <motion.li
+                key={flag.id}
+                layout
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0, transition: { ...spring.snappy, delay: i * stagger.tight } }}
+                exit={{ opacity: 0, x: -16, transition: { duration: duration.fast } }}
+                transition={spring.fluid}
+                style={{ borderRadius: 20 }}
+                className={cn("relative overflow-hidden", selected ? "surface-raised" : "surface")}
+              >
+                <FlagCard
+                  flag={flag}
+                  selected={selected}
+                  onSelect={() => onSelect(flag.id)}
+                  onShowInReport={() => onShowInReport(flag)}
+                />
+              </motion.li>
+            );
+          })}
         </AnimatePresence>
-      </motion.ul>
-      {visible.length === 0 && <p className="text-sm text-muted-foreground">No flags match the filter.</p>}
+      </ul>
+      {visible.length === 0 && <p className="text-sm text-muted-foreground">No flags match the filter</p>}
     </div>
   );
 }
 
+/** Toggle chip. "Off" is shown with a dashed outline and a strike, not with color alone. */
 export function FilterPill({
   pressed,
   onClick,
@@ -80,8 +105,8 @@ export function FilterPill({
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs transition-[opacity,background-color] duration-(--dur-instant)",
-        pressed ? "border-border bg-accent" : "border-dashed border-border opacity-60 line-through",
+        "hover-wash press inline-flex h-8 items-center gap-2 rounded-full border px-3 text-[0.8125rem]",
+        pressed ? "border-border-strong bg-surface-raised" : "border-dashed border-border-strong line-through opacity-80",
       )}
     >
       {children}
@@ -111,52 +136,53 @@ function FlagCard({
   }, [selected]);
 
   return (
-    <article
-      aria-labelledby={`flag-${flag.id}-title`}
-      className={cn(
-        "group relative rounded-lg border bg-card transition-colors duration-(--dur-instant)",
-        selected ? "border-ring/60" : "border-border hover:border-white/15",
-      )}
-    >
-      <button
-        type="button"
-        aria-expanded={selected}
-        aria-controls={`flag-${flag.id}-detail`}
-        onClick={onSelect}
-        className="w-full space-y-2 p-3 text-left"
-      >
-        <span className="flex flex-wrap items-center gap-2">
-          <SeverityBadge severity={flag.severity} />
-          <span id={`flag-${flag.id}-title`} className="text-sm font-medium">
-            <span className="tabular">{flag.check}</span> {CHECKS[flag.check] ?? ""}
-            {flag.quantity && <span className="text-muted-foreground"> · {flag.quantity}</span>}
+    <article aria-labelledby={`flag-${flag.id}-title`} className="group relative p-1">
+      <motion.div layout="position" transition={spring.fluid}>
+        <button
+          type="button"
+          aria-expanded={selected}
+          aria-controls={`flag-${flag.id}-detail`}
+          onClick={onSelect}
+          className="hover-wash block w-full space-y-3 rounded-xl p-3 text-left"
+        >
+          <span className="flex items-start gap-2">
+            <SeverityBadge severity={flag.severity} className="shrink-0" />
+            <span id={`flag-${flag.id}-title`} className="min-w-0 flex-1 pt-px text-[0.9375rem] leading-snug font-medium">
+              <span className="tabular text-[0.9em]">{flag.check}</span> {CHECKS[flag.check] ?? ""}
+              {flag.quantity && <span className="font-normal text-muted-foreground"> · {flag.quantity}</span>}
+            </span>
+            <ChevronDown
+              aria-hidden
+              className={cn("mt-0.5 size-4 shrink-0 text-faint transition-transform duration-(--dur-fast)", selected && "rotate-180")}
+            />
           </span>
-        </span>
-        {(flag.reported || flag.expected) && (
-          <span className="grid grid-cols-2 gap-2 text-xs">
-            <Value label="Reported" value={formatMeasured(flag.reported)} />
-            <Value label="Expected" value={formatMeasured(flag.expected)} />
-          </span>
-        )}
-      </button>
-      <ActionBar
-        flag={flag}
-        onExplain={() => {
-          if (selected) return explanationRef.current?.focus();
-          explainPending.current = true;
-          onSelect();
-        }}
-        onShowInReport={onShowInReport}
-      />
-      <AnimatePresence initial={false}>
+          {(flag.reported || flag.expected) && (
+            <span className="grid grid-cols-2 gap-3">
+              <Value label="Reported" value={formatMeasured(flag.reported)} />
+              <Value label="Expected" value={formatMeasured(flag.expected)} />
+            </span>
+          )}
+        </button>
+        <ActionBar
+          flag={flag}
+          onExplain={() => {
+            if (selected) return explanationRef.current?.focus();
+            explainPending.current = true;
+            onSelect();
+          }}
+          onShowInReport={onShowInReport}
+        />
+      </motion.div>
+      <AnimatePresence initial={false} mode="popLayout">
         {selected && (
           <motion.div
+            key="detail"
+            layout="position"
             id={`flag-${flag.id}-detail`}
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, transition: { duration: duration.instant } }}
             transition={spring.fluid}
-            className="overflow-hidden"
           >
             <FlagDetail flag={flag} explanationRef={explanationRef} />
           </motion.div>
@@ -169,13 +195,13 @@ function FlagCard({
 function Value({ label, value }: { label: string; value: string }) {
   return (
     <span className="block">
-      <span className="block text-muted-foreground">{label}</span>
-      <span className="tabular text-sm">{value}</span>
+      <span className="block text-xs text-faint">{label}</span>
+      <span className="tabular text-[0.9375rem]">{value}</span>
     </span>
   );
 }
 
-/** Copy trace, Explain, Show in report. Visible on hover or keyboard focus; no Auto-Fix. */
+/** Copy trace, Explain, Show in report. Always reachable, brighter on hover or focus; no Auto-Fix. */
 function ActionBar({ flag, onExplain, onShowInReport }: { flag: Flag; onExplain: () => void; onShowInReport: () => void }) {
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -193,11 +219,17 @@ function ActionBar({ flag, onExplain, onShowInReport }: { flag: Flag; onExplain:
     <div
       role="toolbar"
       aria-label={`Actions for ${flag.check}`}
-      className="flex gap-1 px-3 pb-2 opacity-70 transition-opacity duration-(--dur-instant) group-hover:opacity-100 group-focus-within:opacity-100"
+      className="flex flex-wrap gap-0.5 px-1 pb-1 opacity-80 transition-opacity duration-(--dur-instant) group-focus-within:opacity-100 group-hover:opacity-100"
     >
       <ActionButton onClick={copy} label={copied ? "Copied" : "Copy trace"}>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.span key={copied ? "ok" : "copy"} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }} transition={spring.snappy}>
+          <motion.span
+            key={copied ? "ok" : "copy"}
+            initial={{ scale: 0.6, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.6, opacity: 0 }}
+            transition={spring.snappy}
+          >
             {copied ? <Check aria-hidden className="size-3.5 text-ok" /> : <Copy aria-hidden className="size-3.5" />}
           </motion.span>
         </AnimatePresence>
@@ -220,7 +252,7 @@ function ActionButton({ onClick, label, children }: { onClick: () => void; label
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+      className="hover-wash press inline-flex h-8 items-center gap-1.5 rounded-full px-2.5 text-[0.8125rem] text-muted-foreground hover:text-foreground"
     >
       {children}
       {label}
@@ -237,24 +269,33 @@ export function FlagDetail({
 }) {
   const fp = flag.fingerprint;
   return (
-    <div className="space-y-4 border-t border-border p-3 text-sm">
+    <div className="space-y-5 px-3 pt-2 pb-3 text-sm">
       <section aria-label="Explanation">
-        <h4 className="mb-1 text-xs text-muted-foreground">Explanation</h4>
-        <p ref={explanationRef} tabIndex={-1} id={`flag-${flag.id}-explanation`} className="outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <h4 className="mb-1.5 text-xs font-medium text-faint">Explanation</h4>
+        <p
+          ref={explanationRef}
+          tabIndex={-1}
+          id={`flag-${flag.id}-explanation`}
+          className="rounded-sm text-[0.9375rem] leading-relaxed outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-surface-raised"
+        >
           {flag.explanation}
         </p>
       </section>
       <section aria-label="Error fingerprint">
-        <h4 className="mb-1 text-xs text-muted-foreground">Error fingerprint</h4>
+        <h4 className="mb-1.5 text-xs font-medium text-faint">Error fingerprint</h4>
         {fp ? (
-          <ul className="space-y-1">
+          <ul className="space-y-1.5">
             {[fp, ...flag.alternatives].map((f) => (
-              <li key={f.code} className="flex flex-wrap items-baseline gap-2">
-                <span className="tabular rounded border border-border px-1.5 py-0.5 text-xs">{f.code}</span>
+              <li key={f.code} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="tabular rounded-md border border-sev-warning/40 px-1.5 py-0.5 text-xs text-sev-warning">{f.code}</span>
                 <span>{FINGERPRINTS[f.code] ?? "Unknown"}</span>
                 <span className="text-xs text-muted-foreground">
                   {f.confidence}
-                  {f.reproduced != null && <> · reproduces <span className="tabular">{f.reproduced}</span></>}
+                  {f.reproduced != null && (
+                    <>
+                      , reproduces <span className="tabular">{f.reproduced}</span>
+                    </>
+                  )}
                 </span>
               </li>
             ))}
@@ -264,15 +305,15 @@ export function FlagDetail({
         )}
       </section>
       <section aria-label="Calculation trace">
-        <h4 className="mb-1 text-xs text-muted-foreground">Calculation trace</h4>
-        <ol className="space-y-1 rounded-md border border-border bg-background/60 p-2 text-xs">
+        <h4 className="mb-1.5 text-xs font-medium text-faint">Calculation trace</h4>
+        <ol className="well space-y-1.5 rounded-xl p-3 text-xs leading-relaxed">
           {flag.trace.map((step, i) => {
             const { name, detail } = formatStep(step);
             return (
               <li key={i} className="grid grid-cols-[1.5rem_1fr] gap-1">
-                <span className="tabular text-muted-foreground">{i + 1}.</span>
+                <span className="tabular text-faint">{i + 1}.</span>
                 <span>
-                  <span className={cn("font-medium", step.step === "fingerprint" && SEVERITY_TEXT.warning)}>{name}</span>
+                  <span className={cn("font-medium", step.step === "fingerprint" && "text-sev-warning")}>{name}</span>
                   {detail && <span className="tabular break-words text-muted-foreground"> {detail}</span>}
                 </span>
               </li>

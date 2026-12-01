@@ -102,8 +102,8 @@ export function ItemEditor({ item, document, onSave, onCancel }: Props) {
   };
 
   return (
-    <form onSubmit={submit} aria-label="Edit item" className="space-y-3 border-t border-border p-3" noValidate>
-      <div className="grid grid-cols-2 gap-2">
+    <form onSubmit={submit} aria-label="Edit item" className="space-y-4 px-3 pt-2 pb-3" noValidate>
+      <div className="grid grid-cols-2 gap-x-2 gap-y-3">
         {fields.map((f) => {
           const id = `${formId}-${f.key}`;
           const err = errors[f.key];
@@ -114,11 +114,11 @@ export function ItemEditor({ item, document, onSave, onCancel }: Props) {
             "aria-invalid": err ? true : undefined,
             "aria-describedby": describedBy,
             className:
-              "h-8 w-full rounded-md border border-input bg-background px-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-sev-error",
+              "h-9 w-full rounded-lg border border-input bg-well px-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring aria-invalid:border-sev-error",
           };
           return (
             <div key={f.key} className={f.type === "numbers" || f.key === "expr" ? "col-span-2" : undefined}>
-              <label htmlFor={id} className="mb-1 block text-xs text-muted-foreground">
+              <label htmlFor={id} className="mb-1.5 block text-[0.8125rem] text-muted-foreground">
                 {f.label}
                 {f.optional && " (optional)"}
               </label>
@@ -139,12 +139,12 @@ export function ItemEditor({ item, document, onSave, onCancel }: Props) {
                 />
               )}
               {f.hint && (
-                <p id={`${id}-hint`} className="mt-0.5 text-[11px] text-muted-foreground">
+                <p id={`${id}-hint`} className="mt-1 text-xs text-faint">
                   {f.hint}
                 </p>
               )}
               {err && (
-                <p id={`${id}-err`} className="mt-0.5 text-[11px] text-sev-error">
+                <p id={`${id}-err`} className="mt-1 text-xs text-sev-error">
                   {err}
                 </p>
               )}
@@ -152,14 +152,14 @@ export function ItemEditor({ item, document, onSave, onCancel }: Props) {
           );
         })}
         <div className="col-span-2">
-          <label htmlFor={`${formId}-anchor`} className="mb-1 block text-xs text-muted-foreground">
+          <label htmlFor={`${formId}-anchor`} className="mb-1.5 block text-[0.8125rem] text-muted-foreground">
             Found in
           </label>
           <select
             id={`${formId}-anchor`}
             value={values.anchor_id}
             onChange={(e) => setValues({ ...values, anchor_id: e.target.value })}
-            className="h-8 w-full rounded-md border border-input bg-background px-2 text-sm"
+            className="h-9 w-full rounded-lg border border-input bg-well px-2.5 text-sm"
           >
             {anchorOptions(document).map((o) => (
               <option key={o.id} value={o.id}>

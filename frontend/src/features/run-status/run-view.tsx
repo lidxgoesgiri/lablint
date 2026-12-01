@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, CircleAlert } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
@@ -9,8 +10,10 @@ import { runsApi } from "@/lib/api/runs";
 import type { ClaimGraph, RunStatus } from "@/lib/api/types";
 import { ConfirmScreen } from "@/features/claim-review/confirm-screen";
 import { ResultsView } from "@/features/flags/results-view";
-import { duration } from "@/lib/motion-tokens";
-import { StatusPill } from "./status-pill";
+import { duration, spring } from "@/lib/motion-tokens";
+import { cn } from "@/lib/utils";
+import { PanelsSkeleton } from "./run-skeleton";
+import { StatusPill, type PillState } from "./status-pill";
 import { pillFor, useRun } from "./use-run";
 
 const STEPS: { status: RunStatus; label: string }[] = [
@@ -55,124 +58,129 @@ export function RunView() {
     onSuccess: (next) => client.setQueryData(["run", id], next),
   });
 
+  let pill: PillState = pillFor(status, flags.data?.length);
+  let view: { key: string; title: string; text: string; body: React.ReactNode };
   if (run.isError) {
-    return (
-      <Shell pill={<StatusPill state={{ kind: "failed", label: "Not found" }} />}>
-        <div className="rounded-xl border border-border bg-card p-6">
-          <h1 className="text-lg font-medium">This run could not be loaded</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{run.error.message}</p>
-          <Link href="/check" className={buttonVariants({ className: "mt-4" })}>
-            Check a report
-          </Link>
-        </div>
-      </Shell>
-    );
-  }
-
-  const pill = pillFor(status, flags.data?.length);
-  let body: React.ReactNode;
-  if (status === "failed") {
-    body = (
-      <div className="rounded-xl border border-border bg-card p-6">
-        <h1 className="text-lg font-medium">{run.data?.error?.title ?? "The check failed"}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{run.data?.error?.detail ?? "Try again in a moment."}</p>
-        <Link href="/check" className={buttonVariants({ className: "mt-4" })}>
-          Upload again
-        </Link>
-      </div>
-    );
+    pill = { kind: "failed", label: "Not found" };
+    view = { key: "missing", title: "This run could not be loaded", text: run.error.message, body: <Retry label="Check a report" /> };
+  } else if (status === "failed") {
+    view = {
+      key: "failed",
+      title: run.data?.error?.title ?? "The check failed",
+      text: run.data?.error?.detail ?? "Try again in a moment.",
+      body: <Retry label="Upload again" />,
+    };
   } else if (status === "awaiting_confirmation" && document.data && claims.data) {
-    body = (
-      <>
-        <Heading title="Check what was read" text="Confirm the numbers LabLint found before the engine recomputes them." />
-        <ConfirmScreen document={document.data} graph={claims.data} confirming={confirm.isPending} onConfirm={(g) => confirm.mutate(g)} />
-        {confirm.isError && (
-          <p role="alert" className="mt-3 text-sm text-sev-error">
-            {confirm.error.message}
-          </p>
-        )}
-      </>
-    );
+    view = {
+      key: "confirm",
+      title: "Check what was read",
+      text: "Confirm the numbers LabLint found before the engine recomputes them.",
+      body: (
+        <>
+          <ConfirmScreen
+            document={document.data}
+            graph={claims.data}
+            confirming={confirm.isPending}
+            onConfirm={(g) => confirm.mutate(g)}
+          />
+          {confirm.isError && (
+            <p role="alert" className="mt-4 flex items-center gap-2 text-sm text-sev-error">
+              <CircleAlert aria-hidden className="size-4 shrink-0" />
+              {confirm.error.message}
+            </p>
+          )}
+        </>
+      ),
+    };
   } else if (status === "completed" && document.data && flags.data) {
-    body = (
-      <>
-        <Heading title="Results" text="Select a flag to see the expected value, the calculation trace and why it was flagged." />
-        <ResultsView document={document.data} flags={flags.data} />
-      </>
-    );
+    view = {
+      key: "results",
+      title: "Results",
+      text: "Select a flag to see the expected value, the calculation trace and why it was flagged.",
+      body: <ResultsView document={document.data} flags={flags.data} />,
+    };
   } else {
-    body = <Progress status={status} />;
+    view = {
+      key: "progress",
+      title: "Checking your report",
+      text: "This page updates by itself. Reading usually takes under a minute.",
+      body: <Progress status={status} />,
+    };
   }
 
   return (
-    <Shell pill={<StatusPill state={pill} />}>
+    <div className="mx-auto w-full max-w-7xl px-4 pt-8 pb-24 sm:px-6 sm:pt-10">
+      {/* The status pill stays mounted across every state, so it can morph and announce changes. */}
+      <div className="mb-8 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+        <motion.div
+          key={view.key}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: duration.fast }}
+        >
+          <h1 className="text-3xl sm:text-4xl">{view.title}</h1>
+          <p className="mt-2 max-w-xl text-muted-foreground">{view.text}</p>
+        </motion.div>
+        <StatusPill state={pill} />
+      </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
-          key={status === "awaiting_confirmation" || status === "completed" || status === "failed" ? status : "progress"}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
+          key={view.key}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0 }}
           transition={{ duration: duration.fast }}
         >
-          {body}
+          {view.body}
         </motion.div>
       </AnimatePresence>
-    </Shell>
-  );
-}
-
-function Shell({ pill, children }: { pill: React.ReactNode; children: React.ReactNode }) {
-  return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-6">
-      <div className="mb-6 flex items-center justify-between gap-4">
-        <p className="text-xs text-muted-foreground">Check run</p>
-        {pill}
-      </div>
-      {children}
     </div>
   );
 }
 
-function Heading({ title, text }: { title: string; text: string }) {
+function Retry({ label }: { label: string }) {
   return (
-    <div className="mb-4">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      <p className="text-sm text-muted-foreground">{text}</p>
-    </div>
+    <Link href="/check" className={buttonVariants({ size: "lg" })}>
+      {label}
+    </Link>
   );
 }
 
-/** Skeleton with the same two-panel dimensions as the next screen, so nothing jumps (CLS). */
+/** Stepper plus a skeleton with the same two-panel dimensions as the next screen, so nothing jumps (CLS). */
 function Progress({ status }: { status: RunStatus | undefined }) {
   const current = STEPS.findIndex((s) => s.status === status);
   return (
     <div>
-      <Heading title="Checking your report" text="This page updates by itself. Reading usually takes under a minute." />
-      <ol aria-label="Progress" className="mb-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
-        {STEPS.map((s, i) => (
-          <li
-            key={s.status}
-            aria-current={i === current ? "step" : undefined}
-            className={i < current ? "text-foreground" : i === current ? "text-primary" : "text-muted-foreground"}
-          >
-            <span className="tabular mr-1.5 text-xs">{i + 1}</span>
-            {s.label}
-            {i < current && <span className="sr-only"> (done)</span>}
-          </li>
-        ))}
+      <ol aria-label="Progress" className="mb-8 flex flex-wrap gap-1.5">
+        {STEPS.map((s, i) => {
+          const done = current > i;
+          const now = current === i;
+          return (
+            <li
+              key={s.status}
+              aria-current={now ? "step" : undefined}
+              className={cn(
+                "relative isolate flex h-9 items-center gap-2 rounded-full px-3.5 text-[0.8125rem]",
+                now ? "font-medium text-foreground" : done ? "text-muted-foreground" : "text-faint",
+              )}
+            >
+              {/* One highlight that springs along the steps as the run advances. */}
+              {now && (
+                <motion.span
+                  layoutId="run-step"
+                  transition={spring.snappy}
+                  style={{ borderRadius: 999 }}
+                  className="surface-raised absolute inset-0 -z-10"
+                />
+              )}
+              {done ? <Check aria-hidden className="size-3.5 text-ok" /> : <span className="tabular text-xs">{i + 1}</span>}
+              {s.label}
+              {done && <span className="sr-only"> (done)</span>}
+            </li>
+          );
+        })}
       </ol>
-      <div aria-hidden className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
-        <div className="space-y-2 rounded-xl border border-border bg-card p-4">
-          {Array.from({ length: 12 }, (_, i) => (
-            <div key={i} className="skeleton h-4 rounded" style={{ width: `${60 + ((i * 37) % 40)}%` }} />
-          ))}
-        </div>
-        <div className="space-y-2">
-          {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="skeleton h-16 rounded-lg" />
-          ))}
-        </div>
-      </div>
+      <PanelsSkeleton />
     </div>
   );
 }

@@ -1,11 +1,13 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { FileText, ShieldAlert, Table2, X } from "lucide-react";
+import { Check, CircleAlert, FileText, ShieldAlert, Table2, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { runsApi } from "@/lib/api/runs";
+import { spring } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { validateFiles } from "./validate";
 
@@ -22,11 +24,10 @@ export function UploadForm() {
   const [consent, setConsent] = useState(false);
   const [progress, setProgress] = useState(0);
   const [touched, setTouched] = useState(false);
-  const ids = { report: useId(), data: useId(), consent: useId(), errors: useId() };
+  const ids = { report: useId(), data: useId(), lab: useId(), consent: useId(), gate: useId() };
 
-  const problems = validateFiles(report, data);
-  if (!lab) problems.push("Choose the lab this report is for.");
-  if (!consent) problems.push("Tick the privacy box to continue.");
+  const fileProblems = validateFiles(report, data);
+  const labProblems = lab ? [] : ["Choose the lab this report is for."];
 
   const submit = useMutation({
     mutationFn: async () => {
@@ -42,107 +43,156 @@ export function UploadForm() {
     },
     onSuccess: (s) => router.push(`/runs/${s.run_id}`),
   });
+  const busy = submit.isPending || submit.isSuccess;
 
   return (
     <form
       noValidate
-      aria-describedby={touched && problems.length ? ids.errors : undefined}
       onSubmit={(e) => {
         e.preventDefault();
         setTouched(true);
-        if (problems.length === 0) submit.mutate();
+        if (fileProblems.length === 0 && labProblems.length === 0) return submit.mutate();
+        // Send keyboard and screen reader users straight to the first thing to fix.
+        document.getElementById(fileProblems.length ? ids.report : `${ids.lab}-0`)?.focus();
       }}
-      className="space-y-6"
+      className="space-y-4"
     >
-      <fieldset className="space-y-3 rounded-xl border border-border bg-card p-5">
-        <legend className="px-1 text-sm font-medium">1. Files</legend>
-        <FilePicker
+      <Step n={1} title="Add your files" problems={touched ? fileProblems : []}>
+        <Dropzone
           id={ids.report}
           label="Lab report"
           hint="DOCX or PDF with a text layer, up to 10 MB"
           accept=".docx,.pdf"
-          icon={<FileText aria-hidden className="size-4" />}
+          icon={<FileText className="size-5" />}
           files={report ? [report] : []}
           onChange={(files) => setReport(files[0] ?? null)}
+          onRemove={() => setReport(null)}
         />
-        <FilePicker
+        <Dropzone
           id={ids.data}
           label="Raw data (optional)"
           hint="XLSX or CSV. Skip it if the data table is already in the report."
           accept=".xlsx,.csv"
           multiple
-          icon={<Table2 aria-hidden className="size-4" />}
+          icon={<Table2 className="size-5" />}
           files={data}
           onChange={(files) => setData((prev) => [...prev, ...files])}
           onRemove={(i) => setData((prev) => prev.filter((_, j) => j !== i))}
         />
-      </fieldset>
+      </Step>
 
-      <fieldset className="space-y-3 rounded-xl border border-border bg-card p-5">
-        <legend className="px-1 text-sm font-medium">2. Lab</legend>
-        <p className="text-xs text-muted-foreground">The lab profile sets things like instrument resolution.</p>
+      <Step
+        n={2}
+        title="Choose the lab"
+        hint="The lab profile sets details such as instrument resolution."
+        problems={touched ? labProblems : []}
+      >
         <div role="radiogroup" aria-label="Lab" className="grid gap-2 sm:grid-cols-2">
-          {labs.isPending && <div className="skeleton h-12 rounded-lg" />}
-          {labs.data?.map((l) => (
-            <label
-              key={l.id}
-              className={cn(
-                "flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-3 text-sm transition-colors duration-(--dur-instant) has-focus-visible:ring-2 has-focus-visible:ring-ring",
-                lab === l.id ? "border-ring/60 bg-accent" : "border-border hover:bg-accent/60",
-              )}
-            >
-              <input type="radio" name="lab" value={l.id} checked={lab === l.id} onChange={() => setLab(l.id)} className="accent-(--primary)" />
-              {l.title}
-            </label>
-          ))}
-          {labs.isError && <p className="text-sm text-sev-error">Labs could not be loaded.</p>}
+          {labs.isPending && <div className="skeleton h-14 rounded-2xl" />}
+          {labs.data?.map((l, i) => {
+            const checked = lab === l.id;
+            return (
+              <label
+                key={l.id}
+                className={cn(
+                  "hover-wash press flex cursor-pointer items-center gap-3 rounded-2xl border p-4 has-focus-visible:ring-2 has-focus-visible:ring-ring",
+                  checked ? "border-primary/60 bg-surface-raised" : "border-border bg-well",
+                )}
+              >
+                {/* The real input covers the card, so the whole card is the click and touch target. */}
+                <input
+                  id={`${ids.lab}-${i}`}
+                  type="radio"
+                  name="lab"
+                  value={l.id}
+                  checked={checked}
+                  onChange={() => setLab(l.id)}
+                  className="absolute inset-0 size-full cursor-pointer opacity-0"
+                />
+                <span
+                  aria-hidden
+                  className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border", checked ? "border-primary" : "border-input")}
+                >
+                  <span
+                    className={cn(
+                      "size-2.5 rounded-full bg-primary transition-transform duration-(--dur-instant) ease-out",
+                      checked ? "scale-100" : "scale-0",
+                    )}
+                  />
+                </span>
+                <span className="text-[0.9375rem] font-medium">{l.title}</span>
+              </label>
+            );
+          })}
+          {labs.isError && <p className="px-2 text-sm text-sev-error">Labs could not be loaded.</p>}
         </div>
-      </fieldset>
+      </Step>
 
-      <fieldset className="space-y-3 rounded-xl border border-sev-warning/40 bg-sev-warning/5 p-5">
-        <legend className="flex items-center gap-2 px-1 text-sm font-medium">
-          <ShieldAlert aria-hidden className="size-4 text-sev-warning" /> 3. Privacy
-        </legend>
-        <p className="text-sm">
-          This demo reads reports with a free AI model through OpenRouter. Free model providers may store what they
-          receive or use it for training. <strong>Do not upload anything with personal data</strong> such as names,
-          student IDs or signatures. Use a copy without them, or a synthetic report.
-        </p>
-        <p className="text-xs text-muted-foreground">
-          Uploaded files are deleted within 24 hours. Anyone with the link to a run can open it.
-        </p>
-        <label htmlFor={ids.consent} className="flex items-start gap-3 text-sm">
+      <Step n={3} title="Privacy" icon={<ShieldAlert aria-hidden className="size-4 text-sev-warning" />} warning>
+        <div className="space-y-2 px-4 pb-3 text-[0.9375rem] leading-relaxed">
+          <p>
+            This demo reads reports with a free AI model through OpenRouter. Free model providers may store what they
+            receive or use it for training. <strong className="font-semibold">Do not upload anything with personal data</strong>{" "}
+            such as names, student IDs or signatures. Use a copy without them, or a synthetic report.
+          </p>
+          <p className="text-[0.8125rem] text-muted-foreground">
+            Uploaded files are deleted within 24 hours. Anyone with the link to a run can open it.
+          </p>
+        </div>
+        <label
+          htmlFor={ids.consent}
+          className={cn(
+            "hover-wash press flex cursor-pointer items-center gap-3 rounded-2xl border p-4 has-focus-visible:ring-2 has-focus-visible:ring-ring",
+            consent ? "border-primary/60 bg-surface-raised" : "border-border bg-well",
+          )}
+        >
           <input
             id={ids.consent}
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="mt-0.5 size-4 accent-(--primary)"
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
           />
-          I understand, and my upload contains no personal data.
+          <span
+            aria-hidden
+            className={cn(
+              "flex size-5 shrink-0 items-center justify-center rounded-md border",
+              consent ? "border-primary bg-primary text-primary-foreground" : "border-input bg-surface",
+            )}
+          >
+            <Check
+              strokeWidth={3}
+              className={cn("size-3.5 transition-transform duration-(--dur-instant) ease-out", consent ? "scale-100" : "scale-0")}
+            />
+          </span>
+          <span className="text-[0.9375rem]">I understand, and my upload contains no personal data.</span>
         </label>
-      </fieldset>
+      </Step>
 
-      {touched && problems.length > 0 && (
-        <ul id={ids.errors} role="alert" className="space-y-1 text-sm text-sev-error">
-          {problems.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
-      )}
       {submit.isError && (
-        <p role="alert" className="text-sm text-sev-error">
+        <p role="alert" className="flex items-center gap-2 px-2 text-sm text-sev-error">
+          <CircleAlert aria-hidden className="size-4 shrink-0" />
           {submit.error.message}
         </p>
       )}
 
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" size="lg" disabled={!consent || submit.isPending || submit.isSuccess}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pt-3">
+        <Button type="submit" size="lg" disabled={!consent || busy} aria-describedby={consent ? undefined : ids.gate}>
           {submit.isPending ? "Uploading…" : "Check my report"}
         </Button>
-        {(submit.isPending || submit.isSuccess) && (
+        {!consent && (
+          <p id={ids.gate} className="text-[0.8125rem] text-muted-foreground">
+            Tick the privacy box to continue
+          </p>
+        )}
+        {busy && (
           <div className="flex min-w-48 flex-1 items-center gap-3">
-            <progress value={progress} max={1} aria-label="Upload progress" className="h-1.5 w-full overflow-hidden rounded-full [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary [&::-moz-progress-bar]:bg-primary" />
+            <progress
+              value={progress}
+              max={1}
+              aria-label="Upload progress"
+              className="h-1.5 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
+            />
             <span className="tabular text-xs text-muted-foreground">{Math.round(progress * 100)}%</span>
           </div>
         )}
@@ -151,7 +201,65 @@ export function UploadForm() {
   );
 }
 
-function FilePicker({
+/** One numbered step: a card shell with its controls as wells inside (concentric 28 / 20px radii). */
+function Step({
+  n,
+  title,
+  hint,
+  icon,
+  warning,
+  problems = [],
+  children,
+}: {
+  n: number;
+  title: string;
+  hint?: string;
+  icon?: React.ReactNode;
+  warning?: boolean;
+  problems?: string[];
+  children: React.ReactNode;
+}) {
+  const id = useId();
+  return (
+    <div
+      role="group"
+      aria-labelledby={id}
+      className={cn(
+        "rounded-3xl border bg-surface p-2 shadow-(--shadow-surface)",
+        warning ? "border-sev-warning/35" : "border-border",
+      )}
+    >
+      <div className="flex items-start gap-3 px-4 pt-3 pb-4">
+        <span
+          aria-hidden
+          className="tabular mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-border bg-surface-raised text-xs text-muted-foreground"
+        >
+          {n}
+        </span>
+        <div>
+          <h2 id={id} className="flex items-center gap-2 text-lg">
+            {title}
+            {icon}
+          </h2>
+          {hint && <p className="mt-0.5 text-sm text-muted-foreground">{hint}</p>}
+        </div>
+      </div>
+      <div className="space-y-2">{children}</div>
+      {problems.length > 0 && (
+        <ul role="alert" className="space-y-1 px-4 pt-3 pb-2 text-[0.8125rem] text-sev-error">
+          {problems.map((p) => (
+            <li key={p} className="flex items-start gap-2">
+              <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+              {p}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function Dropzone({
   id,
   label,
   hint,
@@ -170,46 +278,60 @@ function FilePicker({
   icon: React.ReactNode;
   files: File[];
   onChange: (files: File[]) => void;
-  onRemove?: (index: number) => void;
+  onRemove: (index: number) => void;
 }) {
   return (
     <div>
-      <label htmlFor={id} className="flex items-center gap-2 text-sm">
-        {icon}
-        {label}
-      </label>
-      <p id={`${id}-hint`} className="mb-2 text-xs text-muted-foreground">
-        {hint}
-      </p>
-      <input
-        id={id}
-        type="file"
-        accept={accept}
-        multiple={multiple}
-        aria-describedby={`${id}-hint`}
-        onChange={(e) => {
-          onChange([...(e.target.files ?? [])]);
-          if (multiple) e.target.value = "";
-        }}
-        className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-md file:border file:border-border file:bg-accent file:px-3 file:py-1.5 file:text-foreground"
-      />
-      {files.length > 0 && (
-        <ul className="mt-2 space-y-1">
+      <div className="hover-wash flex items-center gap-3 rounded-2xl border border-dashed border-input bg-well p-4 has-focus-visible:ring-2 has-focus-visible:ring-ring">
+        <span aria-hidden className="surface-raised flex size-10 shrink-0 items-center justify-center rounded-xl text-muted-foreground">
+          {icon}
+        </span>
+        <div className="min-w-0 flex-1">
+          <label htmlFor={id} className="block text-[0.9375rem] font-medium">
+            {label}
+          </label>
+          <p id={`${id}-hint`} className="text-[0.8125rem] text-muted-foreground">
+            {hint}
+          </p>
+        </div>
+        <span aria-hidden className="hidden shrink-0 rounded-full border border-border-strong px-3 py-1.5 text-[0.8125rem] font-medium sm:block">
+          {files.length && !multiple ? "Replace" : "Browse"}
+        </span>
+        {/* The native input covers the zone: click, keyboard and drag-and-drop all work without extra code. */}
+        <input
+          id={id}
+          type="file"
+          accept={accept}
+          multiple={multiple}
+          aria-describedby={`${id}-hint`}
+          onChange={(e) => {
+            onChange([...(e.target.files ?? [])]);
+            e.target.value = "";
+          }}
+          className="absolute inset-0 size-full cursor-pointer opacity-0"
+        />
+      </div>
+      <ul className="space-y-1 empty:hidden">
+        <AnimatePresence initial={false}>
           {files.map((f, i) => (
-            <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-2 rounded-md bg-background/60 px-2 py-1 text-xs">
-              <span className="truncate">{f.name}</span>
-              <span className="flex items-center gap-2">
-                <span className="tabular text-muted-foreground">{(f.size / 1024 / 1024).toFixed(2)} MB</span>
-                {onRemove && (
-                  <button type="button" aria-label={`Remove ${f.name}`} onClick={() => onRemove(i)} className="rounded p-0.5 hover:bg-accent">
-                    <X aria-hidden className="size-3.5" />
-                  </button>
-                )}
-              </span>
-            </li>
+            <motion.li
+              key={`${f.name}-${f.size}-${i}`}
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={spring.snappy}
+              className="mt-1 flex items-center gap-2 rounded-xl bg-surface-raised py-1.5 pr-1.5 pl-3 text-[0.8125rem]"
+            >
+              <Check aria-hidden className="size-3.5 shrink-0 text-ok" />
+              <span className="min-w-0 flex-1 truncate">{f.name}</span>
+              <span className="tabular shrink-0 text-xs text-muted-foreground">{(f.size / 1024 / 1024).toFixed(2)} MB</span>
+              <Button type="button" variant="ghost" size="icon-xs" aria-label={`Remove ${f.name}`} onClick={() => onRemove(i)}>
+                <X aria-hidden />
+              </Button>
+            </motion.li>
           ))}
-        </ul>
-      )}
+        </AnimatePresence>
+      </ul>
     </div>
   );
 }
