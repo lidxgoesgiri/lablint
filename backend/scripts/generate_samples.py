@@ -826,6 +826,11 @@ EXPERIMENTS: dict[str, tuple[Builder, dict[str, list[str]]]] = {
     "massa_jenis": (density, DENSITY),
 }
 CLEAN = ["bandul", "ohm", "massa_jenis", "bandul", "massa_jenis"]
+# Showcase reports for the landing page and the demo video: a few striking, easy-to-explain errors.
+SHOWCASE = [
+    ("demo-bandul", "bandul", ["M-01", "G-01", "M-04"]),
+    ("demo-ohm", "ohm", ["M-05", "H-02"]),
+]
 
 
 def plan(rng: random.Random, catalog: dict[str, list[str]], index: int) -> list[str]:
@@ -873,6 +878,8 @@ def generate(seed: int = SEED) -> list[Report]:
             reports.append(build(seed, f"{experiment}-{i + 1:02d}", experiment, i + 1, kinds))
     for i, experiment in enumerate(CLEAN):
         reports.append(build(seed, f"bersih-{i + 1:02d}", experiment, 40 + i, []))
+    for i, (report_id, experiment, kinds) in enumerate(SHOWCASE):
+        reports.append(build(seed, report_id, experiment, 50 + i, kinds))
     return reports
 
 
@@ -1027,7 +1034,7 @@ def write(seed: int, out: Path) -> list[Path]:
     written: list[Path] = []
     manifest = []
     for r in generate(seed):
-        folder = out / ("bersih" if r.id.startswith("bersih") else r.experiment)
+        folder = out / next((f for f in ("bersih", "demo") if r.id.startswith(f)), r.experiment)
         folder.mkdir(parents=True, exist_ok=True)
         files = {
             ".docx": to_docx(r),
@@ -1053,7 +1060,15 @@ def write(seed: int, out: Path) -> list[Path]:
         )
     demo = [m["id"] for m in manifest if m["experiment"] == "bandul" and m["folder"] == "bandul"]
     (out / "manifest.json").write_bytes(
-        dump({"seed": seed, "synthetic": True, "demo_batch": demo, "reports": manifest})
+        dump(
+            {
+                "seed": seed,
+                "synthetic": True,
+                "demo_batch": demo,
+                "showcase": [report_id for report_id, _, _ in SHOWCASE],
+                "reports": manifest,
+            }
+        )
     )
     written.append(out / "manifest.json")
     return written

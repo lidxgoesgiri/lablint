@@ -23,6 +23,10 @@
     "bandul-19",
     "bandul-20"
   ],
+  "showcase": [
+    "demo-bandul",
+    "demo-ohm"
+  ],
   "reports": [
     {
       "id": "bandul-01",
@@ -659,6 +663,27 @@
       "folder": "bersih",
       "planted": [],
       "expected_flags": 0
+    },
+    {
+      "id": "demo-bandul",
+      "experiment": "bandul",
+      "folder": "demo",
+      "planted": [
+        "M-01",
+        "G-01",
+        "M-04"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "demo-ohm",
+      "experiment": "ohm",
+      "folder": "demo",
+      "planted": [
+        "M-05",
+        "H-02"
+      ],
+      "expected_flags": 2
     }
   ]
 }
