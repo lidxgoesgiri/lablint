@@ -8,10 +8,11 @@ import { CHECKS, SEVERITIES, formatMeasured } from "@/features/flags/format";
 import { SeverityBadge } from "@/features/flags/severity";
 import type { Severity } from "@/lib/api/types";
 import { duration, ease, spring, stagger } from "@/lib/motion-tokens";
-import { cn } from "@/lib/utils";
+import { SpotlightCard } from "@/components/motion/spotlight-card";
 import { allFlags, showcaseFlag } from "./data";
+import { FingerprintCard } from "./fingerprint-card";
 
-/** Section 4 (docs/ui-ux.md 4.4): bento cards 1, 2 and 5. */
+/** Section 4 (docs/ui-ux.md 4.4): bento cards 1, 2, 3 and 5. Card 4 waits for benchmark numbers. */
 export function Bento() {
   return (
     <section id="features" aria-labelledby="features-title" className="py-24">
@@ -29,7 +30,10 @@ export function Bento() {
           <Card className="md:col-span-2" index={1}>
             <TraceCard />
           </Card>
-          <Card className="md:col-span-6" index={2}>
+          <Card className="md:col-span-2" index={2}>
+            <FingerprintCard />
+          </Card>
+          <Card className="md:col-span-4" index={3}>
             <PipelineCard />
           </Card>
         </div>
@@ -45,9 +49,9 @@ function Card({ className, index, children }: { className?: string; index: numbe
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: duration.normal, ease: ease.editorial, delay: index * stagger.editorial }}
-      className={cn("rounded-2xl border border-border bg-card p-5", className)}
+      className={className}
     >
-      {children}
+      <SpotlightCard className="h-full p-5">{children}</SpotlightCard>
     </motion.div>
   );
 }
