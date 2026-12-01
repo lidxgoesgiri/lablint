@@ -159,3 +159,29 @@ html.lenis, html.lenis body { height: auto; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Hero masked line reveal, under 800 ms and independent of hydration (docs/ui-ux.md 4.1). */
+@keyframes hero-rise {
+  from { transform: translateY(105%); }
+  to { transform: translateY(0); }
+}
+.hero-line {
+  animation: hero-rise 600ms var(--ease-editorial) both;
+}
+
+/* Pipeline beam in bento card 2: each node lights up in turn. */
+@keyframes node-glow {
+  0%, 12% { border-color: var(--primary); color: var(--foreground); box-shadow: 0 0 18px -4px var(--primary); }
+  22%, 100% { border-color: var(--border); color: var(--muted-foreground); box-shadow: none; }
+}
+@keyframes beam-move {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(500%); }
+}
+[data-paused="true"] * { animation-play-state: paused !important; }
+
+/* Shimmer on the footer CTA. */
+@keyframes sheen {
+  from { transform: translateX(-120%) skewX(-20deg); }
+  to { transform: translateX(220%) skewX(-20deg); }
+}
