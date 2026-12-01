@@ -1,0 +1,47 @@
+import { expect, test } from "@playwright/test";
+
+// Runs against the mock runs API (NEXT_PUBLIC_API_MOCK unset), which serves engine fixtures.
+test("upload, confirm and read the results", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/check");
+
+  const submit = page.getByRole("button", { name: "Check my report" });
+  await page.getByLabel("Lab report").setInputFiles({
+    name: "bandul.docx",
+    mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    buffer: Buffer.from("synthetic"),
+  });
+  await page.getByRole("radio", { name: "Simple pendulum" }).check();
+  await expect(submit).toBeDisabled();
+  await page.getByLabel("I understand, and my upload contains no personal data.").check();
+  await submit.click();
+
+  await expect(page).toHaveURL(/\/runs\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole("status")).toHaveText("Needs review", { timeout: 15_000 });
+
+  // Two-way highlighting: item to report and back.
+  await page.getByRole("button", { name: /^g \(value\) = 9\.35/ }).click();
+  await expect(page.getByRole("button", { name: /^Claim g \(value\)/ })).toHaveAttribute("aria-pressed", "true");
+
+  await page.getByRole("button", { name: "Looks right, check the numbers" }).click();
+  await expect(page.getByRole("status")).toHaveText("3 issues found", { timeout: 15_000 });
+
+  const b01 = page.getByRole("article", { name: /^B-01/ });
+  await b01.getByRole("button", { name: "Explain" }).click();
+  await expect(b01.getByText("Power factor dropped", { exact: true })).toBeVisible();
+  await b01.getByRole("button", { name: "Copy trace" }).click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("Fingerprint: M-01");
+  await b01.getByRole("button", { name: "Show in report" }).click();
+  await expect(page.getByRole("article", { name: /^Report/ }).getByRole("button", { name: /^Error B-01/ })).toBeFocused();
+});
+
+test("the confirmation and results screens work with the keyboard only", async ({ page }) => {
+  await page.goto("/runs/example-pendulum");
+  await expect(page.getByRole("status")).toHaveText("3 issues found");
+  const toggle = page.getByRole("button", { name: /^Error A-01 Descriptive statistics/ }).first();
+  await toggle.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("article", { name: /^A-01/ }).getByText("Population and sample SD swapped", { exact: true })).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(":focus")).toBeVisible();
+});

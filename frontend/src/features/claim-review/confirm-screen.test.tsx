@@ -1,0 +1,66 @@
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { bandul } from "@/features/landing/data";
+import { ConfirmScreen } from "./confirm-screen";
+
+beforeAll(() => {
+  Element.prototype.scrollIntoView = vi.fn();
+  window.matchMedia = vi.fn().mockReturnValue({ matches: true }) as never;
+});
+afterEach(cleanup);
+
+const setup = () => {
+  const onConfirm = vi.fn();
+  render(<ConfirmScreen document={bandul.document} graph={bandul.graph} onConfirm={onConfirm} />);
+  return onConfirm;
+};
+
+const item = (text: RegExp) => screen.getByRole("button", { name: text, pressed: false });
+
+describe("ConfirmScreen", () => {
+  it("selecting an item highlights its anchor in the report", () => {
+    setup();
+    fireEvent.click(item(/^g \(value\) = 9\.35 ± 0\.03 m\/s\^2/));
+    const anchor = screen.getByRole("button", { name: /^Claim g \(value\).*Hasil: g = 9,35/ });
+    expect(anchor.getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("selecting a highlight selects its item", () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: /^Formula g = 4\*pi\^2\*L\/T\^2/ }));
+    expect(screen.getByRole("button", { name: /^g = 4\*pi\^2\*L\/T\^2/, pressed: true })).toBeTruthy();
+  });
+
+  it("edits, deletes and adds items before confirming", () => {
+    const onConfirm = setup();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit g (value) = 9.35 ± 0.03 m/s^2" }));
+    const form = screen.getByRole("form", { name: "Edit item" });
+    fireEvent.change(within(form).getByLabelText("Uncertainty (optional)"), { target: { value: "0,05" } });
+    fireEvent.click(within(form).getByRole("button", { name: "Save" }));
+
+    fireEvent.click(screen.getByRole("button", { name: /^Delete h \(value\)/ }));
+
+    fireEvent.change(screen.getByLabelText("Missing something?"), { target: { value: "formulas" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add item" }));
+    const added = screen.getByRole("form", { name: "Edit item" });
+    fireEvent.change(within(added).getByLabelText("Target"), { target: { value: "T_mean" } });
+    fireEvent.change(within(added).getByLabelText("Expression"), { target: { value: "T" } });
+    fireEvent.click(within(added).getByRole("button", { name: "Save" }));
+
+    fireEvent.click(screen.getByRole("button", { name: "Looks right, check the numbers" }));
+    const graph = onConfirm.mock.calls[0][0];
+    expect(graph.claims.find((c: { quantity: string }) => c.quantity === "g").uncertainty).toBe(0.05);
+    expect(graph.claims.some((c: { quantity: string }) => c.quantity === "h")).toBe(false);
+    expect(graph.formulas.at(-1)).toMatchObject({ target: "T_mean", expr: "T" });
+  });
+
+  it("rejects a value that is not a number", () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Edit g (value) = 9.35 ± 0.03 m/s^2" }));
+    const form = screen.getByRole("form", { name: "Edit item" });
+    fireEvent.change(within(form).getByLabelText("Value"), { target: { value: "nine" } });
+    fireEvent.click(within(form).getByRole("button", { name: "Save" }));
+    expect(within(form).getByText("Enter a number")).toBeTruthy();
+  });
+});
