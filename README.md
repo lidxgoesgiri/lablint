@@ -45,7 +45,7 @@ Everything runs on free plans: the frontend on Vercel, the API and run executor 
 
 1. **Neon.** Create a project in AWS Singapore (`ap-southeast-1`) and copy its direct connection string.
 2. **Render.** Create a Blueprint from this repository. [`render.yaml`](render.yaml) defines the service and asks for `DATABASE_URL` (the Neon string), `LLM_API_KEY` (an OpenRouter key) and `LLM_MODELS` (model IDs, comma-separated, tried in order). The container runs the Alembic migrations before it starts the API.
-3. **Vercel.** Import the repository with root directory `frontend` and set `API_ORIGIN` to the Render URL; the app proxies `/api/*` to it. Set `NEXT_PUBLIC_API_MOCK=false` to use the real API instead of the built-in mock.
+3. **Vercel.** Import the repository with root directory `frontend` and set `API_ORIGIN` and `NEXT_PUBLIC_API_ORIGIN` to the Render URL. The app proxies `/api/*` to the first, and the browser uploads files straight to the second.
 4. **CORS.** `FRONTEND_ORIGIN` in `render.yaml` must be the Vercel URL. Only that origin may upload files to the API.
 5. **cron-job.org.** Call `https://<render-url>/api/v1/health` every 10 minutes. That endpoint never touches the database, so Neon can still sleep.
 
