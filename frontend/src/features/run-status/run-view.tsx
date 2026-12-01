@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { buttonVariants } from "@/components/ui/button";
 import { runsApi } from "@/lib/api/runs";
 import { ApiError } from "@/lib/api/runs-http";
+import { EXAMPLE_RUN_ID } from "@/lib/api/runs-mock";
 import type { ClaimGraph, RunStatus } from "@/lib/api/types";
 import { ConfirmScreen } from "@/features/claim-review/confirm-screen";
 import { ResultsView } from "@/features/flags/results-view";
@@ -35,6 +36,8 @@ export function RunView() {
   const status = run.data?.status;
   // Extraction failed, but the report was read: the claims can still be entered by hand (PRD 8.4).
   const manual = status === "failed" && run.data?.editable === true;
+  // The free model's daily allowance ran out. Nobody did anything wrong, so it reads as a notice.
+  const quota = manual && run.data?.error?.code === "quota_exhausted";
   const reviewing = status === "awaiting_confirmation" || manual;
 
   const document = useQuery({
@@ -68,7 +71,9 @@ export function RunView() {
     onSuccess: (next) => client.setQueryData(["run", id], next),
   });
 
-  let pill: PillState = manual ? { kind: "failed", label: "Extraction failed" } : pillFor(status, flags.data?.length);
+  let pill: PillState = pillFor(status, flags.data?.length);
+  if (quota) pill = { kind: "idle", label: "Daily limit reached" };
+  else if (manual) pill = { kind: "failed", label: "Extraction failed" };
   let view: { key: string; title: string; text: string; body: React.ReactNode };
   if (run.isError) {
     pill = { kind: "failed", label: "Not found" };
@@ -76,17 +81,31 @@ export function RunView() {
   } else if (reviewing && document.data && claims.data) {
     view = {
       key: "confirm",
-      title: manual ? "Enter the claims by hand" : "Check what was read",
-      text: manual
-        ? "The report was read, but its numbers could not be extracted. Add the values it states, then check them."
-        : "Confirm the numbers LabLint found before the engine recomputes them.",
+      title: quota ? "Today's free AI quota is used up" : manual ? "Enter the claims by hand" : "Check what was read",
+      text: quota
+        ? "LabLint reads reports with a free AI model, and every visitor shares its daily limit. Try again tomorrow, or open the example report to see a full result."
+        : manual
+          ? "The report was read, but its numbers could not be extracted. Add the values it states, then check them."
+          : "Confirm the numbers LabLint found before the engine recomputes them.",
       body: (
         <>
-          {manual && (
-            <p role="alert" className="mb-4 flex items-center gap-2 text-sm text-sev-warning">
-              <CircleAlert aria-hidden className="size-4 shrink-0" />
-              {run.data?.error?.message}
-            </p>
+          {quota && (
+            <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+              <ExampleLink />
+              <p className="text-sm text-muted-foreground">
+                Or enter this report&apos;s numbers by hand below. Checking them needs no AI.
+              </p>
+            </div>
+          )}
+          {manual && !quota && (
+            <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+              <p role="alert" className="flex items-center gap-2 text-sm text-sev-warning">
+                <CircleAlert aria-hidden className="size-4 shrink-0" />
+                {run.data?.error?.message}
+              </p>
+              {/* The provider's own limit also ends here, so a full result stays one step away. */}
+              <ExampleLink quiet />
+            </div>
           )}
           <ConfirmScreen
             document={document.data}
@@ -153,6 +172,18 @@ export function RunView() {
         </motion.div>
       </AnimatePresence>
     </div>
+  );
+}
+
+/** The example is served from fixtures shipped with the app: it needs neither the API nor a model. */
+function ExampleLink({ quiet }: { quiet?: boolean }) {
+  return (
+    <Link
+      href={`/runs/${EXAMPLE_RUN_ID}`}
+      className={buttonVariants(quiet ? { size: "sm", variant: "outline" } : { size: "lg" })}
+    >
+      Open the example report
+    </Link>
   );
 }
 
