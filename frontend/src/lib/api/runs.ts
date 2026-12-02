@@ -1,6 +1,6 @@
 import { httpRunsApi } from "./runs-http";
 import { EXAMPLE_RUN_ID, mockRunsApi } from "./runs-mock";
-import type { ClaimGraph, CreatedSubmission, DocumentModel, Flag, Lab, Run } from "./types";
+import type { ClaimGraph, Claims, CreatedSubmission, DocumentModel, Flag, Lab, Run } from "./types";
 
 export type UploadProgress = (fraction: number) => void;
 
@@ -11,7 +11,7 @@ export interface RunsApi {
   createSubmission(input: { uploadIds: string[]; lab: string; consent: boolean }): Promise<CreatedSubmission>;
   getRun(id: string): Promise<Run>;
   getDocument(id: string): Promise<DocumentModel>;
-  getClaims(id: string): Promise<ClaimGraph>;
+  getClaims(id: string): Promise<Claims>;
   saveClaims(id: string, graph: ClaimGraph): Promise<ClaimGraph>;
   confirm(id: string): Promise<Run>;
   getFlags(id: string): Promise<Flag[]>;

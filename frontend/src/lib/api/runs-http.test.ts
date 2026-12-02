@@ -83,3 +83,17 @@ describe("upload", () => {
     expect(puts[0].url).toBe("https://api.example.com/api/v1/uploads/upload-1?token=t");
   });
 });
+
+describe("getClaims", () => {
+  it("returns the graph together with the items the API left out of it", async () => {
+    const graph = { version: 1, quantities: [], formulas: [], claims: [], statements: [] };
+    const rejected_items = [
+      { kind: "quantity", reason: "ambiguous_number", detail: "L 1.2 can be read two ways", item: { name: "L", anchor_id: "p-6" } },
+    ];
+    const body = { version: 1, source: "extracted", confirmed: false, graph, rejected_items };
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }))));
+    const { httpRunsApi } = await import("./runs-http");
+
+    expect(await httpRunsApi.getClaims("run-1")).toEqual({ graph, rejected: rejected_items });
+  });
+});

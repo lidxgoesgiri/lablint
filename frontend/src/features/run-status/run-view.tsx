@@ -9,7 +9,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { runsApi } from "@/lib/api/runs";
 import { ApiError } from "@/lib/api/runs-http";
 import { EXAMPLE_RUN_ID } from "@/lib/api/runs-mock";
-import type { ClaimGraph, RunStatus } from "@/lib/api/types";
+import type { ClaimGraph, Claims, RunStatus } from "@/lib/api/types";
 import { ConfirmScreen } from "@/features/claim-review/confirm-screen";
 import { ResultsView } from "@/features/flags/results-view";
 import { duration, spring } from "@/lib/motion-tokens";
@@ -27,7 +27,7 @@ const STEPS: { status: RunStatus; label: string }[] = [
   { status: "completed", label: "Results" },
 ];
 
-const NO_CLAIMS: ClaimGraph = { version: 1, quantities: [], formulas: [], claims: [], statements: [] };
+const NO_CLAIMS: Claims = { graph: { version: 1, quantities: [], formulas: [], claims: [], statements: [] }, rejected: [] };
 
 /** One run, from status polling through confirmation to results. */
 export function RunView() {
@@ -54,7 +54,8 @@ export function RunView() {
         if (manual && error instanceof ApiError && error.problem.code === "not_ready") return NO_CLAIMS;
         throw error;
       }),
-    enabled: reviewing,
+    // Still needed with the results: they say what the validators left out of the check.
+    enabled: reviewing || status === "completed",
   });
   const flags = useQuery({
     queryKey: ["run", id, "flags"],
@@ -74,6 +75,11 @@ export function RunView() {
   let pill: PillState = pillFor(status, flags.data?.length);
   if (quota) pill = { kind: "idle", label: "Daily limit reached" };
   else if (manual) pill = { kind: "failed", label: "Extraction failed" };
+  // Nothing flagged is not an all-clear while part of the report was never checked.
+  const leftOut = claims.data?.rejected ?? [];
+  if (status === "completed" && flags.data?.length === 0 && leftOut.length > 0) {
+    pill = { kind: "review", label: "No issues in what was read" };
+  }
   let view: { key: string; title: string; text: string; body: React.ReactNode };
   if (run.isError) {
     pill = { kind: "failed", label: "Not found" };
@@ -109,7 +115,8 @@ export function RunView() {
           )}
           <ConfirmScreen
             document={document.data}
-            graph={claims.data}
+            graph={claims.data.graph}
+            rejected={claims.data.rejected}
             confirming={confirm.isPending}
             onConfirm={(g) => confirm.mutate(g)}
           />
@@ -134,7 +141,7 @@ export function RunView() {
       key: "results",
       title: "Results",
       text: "Select a flag to see the expected value, the calculation trace and why it was flagged.",
-      body: <ResultsView document={document.data} flags={flags.data} />,
+      body: <ResultsView document={document.data} flags={flags.data} leftOut={leftOut} />,
     };
   } else {
     view = {
