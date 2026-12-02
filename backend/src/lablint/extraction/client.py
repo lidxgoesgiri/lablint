@@ -20,6 +20,11 @@ from lablint.extraction.schema import LLMOutput
 
 OPENROUTER_PROVIDER = {"require_parameters": True}  # only endpoints that enforce the schema
 REQUEST_TIMEOUT_S = 90.0
+# OpenRouter's free-model limits reset within a minute or at 00:00 UTC, so a reset further away
+# than this is the daily one. The margin over a minute is for clock skew.
+# shortcut: in the last five minutes of the UTC day a spent day is retried like the per-minute
+# limit. Upgrade when OpenRouter documents a field that names the limit a 429 is for.
+PER_MINUTE_RESET_S = 300.0
 
 
 class ExtractionError(Exception):
@@ -31,6 +36,8 @@ class ExtractionFailed(ExtractionError):
 
 
 class QuotaExhausted(ExtractionError):
+    """Today's requests are used up: by our own count, or the provider said so."""
+
     code = "quota_exhausted"
 
 
@@ -81,6 +88,8 @@ class OpenRouterProvider:
                 extra_body={"provider": OPENROUTER_PROVIDER},
             )
         except openai.RateLimitError as exc:
+            if _daily_limit(exc):
+                raise QuotaExhausted(str(exc)) from exc
             raise RateLimited(str(exc)) from exc
         except (openai.APITimeoutError, openai.InternalServerError) as exc:
             raise TransientError(str(exc)) from exc
@@ -92,6 +101,20 @@ class OpenRouterProvider:
             raise TransientError("empty response")
         choice = response.choices[0]
         return Reply(choice.message.content, choice.finish_reason)
+
+
+def _daily_limit(exc: openai.RateLimitError) -> bool:
+    """Whether a 429 is OpenRouter's daily free-model limit, not its per-minute one.
+
+    On its own 429 OpenRouter sends X-RateLimit-Reset, in epoch milliseconds, for the limit that
+    was hit (https://openrouter.ai/docs/api-reference/limits). A 429 passed on from the upstream
+    provider has no such header.
+    """
+    try:
+        wait = float(exc.response.headers["X-RateLimit-Reset"]) / 1000 - time.time()
+    except (KeyError, ValueError):
+        return False
+    return wait > PER_MINUTE_RESET_S
 
 
 class RateLimiter:
@@ -124,8 +147,10 @@ class RateLimiter:
 class DailyQuota:
     """Counts requests per UTC day, the period OpenRouter's free-model limit uses.
 
-    shortcut: the count lives in this process and restarts at 0 on a restart. Upgrade to a
-    database counter when more than one process shares the API key.
+    shortcut: the count lives in this process and restarts at 0 on a restart. The provider's own
+    limit still holds: its 429 for a spent day ends the day here too (``spend``), at the cost of
+    one refused request per restart. Upgrade to a database counter when more than one process
+    shares the API key.
     """
 
     def __init__(self, limit: int, *, today: Callable[[], date] | None = None) -> None:
@@ -141,6 +166,11 @@ class DailyQuota:
             if self.used >= self.limit:
                 raise QuotaExhausted(f"daily LLM quota of {self.limit} requests used up")
             self.used += 1
+
+    def spend(self) -> None:
+        """The provider's own daily limit is used up: ask it no more until the next UTC day."""
+        with self._lock:
+            self.used = self.limit
 
 
 class LLMClient:
@@ -181,6 +211,9 @@ class LLMClient:
                 self.limiter.wait()
                 try:
                     reply = self.provider.complete(model, messages, schema)
+                except QuotaExhausted:
+                    self.quota.spend()
+                    raise
                 except TransientError as exc:
                     errors.append(f"{model}: {exc}")
                     if isinstance(exc, RateLimited):

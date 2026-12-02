@@ -1,4 +1,5 @@
 import json
+import time
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -115,6 +116,35 @@ def test_daily_quota_stops_requests_and_resets_next_day(reply: dict[str, Any]) -
     quota.take()
 
 
+def test_provider_daily_limit_stops_at_once_until_the_next_utc_day(reply: dict[str, Any]) -> None:
+    client, provider = make_client([QuotaExhausted("free-models-per-day"), ok(reply), ok(reply)])
+    day = [date(2026, 12, 1)]
+    client.quota = DailyQuota(50, today=lambda: day[0])
+    with pytest.raises(QuotaExhausted):
+        client.run([], output_schema())
+    assert provider.calls == ["model-a"]  # no retry, no other model
+    with pytest.raises(QuotaExhausted):
+        client.run([], output_schema())
+    assert provider.calls == ["model-a"]  # and no further request that day
+
+    day[0] = date(2026, 12, 2)
+    assert client.run([], output_schema())[0] == "model-a"
+
+
+def test_cached_report_still_opens_after_the_provider_daily_limit(
+    doc: DocumentModel, reply: dict[str, Any]
+) -> None:
+    client, provider = make_client([ok(reply), QuotaExhausted("free-models-per-day"), ok(reply)])
+    cache = MemoryCache()
+    first = extract(doc, cache=cache, client=client)
+    other = doc.model_copy(update={"locale": "en"})
+    for _ in range(2):  # the second time the provider is not asked
+        with pytest.raises(QuotaExhausted):
+            extract(other, cache=cache, client=client)
+    assert extract(doc, cache=cache, client=client).graph == first.graph
+    assert len(provider.calls) == 2
+
+
 def test_rate_limiter_waits_for_the_window() -> None:
     now = [0.0]
     slept: list[float] = []
@@ -138,17 +168,18 @@ def test_prompt_wraps_the_document_as_data(doc: DocumentModel) -> None:
     assert '"bbox"' not in user["content"] and "bandul.docx" not in user["content"]
 
 
+def rate_limited(headers: dict[str, str]) -> openai.RateLimitError:
+    response = httpx2.Response(429, headers=headers, request=httpx2.Request("POST", "https://x"))
+    return openai.RateLimitError("rate limited", response=response, body=None)
+
+
 def test_openrouter_request_uses_strict_schema(monkeypatch: pytest.MonkeyPatch) -> None:
     provider = OpenRouterProvider("https://openrouter.test/api/v1", "test-key")
     sent: dict[str, Any] = {}
 
     def create(**kwargs: Any) -> Any:
         sent.update(kwargs)
-        raise openai.RateLimitError(
-            "rate limited",
-            response=httpx2.Response(429, request=httpx2.Request("POST", "https://x")),
-            body=None,
-        )
+        raise rate_limited({})  # as passed on from the upstream provider: no X-RateLimit-*
 
     monkeypatch.setattr(provider.client.chat.completions, "create", create)
     with pytest.raises(RateLimited):
@@ -156,6 +187,29 @@ def test_openrouter_request_uses_strict_schema(monkeypatch: pytest.MonkeyPatch) 
     assert sent["response_format"]["json_schema"]["strict"] is True
     assert sent["extra_body"] == {"provider": {"require_parameters": True}}
     assert sent["model"] == "m:free"
+
+
+@pytest.mark.parametrize(
+    ("reset", "raised"),
+    [
+        (6 * 3600, QuotaExhausted),  # requests per day: resets at the next 00:00 UTC
+        (40, TransientError),  # requests per minute: worth a retry
+        ("soon", TransientError),  # unreadable: like any other 429
+    ],
+)
+def test_openrouter_429_is_quota_exhausted_only_for_the_daily_limit(
+    monkeypatch: pytest.MonkeyPatch, reset: int | str, raised: type[Exception]
+) -> None:
+    if isinstance(reset, int):  # seconds from now, sent as epoch milliseconds
+        reset = str(int((time.time() + reset) * 1000))
+    provider = OpenRouterProvider("https://openrouter.test/api/v1", "test-key")
+
+    def create(**_: Any) -> Any:
+        raise rate_limited({"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": reset})
+
+    monkeypatch.setattr(provider.client.chat.completions, "create", create)
+    with pytest.raises(raised):
+        provider.complete("m:free", [], output_schema())
 
 
 def test_llm_schema_is_strict_compatible() -> None:
