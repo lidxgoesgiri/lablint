@@ -140,7 +140,7 @@ export function RunView() {
     view = {
       key: "progress",
       title: "Checking your report",
-      text: "This page updates by itself. Reading usually takes under a minute.",
+      text: "This page updates by itself. Reading can take a couple of minutes.",
       body: <Progress status={status} />,
     };
   }
