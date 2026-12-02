@@ -38,7 +38,7 @@ __all__ = [
     "extract",
 ]
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 _PROMPTS = Path(__file__).parent / "prompts"
 
 

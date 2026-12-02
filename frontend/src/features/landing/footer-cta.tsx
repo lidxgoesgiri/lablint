@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { useRef } from "react";
+import { LogoMark } from "@/components/layout/logo-mark";
 import { ReadAlong } from "@/components/motion/read-along";
 import { buttonVariants } from "@/components/ui/button";
 import { useDeviceTier } from "@/hooks/use-device-tier";
@@ -55,7 +56,8 @@ export function FooterCta() {
           className="surface grid gap-x-10 gap-y-8 rounded-3xl p-7 text-sm leading-relaxed sm:p-9 md:grid-cols-3"
         >
           <div>
-            <p translate="no" className="font-heading text-lg font-semibold tracking-tight">
+            <p translate="no" className="flex items-center gap-2 font-heading text-lg font-semibold tracking-tight">
+              <LogoMark className="size-6 shrink-0" />
               LabLint
             </p>
             <p className="mt-2 text-muted-foreground">Every number in your lab report, recomputed.</p>

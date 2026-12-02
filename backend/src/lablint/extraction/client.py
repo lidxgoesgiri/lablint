@@ -51,6 +51,10 @@ class TransientError(Exception):
     """Worth retrying on the same model: rate limit (429), timeout, connection, 5xx."""
 
 
+class RateLimited(TransientError):
+    """HTTP 429. Free models are rate limited upstream for 15 to 30 s at a time."""
+
+
 class ModelError(Exception):
     """This model cannot serve the request (unknown model, unsupported schema): try the next."""
 
@@ -83,9 +87,11 @@ class OpenRouterProvider:
                 response_format=response_format,
                 extra_body={"provider": OPENROUTER_PROVIDER},
             )
-        except (openai.RateLimitError, openai.APITimeoutError, openai.InternalServerError) as exc:
-            if isinstance(exc, openai.RateLimitError) and _daily_limit(exc):
+        except openai.RateLimitError as exc:
+            if _daily_limit(exc):
                 raise QuotaExhausted(str(exc)) from exc
+            raise RateLimited(str(exc)) from exc
+        except (openai.APITimeoutError, openai.InternalServerError) as exc:
             raise TransientError(str(exc)) from exc
         except openai.APIConnectionError as exc:
             raise TransientError(str(exc)) from exc
@@ -168,7 +174,10 @@ class DailyQuota:
 
 
 class LLMClient:
-    """Tries each model in order, retrying transient failures with exponential backoff."""
+    """Tries each model in order, retrying transient failures with exponential backoff.
+
+    A 429 is retried after ``rate_limit_wait`` seconds instead, long enough to outlast the burst.
+    """
 
     def __init__(
         self,
@@ -179,6 +188,7 @@ class LLMClient:
         quota: DailyQuota,
         attempts: int = 2,
         backoff: float = 2.0,
+        rate_limit_wait: float = 30.0,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
         if not models:
@@ -186,14 +196,17 @@ class LLMClient:
         self.provider, self.models = provider, models
         self.limiter, self.quota = limiter, quota
         self.attempts, self.backoff, self.sleep = attempts, backoff, sleep
+        self.rate_limit_wait = rate_limit_wait
 
     def run(self, messages: list[dict[str, str]], schema: dict[str, Any]) -> tuple[str, LLMOutput]:
         """Return the model that answered and its schema-valid output."""
         errors: list[str] = []
         for model in self.models:
+            wait = 0.0
             for attempt in range(self.attempts):
-                if attempt:
-                    self.sleep(self.backoff * 2 ** (attempt - 1))
+                if wait:
+                    self.sleep(wait)
+                wait = self.backoff * 2**attempt
                 self.quota.take()
                 self.limiter.wait()
                 try:
@@ -203,6 +216,8 @@ class LLMClient:
                     raise
                 except TransientError as exc:
                     errors.append(f"{model}: {exc}")
+                    if isinstance(exc, RateLimited):
+                        wait = self.rate_limit_wait  # a retry inside the burst only fails again
                     continue
                 except ModelError as exc:
                     errors.append(f"{model}: {exc}")

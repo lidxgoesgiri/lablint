@@ -24,6 +24,7 @@ from lablint.extraction.client import (
     ModelError,
     OpenRouterProvider,
     QuotaExhausted,
+    RateLimited,
     RateLimiter,
     Reply,
     TransientError,
@@ -86,6 +87,16 @@ def test_backoff_doubles(reply: dict[str, Any]) -> None:
     client.attempts, client.sleep = 3, slept.append
     client.run([], output_schema())
     assert slept == [2.0, 4.0]
+
+
+def test_rate_limit_waits_out_the_burst(reply: dict[str, Any]) -> None:
+    # Free models answer 429 for 15 to 30 s at a time: a retry after 2 s only fails again.
+    script: Script = [RateLimited("429"), TransientError("timeout"), ok(reply)]
+    client, _ = make_client(script, models=("m",))
+    slept: list[float] = []
+    client.attempts, client.sleep = 3, slept.append
+    client.run([], output_schema())
+    assert slept == [30.0, 4.0]
 
 
 def test_daily_quota_stops_requests_and_resets_next_day(reply: dict[str, Any]) -> None:
@@ -171,7 +182,7 @@ def test_openrouter_request_uses_strict_schema(monkeypatch: pytest.MonkeyPatch) 
         raise rate_limited({})  # as passed on from the upstream provider: no X-RateLimit-*
 
     monkeypatch.setattr(provider.client.chat.completions, "create", create)
-    with pytest.raises(TransientError):
+    with pytest.raises(RateLimited):
         provider.complete("m:free", [{"role": "user", "content": "hi"}], output_schema())
     assert sent["response_format"]["json_schema"]["strict"] is True
     assert sent["extra_body"] == {"provider": {"require_parameters": True}}

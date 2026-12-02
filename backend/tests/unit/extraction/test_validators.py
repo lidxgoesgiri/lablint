@@ -65,6 +65,45 @@ def test_hallucinated_uncertainty_and_column_value_are_dropped(
     assert graph.formulas == []
 
 
+# Reports state the uncertainty of a column in a sentence of its own, not in the table.
+
+SE_LINE = "Ketidakpastian periode: u_T = 0,011 s"
+
+
+def se_claim(**changes: Any) -> dict[str, Any]:
+    return {**claim(SE_LINE, 0.011, 3), "quantity": "T", "stat": "se", "unit": "s", **changes}
+
+
+def test_column_uncertainty_may_come_from_its_se_claim(
+    doc: DocumentModel, reply: dict[str, Any]
+) -> None:
+    reply["quantities"][1]["uncertainty"] = 0.011
+    reply["claims"].append(se_claim())
+    graph, rejected = run(with_line(doc, SE_LINE), reply)
+    assert rejected == []
+    assert graph.quantities[1].uncertainty == 0.011
+
+
+@pytest.mark.parametrize(
+    "uncertainty, changes",
+    [
+        (0.02, {"value": 0.02}),  # written nowhere: the claim is rejected and vouches for nothing
+        (0.06, {}),  # written, but as the uncertainty of g
+        (0.011, {"quantity": "L"}),  # the standard error of another column
+        (0.011, {"stat": "sd"}),
+        (0.011, {"unit": "ms"}),  # 0,011 ms is not 0.011 in the unit of the column
+    ],
+)
+def test_column_uncertainty_needs_a_validated_se_claim_of_that_column(
+    doc: DocumentModel, reply: dict[str, Any], uncertainty: float, changes: dict[str, Any]
+) -> None:
+    reply["quantities"][1]["uncertainty"] = uncertainty
+    reply["claims"].append(se_claim(**changes))
+    graph, rejected = run(with_line(doc, SE_LINE), reply)
+    assert rejected[:2] == [("quantity", "number"), ("formula", "formula")]
+    assert [q.name for q in graph.quantities] == ["L", "g_ref", "g"]
+
+
 @pytest.mark.parametrize(
     "anchor_id, source_text",
     [("p-404", "g = 9,62 ± 0,06 m/s²"), ("p-2", "g = 9,62 ± 0,06 m/s²"), ("p-3", "")],
