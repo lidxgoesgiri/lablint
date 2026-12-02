@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "source": { "kind": "docx", "filename": "handwritten-pendulum-en.docx", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+  "locale": "en",
+  "elements": [
+    { "id": "p-1", "type": "paragraph", "text": "Simple Pendulum Lab Report" },
+    { "id": "p-2", "type": "paragraph", "text": "SYNTHETIC TEST DATA. Written by hand to test LabLint. Not a real student report." },
+    { "id": "p-3", "type": "paragraph", "text": "1. Aim" },
+    { "id": "p-4", "type": "paragraph", "text": "To find the acceleration due to gravity g from the period of a simple pendulum." },
+    { "id": "p-5", "type": "paragraph", "text": "2. Measurements" },
+    { "id": "p-6", "type": "paragraph", "text": "The length of the string was measured with a ruler: L = 1.200 ± 0.005 m." },
+    { "id": "p-7", "type": "paragraph", "text": "The period of one swing was timed six times with a stopwatch that reads to 0.01 s." },
+    { "id": "t-1", "type": "table", "rows": [
+      [ { "id": "t-1:r0:c0", "text": "Trial" }, { "id": "t-1:r0:c1", "text": "T (s)", "unit": "s" } ],
+      [ { "id": "t-1:r1:c0", "text": "1" }, { "id": "t-1:r1:c1", "text": "2.19" } ],
+      [ { "id": "t-1:r2:c0", "text": "2" }, { "id": "t-1:r2:c1", "text": "2.21" } ],
+      [ { "id": "t-1:r3:c0", "text": "3" }, { "id": "t-1:r3:c1", "text": "2.20" } ],
+      [ { "id": "t-1:r4:c0", "text": "4" }, { "id": "t-1:r4:c1", "text": "2.22" } ],
+      [ { "id": "t-1:r5:c0", "text": "5" }, { "id": "t-1:r5:c1", "text": "2.18" } ],
+      [ { "id": "t-1:r6:c0", "text": "6" }, { "id": "t-1:r6:c1", "text": "2.20" } ]
+    ] },
+    { "id": "p-8", "type": "paragraph", "text": "3. Analysis" },
+    { "id": "p-9", "type": "paragraph", "text": "The mean period is T = 2.200 s and the sample standard deviation is s = 0.014 s." },
+    { "id": "p-10", "type": "paragraph", "text": "The standard error of the mean is u(T) = s / sqrt(6) = 0.006 s." },
+    { "id": "p-11", "type": "paragraph", "text": "Gravity follows from g = 4·pi²·L / T²." },
+    { "id": "p-12", "type": "paragraph", "text": "Result: g = 9.97 ± 0.07 m/s²" },
+    { "id": "p-13", "type": "paragraph", "text": "4. Conclusion" },
+    { "id": "p-14", "type": "paragraph", "text": "The pendulum gives g = 9.97 ± 0.07 m/s² for this location." }
+  ]
+}

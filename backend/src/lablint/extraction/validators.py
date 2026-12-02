@@ -3,10 +3,14 @@
 An item that fails any step is moved to ``rejected_items`` and never reaches the engine. The
 anchor and number checks are the main defence against hallucination and prompt injection: the
 LLM cannot add a number that is not written in the document at the anchor it points to.
+
+One fault costs a number and not the item: a data column whose uncertainty fails is listed in
+``rejected_items`` and stays in the graph without it.
 """
 
 import math
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any, get_args
 
@@ -32,7 +36,7 @@ _NUMBER = re.compile(
 class Number:
     value: float
     decimals: int
-    ambiguous: bool  # 1.250 in an English report, or in a table that mixes both styles
+    ambiguous: bool  # 1.250 where neither the document nor the table settles the decimal style
     scientific: bool
 
 
@@ -51,19 +55,36 @@ def _prep(text: str) -> str:
     return _SUPERSCRIPT_RUN.sub(lambda m: "^" + m[0].translate(_SUPERSCRIPT), text)
 
 
-def _mixed(texts: list[str]) -> bool:
-    """True when the texts use both 9,81 and 9.81 styles, as a table pasted from two sources."""
-    styles = {
-        number_style(m["digits"])
+def _style(digits: str) -> Locale | None:
+    """Decimal style of one number token, or None when it could be either, as 1.250."""
+    style = number_style(digits)
+    lead, *rest = re.split(r"[.,]", digits)
+    # 0.014 and 1234.567 cannot be grouped integers, so their separator is the decimal mark.
+    if style is None and len(rest) == 1 and (lead[0] == "0" or len(lead) > 3):
+        return "en" if "." in digits else "id"
+    return style
+
+
+def _styles(texts: Iterable[str]) -> set[Locale]:
+    """The decimal styles the texts show beyond doubt: `id` in 9,81, `en` in 9.81 and 0.014."""
+    return {
+        style
         for t in texts
         for m in _NUMBER.finditer(_prep(t))
-        if "." in m["digits"] or "," in m["digits"]
+        if ("." in m["digits"] or "," in m["digits"]) and (style := _style(m["digits"]))
     }
-    return {"id", "en"} <= styles
+
+
+def _mixed(texts: list[str]) -> bool:
+    """True when the texts use both 9,81 and 9.81 styles, as a table pasted from two sources."""
+    return {"id", "en"} <= _styles(texts)
 
 
 def read_numbers(text: str, locale: Locale, *, mixed: bool = False) -> list[Number]:
-    """Every number written in ``text``, read with the document's decimal style."""
+    """Every number written in ``text``, read with the document's decimal style.
+
+    ``mixed`` says that the style is not settled: 1.250 is then read both ways and is ambiguous.
+    """
     numbers = []
     for m in _NUMBER.finditer(_prep(text)):
         digits = m["digits"]
@@ -73,12 +94,12 @@ def read_numbers(text: str, locale: Locale, *, mixed: bool = False) -> list[Numb
         styles: list[Locale] = [locale]
         ambiguous = False
         if "." in digits or "," in digits:
-            style = number_style(digits)
+            style = _style(digits)
             if style is not None:
                 styles = [style]
             elif len(re.split(r"[.,]", digits)) > 2:
                 continue  # a date or version such as 29.11.2026
-            elif locale == "en" or mixed:
+            elif mixed:
                 # Offer both readings, so 1250 and 1.25 are both flagged, not silently dropped.
                 ambiguous, styles = True, ["en", "id"]
         for style in styles:
@@ -119,6 +140,12 @@ class _Anchors:
                         self.texts[cell.id] = [cell.text]
             else:
                 self.texts[el.id] = [el.text]
+        # In an Indonesian report 1.250 is 1250. In an English report it is 1.25 only when the
+        # report shows decimal points and never a decimal comma; otherwise it stays ambiguous.
+        # shortcut: a list such as "runs 1,2" counts as a decimal comma and keeps that report
+        # ambiguous, tell lists from decimals when a real report trips over it.
+        styles = _styles(t for texts in self.texts.values() for t in texts)
+        self.unsettled = doc.locale == "en" and styles != {"en"}
 
     def check(self, anchor_id: str, source_text: str) -> None:
         texts = self.texts.get(anchor_id)
@@ -130,7 +157,8 @@ class _Anchors:
 
     def numbers(self, anchor_id: str) -> list[Number]:
         texts = self.texts[anchor_id]
-        return [n for t in texts for n in read_numbers(t, self.locale, mixed=_mixed(texts))]
+        mixed = self.unsettled or _mixed(texts)
+        return [n for t in texts for n in read_numbers(t, self.locale, mixed=mixed)]
 
     def column_numbers(self, anchor_id: str, source_text: str) -> list[Number]:
         """Numbers of the table column whose header holds ``source_text``."""
@@ -138,7 +166,7 @@ class _Anchors:
         if table is None:
             return self.numbers(anchor_id)
         needle = _collapse(source_text)
-        mixed = _mixed(self.texts[anchor_id])
+        mixed = self.unsettled or _mixed(self.texts[anchor_id])
         for row in table.rows:
             for col, cell in enumerate(row):
                 if needle in _collapse(cell.text):
@@ -184,7 +212,8 @@ def _stated_se(q: Quantity, claims: list[Claim]) -> list[float]:
     ]
 
 
-def _quantity(q: Quantity, anchors: _Anchors, claims: list[Claim]) -> None:
+def _quantity(q: Quantity, anchors: _Anchors, claims: list[Claim]) -> Rejected | None:
+    """Check ``q``. Returns, and does not raise, what is wrong with the uncertainty of a column."""
     anchors.check(q.anchor_id, q.source_text)
     if q.values:
         numbers = anchors.column_numbers(q.anchor_id, q.source_text)
@@ -192,14 +221,21 @@ def _quantity(q: Quantity, anchors: _Anchors, claims: list[Claim]) -> None:
             _check_number(v, numbers, f"{q.name} value")
     if q.value is not None:
         _check_number(q.value, anchors.numbers(q.anchor_id), q.name)
+    unvouched = None
     if q.uncertainty and not any(_close(q.uncertainty, se) for se in _stated_se(q, claims)):
-        _check_number(q.uncertainty, anchors.numbers(q.anchor_id), "uncertainty")
+        try:
+            _check_number(q.uncertainty, anchors.numbers(q.anchor_id), "uncertainty")
+        except Rejected as exc:
+            if q.kind != "data_column":
+                raise
+            unvouched = exc
     _unit(q.unit)
+    return unvouched
 
 
 def _claim(c: Claim, anchors: _Anchors) -> None:
     anchors.check(c.anchor_id, c.source_text)
-    numbers = read_numbers(c.source_text, anchors.locale)
+    numbers = read_numbers(c.source_text, anchors.locale, mixed=anchors.unsettled)
     found = _check_number(c.value, numbers, f"{c.quantity} {c.stat}")
     if not any(n.decimals == c.decimals or n.scientific for n in found):
         raise Rejected("number", f"decimals {c.decimals} do not match the text")
@@ -234,7 +270,13 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
             q = _model(Quantity, raw_q)
             if any(q.name == other.name for other in quantities):
                 raise Rejected("duplicate", f"quantity {q.name!r} defined twice")
-            _quantity(q, anchors, claims)
+            unvouched = _quantity(q, anchors, claims)
+            if unvouched:
+                # The values are written in the table, so the column stays for the formulas that
+                # use it: the engine skips one propagation check, not every check of the result.
+                detail = f"{unvouched.detail}; {q.name} is kept without it"
+                reject("quantity", raw_q, Rejected(unvouched.reason, detail))
+                q = q.model_copy(update={"uncertainty": None})
             quantities.append(q)
         except Rejected as exc:
             reject("quantity", raw_q, exc)
