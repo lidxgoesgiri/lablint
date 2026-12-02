@@ -1,5 +1,5 @@
 import { httpRunsApi } from "./runs-http";
-import { mockRunsApi } from "./runs-mock";
+import { EXAMPLE_RUN_ID, mockRunsApi } from "./runs-mock";
 import type { ClaimGraph, CreatedSubmission, DocumentModel, Flag, Lab, Run } from "./types";
 
 export type UploadProgress = (fraction: number) => void;
@@ -17,8 +17,19 @@ export interface RunsApi {
   getFlags(id: string): Promise<Flag[]>;
 }
 
-// Until feat/runs-api lands the app runs on a typed fake built from engine fixtures.
-// Switch to the real backend by setting NEXT_PUBLIC_API_MOCK=false (or changing this line).
+// The typed fake, built from engine fixtures, stands in while no API is configured: plain
+// `pnpm dev`, unit tests and the offline e2e suite. See apiMock in config/env.ts for the rule.
 export const USE_MOCK_API = process.env.NEXT_PUBLIC_API_MOCK !== "false";
 
-export const runsApi: RunsApi = USE_MOCK_API ? mockRunsApi : httpRunsApi;
+// The run behind "See an example" is engine output that ships with the app, so it is read from
+// the fixtures even when everything else goes to the API.
+const source = (id: string) => (id === EXAMPLE_RUN_ID ? mockRunsApi : httpRunsApi);
+const liveRunsApi: RunsApi = {
+  ...httpRunsApi,
+  getRun: (id) => source(id).getRun(id),
+  getDocument: (id) => source(id).getDocument(id),
+  getClaims: (id) => source(id).getClaims(id),
+  getFlags: (id) => source(id).getFlags(id),
+};
+
+export const runsApi: RunsApi = USE_MOCK_API ? mockRunsApi : liveRunsApi;

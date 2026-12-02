@@ -143,6 +143,10 @@ export function ConfirmScreen({ document, graph: initial, onConfirm, confirming 
     setNewKey(null);
   };
 
+  // Why the check cannot start yet, if it cannot. An empty list would "check out" with nothing checked.
+  const blocked =
+    editing !== null ? "Save or cancel the open edit first" : items.length === 0 ? "Add at least one item to check" : null;
+
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)]">
       <ReportPanel
@@ -304,14 +308,12 @@ export function ConfirmScreen({ document, graph: initial, onConfirm, confirming 
           type="button"
           size="lg"
           className="w-full"
-          disabled={confirming || editing !== null}
+          disabled={confirming || blocked !== null}
           onClick={() => onConfirm(graph)}
         >
           {confirming ? "Starting the check…" : "Looks right, check the numbers"}
         </Button>
-        {editing !== null && (
-          <p className="px-3 pt-2 pb-1 text-center text-xs text-muted-foreground">Save or cancel the open edit first</p>
-        )}
+        {blocked && <p className="px-3 pt-2 pb-1 text-center text-xs text-muted-foreground">{blocked}</p>}
       </div>
     </div>
   );

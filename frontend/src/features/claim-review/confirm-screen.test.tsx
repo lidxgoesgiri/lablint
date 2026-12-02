@@ -67,6 +67,18 @@ describe("ConfirmScreen", () => {
     expect(onConfirm.mock.calls[0][0]).toEqual(bandul.graph);
   });
 
+  it("does not offer to check a report with no items", () => {
+    const onConfirm = vi.fn();
+    const nothing = { version: 1 as const, quantities: [], formulas: [], claims: [], statements: [] };
+    render(<ConfirmScreen document={bandul.document} graph={nothing} onConfirm={onConfirm} />);
+
+    const confirm = screen.getByRole("button", { name: "Looks right, check the numbers" });
+    fireEvent.click(confirm);
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect((confirm as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText("Add at least one item to check")).toBeTruthy();
+  });
+
   it("rejects a value that is not a number", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "Edit g (value) = 9.35 ± 0.03 m/s^2" }));

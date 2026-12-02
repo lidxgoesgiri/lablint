@@ -94,7 +94,7 @@ export type RunStatus = Schemas["RunOut"]["status"];
 
 export type Problem = { type: string; title: string; status: number; detail?: string; code?: string };
 
-export type Run = Pick<Schemas["RunOut"], "id" | "status" | "created_at" | "error">;
+export type Run = Pick<Schemas["RunOut"], "id" | "status" | "created_at" | "error" | "editable">;
 
 export type Lab = Schemas["LabOut"];
 

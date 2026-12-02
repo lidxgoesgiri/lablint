@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// Runs against the mock runs API (NEXT_PUBLIC_API_MOCK unset), which serves engine fixtures.
+// Runs against the typed fake of the runs API, which serves engine fixtures. The same flow on the
+// real API is in live/student-flow.spec.ts.
 test("upload, confirm and read the results", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/check");
