@@ -1,4 +1,7 @@
 import logging
+import re
+from contextlib import suppress
+from pathlib import Path
 
 import structlog
 
@@ -8,6 +11,22 @@ _SHARED_PROCESSORS: list[structlog.typing.Processor] = [
     structlog.stdlib.add_logger_name,
     structlog.processors.TimeStamper(fmt="iso", utc=True),
 ]
+_PROCESS_STATUS = Path("/proc/self/status")
+_CONTAINER_MEMORY = Path("/sys/fs/cgroup/memory.current")
+
+
+def memory_mb(
+    status: Path = _PROCESS_STATUS, container: Path = _CONTAINER_MEMORY
+) -> dict[str, int]:
+    """Memory of this process and of its container in MiB, where Linux exposes them."""
+    found: dict[str, int] = {}
+    with suppress(OSError):
+        rss = re.search(r"^VmRSS:\s+(\d+) kB", status.read_text(), re.MULTILINE)
+        if rss:
+            found["rss_mb"] = int(rss[1]) // 1024
+    with suppress(OSError, ValueError):
+        found["container_mb"] = int(container.read_text()) // 2**20
+    return found
 
 
 def configure_logging(level: str = "INFO") -> None:
