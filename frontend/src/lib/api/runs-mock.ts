@@ -62,7 +62,14 @@ export function statusOf(run: Pick<MockRun, "createdAt" | "confirmedAt">, now = 
 }
 
 function toRun(r: MockRun): Run {
-  return { id: r.id, status: statusOf(r), created_at: new Date(r.createdAt).toISOString(), error: null };
+  const status = statusOf(r);
+  return {
+    id: r.id,
+    status,
+    created_at: new Date(r.createdAt).toISOString(),
+    error: null,
+    editable: status === "awaiting_confirmation",
+  };
 }
 
 const fixture = (r: MockRun) => FIXTURES[r.lab] ?? bandul;

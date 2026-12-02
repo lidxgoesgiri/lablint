@@ -1,0 +1,85 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.resetModules();
+});
+
+type Sent = { method: string; url: string; headers: Record<string, string> };
+
+/** Stubs the two network calls of an upload and records them: the slot (fetch) and the file body (XHR). */
+function network() {
+  const slotRequests: { url: string; body: Record<string, unknown> }[] = [];
+  const puts: Sent[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string, init: RequestInit) => {
+      slotRequests.push({ url, body: JSON.parse(String(init.body)) as Record<string, unknown> });
+      const slot = { id: "upload-1", upload_url: "/api/v1/uploads/upload-1?token=t" };
+      return Promise.resolve(new Response(JSON.stringify(slot), { status: 201 }));
+    }),
+  );
+  vi.stubGlobal(
+    "XMLHttpRequest",
+    class {
+      status = 200;
+      upload = {};
+      onload: () => void = () => {};
+      private sent: Sent = { method: "", url: "", headers: {} };
+      open(method: string, url: string) {
+        this.sent = { method, url, headers: {} };
+      }
+      setRequestHeader(name: string, value: string) {
+        this.sent.headers[name] = value;
+      }
+      send() {
+        puts.push(this.sent);
+        this.onload();
+      }
+    },
+  );
+  return { slotRequests, puts };
+}
+
+describe("upload", () => {
+  it("declares a content type the API accepts when the browser gives none, and sends the file with the same one", async () => {
+    const { slotRequests, puts } = network();
+    const { httpRunsApi } = await import("./runs-http");
+
+    // Windows often reports no type at all for a CSV.
+    await httpRunsApi.upload(new File(["t;x"], "data.csv", { type: "" }));
+
+    expect(slotRequests[0].body).toMatchObject({ filename: "data.csv", content_type: "text/csv", size: 3 });
+    expect(puts[0].headers["Content-Type"]).toBe("text/csv");
+  });
+
+  it("keeps the type the browser reports", async () => {
+    const { slotRequests, puts } = network();
+    const { httpRunsApi } = await import("./runs-http");
+
+    await httpRunsApi.upload(new File(["%PDF"], "report.pdf", { type: "application/pdf" }));
+
+    expect(slotRequests[0].body.content_type).toBe("application/pdf");
+    expect(puts[0].headers["Content-Type"]).toBe("application/pdf");
+  });
+
+  it("sends the file through the rewrite when no public API origin is set", async () => {
+    const { puts } = network();
+    const { httpRunsApi } = await import("./runs-http");
+
+    await httpRunsApi.upload(new File(["x"], "report.docx"));
+
+    expect(puts[0]).toMatchObject({ method: "PUT", url: "/api/v1/uploads/upload-1?token=t" });
+  });
+
+  it("sends the file straight to the API origin when one is set", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_ORIGIN", "https://api.example.com");
+    const { puts } = network();
+    const { httpRunsApi } = await import("./runs-http");
+
+    await httpRunsApi.upload(new File(["x"], "report.docx"));
+
+    expect(puts[0].url).toBe("https://api.example.com/api/v1/uploads/upload-1?token=t");
+  });
+});
