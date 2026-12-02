@@ -4,17 +4,31 @@ services:
     name: lablint-api
     runtime: docker
     plan: free
+    # Same region as the Neon database (AWS ap-southeast-1). It cannot change after creation.
+    region: singapore
     rootDir: backend
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/v1/health
     envVars:
+      # Asked for in the dashboard when the Blueprint is created.
       - key: DATABASE_URL
         sync: false
       - key: LLM_API_KEY
         sync: false
       - key: LLM_MODELS
         sync: false
+      # Random values made by Render once and kept across deploys.
       - key: SESSION_SECRET
-        sync: false
+        generateValue: true
       - key: UPLOAD_TOKEN_SECRET
-        sync: false
+        generateValue: true
+      # The only origin allowed to PUT uploads straight to the API (CORS).
+      - key: FRONTEND_ORIGIN
+        value: https://lablint.vercel.app
+      # Cleanup queries the database. Every 10 minutes would keep Neon awake half of the time,
+      # close to the free 100 CU-hours a month; hourly lets it sleep between visits.
+      - key: CLEANUP_INTERVAL_S
+        value: "3600"
+      # 23 hours plus at most one cleanup interval keeps "deleted within 24 hours" true.
+      - key: FILE_RETENTION_HOURS
+        value: "23"
