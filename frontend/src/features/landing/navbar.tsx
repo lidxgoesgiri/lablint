@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useState } from "react";
+import { LogoMark } from "@/components/layout/logo-mark";
 import { buttonVariants } from "@/components/ui/button";
 import { useDeviceTier } from "@/hooks/use-device-tier";
 import { spring } from "@/lib/motion-tokens";
@@ -53,7 +54,8 @@ export function Navbar() {
           )}
         />
         <motion.div layout="position" transition={spring.fluid}>
-          <Link href="/" translate="no" className="inline-flex h-9 items-center font-heading text-lg font-semibold tracking-tight">
+          <Link href="/" translate="no" className="inline-flex h-9 items-center gap-2 font-heading text-lg font-semibold tracking-tight">
+            <LogoMark className="size-6 shrink-0" />
             LabLint
           </Link>
         </motion.div>
