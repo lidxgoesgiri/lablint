@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
-import { apiOrigin } from "./src/config/env";
+import { apiMock, apiOrigin } from "./src/config/env";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  env: { NEXT_PUBLIC_API_MOCK: apiMock() },
   partialPrefetching: true,
   turbopack: {
     rules: {

@@ -6,6 +6,8 @@ LabLint checks student lab reports by recomputing every reported number from the
 
 Built for [SLAY HACKS 2026](https://slayy-hacks.devpost.com/).
 
+Live demo: https://lablint.vercel.app
+
 ## Repository layout
 
 | Folder | Contents |
@@ -38,6 +40,18 @@ Requirements: Docker, GNU make, [uv](https://docs.astral.sh/uv/), Node.js 24 and
 Install dependencies once with `uv sync` in `backend/` and `pnpm install` in `frontend/`. Playwright tests run with `pnpm test:e2e` in `frontend/` (first `pnpm exec playwright install chromium`).
 
 Health endpoints: `GET /api/v1/health` never touches the database; `GET /api/v1/ready` checks it.
+
+## Deployment
+
+Everything runs on free plans: the frontend on Vercel, the API and run executor on Render (Docker), Postgres on Neon, and a cron-job.org ping that keeps the free Render instance awake.
+
+1. **Neon.** Create a project in AWS Singapore (`ap-southeast-1`) and copy its direct connection string.
+2. **Render.** Create a Blueprint from this repository. [`render.yaml`](render.yaml) defines the service and asks for `DATABASE_URL` (the Neon string), `LLM_API_KEY` (an OpenRouter key) and `LLM_MODELS` (model IDs, comma-separated, tried in order). The container runs the Alembic migrations before it starts the API.
+3. **Vercel.** Import the repository with root directory `frontend` and set `API_ORIGIN` and `NEXT_PUBLIC_API_ORIGIN` to the Render URL. The app proxies `/api/*` to the first, and the browser uploads files straight to the second.
+4. **CORS.** `FRONTEND_ORIGIN` in `render.yaml` must be the Vercel URL. Only that origin may upload files to the API.
+5. **cron-job.org.** Call `https://<render-url>/api/v1/health` every 10 minutes. That endpoint never touches the database, so Neon can still sleep.
+
+To check a deployment, open `/api/v1/health` and `/api/v1/ready` on the Render URL and on the Vercel URL.
 
 ## Benchmark
 

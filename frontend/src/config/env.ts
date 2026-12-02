@@ -20,3 +20,14 @@ export function apiOrigin(env: NodeJS.ProcessEnv = process.env): string {
   }
   return url.origin;
 }
+
+/**
+ * Whether the app pages run on the typed fake instead of the API. next.config.ts inlines the
+ * answer as NEXT_PUBLIC_API_MOCK. Saying where the API is turns the fake off, so a deployment
+ * cannot ship it by accident; setting NEXT_PUBLIC_API_MOCK to "true" or "false" overrides that.
+ */
+export function apiMock(env: NodeJS.ProcessEnv = process.env): "true" | "false" {
+  const forced = env.NEXT_PUBLIC_API_MOCK;
+  if (forced === "true" || forced === "false") return forced;
+  return env.API_ORIGIN || env.VERCEL ? "false" : "true";
+}

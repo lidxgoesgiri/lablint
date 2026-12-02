@@ -5,6 +5,21 @@ import type { ClaimGraph, Problem } from "./types";
 // shortcut: plain fetch with contract types; switch to the typed `api` client once schema.d.ts has these paths.
 const BASE = "/api/v1";
 
+// The file itself goes straight to the API when its public origin is known (ADR-11): hosting
+// proxies cap the size of a request body. Without it, the upload takes the rewrite like the rest.
+const UPLOAD_ORIGIN = (process.env.NEXT_PUBLIC_API_ORIGIN ?? "").replace(/\/$/, "");
+
+// Browsers report no type for some files (a CSV on Windows, for one). The API needs one, and
+// the same one for the slot and for the file.
+const TYPES: Record<string, string> = {
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  pdf: "application/pdf",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  csv: "text/csv",
+};
+const typeOf = (file: File) =>
+  file.type || TYPES[file.name.split(".").pop()?.toLowerCase() ?? ""] || "application/octet-stream";
+
 export class ApiError extends Error {
   constructor(readonly problem: Problem) {
     super(problem.detail ?? problem.title);
@@ -24,12 +39,12 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
-function put(url: string, file: File, onProgress?: (f: number) => void): Promise<void> {
+function put(url: string, file: File, type: string, onProgress?: (f: number) => void): Promise<void> {
   // XHR because fetch has no upload progress events.
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("PUT", url);
-    xhr.setRequestHeader("Content-Type", file.type || "application/octet-stream");
+    xhr.setRequestHeader("Content-Type", type);
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress?.(e.loaded / e.total);
     };
@@ -47,11 +62,12 @@ const run = (id: string, rest = "") => `/runs/${encodeURIComponent(id)}${rest}`;
 export const httpRunsApi: RunsApi = {
   listLabs: () => call("/labs"),
   async upload(file, onProgress) {
+    const type = typeOf(file);
     const slot = await call<{ id: string; upload_url: string }>("/uploads", {
       method: "POST",
-      body: JSON.stringify({ filename: file.name, content_type: file.type, size: file.size }),
+      body: JSON.stringify({ filename: file.name, content_type: type, size: file.size }),
     });
-    await put(slot.upload_url, file, onProgress);
+    await put(`${UPLOAD_ORIGIN}${slot.upload_url}`, file, type, onProgress);
     return slot.id;
   },
   createSubmission: ({ uploadIds, lab, consent }) =>
