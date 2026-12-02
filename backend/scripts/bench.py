@@ -213,6 +213,15 @@ def f1(claims: Counter[str]) -> str:
     return f"{2 * claims['tp'] / total:.0%}" if total else "n/a"
 
 
+def rates(tally: Tally, code: str = "All") -> list[str]:
+    """Precision and recall of one code, or of all of them together."""
+    tp, fp, fn = (
+        sum(n for (c, o), n in tally.items() if o == outcome and code in (c, "All"))
+        for outcome in ("tp", "fp", "fn")
+    )
+    return [ratio(tp, fp), ratio(tp, fn)]
+
+
 def table(title: str, tallies: list[Tally]) -> list[str]:
     """Markdown table of precision and recall per code, one pair of columns per file kind."""
     head = [
@@ -221,14 +230,8 @@ def table(title: str, tallies: list[Tally]) -> list[str]:
     ]
     lines = [f"| {' | '.join(head)} |", "|---" * len(head) + "|"]
     for code in [*sorted({code for tally in tallies for code, _ in tally}), "All"]:
-        row = [code]
-        for tally in tallies:
-            tp, fp, fn = (
-                sum(n for (c, o), n in tally.items() if o == outcome and code in (c, "All"))
-                for outcome in ("tp", "fp", "fn")
-            )
-            row += [ratio(tp, fp), ratio(tp, fn)]
-        lines.append(f"| {' | '.join(row)} |")
+        cells = [cell for tally in tallies for cell in rates(tally, code)]
+        lines.append(f"| {' | '.join([code, *cells])} |")
     return lines
 
 
@@ -238,8 +241,10 @@ def report(results: dict[str, Result], reports: int) -> str:
     models = sum((r.models for r in by_kind), Counter[str]())
     summary = {
         "Reports scored": [f"{sum(r.models.values())} of {reports}" for r in by_kind],
-        "Extraction failed": [str(len(r.failed)) for r in by_kind],
+        "Precision, all checks": [rates(r.checks)[0] for r in by_kind],
+        "Recall, all checks": [rates(r.checks)[1] for r in by_kind],
         "Claim F1": [f1(r.claims) for r in by_kind],
+        "Extraction failed": [str(len(r.failed)) for r in by_kind],
         "Reports without planted errors that got no flag": [
             f"{sum(r.clean)} of {len(r.clean)}" for r in by_kind
         ],

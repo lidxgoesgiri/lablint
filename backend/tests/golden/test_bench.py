@@ -103,6 +103,7 @@ def test_a_perfect_extraction_scores_100_percent_in_both_formats() -> None:
         assert result.clean == [True] * 5
     text = bench.report(results, len(paths))
     assert "| Reports scored | 65 of 65 | 65 of 65 |" in text
+    assert "| Recall, all checks | 100% (121/121) | 100% (121/121) |" in text
     assert "| B-01 | 100% (19/19) | 100% (19/19) | 100% (19/19) | 100% (19/19) |" in text
     assert "| M-08 | 100% (10/10) | 100% (10/10) | 100% (10/10) | 100% (10/10) |" in text
 

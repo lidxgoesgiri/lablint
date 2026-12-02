@@ -61,51 +61,55 @@ The engine is already checked against the ground truth in CI (`backend/tests/gol
 
 `make bench` measures the whole pipeline on a stratified sample: the first reports of each experiment and as many of the reports without errors, each as DOCX and as PDF. The LLM extracts the claim graph, the engine checks that graph as it is (nobody confirms or corrects the extraction, unlike in the app), and the flags are compared with the ground truth. A flag is correct when the ground truth expects the same check on the same line or table of the report. A fingerprint counts only when the engine reports it as `likely`.
 
-The free tier of the model provider allows 50 requests a day for the whole account, so the benchmark asks for at most 30 extractions a day and caches them. By default it covers reports 01 to 12 of each experiment and the 5 reports without errors (41 of the 65), spread over several days.
+The free tier of the model provider allows 50 requests a day for the whole account, so the benchmark asks for at most 30 extractions a day and caches them. The benchmark set is reports 01 to 12 of each experiment and the 5 reports without errors (41 of the 65). Reports 13 to 20 of each experiment are left for developing the prompt.
 
 ### Results so far
 
-Run of 2 December 2026 with `baidu/ernie-5.5-flash-preview:free` on OpenRouter and prompt `v1`. The sample is 12 of the 65 reports: reports 01 to 03 of each experiment and 3 of the 5 reports without errors, each as DOCX and as PDF (24 documents). The numbers describe this sample only, not the full set.
+Run started on 2 December 2026 with `baidu/ernie-5.5-flash-preview:free` on OpenRouter and prompt `v2`. The benchmark set takes three days at 30 requests a day, so the tables grow until 4 December. The numbers describe the reports named with each table, not the full set.
+
+**Reports no model had read before.** Reports 05 to 12 of each experiment and one report without errors (25 of the 65) were never extracted by any model before this run, and the prompt was not developed on them. Scored so far: reports 05 to 08 of each experiment and the report without errors, 13 of the 65, each as DOCX and as PDF (26 documents).
 
 | | DOCX | PDF |
 |---|---|---|
-| Reports scored | 12 of 65 | 12 of 65 |
+| Reports scored | 13 of 65 | 13 of 65 |
+| Precision, all checks | 100% (21/21) | 100% (21/21) |
+| Recall, all checks | 100% (21/21) | 100% (21/21) |
+| Claim F1 | 94% | 95% |
 | Extraction failed | 0 | 0 |
-| Claim F1 | 67% | 67% |
-| Reports without planted errors that got no flag | 2 of 3 | 1 of 3 |
+| Reports without planted errors that got no flag | 1 of 1 | 1 of 1 |
 
 | Check | DOCX precision | DOCX recall | PDF precision | PDF recall |
 |---|---|---|---|---|
-| A-01 | 100% (2/2) | 40% (2/5) | 100% (2/2) | 40% (2/5) |
-| B-01 | n/a | 0% (0/6) | n/a | 0% (0/6) |
+| A-02 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 100% (3/3) |
+| B-01 | 100% (4/4) | 100% (4/4) | 100% (4/4) | 100% (4/4) |
+| B-02 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
+| E-01 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 100% (3/3) |
+| E-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
 | F-01 | 100% (5/5) | 100% (5/5) | 100% (5/5) | 100% (5/5) |
-| G-02 | 67% (2/3) | 100% (2/2) | 67% (2/3) | 100% (2/2) |
-| G-03 | 0% (0/6) | n/a | 0% (0/6) | n/a |
-| G-04 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| G-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
 | H-01 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| H-02 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
-| All | 65% (13/20) | 59% (13/22) | 65% (13/20) | 59% (13/22) |
+| H-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| All | 100% (21/21) | 100% (21/21) | 100% (21/21) | 100% (21/21) |
 
 | Fingerprint | DOCX precision | DOCX recall | PDF precision | PDF recall |
 |---|---|---|---|---|
-| M-01 | n/a | 0% (0/2) | n/a | 0% (0/2) |
-| M-02 | n/a | 0% (0/2) | n/a | 0% (0/2) |
-| M-04 | n/a | 0% (0/2) | n/a | 0% (0/2) |
 | M-05 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| M-07 | n/a | 0% (0/2) | n/a | 0% (0/2) |
+| M-06 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
+| M-07 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
 | M-08 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
-| M-10 | n/a | 0% (0/1) | n/a | 0% (0/1) |
-| M-12 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| All | 100% (4/4) | 31% (4/13) | 100% (4/4) | 31% (4/13) |
+| M-10 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
+| All | 100% (9/9) | 100% (9/9) | 100% (9/9) | 100% (9/9) |
 
 In each cell the fraction is correct flags over raised flags (precision) or over expected flags (recall). Checks and fingerprints that no report of the sample contains have no row.
 
-What the numbers show:
+**The whole benchmark set.** Not measured yet. It adds reports 01 to 04 of each experiment and 4 reports without errors to the 25 above. 14 of those 16 reports were read while prompt v2 was written (reports 01 to 03 of each experiment and of the reports without errors, `bandul-04` and `bersih-04`), so that table will not be a held-out result.
 
-- The misses come from extraction, not from the engine. On the correct claim graph the engine raises every one of these flags (the golden tests above).
-- B-01 and its fingerprints (M-01, M-02, M-07) are never reached. The reports state the uncertainty of a measured column in a sentence, and extraction only accepts an uncertainty that is written in the table itself. Without it the engine cannot recompute a propagated uncertainty. The one false G-02 has the same cause: the conclusion is then judged with the uncertainty the student wrote.
-- A-01 only checks the mean. The model reports the standard deviation and the standard error under names of their own (`s_T`, `u_T`) instead of as statistics of the column, so they are not recomputed, and M-04 and M-10 are missed with them.
-- All other false positives are G-03. The model reads the line with the percent error as a conclusion that rests on the percent error alone. This is also what flags the reports without planted errors.
+**How the prompt got here.**
+
+- Prompt v1 was measured first, on reports 01 to 03 of each experiment and 3 reports without errors: precision 65% and recall 59% over all checks, in both formats. It left measured columns without their uncertainty, gave SD and SE claims names of their own, and read the line with the percent error as a conclusion. Prompt v2 and one validator rule address these three things.
+- Prompt v2 was tuned with the model on reports from 13 to 20 only. Those reports are not in any table here.
+- The validator rule that accepts the uncertainty of a column was checked against the ground-truth claim graphs of all 65 reports, without an LLM.
+- All reports come from one generator. A report the prompt has not read still has the layout of the ones it was tuned on, so these numbers say nothing about reports with another layout.
 
 ## Status
 
