@@ -170,7 +170,6 @@ def run(truths: list[Path], client: LLMClient, cache: ExtractionCache) -> dict[s
             try:
                 extraction = extract(doc, cache=cache, client=client)
             except QuotaExhausted:
-                client.quota.limit = 0  # whichever limit it was, this run asks nothing more
                 result.pending.append(path.stem)
                 continue
             except ExtractionError as exc:
@@ -178,7 +177,7 @@ def run(truths: list[Path], client: LLMClient, cache: ExtractionCache) -> dict[s
                 print(f"{path.stem}.{kind}: {exc}", file=sys.stderr)
                 failures += 1
                 if failures == MAX_FAILURES_IN_A_ROW:
-                    client.quota.limit = 0
+                    client.quota.spend()
                 else:
                     client.sleep(FAILURE_PAUSE_S)
                 continue
