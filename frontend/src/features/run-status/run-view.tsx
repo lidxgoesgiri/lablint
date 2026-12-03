@@ -84,13 +84,13 @@ export function RunView() {
   let view: { key: string; title: string; text: string; body: React.ReactNode };
   if (run.isError && !run.data) {
     // The API answers 404 for a run it does not know and 422 for an address that is no run ID at all.
-    const status = run.error instanceof ApiError ? run.error.problem.status : undefined;
-    if (status === 404 || status === 422) {
+    const http = run.error instanceof ApiError ? run.error.problem.status : undefined;
+    if (http === 404 || http === 422) {
       pill = { kind: "failed", label: "Not found" };
       view = {
         key: "missing",
         title: "This run does not exist",
-        text: status === 404 ? run.error.message : "No run has this address. The link may be cut short or mistyped.",
+        text: http === 404 ? run.error.message : "No run has this address. The link may be cut short or mistyped.",
         body: <Retry label="Check a report" />,
       };
     } else {
