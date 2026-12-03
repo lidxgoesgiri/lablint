@@ -25,6 +25,17 @@ services:
       # OpenRouter.
       - key: LLM_REASONING_EFFORT
         sync: false
+      # A second provider, optional. Its models are offered next to the first one's on the
+      # upload page; the first model of LLM_MODELS is the one shown as recommended. Leave these
+      # empty to offer only the first provider's models.
+      - key: LLM2_BASE_URL
+        sync: false
+      - key: LLM2_API_KEY
+        sync: false
+      - key: LLM2_MODELS
+        sync: false
+      - key: LLM2_REASONING_EFFORT
+        sync: false
       # Render asks for the values above only when the Blueprint is created. On a service that
       # already exists, set or change them by hand in its Environment tab.
       # Random values made by Render once and kept across deploys.
