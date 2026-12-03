@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 from lablint.db.session import get_engine
 from lablint.engine import ClaimGraph, Profile, run_checks
 from lablint.extraction import ExtractionError, ExtractionFailed, QuotaExhausted, extract
-from lablint.extraction import default_client as llm_client  # tests swap in a fake LLM
+from lablint.extraction import client_for as llm_client  # tests swap in a fake LLM
 from lablint.extraction.schema import LLMOutput
 from lablint.ingestion import DocumentModel, RejectedFile, read_document
 from lablint.ingestion.document_model import Element, FileKind, Table
@@ -72,11 +72,18 @@ def now() -> datetime:
     return datetime.now(UTC)
 
 
-def submit_run(submission_id: uuid.UUID, *, auto_confirm: bool = False) -> uuid.UUID:
+def submit_run(
+    submission_id: uuid.UUID, *, auto_confirm: bool = False, model: str | None = None
+) -> uuid.UUID:
     """Create a run for a submission and queue it. With ``auto_confirm`` the run is computed
-    right after extraction when no item was rejected (FR-CF-3, used by the demo batch seed)."""
+    right after extraction when no item was rejected (FR-CF-3, used by the demo batch seed).
+    ``model`` is the one the visitor picked to read the report with."""
     with session() as s:
-        run = CheckRun(submission_id=submission_id, auto_confirm=auto_confirm)
+        # shortcut: the picked model waits in extractor_model, which extraction then confirms.
+        # Give it a column of its own when a run may fall back to another model.
+        run = CheckRun(
+            submission_id=submission_id, auto_confirm=auto_confirm, extractor_model=model
+        )
         s.add(run)
         s.commit()
         run_id = run.id
@@ -140,7 +147,7 @@ def ingest_and_extract(run_id: uuid.UUID, claim: uuid.UUID) -> None:
         files = s.scalars(
             select(File).where(File.submission_id == run.submission_id).order_by(File.position)
         ).all()
-        auto_confirm = run.auto_confirm
+        auto_confirm, picked = run.auto_confirm, run.extractor_model
     doc = merge([_read(f) for f in files])
 
     with session() as s:
@@ -148,7 +155,7 @@ def ingest_and_extract(run_id: uuid.UUID, claim: uuid.UUID) -> None:
         s.merge(RunDocument(run_id=run_id, model=doc.model_dump(mode="json", exclude_none=True)))
         s.commit()
     try:
-        result = extract(doc, cache=PgExtractionCache(), client=llm_client())
+        result = extract(doc, cache=PgExtractionCache(), client=llm_client(picked))
     except QuotaExhausted as exc:
         raise RunFailed("quota_exhausted") from exc
     except (ExtractionFailed, ExtractionError) as exc:

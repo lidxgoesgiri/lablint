@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://openrouter.ai/api/v1"
     llm_api_key: SecretStr | None = None
     llm_models: str = ""  # comma-separated, tried in order
+    # A second provider, optional. Its models are offered next to the first one's.
+    llm2_base_url: str | None = None
+    llm2_api_key: SecretStr | None = None
+    llm2_models: str = ""
 
     session_secret: SecretStr | None = None
     upload_token_secret: SecretStr | None = None

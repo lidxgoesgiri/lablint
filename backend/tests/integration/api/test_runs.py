@@ -15,9 +15,11 @@ from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import text, update
 
+from lablint.api.v1.routes import submissions
 from lablint.core.config import get_settings
 from lablint.db.session import get_engine
-from lablint.extraction.client import TransientError
+from lablint.extraction import Offered
+from lablint.extraction.client import LLMClient, TransientError
 from lablint.main import create_app
 from lablint.models.runs import CheckRun, File
 from lablint.services import rate_limit, run_pipeline
@@ -75,7 +77,12 @@ def client(database: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> I
 
 def fake_llm(monkeypatch: pytest.MonkeyPatch, script: Script) -> FakeProvider:
     llm, provider = make_client(script)
-    monkeypatch.setattr(run_pipeline, "llm_client", lambda: llm)
+
+    def client(model: str | None = None) -> LLMClient:
+        # A run that picked a model gets the same fake, limited to that model.
+        return llm.only(model) if model else llm
+
+    monkeypatch.setattr(run_pipeline, "llm_client", client)
     return provider
 
 
@@ -99,10 +106,12 @@ def upload(client: TestClient, path: Path, mime: str) -> str:
     return upload_id
 
 
-def submit(client: TestClient, upload_ids: list[str], lab: str = "pendulum") -> dict[str, Any]:
+def submit(
+    client: TestClient, upload_ids: list[str], lab: str = "pendulum", **more: str
+) -> dict[str, Any]:
     response = client.post(
         "/api/v1/submissions",
-        json={"upload_ids": upload_ids, "lab": lab, "privacy_consent": True},
+        json={"upload_ids": upload_ids, "lab": lab, "privacy_consent": True, **more},
     )
     assert response.status_code == 202, response.text
     body: dict[str, Any] = response.json()
@@ -143,6 +152,47 @@ def test_full_run_with_fake_llm(client: TestClient, monkeypatch: pytest.MonkeyPa
     submission = client.get(f"/api/v1/submissions/{created['submission_id']}").json()
     assert [f["role"] for f in submission["files"]] == ["report", "data"]
     assert submission["runs"][0]["id"] == created["run_id"]
+
+
+OFFERED = [Offered("model-a", "a", True), Offered("vendor/model-b:free", "model-b", False)]
+
+
+def test_models_to_pick_from_are_listed_by_name(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(submissions, "offered", lambda: OFFERED)
+    assert client.get("/api/v1/models").json() == [
+        {"id": "model-a", "name": "a", "recommended": True},
+        {"id": "vendor/model-b:free", "name": "model-b", "recommended": False},
+    ]
+
+
+def test_a_run_reads_the_report_with_the_model_that_was_picked(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(submissions, "offered", lambda: OFFERED)
+    provider = fake_llm(monkeypatch, [ok(sample_reply())])
+    report = upload(client, SAMPLE.with_suffix(".docx"), DOCX)
+
+    created = submit(client, [report], model="vendor/model-b:free")
+
+    run = client.get(f"/api/v1/runs/{created['run_id']}").json()
+    assert run["status"] == "awaiting_confirmation", run
+    assert run["extractor_model"] == "vendor/model-b:free"
+    # The first model of the list was not asked instead, nor after it.
+    assert provider.calls == ["vendor/model-b:free"]
+
+
+def test_a_model_that_is_not_offered_is_refused(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(submissions, "offered", lambda: OFFERED)
+    report = upload(client, SAMPLE.with_suffix(".docx"), DOCX)
+    response = client.post(
+        "/api/v1/submissions",
+        json={"upload_ids": [report], "lab": "pendulum", "privacy_consent": True, "model": "x"},
+    )
+    assert response.status_code == 422 and response.json()["code"] == "unknown_model"
 
 
 def test_same_document_uses_extraction_cache(

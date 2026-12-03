@@ -10,6 +10,7 @@ from sqlalchemy import select
 
 from lablint.api.v1.routes.runs import RunOut
 from lablint.core.errors import ProblemError
+from lablint.extraction import offered
 from lablint.models.runs import CheckRun, File, Submission, Upload
 from lablint.services.labs import labs
 from lablint.services.rate_limit import client_ip, rate_limit
@@ -27,12 +28,21 @@ class LabOut(BaseModel):
     title: str
 
 
+class ModelOut(BaseModel):
+    id: str
+    name: str
+    recommended: bool
+
+
 class SubmissionIn(BaseModel):
     upload_ids: list[uuid.UUID] = Field(
         min_length=1, max_length=6, description="One DOCX or PDF report, plus XLSX or CSV data"
     )
     lab: str = Field(description="A lab profile ID from GET /labs")
     privacy_consent: bool = Field(description="The user ticked the privacy notice (FR-UP-6)")
+    model: str | None = Field(
+        default=None, description="A model ID from GET /models. Left out: the recommended one"
+    )
 
 
 class SubmissionCreated(BaseModel):
@@ -67,6 +77,13 @@ def list_labs() -> list[LabOut]:
     return [LabOut(id=lab.id, title=lab.title) for lab in labs().values()]
 
 
+@router.get("/models")
+def list_models() -> list[ModelOut]:
+    """Models to choose from on the upload page, the recommended one first. Empty when no
+    provider is configured."""
+    return [ModelOut(id=m.id, name=m.name, recommended=m.recommended) for m in offered()]
+
+
 @router.post("/submissions", status_code=202, dependencies=[Depends(_limit_submissions)])
 def create_submission(body: SubmissionIn) -> SubmissionCreated:
     """Create a submission from received uploads and queue its first run."""
@@ -74,6 +91,8 @@ def create_submission(body: SubmissionIn) -> SubmissionCreated:
         raise ProblemError(422, "consent_required", "Accept the privacy notice to continue.")
     if body.lab not in labs():
         raise ProblemError(422, "unknown_lab", "Choose one of the lab profiles.")
+    if body.model is not None and body.model not in {m.id for m in offered()}:
+        raise ProblemError(422, "unknown_model", "Choose one of the models.")
     with session() as s:
         uploads = s.scalars(
             select(Upload).where(Upload.id.in_(body.upload_ids)).with_for_update()
@@ -108,7 +127,8 @@ def create_submission(body: SubmissionIn) -> SubmissionCreated:
             )
         s.commit()
         submission_id = submission.id
-    return SubmissionCreated(submission_id=submission_id, run_id=submit_run(submission_id))
+    run_id = submit_run(submission_id, model=body.model)
+    return SubmissionCreated(submission_id=submission_id, run_id=run_id)
 
 
 @router.get("/submissions/{submission_id}")
