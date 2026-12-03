@@ -19,7 +19,7 @@ export function Hero() {
       <div className="mx-auto grid w-full max-w-7xl items-center gap-x-12 gap-y-14 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr]">
         <div data-hero="copy" data-reveal className="min-w-0">
           <p className="mb-6 inline-flex items-center rounded-full border border-border bg-surface px-3 py-1 text-[0.8125rem] text-muted-foreground">
-            For physics lab reports: pendulum and Ohm’s law
+            Physics lab reports: pendulum, Ohm’s law, density
           </p>
           <h1 id="hero-title" className="type-display">
             {LINES.map((line, i) => (
