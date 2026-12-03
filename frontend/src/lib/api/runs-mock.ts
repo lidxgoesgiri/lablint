@@ -1,6 +1,7 @@
 import bandul from "@/features/landing/fixtures/demo-bandul.json";
 import ohm from "@/features/landing/fixtures/demo-ohm.json";
 import type { RunsApi } from "./runs";
+import { ApiError } from "./runs-http";
 import type { ClaimGraph, DocumentModel, Flag, Lab, Run, RunStatus } from "./types";
 
 // A typed fake of the runs API (PRD 14). Every document, claim graph and flag comes from engine
@@ -45,10 +46,14 @@ function save(runs: Record<string, MockRun>) {
   sessionStorage.setItem(KEY, JSON.stringify(runs));
 }
 
+// The API's answer for an unknown run, so the run page tells it from a load that failed.
+const notFound = (detail: string) =>
+  new ApiError({ type: "about:blank", title: "Not Found", status: 404, detail, code: "run_not_found" });
+
 function find(id: string): MockRun {
   if (id === EXAMPLE_RUN_ID) return { id, lab: "pendulum", createdAt: 0, confirmedAt: 0, graph: null };
   const found = load()[id];
-  if (!found) throw new Error("Run not found. Demo runs only live in the browser tab that created them.");
+  if (!found) throw notFound("Run not found. Demo runs only live in the browser tab that created them.");
   return found;
 }
 
@@ -79,7 +84,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 function mutate(id: string, change: (r: MockRun) => void): MockRun {
   const runs = load();
   const found = runs[id];
-  if (!found) throw new Error("Run not found.");
+  if (!found) throw notFound("Run not found.");
   change(found);
   save(runs);
   return found;

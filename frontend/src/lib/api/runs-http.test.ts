@@ -97,3 +97,39 @@ describe("getClaims", () => {
     expect(await httpRunsApi.getClaims("run-1")).toEqual({ graph, rejected: rejected_items });
   });
 });
+
+describe("errors", () => {
+  const answer = (body: string, status: number) =>
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(body, { status }))));
+
+  it("keeps the API's own words and status when it sends a problem", async () => {
+    answer(JSON.stringify({ type: "about:blank", title: "Not Found", status: 404, detail: "No run with this ID." }), 404);
+    const { httpRunsApi, ApiError } = await import("./runs-http");
+
+    const error: unknown = await httpRunsApi.getRun("run-1").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as InstanceType<typeof ApiError>).message).toBe("No run with this ID.");
+    expect((error as InstanceType<typeof ApiError>).problem.status).toBe(404);
+  });
+
+  it("says the server is not answering when a proxy answers with a page instead of a problem", async () => {
+    answer("<html><title>Bad Gateway</title></html>", 502);
+    const { httpRunsApi } = await import("./runs-http");
+
+    await expect(httpRunsApi.listLabs()).rejects.toThrow("The server is not answering right now. Try again in a moment.");
+  });
+
+  it("names the status of any other error that comes without a problem", async () => {
+    answer("<html><title>Blocked</title></html>", 403);
+    const { httpRunsApi } = await import("./runs-http");
+
+    await expect(httpRunsApi.listLabs()).rejects.toThrow("The server answered with an error (403). Try again in a moment.");
+  });
+
+  it("says the server could not be reached when the request never arrives", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))));
+    const { httpRunsApi } = await import("./runs-http");
+
+    await expect(httpRunsApi.listLabs()).rejects.toThrow("The server could not be reached. Check your connection and try again.");
+  });
+});

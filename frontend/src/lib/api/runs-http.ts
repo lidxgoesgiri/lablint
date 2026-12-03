@@ -26,15 +26,30 @@ export class ApiError extends Error {
   }
 }
 
+// A proxy in front of a sleeping or failing API answers with a page, and a dropped connection with
+// nothing at all. Neither carries words for the visitor, so these stand in. Status 0: no answer.
+function unworded(status: number): Problem {
+  const title =
+    status === 0
+      ? "The server could not be reached. Check your connection and try again."
+      : status >= 502 && status <= 504
+        ? "The server is not answering right now. Try again in a moment."
+        : `The server answered with an error (${status}). Try again in a moment.`;
+  return { type: "about:blank", title, status };
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     credentials: "include",
     ...init,
     headers: init?.body ? { "Content-Type": "application/json", ...init.headers } : init?.headers,
+  }).catch(() => {
+    throw new ApiError(unworded(0));
   });
   if (!res.ok) {
-    const problem = (await res.json().catch(() => null)) as Problem | null;
-    throw new ApiError(problem ?? { type: "about:blank", title: res.statusText, status: res.status });
+    const body = (await res.json().catch(() => null)) as Partial<Problem> | null;
+    const worded = typeof body?.detail === "string" || typeof body?.title === "string";
+    throw new ApiError(worded ? ({ ...body, status: res.status } as Problem) : unworded(res.status));
   }
   return (await res.json()) as T;
 }

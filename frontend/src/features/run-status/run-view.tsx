@@ -5,7 +5,7 @@ import { Check, CircleAlert } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { runsApi } from "@/lib/api/runs";
 import { ApiError } from "@/lib/api/runs-http";
 import { EXAMPLE_RUN_ID } from "@/lib/api/runs-mock";
@@ -79,10 +79,34 @@ export function RunView() {
   if (status === "completed" && flags.data?.length === 0 && claims.data?.rejected.length) {
     pill = { kind: "review", label: "No issues in what was read" };
   }
+  // A poll that fails keeps the last state on screen: the next one may well succeed.
+  if (run.isError && run.data && pill.kind === "busy") pill = { kind: "busy", label: "Reconnecting" };
   let view: { key: string; title: string; text: string; body: React.ReactNode };
-  if (run.isError) {
-    pill = { kind: "failed", label: "Not found" };
-    view = { key: "missing", title: "This run could not be loaded", text: run.error.message, body: <Retry label="Check a report" /> };
+  if (run.isError && !run.data) {
+    // The API answers 404 for a run it does not know and 422 for an address that is no run ID at all.
+    const status = run.error instanceof ApiError ? run.error.problem.status : undefined;
+    if (status === 404 || status === 422) {
+      pill = { kind: "failed", label: "Not found" };
+      view = {
+        key: "missing",
+        title: "This run does not exist",
+        text: status === 404 ? run.error.message : "No run has this address. The link may be cut short or mistyped.",
+        body: <Retry label="Check a report" />,
+      };
+    } else {
+      // Anything else says nothing about the run itself, so the same address is worth another try.
+      pill = { kind: "failed", label: "Load failed" };
+      view = {
+        key: "unloaded",
+        title: "This run could not be loaded",
+        text: run.error.message,
+        body: (
+          <Button size="lg" onClick={() => void run.refetch()}>
+            Try again
+          </Button>
+        ),
+      };
+    }
   } else if (reviewing && document.data && claims.data) {
     view = {
       key: "confirm",
