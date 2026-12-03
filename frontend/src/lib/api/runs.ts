@@ -1,5 +1,5 @@
 import { httpRunsApi } from "./runs-http";
-import { EXAMPLE_RUN_ID, mockRunsApi } from "./runs-mock";
+import { isSeeded, mockRunsApi } from "./runs-mock";
 import type { ClaimGraph, Claims, CreatedSubmission, DocumentModel, Flag, Lab, Model, Run } from "./types";
 
 export type UploadProgress = (fraction: number) => void;
@@ -23,9 +23,9 @@ export interface RunsApi {
 // `pnpm dev`, unit tests and the offline e2e suite. See apiMock in config/env.ts for the rule.
 export const USE_MOCK_API = process.env.NEXT_PUBLIC_API_MOCK !== "false";
 
-// The run behind "See an example" is engine output that ships with the app, so it is read from
-// the fixtures even when everything else goes to the API.
-const source = (id: string) => (id === EXAMPLE_RUN_ID ? mockRunsApi : httpRunsApi);
+// The run behind "See an example" and the reports of the demo batch are engine output that ships
+// with the app, so they are read from the fixtures even when everything else goes to the API.
+const source = (id: string) => (isSeeded(id) ? mockRunsApi : httpRunsApi);
 const liveRunsApi: RunsApi = {
   ...httpRunsApi,
   getRun: (id) => source(id).getRun(id),
