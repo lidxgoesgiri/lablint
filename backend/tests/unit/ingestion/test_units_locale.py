@@ -30,6 +30,13 @@ def test_header_unit(header: str, unit: str | None) -> None:
         ("9.81", "en"),
         ("1.250", None),
         ("2,031", None),
+        ("1,250", None),
+        ("12.500", None),
+        ("125.000", None),
+        ("0.014", "en"),  # a group of thousands never starts with 0
+        ("0,014", "id"),
+        ("1234.567", "en"),  # and never follows more than three digits
+        ("1234,567", "id"),
         ("1.250.000", "id"),
         ("1,250,000", "en"),
         ("1.250.000,00", "id"),
@@ -49,6 +56,10 @@ def test_number_style(token: str, style: Locale | None) -> None:
         (["Total Rp1.250.000,00"], "id"),
         (["2.1 Dasar Teori", "2.2 Metode", "g = 9,62"], "id"),  # section numbers do not vote
         (["1.250", "2,031"], "id"),  # only ambiguous numbers: default
+        # Every decimal has three digits: 0.014 is the only one that cannot be an integer.
+        (["L = 1.200 m", "T = 2.031 s", "s = 0.014 s", "g = 9.812 m/s^2"], "en"),
+        (["L = 1,200 m", "T = 2,031 s", "s = 0,014 s", "g = 9,812 m/s^2"], "id"),
+        (["Table 4.1", "s = 0,014 s", "u = 0,002 s"], "id"),  # two decimal commas outvote 4.1
         ([], "id"),
     ],
 )
