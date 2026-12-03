@@ -12,6 +12,7 @@ from lablint.extraction import PROMPT_VERSION, MemoryCache
 from lablint.extraction.benchmark import FileCache
 from lablint.extraction.cache import cache_key
 from lablint.extraction.client import Reply
+from lablint.extraction.schema import LLMOutput
 from lablint.ingestion import read_document
 from scripts import bench
 from tests.unit.extraction.conftest import make_client
@@ -56,10 +57,10 @@ def test_the_sample_has_the_same_number_of_reports_per_folder() -> None:
 
 def test_the_daily_budget_counts_its_own_sample_since_midnight_utc(tmp_path: Path) -> None:
     first, second = bench.samples(1)[:2]
-    graph = ClaimGraph.model_validate(json.loads(first.read_text(encoding="utf-8"))["graph"])
+    output = _output(json.loads(first.read_text(encoding="utf-8"))["graph"])
     for path in (first, second):
         doc = read_document(path.with_suffix(".docx"), "docx")
-        FileCache(tmp_path).put(cache_key(doc, PROMPT_VERSION, "m"), graph)
+        FileCache(tmp_path).put(cache_key(doc, PROMPT_VERSION, "m"), output)
 
     # Extractions of other reports in the same folder belong to someone else's share.
     assert bench.spent_today([first], ["m"], tmp_path) == 1
@@ -68,6 +69,12 @@ def test_the_daily_budget_counts_its_own_sample_since_midnight_utc(tmp_path: Pat
     for file in tmp_path.iterdir():
         os.utime(file, (day_ago, day_ago))
     assert bench.spent_today([first, second], ["m"], tmp_path) == 0
+
+
+def _output(graph: dict[str, Any]) -> LLMOutput:
+    """A claim graph as the model returns it: every field present, and the cache holds that."""
+    complete = ClaimGraph.model_validate(graph).model_dump(exclude={"version"})
+    return LLMOutput.model_validate(complete)
 
 
 def _perfect(paths: list[Path], model: str) -> MemoryCache:
@@ -83,7 +90,7 @@ def _perfect(paths: list[Path], model: str) -> MemoryCache:
             for name in ("quantities", "formulas", "claims", "statements"):
                 for item in graph[name]:
                     item["anchor_id"] = ids[place[item["anchor_id"]]]
-            cache.put(cache_key(doc, PROMPT_VERSION, model), ClaimGraph.model_validate(graph))
+            cache.put(cache_key(doc, PROMPT_VERSION, model), _output(graph))
     return cache
 
 
