@@ -178,7 +178,8 @@ export function RunView() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pt-8 pb-24 sm:px-6 sm:pt-10">
       {/* The status pill stays mounted across every state, so it can morph and announce changes. */}
-      <div className="mb-8 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+      {/* Two fixed columns from tablet up: a wrapping row let longer text push the pill, and the page, down. */}
+      <div className="mb-8 grid items-start gap-x-6 gap-y-4 sm:grid-cols-[minmax(0,1fr)_auto]">
         <motion.div
           key={view.key}
           initial={{ opacity: 0, y: 6 }}
@@ -188,7 +189,7 @@ export function RunView() {
           <h1 className="text-3xl sm:text-4xl">{view.title}</h1>
           <p className="mt-2 max-w-xl text-muted-foreground">{view.text}</p>
         </motion.div>
-        <StatusPill state={pill} />
+        <StatusPill state={pill} className="justify-self-start" />
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div

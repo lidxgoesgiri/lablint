@@ -56,3 +56,13 @@ test("the confirmation and results screens work with the keyboard only", async (
   await page.keyboard.press("Tab");
   await expect(page.locator(":focus")).toBeVisible();
 });
+
+test("the status pill stays beside the title on a tablet when the results arrive", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/runs/example-pendulum");
+  await expect(page.getByRole("status")).toHaveText("3 issues found");
+
+  // Wrapped under the longer text of the results, the pill pushed the whole report down a row.
+  const title = (await page.getByRole("heading", { level: 1, name: "Results" }).boundingBox())!;
+  await expect.poll(async () => (await page.getByRole("status").boundingBox())!.y).toBeLessThan(title.y + title.height);
+});
