@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ReadAlong } from "@/components/motion/read-along";
+import { AI_PROVIDERS } from "@/config/providers";
 import { useScrub } from "@/hooks/use-scrub";
 import { cn } from "@/lib/utils";
 
@@ -11,7 +12,7 @@ type Node = { id: string; title: string; tech: string; text: string; x: number; 
 const NODES: Node[] = [
   { id: "inputs", title: "Your files", tech: "DOCX · PDF · XLSX · CSV", text: "PDFs need a text layer. No OCR and no handwriting.", x: 14, y: 22 },
   { id: "ingestion", title: "Ingestion", tech: "python-docx · pdfplumber · openpyxl", text: "Turns each file into a document model with stable anchors. Files are deleted within 24\u00a0hours.", x: 14, y: 78 },
-  { id: "llm", title: "AI extraction", tech: "Free models via OpenRouter", text: "Reads quantities, formulas, claims and statements as JSON. It has no tools and never judges a number. Free providers may keep what they receive.", x: 50, y: 10 },
+  { id: "llm", title: "AI extraction", tech: `Hosted models at ${AI_PROVIDERS}`, text: "Reads quantities, formulas, claims and statements as JSON. It has no tools and never judges a number. The provider may keep what it receives.", x: 50, y: 10 },
   { id: "engine", title: "Check engine", tech: "Python · SymPy · pint · SciPy", text: "Recomputes statistics, propagation, units, rounding, fits and conclusions. Pure, deterministic, unit tested.", x: 86, y: 22 },
   { id: "explain", title: "Explanations", tech: "Templates, no AI", text: "Each explanation is filled from the calculation trace, so it cannot mention a number the engine did not compute.", x: 86, y: 78 },
   { id: "web", title: "Web app", tech: "Next.js · FastAPI · PostgreSQL", text: "Upload, confirm what was read, and read the flags. No account needed; runs live at an unguessable link.", x: 50, y: 90 },

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion, useMotionValue, useSpring } from "motion/react";
 import { useRef } from "react";
 import { LogoMark } from "@/components/layout/logo-mark";
+import { AI_PROVIDERS } from "@/config/providers";
 import { ReadAlong } from "@/components/motion/read-along";
 import { buttonVariants } from "@/components/ui/button";
 import { useDeviceTier } from "@/hooks/use-device-tier";
@@ -80,7 +81,7 @@ export function FooterCta() {
           <div>
             <h3 className="text-base">Privacy and AI</h3>
             <p className="mt-2 text-muted-foreground">
-              Report structure is read by free AI models through OpenRouter, which may keep what they receive. Do not
+              Report structure is read by an AI model at {AI_PROVIDERS}, which may keep what it receives. Do not
               upload personal data. Uploaded files are deleted within 24{"\u00a0"}hours. The AI never decides whether a number
               is right; the engine does.
             </p>
