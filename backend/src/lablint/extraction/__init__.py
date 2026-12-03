@@ -6,7 +6,7 @@ See docs/features/extraction.md.
 import json
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -43,16 +43,20 @@ _PROMPTS = Path(__file__).parent / "prompts"
 
 
 class LimitSettings(BaseSettings):
-    """Self-imposed limits under OpenRouter's free tier (20 per minute, 50 per day), and the
-    reasoning effort sent with each request."""
+    """Self-imposed limits, and the reasoning effort sent with each request.
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    The defaults sit under OpenRouter's free tier (20 per minute, 50 per day). On an endpoint
+    that bills per token, such as Adaption, the daily quota is a budget of your own choosing.
+    """
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
 
     llm_requests_per_minute: int = 15
     llm_daily_quota: int = 50  # 1000 after a one-time $10 credit purchase (PRD 11.4)
     # Unset sends nothing. Adaption's deepseek-v4-flash needs "none", or it spends the whole
-    # output on reasoning and returns no JSON.
-    llm_reasoning_effort: str | None = None
+    # output on reasoning and returns no JSON. It goes with every request, to every model in
+    # LLM_MODELS, and an endpoint answers 400 to a value it does not know: hence the fixed set.
+    llm_reasoning_effort: Literal["none", "minimal", "low", "medium", "high", "xhigh"] | None = None
 
 
 @lru_cache

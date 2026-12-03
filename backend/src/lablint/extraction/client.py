@@ -78,8 +78,9 @@ class OpenRouterProvider:
         self.client = openai.OpenAI(
             base_url=base_url, api_key=api_key, max_retries=0, timeout=REQUEST_TIMEOUT_S
         )
+        self.openrouter = urlsplit(base_url).hostname == "openrouter.ai"
         extra: dict[str, Any] = {}
-        if urlsplit(base_url).hostname == "openrouter.ai":
+        if self.openrouter:
             extra["provider"] = OPENROUTER_PROVIDER
         if reasoning_effort:
             extra["reasoning_effort"] = reasoning_effort
@@ -99,7 +100,9 @@ class OpenRouterProvider:
                 extra_body=self.extra_body,
             )
         except openai.RateLimitError as exc:
-            if _daily_limit(exc):
+            # The reset header is OpenRouter's. Another endpoint may use the same name for
+            # something else, and a misread one would stop extraction until the next UTC day.
+            if self.openrouter and _daily_limit(exc):
                 raise QuotaExhausted(str(exc)) from exc
             raise RateLimited(str(exc)) from exc
         except (openai.APITimeoutError, openai.InternalServerError) as exc:

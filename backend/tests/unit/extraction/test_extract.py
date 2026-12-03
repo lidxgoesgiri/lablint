@@ -8,11 +8,19 @@ from typing import Any
 import httpx2
 import openai
 import pytest
+from pydantic import ValidationError
 
 from lablint import extraction
 from lablint.core.config import get_settings
 from lablint.engine.graph import ClaimGraph
-from lablint.extraction import PROMPT_VERSION, MemoryCache, default_client, extract, messages
+from lablint.extraction import (
+    PROMPT_VERSION,
+    LimitSettings,
+    MemoryCache,
+    default_client,
+    extract,
+    messages,
+)
 from lablint.extraction.benchmark import (
     FileCache,
     PrivateSampleError,
@@ -35,6 +43,7 @@ from lablint.extraction.client import (
 )
 from lablint.extraction.schema import LLMOutput, output_schema
 from lablint.ingestion.document_model import DocumentModel
+from lablint.main import create_app
 from tests.unit.extraction.conftest import Script, make_client, ok
 
 
@@ -304,7 +313,7 @@ def test_openrouter_429_is_quota_exhausted_only_for_the_daily_limit(
 ) -> None:
     if isinstance(reset, int):  # seconds from now, sent as epoch milliseconds
         reset = str(int((time.time() + reset) * 1000))
-    provider = OpenRouterProvider("https://openrouter.test/api/v1", "test-key")
+    provider = OpenRouterProvider("https://openrouter.ai/api/v1", "test-key")
 
     def create(**_: Any) -> Any:
         raise rate_limited({"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": reset})
@@ -312,6 +321,48 @@ def test_openrouter_429_is_quota_exhausted_only_for_the_daily_limit(
     monkeypatch.setattr(provider.client.chat.completions, "create", create)
     with pytest.raises(raised):
         provider.complete("m:free", [], output_schema())
+
+
+def test_429_from_another_endpoint_is_never_a_spent_day(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Only OpenRouter documents X-RateLimit-Reset as epoch milliseconds for the limit that was
+    # hit. Read that way on another endpoint, a far reset would stop extraction until 00:00 UTC.
+    provider = OpenRouterProvider("https://api.prod.adaptionlabs.ai/api/v1", "test-key")
+    reset = str(int((time.time() + 6 * 3600) * 1000))
+
+    def create(**_: Any) -> Any:
+        raise rate_limited({"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": reset})
+
+    monkeypatch.setattr(provider.client.chat.completions, "create", create)
+    with pytest.raises(RateLimited):
+        provider.complete("m", [], output_schema())
+
+
+def test_reasoning_effort_must_be_a_value_the_endpoints_know(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)  # no .env here
+    monkeypatch.setenv("LLM_REASONING_EFFORT", "off")
+    with pytest.raises(ValidationError):
+        LimitSettings()
+
+
+def test_empty_reasoning_effort_counts_as_unset(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # docker-compose and Render hand over an empty string for a setting nobody filled in.
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("LLM_REASONING_EFFORT", "")
+    assert LimitSettings().llm_reasoning_effort is None
+
+
+def test_api_does_not_start_with_a_reasoning_effort_nobody_knows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Found at the first upload it would fail every run; found at startup it fails the deploy.
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("LLM_REASONING_EFFORT", "off")
+    with pytest.raises(ValidationError):
+        create_app()
 
 
 def test_llm_schema_is_strict_compatible() -> None:

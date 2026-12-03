@@ -7,7 +7,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class Settings(BaseSettings):
     """Backend settings, read from environment variables (PRD 12.7)."""
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # An empty value counts as unset: Render and docker-compose pass one for what nobody filled in.
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
 
     database_url: str = "postgresql+psycopg://lablint:lablint@localhost:5432/lablint"
     log_level: str = "INFO"
