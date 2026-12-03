@@ -113,4 +113,4 @@ In each cell the fraction is correct flags over raised flags (precision) or over
 
 ## Status
 
-In place: the check engine, document ingestion (DOCX, PDF, XLSX, CSV), LLM extraction with validators, and the synthetic sample generator. In progress: the runs API and the web app.
+The whole pipeline is in place and runs in the live demo: document ingestion (DOCX, PDF, XLSX, CSV), LLM extraction with validators, the check engine, the runs API and the web app. Three lab profiles are available: simple pendulum, Ohm's law and density. For how much of the benchmark has been measured, see [Benchmark](#benchmark).
