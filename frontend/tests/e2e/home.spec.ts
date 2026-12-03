@@ -193,7 +193,7 @@ test("reduced motion shows every section at rest", async ({ browser }) => {
 test("no page scrolls sideways on a phone", async ({ browser }) => {
   const context = await browser.newContext({ ...devices["iPhone 13"] });
   const page = await context.newPage();
-  for (const path of ["/", "/check", "/runs/example-pendulum"]) {
+  for (const path of ["/", "/check", "/runs/example-pendulum", "/batches/demo", "/runs/demo-batch-bandul-01"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

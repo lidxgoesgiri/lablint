@@ -53,6 +53,20 @@ Everything runs on free plans: the frontend on Vercel, the API and run executor 
 
 To check a deployment, open `/api/v1/health` and `/api/v1/ready` on the Render URL and on the Vercel URL.
 
+## Class dashboard
+
+`/batches/demo` shows what a teaching assistant gets for a whole class: the share of reports per check and per error fingerprint, example reports for each, a table of all reports and a CSV export of the feedback.
+
+It shows one batch, and that batch is synthetic sample data: the 20 pendulum reports listed as `demo_batch` in [`samples/synthetic/manifest.json`](samples/synthetic/manifest.json), written by the sample generator with planted mistakes. No student wrote any of them. Uploading a batch of your own, login and courses are not part of this version.
+
+The batch is checked ahead of time, so opening the dashboard calls neither the API nor a model:
+
+```sh
+cd backend && uv run python -m scripts.seed_demo_batch
+```
+
+The script reads each DOCX with the ingestion code and runs the engine on the ground-truth claim graph of that report. The LLM does not extract the claim graph here; the [Benchmark](#benchmark) measures that step. The script writes the batch with its summary, one result view per report and the CSV into `frontend/`. A test in `backend/tests/golden/` fails when the committed files differ from what the script writes, and checks the summary against a direct count of the flags. In the CSV, a cell that a spreadsheet would run as a formula (one that starts with `=`, `+`, `-`, `@`, a tab or a carriage return) gets a leading single quote.
+
 ## Benchmark
 
 The benchmark runs on 65 synthetic reports (pendulum, Ohm's law and density, 20 each with planted errors, plus 5 without errors), described in [samples/README.md](samples/README.md). All of them are synthetic data, not real student reports.
@@ -113,7 +127,7 @@ In each cell the fraction is correct flags over raised flags (precision) or over
 
 ## Status
 
-The whole pipeline is in place and runs in the live demo: document ingestion (DOCX, PDF, XLSX, CSV), LLM extraction with validators, the check engine, the runs API and the web app. Three lab profiles are available: simple pendulum, Ohm's law and density. For how much of the benchmark has been measured, see [Benchmark](#benchmark).
+The whole pipeline is in place and runs in the live demo: document ingestion (DOCX, PDF, XLSX, CSV), LLM extraction with validators, the check engine, the runs API and the web app. Three lab profiles are available: simple pendulum, Ohm's law and density. The class dashboard shows one seeded batch of synthetic reports (see [Class dashboard](#class-dashboard)). For how much of the benchmark has been measured, see [Benchmark](#benchmark).
 
 ## Limitations and external dependencies
 
@@ -122,6 +136,7 @@ The whole pipeline is in place and runs in the live demo: document ingestion (DO
 - One report per run, as DOCX or as a PDF with a text layer, plus up to five XLSX or CSV files with the data. Each file is at most 10 MB, all files of a run together 25 MB, and a PDF has at most 30 pages.
 - There is no OCR. A scanned PDF is refused, so handwriting cannot be read. Encrypted PDFs, password-protected Office files and files with macros are refused too.
 - Images, charts and photos inside a report are not read. Equations typed in Word's equation editor are turned into plain text.
+- A whole class cannot be uploaded at once. The [class dashboard](#class-dashboard) shows one batch of 20 synthetic reports that was checked ahead of time.
 
 **What it checks.**
 

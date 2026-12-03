@@ -1,16 +1,19 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
 import { useState } from "react";
 import { ReadAlong } from "@/components/motion/read-along";
 import { Segmented, type SegmentedOption } from "@/components/motion/segmented";
+import { buttonVariants } from "@/components/ui/button";
 import { useScrub } from "@/hooks/use-scrub";
 import { duration, ease } from "@/lib/motion-tokens";
+import { cn } from "@/lib/utils";
 
 type PersonaId = "student" | "ta" | "lecturer";
 
 // Personas from PRD 5, limited to what this version actually does.
-const PERSONAS: (SegmentedOption<PersonaId> & { title: string; points: string[] })[] = [
+const PERSONAS: (SegmentedOption<PersonaId> & { title: string; points: string[]; link?: { href: string; label: string } })[] = [
   {
     value: "student",
     label: "Student",
@@ -30,6 +33,8 @@ const PERSONAS: (SegmentedOption<PersonaId> & { title: string; points: string[] 
       "Copy the trace into your feedback instead of writing it out.",
       "The same checks run on every report, so grading stays consistent.",
     ],
+    // The one persona with a link: with it this panel still fits the height the panel reserves.
+    link: { href: "/batches/demo", label: "See a class dashboard on sample data" },
   },
   {
     value: "lecturer",
@@ -97,6 +102,11 @@ export function Personas() {
                   </li>
                 ))}
               </ul>
+              {persona.link && (
+                <Link href={persona.link.href} className={cn(buttonVariants({ variant: "outline" }), "mt-7")}>
+                  {persona.link.label}
+                </Link>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
