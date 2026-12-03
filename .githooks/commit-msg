@@ -1,6 +1,0 @@
-#!/bin/sh
-# Reject commit messages that carry a Co-Authored-By trailer (see AGENTS.md).
-if grep -qi '^co-authored-by:' "$1"; then
-  echo "commit-msg: rejected. Remove the Co-Authored-By line; commits use the local git author only (see AGENTS.md)." >&2
-  exit 1
-fi

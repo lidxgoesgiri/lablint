@@ -33,7 +33,6 @@ __pycache__/
 Thumbs.db
 .idea/
 .vscode/
-.claude/settings.local.json
 
-# Local agent worktrees
-.claude/worktrees/
+# Local tool settings and worktrees
+.claude/

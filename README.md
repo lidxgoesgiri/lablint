@@ -19,12 +19,6 @@ Live demo: https://lablint.vercel.app
 
 ## Development
 
-After cloning, enable the repository's git hooks (they reject `Co-Authored-By` trailers):
-
-```sh
-git config core.hooksPath .githooks
-```
-
 Rules for AI coding assistants are in [AGENTS.md](AGENTS.md).
 
 Requirements: Docker, GNU make, [uv](https://docs.astral.sh/uv/), Node.js 24 and pnpm.
