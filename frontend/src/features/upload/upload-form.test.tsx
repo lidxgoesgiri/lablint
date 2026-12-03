@@ -22,13 +22,20 @@ const MODELS = [
 const LABS = [{ id: "pendulum", title: "Simple pendulum" }];
 const json = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status }));
 
+type Answer = () => Promise<Response>;
+
 /** Renders the form with the API answering as the backend does. Returns the submissions it received. */
-function form(models = MODELS, labs: () => Promise<Response> = () => json(LABS)) {
+function form({
+  models = MODELS,
+  labs = () => json(LABS),
+  sample = () => Promise.resolve(new Response("docx")),
+}: { models?: typeof MODELS; labs?: Answer; sample?: Answer } = {}) {
   const submissions: Record<string, unknown>[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string, init?: RequestInit) => {
       if (url === "/api/v1/labs") return labs();
+      if (url === "/samples/demo-bandul.docx") return sample();
       if (url === "/api/v1/models") return json(models);
       if (url === "/api/v1/uploads") return json({ id: "upload-1", upload_url: "/api/v1/uploads/upload-1?token=t" }, 201);
       if (url === "/api/v1/submissions") {
@@ -95,7 +102,7 @@ describe("UploadForm model choice", () => {
   });
 
   it("shows no choice and names no model when none is offered", async () => {
-    const submissions = form([]);
+    const submissions = form({ models: [] });
     await fillInAndSubmit();
     await waitFor(() => expect(submissions).toHaveLength(1));
     expect(submissions[0]).not.toHaveProperty("model");
@@ -107,7 +114,7 @@ describe("UploadForm on a server that was asleep", () => {
   it("says the server is waking up once the labs have kept the visitor waiting", async () => {
     vi.useFakeTimers();
     let wake: (response: Response) => void = () => {};
-    form(MODELS, () => new Promise<Response>((resolve) => (wake = resolve)));
+    form({ labs: () => new Promise<Response>((resolve) => (wake = resolve)) });
 
     // A normal answer takes well under this: no notice for it.
     await act(() => vi.advanceTimersByTimeAsync(3000));
@@ -119,5 +126,35 @@ describe("UploadForm on a server that was asleep", () => {
     await act(() => vi.advanceTimersByTimeAsync(100));
     expect(screen.queryByText(/waking up/)).toBeNull();
     expect(screen.getByRole("radio", { name: "Simple pendulum" })).toBeTruthy();
+  });
+});
+
+describe("UploadForm sample report", () => {
+  const useSample = () => fireEvent.click(screen.getByRole("button", { name: "Use the sample report" }));
+
+  it("fills in the sample report and the lab it is for with one click", async () => {
+    form();
+    useSample();
+    expect(await screen.findByText("demo-bandul.docx")).toBeTruthy();
+    expect((await radio("Simple pendulum")).checked).toBe(true);
+  });
+
+  it("sends the sample like a report the visitor chose, once the visitor has ticked the consent", async () => {
+    const submissions = form();
+    useSample();
+    await screen.findByText("demo-bandul.docx");
+    fireEvent.click(screen.getByRole("button", { name: "Check my report" }));
+    // Taking the sample is not consent: nothing is sent yet.
+    expect(submissions).toHaveLength(0);
+    fireEvent.click(screen.getByLabelText("I understand, and my upload contains no personal data."));
+    fireEvent.click(screen.getByRole("button", { name: "Check my report" }));
+    await waitFor(() => expect(submissions).toHaveLength(1));
+    expect(submissions[0]).toMatchObject({ upload_ids: ["upload-1"], lab: "pendulum", privacy_consent: true });
+  });
+
+  it("says so when the sample cannot be fetched", async () => {
+    form({ sample: () => Promise.resolve(new Response("", { status: 404 })) });
+    useSample();
+    expect((await screen.findByRole("alert")).textContent).toBe("The sample report could not be loaded.");
   });
 });

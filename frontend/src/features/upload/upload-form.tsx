@@ -11,6 +11,7 @@ import { runsApi } from "@/lib/api/runs";
 import { spring } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { labsQuery, modelsQuery } from "./queries";
+import { SAMPLE } from "./sample";
 import { validateFiles } from "./validate";
 
 /**
@@ -57,6 +58,19 @@ export function UploadForm() {
   });
   const busy = submit.isPending || submit.isSuccess;
 
+  // The sample goes through the same slot, checks and consent as a report the visitor chose.
+  const sample = useMutation({
+    mutationFn: async () => {
+      const res = await fetch(SAMPLE.url);
+      if (!res.ok) throw new Error(`sample: HTTP ${res.status}`);
+      return new File([await res.arrayBuffer()], SAMPLE.name);
+    },
+    onSuccess: (file) => {
+      setReport(file);
+      setLab(SAMPLE.lab);
+    },
+  });
+
   return (
     <form
       noValidate
@@ -98,6 +112,17 @@ export function UploadForm() {
           onChange={(files) => setData((prev) => [...prev, ...files])}
           onRemove={(i) => setData((prev) => prev.filter((_, j) => j !== i))}
         />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-2 pb-2 text-[0.8125rem] text-muted-foreground">
+          <p>No report at hand? Try a synthetic pendulum report with three planted mistakes.</p>
+          <Button type="button" variant="outline" size="sm" disabled={sample.isPending} onClick={() => sample.mutate()}>
+            Use the sample report
+          </Button>
+          {sample.isError && (
+            <p role="alert" className="text-sev-error">
+              The sample report could not be loaded.
+            </p>
+          )}
+        </div>
       </Step>
 
       <Step
