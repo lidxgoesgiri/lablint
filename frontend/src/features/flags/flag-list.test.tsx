@@ -34,8 +34,8 @@ describe("FlagList", () => {
   it("shows reported and expected values", () => {
     render(<Harness />);
     const b01 = card("B-01");
-    expect(within(b01).getByText("9.35 ± 0.03 m/s^2")).toBeTruthy();
-    expect(within(b01).getByText("9.35 ± 0.05 m/s^2")).toBeTruthy();
+    expect(within(b01).getByText("9.35 ± 0.03 m/s²")).toBeTruthy();
+    expect(within(b01).getByText("9.35 ± 0.05 m/s²")).toBeTruthy();
   });
 
   it("filters by severity", async () => {

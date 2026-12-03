@@ -20,7 +20,7 @@ const item = (text: RegExp) => screen.getByRole("button", { name: text, pressed:
 describe("ConfirmScreen", () => {
   it("selecting an item highlights its anchor in the report", () => {
     setup();
-    fireEvent.click(item(/^g \(value\) = 9\.35 ± 0\.03 m\/s\^2/));
+    fireEvent.click(item(/^g \(value\) = 9\.35 ± 0\.03 m\/s²/));
     const anchor = screen.getByRole("button", { name: /^Claim g \(value\).*Hasil: g = 9,35/ });
     expect(anchor.getAttribute("aria-pressed")).toBe("true");
   });
@@ -34,7 +34,7 @@ describe("ConfirmScreen", () => {
   it("edits, deletes and adds items before confirming", () => {
     const onConfirm = setup();
 
-    fireEvent.click(screen.getByRole("button", { name: "Edit g (value) = 9.35 ± 0.03 m/s^2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit g (value) = 9.35 ± 0.03 m/s²" }));
     const form = screen.getByRole("form", { name: "Edit item" });
     fireEvent.change(within(form).getByLabelText("Uncertainty (optional)"), { target: { value: "0,05" } });
     fireEvent.click(within(form).getByRole("button", { name: "Save" }));
@@ -145,7 +145,7 @@ describe("ConfirmScreen", () => {
 
   it("rejects a value that is not a number", () => {
     setup();
-    fireEvent.click(screen.getByRole("button", { name: "Edit g (value) = 9.35 ± 0.03 m/s^2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit g (value) = 9.35 ± 0.03 m/s²" }));
     const form = screen.getByRole("form", { name: "Edit item" });
     fireEvent.change(within(form).getByLabelText("Value"), { target: { value: "nine" } });
     fireEvent.click(within(form).getByRole("button", { name: "Save" }));
