@@ -61,6 +61,7 @@ const run = (id: string, rest = "") => `/runs/${encodeURIComponent(id)}${rest}`;
 
 export const httpRunsApi: RunsApi = {
   listLabs: () => call("/labs"),
+  listModels: () => call("/models"),
   async upload(file, onProgress) {
     const type = typeOf(file);
     const slot = await call<{ id: string; upload_url: string }>("/uploads", {
@@ -70,10 +71,10 @@ export const httpRunsApi: RunsApi = {
     await put(`${UPLOAD_ORIGIN}${slot.upload_url}`, file, type, onProgress);
     return slot.id;
   },
-  createSubmission: ({ uploadIds, lab, consent }) =>
+  createSubmission: ({ uploadIds, lab, consent, model }) =>
     call("/submissions", {
       method: "POST",
-      body: JSON.stringify({ upload_ids: uploadIds, lab, privacy_consent: consent }),
+      body: JSON.stringify({ upload_ids: uploadIds, lab, privacy_consent: consent, model }),
     }),
   getRun: (id) => call(run(id)),
   getDocument: (id) => call(run(id, "/document")),

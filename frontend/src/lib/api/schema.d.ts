@@ -104,6 +104,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Models
+         * @description Models to choose from on the upload page, the recommended one first. Empty when no
+         *     provider is configured.
+         */
+        get: operations["list_models_api_v1_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/submissions": {
         parameters: {
             query?: never;
@@ -490,6 +511,15 @@ export interface components {
                 number
             ];
         };
+        /** ModelOut */
+        ModelOut: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Recommended */
+            recommended: boolean;
+        };
         /** Paragraph */
         Paragraph: {
             /** Id */
@@ -701,6 +731,11 @@ export interface components {
              * @description The user ticked the privacy notice (FR-UP-6)
              */
             privacy_consent: boolean;
+            /**
+             * Model
+             * @description A model ID from GET /models. Left out: the recommended one
+             */
+            model?: string | null;
         };
         /** SubmissionOut */
         SubmissionOut: {
@@ -961,6 +996,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LabOut"][];
+                };
+            };
+        };
+    };
+    list_models_api_v1_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelOut"][];
                 };
             };
         };

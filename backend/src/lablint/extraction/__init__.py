@@ -4,6 +4,7 @@ See docs/features/extraction.md.
 """
 
 import json
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
@@ -32,14 +33,21 @@ __all__ = [
     "ExtractionFailed",
     "ExtractionResult",
     "MemoryCache",
+    "Offered",
     "QuotaExhausted",
     "RejectedItem",
+    "client_for",
+    "clients",
     "default_client",
     "extract",
+    "offered",
 ]
 
 PROMPT_VERSION = "v2"
 _PROMPTS = Path(__file__).parent / "prompts"
+
+
+Effort = Literal["none", "minimal", "low", "medium", "high", "xhigh"]
 
 
 class LimitSettings(BaseSettings):
@@ -56,26 +64,86 @@ class LimitSettings(BaseSettings):
     # Unset sends nothing. Adaption's deepseek-v4-flash needs "none", or it spends the whole
     # output on reasoning and returns no JSON. It goes with every request, to every model in
     # LLM_MODELS, and an endpoint answers 400 to a value it does not know: hence the fixed set.
-    llm_reasoning_effort: Literal["none", "minimal", "low", "medium", "high", "xhigh"] | None = None
+    llm_reasoning_effort: Effort | None = None
+    # The same three for the second provider (LLM2_BASE_URL, LLM2_API_KEY, LLM2_MODELS).
+    llm2_requests_per_minute: int = 15
+    llm2_daily_quota: int = 50
+    llm2_reasoning_effort: Effort | None = None
+
+
+@dataclass(frozen=True)
+class Offered:
+    """A model a visitor may pick. ``name`` is the model's own name, without vendor or price tag."""
+
+    id: str
+    name: str
+    recommended: bool
 
 
 @lru_cache
-def default_client() -> LLMClient:
-    """The process-wide client, so the rate limit and quota cover every run."""
+def clients() -> tuple[LLMClient, ...]:
+    """One client per configured provider, process-wide, so its rate limit and its quota cover
+    every run. A provider counts once it has an address, a key and at least one model."""
     settings, limits = get_settings(), LimitSettings()
-    if settings.llm_api_key is None:
-        raise ExtractionFailed("LLM_API_KEY is not set")
-    models = [m.strip() for m in settings.llm_models.split(",") if m.strip()]
-    return LLMClient(
-        OpenRouterProvider(
+    slots = [
+        (
             settings.llm_base_url,
-            settings.llm_api_key.get_secret_value(),
-            reasoning_effort=limits.llm_reasoning_effort,
+            settings.llm_api_key,
+            settings.llm_models,
+            limits.llm_requests_per_minute,
+            limits.llm_daily_quota,
+            limits.llm_reasoning_effort,
         ),
-        models,
-        limiter=RateLimiter(limits.llm_requests_per_minute),
-        quota=DailyQuota(limits.llm_daily_quota),
-    )
+        (
+            settings.llm2_base_url,
+            settings.llm2_api_key,
+            settings.llm2_models,
+            limits.llm2_requests_per_minute,
+            limits.llm2_daily_quota,
+            limits.llm2_reasoning_effort,
+        ),
+    ]
+    found = []
+    for base_url, key, listed, per_minute, per_day, effort in slots:
+        models = [m.strip() for m in listed.split(",") if m.strip()]
+        if base_url and key and models:
+            provider = OpenRouterProvider(base_url, key.get_secret_value(), reasoning_effort=effort)
+            found.append(
+                LLMClient(
+                    provider,
+                    models,
+                    limiter=RateLimiter(per_minute),
+                    quota=DailyQuota(per_day),
+                )
+            )
+    return tuple(found)
+
+
+def default_client() -> LLMClient:
+    """The first provider with all its models, tried in order: for a run that picked no model."""
+    if not clients():
+        raise ExtractionFailed("no model provider is configured (LLM_API_KEY and LLM_MODELS)")
+    return clients()[0]
+
+
+def offered() -> list[Offered]:
+    """The models to pick from, the recommended one first: it is the first model configured."""
+    # A model listed by both providers is the first one's.
+    ids = list(dict.fromkeys(model for client in clients() for model in client.models))
+    return [
+        Offered(id=model, name=model.rsplit("/", 1)[-1].split(":", 1)[0], recommended=i == 0)
+        for i, model in enumerate(ids)
+    ]
+
+
+def client_for(model: str | None = None) -> LLMClient:
+    """The client for a run: only the model it picked, at the provider that has it."""
+    if model is None:
+        return default_client()
+    for client in clients():
+        if model in client.models:
+            return client.only(model)
+    raise ExtractionFailed(f"model {model!r} is not offered")
 
 
 def messages(doc: DocumentModel) -> list[dict[str, str]]:

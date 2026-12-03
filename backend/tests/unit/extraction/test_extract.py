@@ -17,6 +17,7 @@ from lablint.extraction import (
     PROMPT_VERSION,
     LimitSettings,
     MemoryCache,
+    clients,
     default_client,
     extract,
     messages,
@@ -290,12 +291,12 @@ def test_default_client_reads_reasoning_effort_from_env_file(
     for name in env:
         monkeypatch.delenv(name, raising=False)
     get_settings.cache_clear()
-    default_client.cache_clear()
+    clients.cache_clear()
     try:
         provider = default_client().provider
     finally:
         get_settings.cache_clear()
-        default_client.cache_clear()
+        clients.cache_clear()
     assert isinstance(provider, OpenRouterProvider)
     assert provider.extra_body == {"reasoning_effort": "none"}
 

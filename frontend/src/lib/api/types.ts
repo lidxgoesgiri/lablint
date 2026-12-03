@@ -103,4 +103,7 @@ export type Run = Pick<Schemas["RunOut"], "id" | "status" | "created_at" | "erro
 
 export type Lab = Schemas["LabOut"];
 
+/** A model the visitor may pick to read the report. `name` is the model's own name. */
+export type Model = Schemas["ModelOut"];
+
 export type CreatedSubmission = Schemas["SubmissionCreated"];

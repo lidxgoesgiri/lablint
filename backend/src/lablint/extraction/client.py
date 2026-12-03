@@ -3,6 +3,7 @@
 The provider is a Protocol so tests and benchmarks can swap in a fake. CI never calls a real LLM.
 """
 
+import copy
 import threading
 import time
 from collections import deque
@@ -211,6 +212,12 @@ class LLMClient:
         self.limiter, self.quota = limiter, quota
         self.attempts, self.backoff, self.sleep = attempts, backoff, sleep
         self.rate_limit_wait = rate_limit_wait
+
+    def only(self, model: str) -> "LLMClient":
+        """This client for one model: the same provider, rate limit and quota."""
+        one = copy.copy(self)
+        one.models = [model]
+        return one
 
     def run(self, messages: list[dict[str, str]], schema: dict[str, Any]) -> tuple[str, LLMOutput]:
         """Return the model that answered and its schema-valid output."""
