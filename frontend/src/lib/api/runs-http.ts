@@ -1,5 +1,5 @@
 import type { RunsApi } from "./runs";
-import type { ClaimGraph, Problem } from "./types";
+import type { ClaimGraph, Problem, RejectedItem } from "./types";
 
 // Same-origin requests: /api/* is rewritten to the backend by next.config.ts (ADR-10).
 // shortcut: plain fetch with contract types; switch to the typed `api` client once schema.d.ts has these paths.
@@ -77,8 +77,11 @@ export const httpRunsApi: RunsApi = {
     }),
   getRun: (id) => call(run(id)),
   getDocument: (id) => call(run(id, "/document")),
-  // The API wraps the graph with its version, source and the items the validator rejected.
-  getClaims: async (id) => (await call<{ graph: ClaimGraph }>(run(id, "/claims"))).graph,
+  // The API wraps the graph with its version and source, next to the items its validators rejected.
+  getClaims: async (id) => {
+    const out = await call<{ graph: ClaimGraph; rejected_items: RejectedItem[] }>(run(id, "/claims"));
+    return { graph: out.graph, rejected: out.rejected_items };
+  },
   saveClaims: async (id, graph) =>
     (await call<{ graph: ClaimGraph }>(run(id, "/claims"), { method: "PUT", body: JSON.stringify({ graph }) })).graph,
   confirm: (id) => call(run(id, "/confirm"), { method: "POST" }),

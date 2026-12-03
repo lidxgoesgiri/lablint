@@ -2,7 +2,8 @@
 
 import { CircleCheck } from "lucide-react";
 import { useMemo, useState } from "react";
-import type { DocumentModel, Flag } from "@/lib/api/types";
+import type { DocumentModel, Flag, RejectedItem } from "@/lib/api/types";
+import { LeftOut } from "@/features/claim-review/left-out";
 import { ReportPanel, showAnchor, type Mark } from "@/features/report-viewer/report-viewer";
 import { CHECKS, SEVERITY_LABEL } from "./format";
 import { FlagList } from "./flag-list";
@@ -10,7 +11,15 @@ import { FlagList } from "./flag-list";
 const RANK = { error: 0, warning: 1, info: 2 } as const;
 
 /** Results page body (PRD 8.1 step 6): the report with severity highlights beside the flag panel. */
-export function ResultsView({ document, flags }: { document: DocumentModel; flags: Flag[] }) {
+export function ResultsView({
+  document,
+  flags,
+  leftOut = [],
+}: {
+  document: DocumentModel;
+  flags: Flag[];
+  leftOut?: RejectedItem[];
+}) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = flags.find((f) => f.id === selectedId) ?? null;
 
@@ -68,6 +77,11 @@ export function ResultsView({ document, flags }: { document: DocumentModel; flag
               showAnchor(f.anchor.id);
             }}
           />
+        )}
+        {leftOut.length > 0 && (
+          <div className="mt-4">
+            <LeftOut items={leftOut} done />
+          </div>
         )}
       </section>
     </div>

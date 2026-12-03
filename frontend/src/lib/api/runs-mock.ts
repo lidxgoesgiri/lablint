@@ -113,7 +113,7 @@ export const mockRunsApi: RunsApi = {
   },
   async getClaims(id) {
     const r = find(id);
-    return clone<ClaimGraph>(r.graph ?? fixture(r).graph);
+    return { graph: clone<ClaimGraph>(r.graph ?? fixture(r).graph), rejected: [] };
   },
   async saveClaims(id, graph) {
     mutate(id, (r) => {

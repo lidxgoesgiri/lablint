@@ -4,11 +4,12 @@ import { AnimatePresence, motion } from "motion/react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import type { ClaimGraph, DocumentModel } from "@/lib/api/types";
+import type { ClaimGraph, DocumentModel, RejectedItem } from "@/lib/api/types";
 import { ReportPanel, showAnchor, type Mark } from "@/features/report-viewer/report-viewer";
 import { duration, spring, stagger } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { ItemEditor } from "./item-editor";
+import { LeftOut } from "./left-out";
 import {
   KINDS,
   KIND_LABEL,
@@ -27,6 +28,8 @@ import {
 type Props = {
   document: DocumentModel;
   graph: ClaimGraph;
+  /** Items the API's validators kept out of the graph. */
+  rejected?: RejectedItem[];
   onConfirm: (graph: ClaimGraph) => void;
   confirming?: boolean;
 };
@@ -55,7 +58,7 @@ function rowId(data: object): string {
  * Two-panel confirmation (PRD 8.1 step 4, FR-CF-1, FR-CF-2). Left: the report with every
  * extracted item highlighted. Right: the items. Selecting either side selects the other.
  */
-export function ConfirmScreen({ document, graph: initial, onConfirm, confirming }: Props) {
+export function ConfirmScreen({ document, graph: initial, rejected = [], onConfirm, confirming }: Props) {
   const [graph, setGraph] = useState(initial);
   const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
@@ -169,6 +172,11 @@ export function ConfirmScreen({ document, graph: initial, onConfirm, confirming 
             <p className="mt-4 rounded-2xl border border-dashed border-border-strong p-4 text-sm">
               Nothing was read from this report. Add the quantities, formulas and claims by hand.
             </p>
+          )}
+          {rejected.length > 0 && (
+            <div className="mt-4">
+              <LeftOut items={rejected} />
+            </div>
           )}
         </div>
 

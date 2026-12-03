@@ -79,6 +79,37 @@ describe("ConfirmScreen", () => {
     expect(screen.getByText("Add at least one item to check")).toBeTruthy();
   });
 
+  it("lists what was left out of the check, with the text it came from and why", () => {
+    render(
+      <ConfirmScreen
+        document={bandul.document}
+        graph={bandul.graph}
+        rejected={[
+          {
+            kind: "quantity",
+            reason: "ambiguous_number",
+            detail: "L 1.2 can be read two ways",
+            item: { name: "L", anchor_id: "p-6", source_text: "L = 1.200 ± 0.005 m" },
+          },
+          {
+            kind: "formula",
+            reason: "formula",
+            detail: "undefined: L, T",
+            item: { target: "g", expr: "4*pi^2*L/T^2", anchor_id: "p-11", source_text: "g = 4·pi²·L / T²" },
+          },
+        ]}
+        onConfirm={vi.fn()}
+      />,
+    );
+
+    const leftOut = screen.getByRole("region", { name: "2 items left out of the check" });
+    expect(within(leftOut).getByText("L = 1.200 ± 0.005 m")).toBeTruthy();
+    expect(within(leftOut).getByText(/can be read two ways, for example 1\.200 as 1\.2 or as 1200/)).toBeTruthy();
+    // What the API said about it stays visible: it names what is undefined.
+    expect(within(leftOut).getByText("undefined: L, T")).toBeTruthy();
+    expect(within(leftOut).getByText(/will not check them/)).toBeTruthy();
+  });
+
   it("rejects a value that is not a number", () => {
     setup();
     fireEvent.click(screen.getByRole("button", { name: "Edit g (value) = 9.35 ± 0.03 m/s^2" }));

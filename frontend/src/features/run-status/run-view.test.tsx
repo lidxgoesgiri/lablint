@@ -18,14 +18,10 @@ afterEach(() => {
 });
 afterAll(() => vi.unstubAllEnvs());
 
-/** Renders a run the API reports as failed with `error` after its report was read (so it stays editable). */
-function failedRun(error: { code: string; message: string }) {
-  const answers: Record<string, [status: number, body: unknown]> = {
-    "/api/v1/runs/run-1": [200, { id: "run-1", status: "failed", created_at: "2026-12-02T03:00:00Z", error, editable: true }],
-    "/api/v1/runs/run-1/document": [200, bandul.document],
-    // Nothing was extracted and nothing was saved yet.
-    "/api/v1/runs/run-1/claims": [409, { type: "about:blank", title: "Conflict", status: 409, code: "not_ready" }],
-  };
+type Answers = Record<string, [status: number, body: unknown]>;
+
+/** Renders the run page with the API answering each address as given. */
+function show(answers: Answers) {
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string) => {
@@ -38,6 +34,16 @@ function failedRun(error: { code: string; message: string }) {
       <RunView />
     </QueryClientProvider>,
   );
+}
+
+/** A run the API reports as failed with `error` after its report was read (so it stays editable). */
+function failedRun(error: { code: string; message: string }) {
+  show({
+    "/api/v1/runs/run-1": [200, { id: "run-1", status: "failed", created_at: "2026-12-02T03:00:00Z", error, editable: true }],
+    "/api/v1/runs/run-1/document": [200, bandul.document],
+    // Nothing was extracted and nothing was saved yet.
+    "/api/v1/runs/run-1/claims": [409, { type: "about:blank", title: "Conflict", status: 409, code: "not_ready" }],
+  });
 }
 
 // The screen arrives after three answers and after the progress view has animated out.
@@ -69,5 +75,25 @@ describe("RunView when the report was read but not extracted", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Enter the claims by hand" })).toBeTruthy();
     expect(screen.getByRole("alert").textContent).toBe("Extraction failed. Try again, or enter the claims by hand.");
     await waitFor(() => expect(pill()).toBe("Extraction failed"), SOON);
+  });
+});
+
+describe("RunView when the check found nothing", () => {
+  it("does not call it an all-clear while items of the report were left out", async () => {
+    const graph = { version: 1, quantities: [], formulas: [], claims: [], statements: [] };
+    const rejected_items = [
+      { kind: "quantity", reason: "ambiguous_number", detail: "L 1.2 can be read two ways", item: { name: "L", source_text: "L = 1.200 m" } },
+      { kind: "formula", reason: "formula", detail: "undefined: L, T", item: { target: "g", source_text: "g = 4·pi²·L / T²" } },
+    ];
+    show({
+      "/api/v1/runs/run-1": [200, { id: "run-1", status: "completed", created_at: "2026-12-02T03:00:00Z", error: null, editable: false }],
+      "/api/v1/runs/run-1/document": [200, bandul.document],
+      "/api/v1/runs/run-1/flags": [200, []],
+      "/api/v1/runs/run-1/claims": [200, { version: 2, source: "edited", confirmed: true, graph, rejected_items }],
+    });
+
+    const leftOut = await screen.findByRole("region", { name: "2 items left out of the check" }, SOON);
+    expect(leftOut.textContent).toContain("did not check them");
+    await waitFor(() => expect(pill()).toBe("No issues in what was read"), SOON);
   });
 });
