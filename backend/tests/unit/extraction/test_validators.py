@@ -1,10 +1,15 @@
+import json
 from typing import Any
 
 import pytest
 
+from lablint.engine import run_checks
 from lablint.extraction.schema import LLMOutput
 from lablint.extraction.validators import read_numbers, validate
 from lablint.ingestion.document_model import DocumentModel, Locale, Paragraph, Table
+from tests.unit.extraction.conftest import FIXTURES
+
+NO_ITEMS: dict[str, Any] = {"quantities": [], "formulas": [], "claims": [], "statements": []}
 
 
 def run(doc: DocumentModel, reply: dict[str, Any]) -> tuple[Any, list[tuple[str, str]]]:
@@ -99,9 +104,14 @@ def test_column_uncertainty_needs_a_validated_se_claim_of_that_column(
 ) -> None:
     reply["quantities"][1]["uncertainty"] = uncertainty
     reply["claims"].append(se_claim(**changes))
-    graph, rejected = run(with_line(doc, SE_LINE), reply)
-    assert rejected[:2] == [("quantity", "number"), ("formula", "formula")]
-    assert [q.name for q in graph.quantities] == ["L", "g_ref", "g"]
+    graph, rejected = validate(with_line(doc, SE_LINE), LLMOutput.model_validate(reply))
+    # Only the number is left out. The values are in the table, and without the column the
+    # formula could not be recomputed at all.
+    assert (rejected[0].kind, rejected[0].reason) == ("quantity", "number")
+    assert rejected[0].item["uncertainty"] == uncertainty  # the item as the model gave it
+    assert [q.name for q in graph.quantities] == ["L", "T", "g_ref", "g"]
+    assert graph.quantities[1].uncertainty is None
+    assert len(graph.formulas) == 1
 
 
 @pytest.mark.parametrize(
@@ -176,6 +186,75 @@ def test_locale_en_marks_1_250_ambiguous(doc: DocumentModel) -> None:
         assert run(doc, {**reply, "claims": [claim("n = 1.250", value, decimals)]})[1] == [
             ("claim", "ambiguous_number")
         ]
+
+
+def paragraphs(doc: DocumentModel, *texts: str) -> DocumentModel:
+    """An English document with these paragraphs, numbered from p-1."""
+    elements = [Paragraph(id=f"p-{i}", text=text) for i, text in enumerate(texts, 1)]
+    return doc.model_copy(update={"elements": elements, "locale": "en"})
+
+
+def test_english_report_without_decimal_commas_reads_1_250_as_a_decimal(doc: DocumentModel) -> None:
+    doc = paragraphs(doc, "L = 1.250 m, N = 12,500 counts", "g = 9.81 m/s^2")
+    right = [claim("L = 1.250", 1.25, 3, "p-1"), claim("N = 12,500", 12500, 0, "p-1")]
+    assert run(doc, {**NO_ITEMS, "claims": right})[1] == []
+    wrong = [claim("L = 1.250", 1250, 0, "p-1"), claim("N = 12,500", 12.5, 3, "p-1")]
+    assert run(doc, {**NO_ITEMS, "claims": wrong})[1] == [("claim", "number")] * 2
+
+
+@pytest.mark.parametrize(
+    "others", [[], ["g = 9.81 m/s^2", "m = 0,5 kg"]], ids=["no evidence", "both styles"]
+)
+def test_english_report_that_does_not_settle_its_style_keeps_1_250_ambiguous(
+    doc: DocumentModel, others: list[str]
+) -> None:
+    doc = paragraphs(doc, "n = 1.250", *others)
+    for value, decimals in [(1.25, 3), (1250, 0)]:
+        claims = [claim("n = 1.250", value, decimals, "p-1")]
+        assert run(doc, {**NO_ITEMS, "claims": claims})[1] == [("claim", "ambiguous_number")]
+
+
+@pytest.mark.parametrize(
+    "text, locale, value",
+    [
+        ("s = 0.014 s", "en", 0.014),
+        ("s = 0,014 s", "en", 0.014),
+        ("s = 0.014 s", "id", 0.014),  # not 14
+        ("m = 1234.567 g", "id", 1234.567),
+    ],
+)
+def test_number_that_cannot_be_a_grouped_integer_is_a_decimal(
+    text: str, locale: Locale, value: float
+) -> None:
+    # A group of thousands never starts with 0 and never has four digits, so these are decimals
+    # even where 1.250 is ambiguous.
+    numbers = read_numbers(text, locale, mixed=True)
+    assert [(n.value, n.decimals, n.ambiguous) for n in numbers] == [(value, 3, False)]
+
+
+def test_english_report_with_decimal_points_is_checked() -> None:
+    # What a free model returned on production for a hand-written English report that states
+    # g = 9.97 where its data give 9.79. L = 1.200, T = 2.200, s = 0.014 and u(T) = 0.006 were
+    # rejected as ambiguous, the column and the formula went with them, and nothing was checked.
+    doc = DocumentModel.model_validate_json((FIXTURES / "pendulum_en_doc.json").read_text("utf-8"))
+    graph, rejected = run(doc, json.loads((FIXTURES / "pendulum_en_reply.json").read_text("utf-8")))
+    assert rejected == []
+    assert [(q.name, q.uncertainty) for q in graph.quantities] == [
+        ("L", 0.005),
+        ("T", 0.006),
+        ("g", None),
+    ]
+    assert [(c.quantity, c.stat) for c in graph.claims] == [
+        ("T", "mean"),
+        ("T", "sd"),
+        ("T", "se"),
+        ("g", "value"),
+    ]
+    assert [f.target for f in graph.formulas] == ["g"]
+    flags = run_checks(graph)
+    assert [(f.check, f.quantity, f.reported and f.reported.value) for f in flags] == [
+        ("A-02", "g", 9.97)
+    ]
 
 
 def test_mixed_style_table_marks_ambiguous_cells(doc: DocumentModel, reply: dict[str, Any]) -> None:
