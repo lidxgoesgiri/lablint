@@ -31,6 +31,7 @@ from lablint.extraction.client import (
     OpenRouterProvider,
     RateLimiter,
 )
+from lablint.extraction.schema import LLMOutput
 from lablint.ingestion import read_document
 from lablint.ingestion.document_model import FileKind
 
@@ -52,12 +53,12 @@ class FileCache:
         self.folder = folder
         folder.mkdir(parents=True, exist_ok=True)
 
-    def get(self, key: str) -> ClaimGraph | None:
+    def get(self, key: str) -> LLMOutput | None:
         path = self.folder / f"{key}.json"
-        return ClaimGraph.model_validate_json(path.read_text("utf-8")) if path.exists() else None
+        return LLMOutput.model_validate_json(path.read_text("utf-8")) if path.exists() else None
 
-    def put(self, key: str, graph: ClaimGraph) -> None:
-        (self.folder / f"{key}.json").write_text(graph.model_dump_json(), "utf-8")
+    def put(self, key: str, output: LLMOutput) -> None:
+        (self.folder / f"{key}.json").write_text(output.model_dump_json(), "utf-8")
 
 
 @dataclass

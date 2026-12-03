@@ -1,3 +1,4 @@
+import hashlib
 import json
 import time
 from datetime import date
@@ -8,7 +9,9 @@ import httpx2
 import openai
 import pytest
 
+from lablint import extraction
 from lablint.core.config import get_settings
+from lablint.engine.graph import ClaimGraph
 from lablint.extraction import PROMPT_VERSION, MemoryCache, default_client, extract, messages
 from lablint.extraction.benchmark import (
     FileCache,
@@ -30,23 +33,69 @@ from lablint.extraction.client import (
     Reply,
     TransientError,
 )
-from lablint.extraction.schema import output_schema
+from lablint.extraction.schema import LLMOutput, output_schema
 from lablint.ingestion.document_model import DocumentModel
 from tests.unit.extraction.conftest import Script, make_client, ok
 
 
 def test_extract_validates_and_caches(doc: DocumentModel, reply: dict[str, Any]) -> None:
     reply["claims"][0]["value"] = 9.99  # not in the document
-    client, provider = make_client([ok(reply)])
+    client, provider = make_client([ok(reply)], quota=1)
     cache = MemoryCache()
     result = extract(doc, cache=cache, client=client)
     assert (result.model, result.prompt_version) == ("model-a", PROMPT_VERSION)
     assert [r.reason for r in result.rejected_items] == ["number"]
     assert result.graph.claims == []
 
-    again = extract(doc, cache=cache, client=client)  # served from the cache, no request
+    again = extract(doc, cache=cache, client=client)  # from the cache: the quota is spent
     assert provider.calls == ["model-a"]
-    assert again.graph == result.graph
+    assert again == result  # the rejected item too
+
+
+def test_cached_report_is_validated_by_the_validators_of_today(
+    doc: DocumentModel, reply: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, provider = make_client([ok(reply), ok(reply)])
+    fresh = extract(doc, cache=MemoryCache(), client=client)
+    assert fresh.graph.claims
+
+    cache = MemoryCache()
+    with monkeypatch.context() as older:  # the report is first read by validators that keep nothing
+        older.setattr(extraction, "validate", lambda doc, output: (ClaimGraph(), []))
+        assert extract(doc, cache=cache, client=client).graph == ClaimGraph()
+    assert extract(doc, cache=cache, client=client) == fresh
+    assert len(provider.calls) == 2  # one per cache: the change of validators costs no request
+
+
+def test_entry_from_when_the_cache_held_graphs_is_read_again(
+    tmp_path: Path, doc: DocumentModel, reply: dict[str, Any]
+) -> None:
+    payload = {
+        "doc": doc.model_dump(mode="json", exclude_none=True),
+        "prompt_version": PROMPT_VERSION,
+        "model": "model-a",
+    }
+    old_key = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+    (tmp_path / f"{old_key}.json").write_text(ClaimGraph().model_dump_json(), "utf-8")
+    client, provider = make_client([ok(reply)])
+
+    result = extract(doc, cache=FileCache(tmp_path), client=client)
+    assert provider.calls == ["model-a"]  # the old entry has no rejected items to give back
+    assert result.graph.claims
+
+
+@pytest.mark.parametrize("number", ["NaN", "Infinity", "1e999"])
+def test_output_with_a_number_json_cannot_store_is_not_cached(
+    number: str, doc: DocumentModel, reply: dict[str, Any]
+) -> None:
+    reply["claims"][0]["value"] = "@"
+    bad = Reply(json.dumps(reply).replace('"@"', number), "stop")
+    client, provider = make_client([bad, bad])
+    cache = MemoryCache()
+    for _ in range(2):  # the item is rejected as before, and the report is read each time
+        result = extract(doc, cache=cache, client=client)
+        assert [r.reason for r in result.rejected_items] == ["schema"]
+    assert len(provider.calls) == 2
 
 
 def test_cache_key_covers_document_prompt_and_model(doc: DocumentModel) -> None:
@@ -308,10 +357,9 @@ def test_benchmark_score_and_summary(doc: DocumentModel, reply: dict[str, Any]) 
     assert by_kind["pdf"]["schema_pass_rate"] == 0.0
 
 
-def test_file_cache_round_trip(tmp_path: Path, doc: DocumentModel, reply: dict[str, Any]) -> None:
-    client, _ = make_client([ok(reply)])
-    graph = extract(doc, cache=MemoryCache(), client=client).graph
+def test_file_cache_round_trip(tmp_path: Path, reply: dict[str, Any]) -> None:
+    output = LLMOutput.model_validate(reply)
     cache = FileCache(tmp_path / "cache")
     assert cache.get("k") is None
-    cache.put("k", graph)
-    assert cache.get("k") == graph
+    cache.put("k", output)
+    assert cache.get("k") == output

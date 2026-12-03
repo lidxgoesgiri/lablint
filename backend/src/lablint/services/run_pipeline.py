@@ -19,6 +19,7 @@ from lablint.db.session import get_engine
 from lablint.engine import ClaimGraph, Profile, run_checks
 from lablint.extraction import ExtractionError, ExtractionFailed, QuotaExhausted, extract
 from lablint.extraction import default_client as llm_client  # tests swap in a fake LLM
+from lablint.extraction.schema import LLMOutput
 from lablint.ingestion import DocumentModel, RejectedFile, read_document
 from lablint.ingestion.document_model import Element, FileKind, Table
 from lablint.jobs.executor import enqueue
@@ -261,16 +262,16 @@ def merge(docs: list[DocumentModel]) -> DocumentModel:
 class PgExtractionCache:
     """Postgres ExtractionCache (PRD 11.2). Each call uses its own short transaction."""
 
-    def get(self, key: str) -> ClaimGraph | None:
+    def get(self, key: str) -> LLMOutput | None:
         with session() as s:
             row = s.get(ExtractionCacheRow, key)
-            return ClaimGraph.model_validate(row.graph) if row else None
+            return LLMOutput.model_validate(row.output) if row else None
 
-    def put(self, key: str, graph: ClaimGraph) -> None:
+    def put(self, key: str, output: LLMOutput) -> None:
         with session() as s:
             s.execute(
                 insert(ExtractionCacheRow)
-                .values(key=key, graph=graph.model_dump(mode="json"))
+                .values(key=key, output=output.model_dump(mode="json"))
                 .on_conflict_do_nothing()
             )
             s.commit()

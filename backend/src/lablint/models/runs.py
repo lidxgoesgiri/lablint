@@ -130,5 +130,8 @@ class ExtractionCacheRow(Base):
     __tablename__ = "extraction_cache"
 
     key: Mapped[str] = mapped_column(String(64), primary_key=True)
-    graph: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    # The LLM output before the validators, never a graph the engine may take as it is.
+    # shortcut: the column is still named graph, for what it held at first, so that this change
+    # needs no migration. Rename it when the table next gets one.
+    output: Mapped[dict[str, Any]] = mapped_column("graph", JSONB)
     created_at: Mapped[datetime] = _now()

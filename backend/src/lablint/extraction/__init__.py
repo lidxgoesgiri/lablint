@@ -21,7 +21,7 @@ from lablint.extraction.client import (
     QuotaExhausted,
     RateLimiter,
 )
-from lablint.extraction.schema import ExtractionResult, RejectedItem, output_schema
+from lablint.extraction.schema import ExtractionResult, LLMOutput, RejectedItem, output_schema
 from lablint.extraction.validators import validate
 from lablint.ingestion.document_model import DocumentModel, Table
 
@@ -92,24 +92,37 @@ def _user(doc: DocumentModel) -> str:
     return f"<document>\n{body}\n</document>"
 
 
+def _storable(output: LLMOutput) -> bool:
+    """False for an output with a NaN or an Infinity (1e999 reads as one): JSON has neither.
+
+    The validators reject the item that holds it. Not cached, the report is read again next time.
+    """
+    try:
+        json.dumps(output.model_dump(), allow_nan=False)
+    except ValueError:
+        return False
+    return True
+
+
 def extract(
     doc: DocumentModel, *, cache: ExtractionCache, client: LLMClient | None = None
 ) -> ExtractionResult:
     """Extract and validate the claim graph of ``doc``.
 
     Raises ExtractionFailed when every model fails, QuotaExhausted when the daily quota is used.
-    A cache hit returns the stored graph with no rejected items and costs no quota.
+    A cache hit costs no quota. The cache holds what the model returned, and the validators run
+    on it as on a fresh answer, so a hit gives the same graph and the same rejected items.
     """
     client = client or default_client()
     for model in client.models:
-        hit = cache.get(cache_key(doc, PROMPT_VERSION, model))
-        if hit is not None:
-            return ExtractionResult(
-                graph=hit, rejected_items=[], model=model, prompt_version=PROMPT_VERSION
-            )
-    model, output = client.run(messages(doc), output_schema())
+        output = cache.get(cache_key(doc, PROMPT_VERSION, model))
+        if output is not None:
+            break
+    else:
+        model, output = client.run(messages(doc), output_schema())
+        if _storable(output):
+            cache.put(cache_key(doc, PROMPT_VERSION, model), output)
     graph, rejected = validate(doc, output)
-    cache.put(cache_key(doc, PROMPT_VERSION, model), graph)
     return ExtractionResult(
         graph=graph, rejected_items=rejected, model=model, prompt_version=PROMPT_VERSION
     )
