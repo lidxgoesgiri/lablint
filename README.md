@@ -114,3 +114,44 @@ In each cell the fraction is correct flags over raised flags (precision) or over
 ## Status
 
 The whole pipeline is in place and runs in the live demo: document ingestion (DOCX, PDF, XLSX, CSV), LLM extraction with validators, the check engine, the runs API and the web app. Three lab profiles are available: simple pendulum, Ohm's law and density. For how much of the benchmark has been measured, see [Benchmark](#benchmark).
+
+## Limitations and external dependencies
+
+**What it can read.**
+
+- One report per run, as DOCX or as a PDF with a text layer, plus up to five XLSX or CSV files with the data. Each file is at most 10 MB, all files of a run together 25 MB, and a PDF has at most 30 pages.
+- There is no OCR. A scanned PDF is refused, so handwriting cannot be read. Encrypted PDFs, password-protected Office files and files with macros are refused too.
+- Images, charts and photos inside a report are not read. Equations typed in Word's equation editor are turned into plain text.
+
+**What it checks.**
+
+- LabLint recomputes numbers from the data in the report. It cannot tell whether the measurements themselves are right.
+- There are three lab profiles: simple pendulum, Ohm's law and density. Other experiments have no profile yet.
+- The engine only checks what was read. The model can miss an item or misread one, and a validator drops every item whose number is not written in the report at the place the model points to. The confirm screen lists what was left out, and those items can be added by hand. So a report without flags is not proof that it has no errors.
+- The benchmark runs on synthetic reports that all come from one generator, and it says nothing about reports with another layout. See [Benchmark](#benchmark) for what has been measured.
+- The interface and the explanations are in English only.
+
+**Privacy.**
+
+- The text of an uploaded report is sent to a hosted AI model at OpenRouter or Adaption. The provider may store what it receives or use it for training. The upload page therefore asks for reports without personal data, and for a tick that confirms it.
+- There are no accounts. A run has a random 128-bit ID in its URL, and anyone who has the link can open it.
+- Uploaded files are deleted within 24 hours. The text read from the report, the claims and the flags stay in the database, and a run cannot be deleted yet.
+- Every report in `samples/` and every example on the site is synthetic.
+
+**The live demo runs on free plans.**
+
+- The free Render instance sleeps after 15 minutes without a request and then takes about a minute to wake. The cron-job.org ping (see [Deployment](#deployment)) is there to prevent that, and the upload page says so when the API is waking.
+- The free models on OpenRouter allow 50 requests a day for the whole account, and by default LabLint sends at most 15 requests a minute. When the daily limit is reached, the run says so, and the claims can still be entered by hand.
+- By default one address can start 20 runs an hour, and two runs are processed at a time, inside the API process.
+
+**External services.**
+
+| Service | Used for |
+|---|---|
+| OpenRouter, Adaption | The hosted AI models that read the structure of a report |
+| Vercel | The web app |
+| Render | The API and the run executor |
+| Neon | Postgres |
+| cron-job.org | The ping that keeps the Render instance awake |
+
+The libraries are listed in [`backend/pyproject.toml`](backend/pyproject.toml) and [`frontend/package.json`](frontend/package.json).
