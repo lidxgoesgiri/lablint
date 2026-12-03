@@ -21,7 +21,10 @@ def number_style(token: str) -> Locale | None:
         if all(len(g) == 3 for g in groups[1:]):
             return "id" if sep == "." else "en"
         return None
-    if len(groups[1]) == 3:
+    whole, frac = groups
+    # "1.250" may be 1250 or 1.25. A group of thousands never starts with 0 ("0.014") and never
+    # follows more than three digits ("1234.567"), so there the separator is the decimal mark.
+    if len(frac) == 3 and len(whole) <= 3 and not whole.startswith("0"):
         return None
     return "en" if sep == "." else "id"
 
