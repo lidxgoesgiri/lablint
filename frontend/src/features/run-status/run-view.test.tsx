@@ -78,7 +78,22 @@ describe("RunView when the report was read but not extracted", () => {
   });
 });
 
+const ALL_CLEAR = "Every claim LabLint could recompute matches what you wrote.";
+
 describe("RunView when the check found nothing", () => {
+  it("calls it an all-clear when everything in the report was read", async () => {
+    const graph = { version: 1, quantities: [], formulas: [], claims: [], statements: [] };
+    show({
+      "/api/v1/runs/run-1": [200, { id: "run-1", status: "completed", created_at: "2026-12-02T03:00:00Z", error: null, editable: false }],
+      "/api/v1/runs/run-1/document": [200, bandul.document],
+      "/api/v1/runs/run-1/flags": [200, []],
+      "/api/v1/runs/run-1/claims": [200, { version: 2, source: "edited", confirmed: true, graph, rejected_items: [] }],
+    });
+
+    expect(await screen.findByText(ALL_CLEAR, {}, SOON)).toBeTruthy();
+    await waitFor(() => expect(pill()).toBe("All numbers check out"), SOON);
+  });
+
   it("does not call it an all-clear while items of the report were left out", async () => {
     const graph = { version: 1, quantities: [], formulas: [], claims: [], statements: [] };
     const rejected_items = [
@@ -95,6 +110,9 @@ describe("RunView when the check found nothing", () => {
     const leftOut = await screen.findByRole("region", { name: "2 items left out of the check" }, SOON);
     expect(leftOut.textContent).toContain("did not check them");
     await waitFor(() => expect(pill()).toBe("No issues in what was read"), SOON);
+    // The panel must not promise more than the pill: with nothing recomputed, a green tick is false.
+    expect(screen.queryByText(ALL_CLEAR)).toBeNull();
+    expect(screen.getByText(/so this is not an all-clear/)).toBeTruthy();
   });
 
   it("does not count a column kept without its uncertainty as left out", async () => {
@@ -120,5 +138,6 @@ describe("RunView when the check found nothing", () => {
     expect(screen.queryByRole("region", { name: /left out of the check/ })).toBeNull();
     // One number was still not read, so it is not an all-clear either.
     await waitFor(() => expect(pill()).toBe("No issues in what was read"), SOON);
+    expect(screen.queryByText(ALL_CLEAR)).toBeNull();
   });
 });
