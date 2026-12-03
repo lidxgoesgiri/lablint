@@ -13,6 +13,9 @@ test("upload, confirm and read the results", async ({ page, context }) => {
     buffer: Buffer.from("synthetic"),
   });
   await page.getByRole("radio", { name: "Simple pendulum" }).check();
+  // The recommended model is picked already; another one is a click away.
+  await expect(page.getByRole("radio", { name: "deepseek-v4-flash Recommended" })).toBeChecked();
+  await page.getByRole("radio", { name: "ernie-5.5-flash-preview" }).check();
 
   // Without consent nothing is uploaded (FR-UP-6): the form explains and moves focus to the checkbox.
   const consent = page.getByLabel("I understand, and my upload contains no personal data.");

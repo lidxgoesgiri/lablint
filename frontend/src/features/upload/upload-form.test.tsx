@@ -1,0 +1,101 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
+import { UploadForm } from "./upload-form";
+
+// The form talks to the API here, so the test sees exactly what a submission sends.
+vi.hoisted(() => vi.stubEnv("NEXT_PUBLIC_API_MOCK", "false"));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+afterAll(() => vi.unstubAllEnvs());
+
+const MODELS = [
+  { id: "deepseek-v4-flash", name: "deepseek-v4-flash", recommended: true },
+  { id: "baidu/ernie-5.5-flash-preview:free", name: "ernie-5.5-flash-preview", recommended: false },
+];
+
+/** Renders the form with the API answering as the backend does. Returns the submissions it received. */
+function form(models = MODELS) {
+  const submissions: Record<string, unknown>[] = [];
+  const json = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string, init?: RequestInit) => {
+      if (url === "/api/v1/labs") return json([{ id: "pendulum", title: "Simple pendulum" }]);
+      if (url === "/api/v1/models") return json(models);
+      if (url === "/api/v1/uploads") return json({ id: "upload-1", upload_url: "/api/v1/uploads/upload-1?token=t" }, 201);
+      if (url === "/api/v1/submissions") {
+        submissions.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
+        return json({ submission_id: "submission-1", run_id: "run-1" }, 202);
+      }
+      throw new Error(`unexpected request to ${url}`);
+    }),
+  );
+  vi.stubGlobal(
+    "XMLHttpRequest",
+    class {
+      status = 200;
+      upload = {};
+      onload: () => void = () => {};
+      open() {}
+      setRequestHeader() {}
+      send() {
+        this.onload();
+      }
+    },
+  );
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <UploadForm />
+    </QueryClientProvider>,
+  );
+  return submissions;
+}
+
+async function fillInAndSubmit() {
+  const report = new File(["report"], "report.docx", {
+    type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  });
+  fireEvent.change(screen.getByLabelText("Lab report"), { target: { files: [report] } });
+  fireEvent.click(await screen.findByRole("radio", { name: "Simple pendulum" }));
+  fireEvent.click(screen.getByLabelText("I understand, and my upload contains no personal data."));
+  fireEvent.click(screen.getByRole("button", { name: "Check my report" }));
+}
+
+const radio = (name: string | RegExp) => screen.findByRole("radio", { name }) as Promise<HTMLInputElement>;
+
+describe("UploadForm model choice", () => {
+  it("offers the models by name, with the recommended one already picked", async () => {
+    form();
+    expect((await radio(/^deepseek-v4-flash.*Recommended$/)).checked).toBe(true);
+    expect((await radio("ernie-5.5-flash-preview")).checked).toBe(false);
+  });
+
+  it("sends the model the visitor picked with the submission", async () => {
+    const submissions = form();
+    fireEvent.click(await radio("ernie-5.5-flash-preview"));
+    await fillInAndSubmit();
+    await waitFor(() => expect(submissions).toHaveLength(1));
+    expect(submissions[0].model).toBe("baidu/ernie-5.5-flash-preview:free");
+  });
+
+  it("sends the recommended model when the visitor leaves the choice alone", async () => {
+    const submissions = form();
+    await radio(/Recommended$/);
+    await fillInAndSubmit();
+    await waitFor(() => expect(submissions).toHaveLength(1));
+    expect(submissions[0].model).toBe("deepseek-v4-flash");
+  });
+
+  it("shows no choice and names no model when none is offered", async () => {
+    const submissions = form([]);
+    await fillInAndSubmit();
+    await waitFor(() => expect(submissions).toHaveLength(1));
+    expect(submissions[0]).not.toHaveProperty("model");
+    expect(screen.queryByRole("radiogroup", { name: "AI model" })).toBeNull();
+  });
+});

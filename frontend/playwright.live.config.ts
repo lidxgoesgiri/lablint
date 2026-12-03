@@ -35,6 +35,11 @@ export default defineConfig({
         LLM_BASE_URL: `${LLM}/v1`,
         LLM_API_KEY: "not-a-real-key",
         LLM_MODELS: "fixture/model",
+        // A second provider, here the same stand-in, so the suite can pick a model that is not
+        // the recommended one.
+        LLM2_BASE_URL: `${LLM}/v1`,
+        LLM2_API_KEY: "not-a-real-key",
+        LLM2_MODELS: "fixture/second",
         // Enough for the reports the suite has read (two at most), few enough for its last test to
         // run out of.
         LLM_DAILY_QUOTA: "3",

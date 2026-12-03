@@ -9,10 +9,11 @@ const DEMO = path.resolve(process.cwd(), "../samples/synthetic/demo");
 const asked = async (request: APIRequestContext) =>
   ((await (await request.get("http://127.0.0.1:8099")).json()) as { calls: number }).calls;
 
-async function submit(page: Page, file: string, lab: string) {
+async function submit(page: Page, file: string, lab: string, model?: string) {
   await page.goto("/check");
   await page.getByLabel("Lab report").setInputFiles(path.join(DEMO, file));
   await page.getByRole("radio", { name: lab }).check();
+  if (model) await page.getByRole("radio", { name: model, exact: true }).check();
   await page.getByLabel("I understand, and my upload contains no personal data.").check();
   await page.getByRole("button", { name: "Check my report" }).click();
   await expect(page).toHaveURL(/\/runs\/[0-9a-f-]{36}$/);
@@ -84,6 +85,17 @@ test("when extraction fails, the claims can be entered by hand and checked", asy
   await page.getByRole("button", { name: "Looks right, check the numbers" }).click();
   // A constant on its own gives the engine nothing to disagree with.
   await expect(page.getByRole("status")).toHaveText("All numbers check out", { timeout: 30_000 });
+});
+
+test("a report is read by the model that was picked", async ({ page, request }) => {
+  await page.goto("/check");
+  // Models are named after themselves, not after who hosts them, and the first is recommended.
+  await expect(page.getByRole("radio", { name: "model Recommended" })).toBeChecked();
+
+  await submit(page, "demo-bandul.docx", "Simple pendulum", "second");
+  await expect(page.getByRole("status")).toHaveText("Needs review", { timeout: 30_000 });
+  const run = await (await request.get(`http://127.0.0.1:8001/api/v1/runs/${page.url().split("/").pop()}`)).json();
+  expect(run.extractor_model).toBe("fixture/second");
 });
 
 test("uploading the same report again costs no new model call", async ({ page, request }) => {

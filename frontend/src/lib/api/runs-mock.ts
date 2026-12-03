@@ -89,6 +89,13 @@ export const mockRunsApi: RunsApi = {
   async listLabs() {
     return LABS;
   },
+  // The fake reads nothing, so the choice changes nothing here: it only shows the picker.
+  async listModels() {
+    return [
+      { id: "deepseek-v4-flash", name: "deepseek-v4-flash", recommended: true },
+      { id: "baidu/ernie-5.5-flash-preview:free", name: "ernie-5.5-flash-preview", recommended: false },
+    ];
+  },
   async upload(_file, onProgress) {
     for (let i = 1; i <= 5; i++) {
       await wait(80);

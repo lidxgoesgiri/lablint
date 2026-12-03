@@ -19,13 +19,19 @@ import { validateFiles } from "./validate";
 export function UploadForm() {
   const router = useRouter();
   const labs = useQuery({ queryKey: ["labs"], queryFn: () => runsApi.listLabs() });
+  const models = useQuery({ queryKey: ["models"], queryFn: () => runsApi.listModels() });
   const [report, setReport] = useState<File | null>(null);
   const [data, setData] = useState<File[]>([]);
   const [lab, setLab] = useState<string>("");
+  const [chosen, setChosen] = useState<string | null>(null);
+  // The recommended model stands until the visitor picks another. No list, no choice: the API decides.
+  const model = chosen ?? models.data?.find((m) => m.recommended)?.id ?? models.data?.[0]?.id;
+  // The step holds its place while the list loads, so the steps below do not jump when it arrives.
+  const offersModels = models.isPending || (models.data?.length ?? 0) > 0;
   const [consent, setConsent] = useState(false);
   const [progress, setProgress] = useState(0);
   const [touched, setTouched] = useState(false);
-  const ids = { report: useId(), data: useId(), lab: useId(), consent: useId() };
+  const ids = { report: useId(), data: useId(), lab: useId(), model: useId(), consent: useId() };
 
   const fileProblems = validateFiles(report, data);
   const labProblems = lab ? [] : ["Choose the lab this report is for."];
@@ -42,7 +48,7 @@ export function UploadForm() {
         uploadIds.push(await runsApi.upload(file, (f) => setProgress((done + f * file.size) / total)));
         done += file.size;
       }
-      return runsApi.createSubmission({ uploadIds, lab, consent });
+      return runsApi.createSubmission({ uploadIds, lab, consent, model });
     },
     onSuccess: (s) => router.push(`/runs/${s.run_id}`),
   });
@@ -140,8 +146,62 @@ export function UploadForm() {
         </div>
       </Step>
 
+      {offersModels && (
+        <Step
+          n={3}
+          title="Choose the AI model"
+          hint="The model only reads your report. Whichever you pick, the engine does the checking."
+        >
+          {/* One column: a model name and its badge need the width to stay on one line. */}
+          <div role="radiogroup" aria-label="AI model" className="grid gap-2">
+            {models.isPending && <div className="skeleton h-14 rounded-2xl" />}
+            {models.data?.map((m, i) => {
+              const checked = model === m.id;
+              return (
+                <label
+                  key={m.id}
+                  className={cn(
+                    "hover-wash press relative flex cursor-pointer items-center gap-3 rounded-2xl border p-4 has-focus-visible:ring-2 has-focus-visible:ring-ring",
+                    checked ? "border-primary/60 bg-surface-raised" : "border-border bg-well",
+                  )}
+                >
+                  <input
+                    id={`${ids.model}-${i}`}
+                    type="radio"
+                    name="model"
+                    value={m.id}
+                    checked={checked}
+                    onChange={() => setChosen(m.id)}
+                    className="absolute inset-0 size-full cursor-pointer opacity-0"
+                  />
+                  <span
+                    aria-hidden
+                    className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border", checked ? "border-primary" : "border-input")}
+                  >
+                    <span
+                      className={cn(
+                        "size-2.5 rounded-full bg-primary transition-transform duration-(--dur-instant) ease-out",
+                        checked ? "scale-100" : "scale-0",
+                      )}
+                    />
+                  </span>
+                  <span translate="no" className="tabular min-w-0 flex-1 text-sm font-medium break-words">
+                    {m.name}
+                  </span>
+                  {m.recommended && (
+                    <span className="shrink-0 rounded-full border border-primary/40 px-2 py-0.5 text-xs text-primary">
+                      Recommended
+                    </span>
+                  )}
+                </label>
+              );
+            })}
+          </div>
+        </Step>
+      )}
+
       <Step
-        n={3}
+        n={offersModels ? 4 : 3}
         title="Privacy"
         icon={<ShieldAlert aria-hidden className="size-4 text-sev-warning" />}
         warning
