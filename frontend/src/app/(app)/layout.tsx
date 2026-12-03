@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LogoMark } from "@/components/layout/logo-mark";
 import { buttonVariants } from "@/components/ui/button";
 import { DemoBanner } from "@/features/run-status/demo-banner";
+import { cn } from "@/lib/utils";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
@@ -12,7 +13,18 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <LogoMark className="size-6 shrink-0" />
             LabLint
           </Link>
-          <nav aria-label="App">
+          <nav aria-label="App" className="flex items-center gap-1">
+            {/* On a phone both links only fit beside the logo when this one reads "Dashboard", and
+                below 360px not even then: there the landing page is the way in. */}
+            <Link
+              href="/batches/demo"
+              aria-label="Class dashboard"
+              className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "max-sm:capitalize max-[359px]:hidden")}
+            >
+              <span>
+                <span className="max-sm:hidden">Class </span>dashboard
+              </span>
+            </Link>
             <Link href="/check" className={buttonVariants({ variant: "outline", size: "sm" })}>
               Check a report
             </Link>

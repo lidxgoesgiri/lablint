@@ -1,3 +1,4 @@
+import { seededRun } from "@/features/batch-dashboard/runs";
 import bandul from "@/features/landing/fixtures/demo-bandul.json";
 import ohm from "@/features/landing/fixtures/demo-ohm.json";
 import type { RunsApi } from "./runs";
@@ -17,6 +18,9 @@ const LABS: Lab[] = [
 
 /** Seeded completed run behind "See an example". */
 export const EXAMPLE_RUN_ID = "example-pendulum";
+
+/** Runs that ship with the app as engine output: the example and every report of the demo batch. */
+export const isSeeded = (id: string) => id === EXAMPLE_RUN_ID || seededRun(id) !== undefined;
 
 type MockRun = {
   id: string;
@@ -51,7 +55,7 @@ const notFound = (detail: string) =>
   new ApiError({ type: "about:blank", title: "Not Found", status: 404, detail, code: "run_not_found" });
 
 function find(id: string): MockRun {
-  if (id === EXAMPLE_RUN_ID) return { id, lab: "pendulum", createdAt: 0, confirmedAt: 0, graph: null };
+  if (isSeeded(id)) return { id, lab: "pendulum", createdAt: 0, confirmedAt: 0, graph: null };
   const found = load()[id];
   if (!found) throw notFound("Run not found. Demo runs only live in the browser tab that created them.");
   return found;
@@ -77,7 +81,8 @@ function toRun(r: MockRun): Run {
   };
 }
 
-const fixture = (r: MockRun) => FIXTURES[r.lab] ?? bandul;
+const fixture = async (r: MockRun): Promise<Fixture> =>
+  (await seededRun(r.id)?.())?.default ?? FIXTURES[r.lab] ?? bandul;
 const clone = <T,>(value: unknown): T => structuredClone(value) as T;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -121,11 +126,11 @@ export const mockRunsApi: RunsApi = {
     return toRun(find(id));
   },
   async getDocument(id) {
-    return clone<DocumentModel>(fixture(find(id)).document);
+    return clone<DocumentModel>((await fixture(find(id))).document);
   },
   async getClaims(id) {
     const r = find(id);
-    return { graph: clone<ClaimGraph>(r.graph ?? fixture(r).graph), rejected: [] };
+    return { graph: clone<ClaimGraph>(r.graph ?? (await fixture(r)).graph), rejected: [] };
   },
   async saveClaims(id, graph) {
     mutate(id, (r) => {
@@ -143,6 +148,6 @@ export const mockRunsApi: RunsApi = {
   async getFlags(id) {
     const r = find(id);
     // The fake cannot run the engine, so edits on the confirmation screen do not change these.
-    return statusOf(r) === "completed" ? clone<Flag[]>(fixture(r).flags) : [];
+    return statusOf(r) === "completed" ? clone<Flag[]>((await fixture(r)).flags) : [];
   },
 };

@@ -11,6 +11,7 @@ number on screen is typed by hand. Run from ``backend/``:
 import argparse
 import json
 from pathlib import Path
+from typing import Any
 
 from lablint.engine import ClaimGraph, Profile, run_checks
 from lablint.ingestion import read_document
@@ -20,9 +21,9 @@ DEMO = ROOT / "samples" / "synthetic" / "demo"
 OUT = ROOT / "frontend" / "src" / "features" / "landing" / "fixtures"
 
 
-def export(report_id: str) -> dict[str, object]:
-    truth = json.loads((DEMO / f"{report_id}.json").read_text(encoding="utf-8"))
-    document = read_document(DEMO / f"{report_id}.docx", "docx")
+def export(report_id: str, folder: Path = DEMO) -> dict[str, Any]:
+    truth = json.loads((folder / f"{report_id}.json").read_text(encoding="utf-8"))
+    document = read_document(folder / f"{report_id}.docx", "docx")
     graph = ClaimGraph.model_validate(truth["graph"])
     # The UI is in English (PRD 16), so explanations are rendered in English.
     profile = Profile.model_validate({**truth["profile"], "locale": "en"})
@@ -47,7 +48,7 @@ def main() -> None:
         target = args.out / f"{path.stem}.json"
         text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
         target.write_text(text, encoding="utf-8", newline="\n")
-        print(f"{target.relative_to(ROOT)}: {len(data['flags'])} flags")  # type: ignore[arg-type]
+        print(f"{target.relative_to(ROOT)}: {len(data['flags'])} flags")
 
 
 if __name__ == "__main__":

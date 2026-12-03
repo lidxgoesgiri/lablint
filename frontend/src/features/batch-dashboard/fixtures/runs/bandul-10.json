@@ -1,0 +1,489 @@
+{
+  "id": "bandul-10",
+  "synthetic": true,
+  "document": {
+    "version": 1,
+    "source": {
+      "kind": "docx",
+      "filename": "bandul-10.docx",
+      "sha256": "5294260daca74a2271f7e1d24fdae126b73b02500774d7121e25227d0c70978e"
+    },
+    "locale": "id",
+    "elements": [
+      {
+        "id": "p-1",
+        "type": "paragraph",
+        "text": "Laporan Praktikum Fisika Dasar: Bandul Sederhana"
+      },
+      {
+        "id": "p-2",
+        "type": "paragraph",
+        "text": "DATA SINTETIS. Laporan ini dibuat otomatis untuk pengujian LabLint, bukan laporan mahasiswa asli."
+      },
+      {
+        "id": "p-3",
+        "type": "paragraph",
+        "text": "Penyusun: Mahasiswa Sintetis 10 (fiktif)"
+      },
+      {
+        "id": "p-4",
+        "type": "paragraph",
+        "text": "A. Data pengamatan"
+      },
+      {
+        "id": "p-5",
+        "type": "paragraph",
+        "text": "Panjang tali: L = 0,700 ± 0,002 m"
+      },
+      {
+        "id": "p-6",
+        "type": "paragraph",
+        "text": "Sudut simpangan awal: theta = 15°"
+      },
+      {
+        "id": "p-7",
+        "type": "paragraph",
+        "text": "Periode satu ayunan diukur dengan stopwatch beresolusi 0,01 s."
+      },
+      {
+        "id": "t-1",
+        "type": "table",
+        "rows": [
+          [
+            {
+              "id": "t-1:r0:c0",
+              "text": "No."
+            },
+            {
+              "id": "t-1:r0:c1",
+              "text": "T (s)",
+              "unit": "s"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r1:c0",
+              "text": "1"
+            },
+            {
+              "id": "t-1:r1:c1",
+              "text": "1,65"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r2:c0",
+              "text": "2"
+            },
+            {
+              "id": "t-1:r2:c1",
+              "text": "1,68"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r3:c0",
+              "text": "3"
+            },
+            {
+              "id": "t-1:r3:c1",
+              "text": "1,67"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r4:c0",
+              "text": "4"
+            },
+            {
+              "id": "t-1:r4:c1",
+              "text": "1,65"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r5:c0",
+              "text": "5"
+            },
+            {
+              "id": "t-1:r5:c1",
+              "text": "1,64"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r6:c0",
+              "text": "6"
+            },
+            {
+              "id": "t-1:r6:c1",
+              "text": "1,67"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r7:c0",
+              "text": "7"
+            },
+            {
+              "id": "t-1:r7:c1",
+              "text": "1,66"
+            }
+          ],
+          [
+            {
+              "id": "t-1:r8:c0",
+              "text": "8"
+            },
+            {
+              "id": "t-1:r8:c1",
+              "text": "1,64"
+            }
+          ]
+        ]
+      },
+      {
+        "id": "p-8",
+        "type": "paragraph",
+        "text": "B. Pengolahan data"
+      },
+      {
+        "id": "p-9",
+        "type": "paragraph",
+        "text": "Rata-rata periode: T = 1,666 s"
+      },
+      {
+        "id": "p-10",
+        "type": "paragraph",
+        "text": "Simpangan baku: s_T = 0,0149 s"
+      },
+      {
+        "id": "p-11",
+        "type": "paragraph",
+        "text": "Ketidakpastian periode: u_T = s_T/akar(n) = 0,005 s"
+      },
+      {
+        "id": "p-12",
+        "type": "paragraph",
+        "text": "Rumus: g = 4·pi²·L/T²"
+      },
+      {
+        "id": "p-13",
+        "type": "paragraph",
+        "text": "Hasil: g = 9,17 ± 0,07 m/s²"
+      },
+      {
+        "id": "p-14",
+        "type": "paragraph",
+        "text": "Rumus tinggi awal beban: h = L·(1 - cos theta)"
+      },
+      {
+        "id": "p-15",
+        "type": "paragraph",
+        "text": "Tinggi awal beban: h = 2,385 ± 0,007 cm"
+      },
+      {
+        "id": "p-16",
+        "type": "paragraph",
+        "text": "Nilai acuan: g_ref = 9,81 m/s²"
+      },
+      {
+        "id": "p-17",
+        "type": "paragraph",
+        "text": "Persentase kesalahan terhadap g_ref: 6,5 %"
+      },
+      {
+        "id": "p-18",
+        "type": "paragraph",
+        "text": "C. Kesimpulan"
+      },
+      {
+        "id": "p-19",
+        "type": "paragraph",
+        "text": "Nilai g hasil percobaan tidak sesuai dengan nilai acuan."
+      }
+    ]
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "L",
+        "kind": "constant",
+        "unit": "m",
+        "values": null,
+        "value": 0.7,
+        "uncertainty": 0.002,
+        "anchor_id": "p-5",
+        "source_text": "Panjang tali: L = 0,700 ± 0,002 m"
+      },
+      {
+        "name": "theta",
+        "kind": "constant",
+        "unit": "deg",
+        "values": null,
+        "value": 15.0,
+        "uncertainty": null,
+        "anchor_id": "p-6",
+        "source_text": "Sudut simpangan awal: theta = 15°"
+      },
+      {
+        "name": "T",
+        "kind": "data_column",
+        "unit": "s",
+        "values": [
+          1.65,
+          1.68,
+          1.67,
+          1.65,
+          1.64,
+          1.67,
+          1.66,
+          1.64
+        ],
+        "value": null,
+        "uncertainty": 0.005,
+        "anchor_id": "t-1",
+        "source_text": "T (s)"
+      },
+      {
+        "name": "g_ref",
+        "kind": "constant",
+        "unit": "m/s^2",
+        "values": null,
+        "value": 9.81,
+        "uncertainty": null,
+        "anchor_id": "p-16",
+        "source_text": "Nilai acuan: g_ref = 9,81 m/s²"
+      }
+    ],
+    "formulas": [
+      {
+        "target": "g",
+        "expr": "4*pi^2*L/T^2",
+        "anchor_id": "p-12",
+        "source_text": "Rumus: g = 4·pi²·L/T²"
+      },
+      {
+        "target": "h",
+        "expr": "L*(1-cos(theta))",
+        "anchor_id": "p-14",
+        "source_text": "Rumus tinggi awal beban: h = L·(1 - cos theta)"
+      }
+    ],
+    "claims": [
+      {
+        "quantity": "T",
+        "stat": "mean",
+        "value": 1.666,
+        "uncertainty": null,
+        "unit": "s",
+        "decimals": 3,
+        "anchor_id": "p-9",
+        "source_text": "Rata-rata periode: T = 1,666 s",
+        "x": null,
+        "y": null
+      },
+      {
+        "quantity": "T",
+        "stat": "sd",
+        "value": 0.0149,
+        "uncertainty": null,
+        "unit": "s",
+        "decimals": 4,
+        "anchor_id": "p-10",
+        "source_text": "Simpangan baku: s_T = 0,0149 s",
+        "x": null,
+        "y": null
+      },
+      {
+        "quantity": "T",
+        "stat": "se",
+        "value": 0.005,
+        "uncertainty": null,
+        "unit": "s",
+        "decimals": 3,
+        "anchor_id": "p-11",
+        "source_text": "Ketidakpastian periode: u_T = s_T/akar(n) = 0,005 s",
+        "x": null,
+        "y": null
+      },
+      {
+        "quantity": "g",
+        "stat": "value",
+        "value": 9.17,
+        "uncertainty": 0.07,
+        "unit": "m/s^2",
+        "decimals": 2,
+        "anchor_id": "p-13",
+        "source_text": "Hasil: g = 9,17 ± 0,07 m/s²",
+        "x": null,
+        "y": null
+      },
+      {
+        "quantity": "h",
+        "stat": "value",
+        "value": 2.385,
+        "uncertainty": 0.007,
+        "unit": "cm",
+        "decimals": 3,
+        "anchor_id": "p-15",
+        "source_text": "Tinggi awal beban: h = 2,385 ± 0,007 cm",
+        "x": null,
+        "y": null
+      },
+      {
+        "quantity": "g",
+        "stat": "percent_error",
+        "value": 6.5,
+        "uncertainty": null,
+        "unit": null,
+        "decimals": 1,
+        "anchor_id": "p-17",
+        "source_text": "Persentase kesalahan terhadap g_ref: 6,5 %",
+        "x": null,
+        "y": null
+      }
+    ],
+    "statements": [
+      {
+        "kind": "disagrees",
+        "quantity": "g",
+        "reference": "g_ref",
+        "anchor_id": "p-19",
+        "source_text": "Nilai g hasil percobaan tidak sesuai dengan nilai acuan."
+      }
+    ]
+  },
+  "profile": {
+    "propagation": "quadrature",
+    "uncertainty_sig_figs": "one_or_two_if_leading_one",
+    "value_rounding": "match_uncertainty_decimals",
+    "compatibility": {
+      "rule": "z_score",
+      "compatible_max": 2.0,
+      "incompatible_min": 3.0
+    },
+    "require_uncertainty_with_percent_error": true,
+    "angle_unit": "rad",
+    "locale": "en",
+    "lab": {
+      "resolution": {
+        "T": 0.01
+      }
+    }
+  },
+  "flags": [
+    {
+      "id": "flg_20726745",
+      "check": "A-01",
+      "severity": "error",
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      },
+      "quantity": "T",
+      "reported": {
+        "value": 1.666,
+        "uncertainty": null,
+        "unit": "s"
+      },
+      "expected": {
+        "value": 1.658,
+        "uncertainty": null,
+        "unit": "s"
+      },
+      "trace": [
+        {
+          "step": "data",
+          "quantity": "T",
+          "n": 8,
+          "unit": "s"
+        },
+        {
+          "step": "statistic",
+          "stat": "mean",
+          "result": 1.6575,
+          "unit": "s"
+        },
+        {
+          "step": "compare",
+          "reported": 1.666,
+          "computed": 1.6575,
+          "decimals": 3,
+          "tolerance": 0.0005
+        }
+      ],
+      "fingerprint": {
+        "code": null,
+        "confidence": "unclassified",
+        "reproduced": null
+      },
+      "explanation_key": "A-01",
+      "alternatives": [],
+      "explanation": "The mean of T you wrote is 1.666 s, but the data give 1.658 s."
+    },
+    {
+      "id": "flg_35bbfb39",
+      "check": "A-02",
+      "severity": "error",
+      "anchor": {
+        "id": "p-13",
+        "kind": null,
+        "span": null
+      },
+      "quantity": "g",
+      "reported": {
+        "value": 9.17,
+        "uncertainty": 0.07,
+        "unit": "m/s^2"
+      },
+      "expected": {
+        "value": 10.06,
+        "uncertainty": 0.07,
+        "unit": "m/s^2"
+      },
+      "trace": [
+        {
+          "step": "formula",
+          "target": "g",
+          "expr": "4*pi^2*L/T^2"
+        },
+        {
+          "step": "inputs",
+          "L": [
+            0.7,
+            0.002,
+            "m"
+          ],
+          "T": [
+            1.6575,
+            0.005,
+            "s"
+          ]
+        },
+        {
+          "step": "evaluate",
+          "result": 10.0589,
+          "unit": "m/s^2"
+        },
+        {
+          "step": "compare",
+          "reported": 9.17,
+          "computed": 10.0589,
+          "decimals": 2,
+          "tolerance": 0.005
+        }
+      ],
+      "fingerprint": {
+        "code": null,
+        "confidence": "unclassified",
+        "reproduced": null
+      },
+      "explanation_key": "A-02",
+      "alternatives": [],
+      "explanation": "g recomputed from 4*pi^2*L/T^2 is 10.06 m/s^2, but you wrote 9.17 m/s^2."
+    }
+  ]
+}

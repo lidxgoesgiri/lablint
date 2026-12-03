@@ -1,0 +1,548 @@
+{
+  "id": "demo",
+  "synthetic": true,
+  "lab": "Simple pendulum",
+  "engine_version": "0.1.0",
+  "reports": [
+    {
+      "id": "bandul-01",
+      "file": "bandul-01.docx",
+      "flags": [
+        {
+          "check": "B-01",
+          "severity": "error",
+          "fingerprint": "M-01"
+        },
+        {
+          "check": "H-01",
+          "severity": "warning",
+          "fingerprint": null
+        }
+      ]
+    },
+    {
+      "id": "bandul-02",
+      "file": "bandul-02.docx",
+      "flags": [
+        {
+          "check": "B-01",
+          "severity": "error",
+          "fingerprint": "M-02"
+        },
+        {
+          "check": "G-04",
+          "severity": "error",
+          "fingerprint": "M-08"
+        }
+      ]
+    },
+    {
+      "id": "bandul-03",
+      "file": "bandul-03.docx",
+      "flags": [
+        {
+          "check": "A-01",
+          "severity": "error",
+          "fingerprint": null
+        },
+        {
+          "check": "A-01",
+          "severity": "error",
+          "fingerprint": "M-10"
+        },
+        {
+          "check": "B-01",
+          "severity": "error",
+          "fingerprint": "M-07"
+        }
+      ]
+    },
+    {
+      "id": "bandul-04",
+      "file": "bandul-04.docx",
+      "flags": [
+        {
+          "check": "B-01",
+          "severity": "error",
+          "fingerprint": "M-09"
+        }
+      ]
+    },
+    {
+      "id": "bandul-05",
+      "file": "bandul-05.docx",
+      "flags": [
+        {
+          "check": "B-01",
+          "severity": "error",
+          "fingerprint": "M-10"
+        },
+        {
+          "check": "H-01",
+          "severity": "warning",
+          "fingerprint": null
+        }
+      ]
+    },
+    {
+      "id": "bandul-06",
+      "file": "bandul-06.docx",
+      "flags": [
+        {
+          "check": "A-02",
+          "severity": "error",
+          "fingerprint": null
+        },
+        {
+          "check": "E-01",
+          "severity": "warning",
+          "fingerprint": null
+        }
+      ]
+    },
+    {
+      "id": "bandul-07",
+      "file": "bandul-07.docx",
+      "flags": [
+        {
+          "check": "B-02",
+          "severity": "warning",
+          "fingerprint": null
+        }
+      ]
+    },
+    {
+      "id": "bandul-08",
+      "file": "bandul-08.docx",
+      "flags": [
+        {
+          "check": "A-02",
+          "severity": "info",
+          "fingerprint": "M-06"
+        },
+        {
+          "check": "B-01",
+          "severity": "error",
+          "fingerprint": "M-07"
+        }
+      ]
+    },
+    {
+      "id": "bandul-09",
+      "file": "bandul-09.docx",
+      "flags": [
+        {
+          "check": "A-01",
+          "severity": "error",
+          "fingerprint": "M-10"
+        },
+        {
+          "check": "E-02",
+          "severity": "warning",
+          "fingerprint": null
+        },
+        {
+          "check": "G-04",
+          "severity": "error",
+          "fingerprint": "M-08"
+        }
+      ]
+    },
+    {
+      "id": "bandul-10",
+      "file": "bandul-10.docx",
+      "flags": [
+        {
+          "check": "A-01",
+          "severity": "error",
+          "fingerprint": null
+        },
+        {
+          "check": "A-02",
+          "severity": "error",
+          "fingerprint": null
+        }
+      ]
+    },
+    {
+      "id": "bandul-11",
+      "file": "bandul-11.docx",
+      "flags": [
+        {
+          "check": "A-01",
+          "severity": "error",
+          "fingerprint": "M-03"
+        },
+        {
+          "check": "D-02",
+          "severity": "error",
+          "fingerprint": "M-05"
+        }
+      ]
+    },
+    {
+      "id": "bandul-12",
+      "file": "bandul-12.docx",
+      "flags": [
+        {
+          "check": "A-01",
+          "severity": "error",
+          "fingerprint": "M-03"
+        }
+      ]
+    },
+    {
+      "id": "bandul-13",
+      "file": "bandul-13.docx",
+      "flags": [
+        {
+          "check": "A-01",
+          "severity": "error",
+          "fingerprint": "M-04"
+        }
+      ]
+    },
+    {
+      "id": "bandul-14",
+      "file": "bandul-14.docx",
+      "flags": [
+        {
+          "check": "A-01",
+          "severity": "error",
+          "fingerprint": "M-10"
+        },
+        {
+          "check": "B-01",
+          "severity": "error",
+          "fingerprint": "M-02"
+        },
+        {
+          "check": "G-01",
+          "severity": "error",
+          "fingerprint": null
+        }
+      ]
+    },
+    {
+      "id": "bandul-15",
+      "file": "bandul-15.docx",
+      "flags": [
+        {
+          "check": "A-01",
+          "severity": "error",
+          "fingerprint": null
+        },
+        {
+          "check": "A-01",
+          "severity": "error",
+          "fingerprint": "M-04"
+        },
+        {
+          "check": "A-02",
+          "severity": "error",
+          "fingerprint": null
+        }
+      ]
+    },
+    {
+      "id": "bandul-16",
+      "file": "bandul-16.docx",
+      "flags": [
+        {
+          "check": "A-02",
+          "severity": "error",
+          "fingerprint": "M-11"
+        },
+        {
+          "check": "B-01",
+          "severity": "error",
+          "fingerprint": "M-11"
+        }
+      ]
+    },
+    {
+      "id": "bandul-17",
+      "file": "bandul-17.docx",
+      "flags": [
+        {
+          "check": "A-01",
+          "severity": "error",
+          "fingerprint": "M-10"
+        },
+        {
+          "check": "G-01",
+          "severity": "error",
+          "fingerprint": null
+        }
+      ]
+    },
+    {
+      "id": "bandul-18",
+      "file": "bandul-18.docx",
+      "flags": [
+        {
+          "check": "B-01",
+          "severity": "error",
+          "fingerprint": "M-01"
+        },
+        {
+          "check": "G-02",
+          "severity": "info",
+          "fingerprint": null
+        }
+      ]
+    },
+    {
+      "id": "bandul-19",
+      "file": "bandul-19.docx",
+      "flags": [
+        {
+          "check": "A-02",
+          "severity": "error",
+          "fingerprint": null
+        },
+        {
+          "check": "B-01",
+          "severity": "error",
+          "fingerprint": "M-09"
+        },
+        {
+          "check": "G-03",
+          "severity": "warning",
+          "fingerprint": null
+        }
+      ]
+    },
+    {
+      "id": "bandul-20",
+      "file": "bandul-20.docx",
+      "flags": [
+        {
+          "check": "B-01",
+          "severity": "error",
+          "fingerprint": "M-07"
+        },
+        {
+          "check": "G-04",
+          "severity": "error",
+          "fingerprint": "M-08"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "reports": 20,
+    "flagged": 20,
+    "flags": 41,
+    "severity": {
+      "error": 33,
+      "warning": 6,
+      "info": 2
+    },
+    "checks": [
+      {
+        "code": "B-01",
+        "flags": 11,
+        "report_ids": [
+          "bandul-01",
+          "bandul-02",
+          "bandul-03",
+          "bandul-04",
+          "bandul-05",
+          "bandul-08",
+          "bandul-14",
+          "bandul-16",
+          "bandul-18",
+          "bandul-19",
+          "bandul-20"
+        ]
+      },
+      {
+        "code": "A-01",
+        "flags": 11,
+        "report_ids": [
+          "bandul-03",
+          "bandul-09",
+          "bandul-10",
+          "bandul-11",
+          "bandul-12",
+          "bandul-13",
+          "bandul-14",
+          "bandul-15",
+          "bandul-17"
+        ]
+      },
+      {
+        "code": "A-02",
+        "flags": 6,
+        "report_ids": [
+          "bandul-06",
+          "bandul-08",
+          "bandul-10",
+          "bandul-15",
+          "bandul-16",
+          "bandul-19"
+        ]
+      },
+      {
+        "code": "G-04",
+        "flags": 3,
+        "report_ids": [
+          "bandul-02",
+          "bandul-09",
+          "bandul-20"
+        ]
+      },
+      {
+        "code": "G-01",
+        "flags": 2,
+        "report_ids": [
+          "bandul-14",
+          "bandul-17"
+        ]
+      },
+      {
+        "code": "H-01",
+        "flags": 2,
+        "report_ids": [
+          "bandul-01",
+          "bandul-05"
+        ]
+      },
+      {
+        "code": "B-02",
+        "flags": 1,
+        "report_ids": [
+          "bandul-07"
+        ]
+      },
+      {
+        "code": "D-02",
+        "flags": 1,
+        "report_ids": [
+          "bandul-11"
+        ]
+      },
+      {
+        "code": "E-01",
+        "flags": 1,
+        "report_ids": [
+          "bandul-06"
+        ]
+      },
+      {
+        "code": "E-02",
+        "flags": 1,
+        "report_ids": [
+          "bandul-09"
+        ]
+      },
+      {
+        "code": "G-02",
+        "flags": 1,
+        "report_ids": [
+          "bandul-18"
+        ]
+      },
+      {
+        "code": "G-03",
+        "flags": 1,
+        "report_ids": [
+          "bandul-19"
+        ]
+      }
+    ],
+    "fingerprints": [
+      {
+        "code": "M-10",
+        "flags": 5,
+        "report_ids": [
+          "bandul-03",
+          "bandul-05",
+          "bandul-09",
+          "bandul-14",
+          "bandul-17"
+        ]
+      },
+      {
+        "code": "M-07",
+        "flags": 3,
+        "report_ids": [
+          "bandul-03",
+          "bandul-08",
+          "bandul-20"
+        ]
+      },
+      {
+        "code": "M-08",
+        "flags": 3,
+        "report_ids": [
+          "bandul-02",
+          "bandul-09",
+          "bandul-20"
+        ]
+      },
+      {
+        "code": "M-01",
+        "flags": 2,
+        "report_ids": [
+          "bandul-01",
+          "bandul-18"
+        ]
+      },
+      {
+        "code": "M-02",
+        "flags": 2,
+        "report_ids": [
+          "bandul-02",
+          "bandul-14"
+        ]
+      },
+      {
+        "code": "M-03",
+        "flags": 2,
+        "report_ids": [
+          "bandul-11",
+          "bandul-12"
+        ]
+      },
+      {
+        "code": "M-04",
+        "flags": 2,
+        "report_ids": [
+          "bandul-13",
+          "bandul-15"
+        ]
+      },
+      {
+        "code": "M-09",
+        "flags": 2,
+        "report_ids": [
+          "bandul-04",
+          "bandul-19"
+        ]
+      },
+      {
+        "code": "M-05",
+        "flags": 1,
+        "report_ids": [
+          "bandul-11"
+        ]
+      },
+      {
+        "code": "M-06",
+        "flags": 1,
+        "report_ids": [
+          "bandul-08"
+        ]
+      },
+      {
+        "code": "M-11",
+        "flags": 2,
+        "report_ids": [
+          "bandul-16"
+        ]
+      }
+    ]
+  }
+}
