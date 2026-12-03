@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bandul } from "@/features/landing/data";
 import { RunView } from "./run-view";
@@ -18,15 +18,24 @@ afterEach(() => {
 });
 afterAll(() => vi.unstubAllEnvs());
 
-type Answers = Record<string, [status: number, body: unknown]>;
+type Answer = [status: number, body: unknown];
+type Answers = Record<string, Answer | Answer[]>;
 
-/** Renders the run page with the API answering each address as given. */
+/**
+ * Renders the run page with the API answering each address as given: one answer for every request,
+ * or a list taken in order whose last answer repeats. Returns how often each address was asked.
+ */
 function show(answers: Answers) {
+  const asked: Record<string, number> = {};
   vi.stubGlobal(
     "fetch",
     vi.fn((url: string) => {
-      const [status, body] = answers[url];
-      return Promise.resolve(new Response(JSON.stringify(body), { status }));
+      const given = answers[url];
+      const list = (Array.isArray(given[0]) ? given : [given]) as Answer[];
+      asked[url] = (asked[url] ?? 0) + 1;
+      const [status, body] = list[Math.min(asked[url], list.length) - 1];
+      // A string stands for a page from a proxy, anything else for the API's JSON.
+      return Promise.resolve(new Response(typeof body === "string" ? body : JSON.stringify(body), { status }));
     }),
   );
   render(
@@ -34,6 +43,7 @@ function show(answers: Answers) {
       <RunView />
     </QueryClientProvider>,
   );
+  return asked;
 }
 
 /** A run the API reports as failed with `error` after its report was read (so it stays editable). */
@@ -78,7 +88,22 @@ describe("RunView when the report was read but not extracted", () => {
   });
 });
 
+const ALL_CLEAR = "Every claim LabLint could recompute matches what you wrote.";
+
 describe("RunView when the check found nothing", () => {
+  it("calls it an all-clear when everything in the report was read", async () => {
+    const graph = { version: 1, quantities: [], formulas: [], claims: [], statements: [] };
+    show({
+      "/api/v1/runs/run-1": [200, { id: "run-1", status: "completed", created_at: "2026-12-02T03:00:00Z", error: null, editable: false }],
+      "/api/v1/runs/run-1/document": [200, bandul.document],
+      "/api/v1/runs/run-1/flags": [200, []],
+      "/api/v1/runs/run-1/claims": [200, { version: 2, source: "edited", confirmed: true, graph, rejected_items: [] }],
+    });
+
+    expect(await screen.findByText(ALL_CLEAR, {}, SOON)).toBeTruthy();
+    await waitFor(() => expect(pill()).toBe("All numbers check out"), SOON);
+  });
+
   it("does not call it an all-clear while items of the report were left out", async () => {
     const graph = { version: 1, quantities: [], formulas: [], claims: [], statements: [] };
     const rejected_items = [
@@ -95,6 +120,9 @@ describe("RunView when the check found nothing", () => {
     const leftOut = await screen.findByRole("region", { name: "2 items left out of the check" }, SOON);
     expect(leftOut.textContent).toContain("did not check them");
     await waitFor(() => expect(pill()).toBe("No issues in what was read"), SOON);
+    // The panel must not promise more than the pill: with nothing recomputed, a green tick is false.
+    expect(screen.queryByText(ALL_CLEAR)).toBeNull();
+    expect(screen.getByText(/so this is not an all-clear/)).toBeTruthy();
   });
 
   it("does not count a column kept without its uncertainty as left out", async () => {
@@ -120,5 +148,60 @@ describe("RunView when the check found nothing", () => {
     expect(screen.queryByRole("region", { name: /left out of the check/ })).toBeNull();
     // One number was still not read, so it is not an all-clear either.
     await waitFor(() => expect(pill()).toBe("No issues in what was read"), SOON);
+    expect(screen.queryByText(ALL_CLEAR)).toBeNull();
   });
+});
+
+describe("RunView when the run cannot be loaded", () => {
+  const RUN = "/api/v1/runs/run-1";
+  const extracting: [number, unknown] = [
+    200,
+    { id: "run-1", status: "extracting", created_at: "2026-12-02T03:00:00Z", error: null, editable: false },
+  ];
+  const gateway: [number, unknown] = [502, "<html><title>Bad Gateway</title></html>"];
+
+  it("offers to try again when the server does not answer, and goes on once it does", async () => {
+    show({ [RUN]: [gateway, extracting] });
+
+    expect(await screen.findByRole("heading", { level: 1, name: "This run could not be loaded" }, SOON)).toBeTruthy();
+    expect(screen.getByText("The server is not answering right now. Try again in a moment.")).toBeTruthy();
+    // The link may be fine, so this is not a missing run.
+    await waitFor(() => expect(pill()).toBe("Load failed"), SOON);
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Checking your report" }, SOON)).toBeTruthy();
+    // The pill names the run's own state only once the run has answered.
+    await waitFor(() => expect(pill()).toBe("Extracting"), SOON);
+  });
+
+  it("calls a run the API does not know missing, with the way to a new check", async () => {
+    show({ [RUN]: [404, { type: "about:blank", title: "Not Found", status: 404, detail: "No run with this ID.", code: "run_not_found" }] });
+
+    expect(await screen.findByRole("heading", { level: 1, name: "This run does not exist" }, SOON)).toBeTruthy();
+    expect(screen.getByText("No run with this ID.")).toBeTruthy();
+    await waitFor(() => expect(pill()).toBe("Not found"), SOON);
+    expect(screen.getByRole("link", { name: "Check a report" }).getAttribute("href")).toBe("/check");
+    expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  });
+
+  it("treats an address that is not a run ID as missing too", async () => {
+    show({ [RUN]: [422, { type: "about:blank", title: "Unprocessable Entity", status: 422, detail: "The request is not valid.", code: "validation_error" }] });
+
+    expect(await screen.findByRole("heading", { level: 1, name: "This run does not exist" }, SOON)).toBeTruthy();
+    expect(screen.getByText("No run has this address. The link may be cut short or mistyped.")).toBeTruthy();
+  });
+
+  it("keeps the progress on screen when one poll fails", async () => {
+    const asked = show({ [RUN]: [extracting, gateway, extracting] });
+    expect(await screen.findByRole("heading", { level: 1, name: "Checking your report" }, SOON)).toBeTruthy();
+
+    // The second answer is the failed poll, two seconds after the first.
+    await waitFor(() => expect(asked[RUN]).toBeGreaterThanOrEqual(2), { timeout: 4000 });
+    await waitFor(() => expect(pill()).toBe("Reconnecting"), SOON);
+    expect(screen.getByRole("heading", { level: 1, name: "Checking your report" })).toBeTruthy();
+    expect(screen.queryByText(/could not be loaded/)).toBeNull();
+
+    // Polling goes on, and the third answer puts the run's own state back.
+    await waitFor(() => expect(pill()).toBe("Extracting"), { timeout: 4000 });
+  }, 12_000);
 });

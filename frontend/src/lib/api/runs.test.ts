@@ -34,3 +34,14 @@ describe("runsApi on the real API", () => {
     expect(fetch).toHaveBeenCalledWith(`/api/v1/runs/${run.id}`, expect.anything());
   });
 });
+
+describe("runsApi on the typed fake", () => {
+  it("reports a run this browser tab does not know as missing, the way the API does", async () => {
+    const { runsApi } = await load("true");
+    const { ApiError } = await import("./runs-http");
+
+    const error: unknown = await runsApi.getRun("no-such-run").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as InstanceType<typeof ApiError>).problem.status).toBe(404);
+  });
+});

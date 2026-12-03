@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { bandul } from "@/features/landing/data";
-import { formatMeasured, formatNumber, formatStep, traceToText } from "./format";
+import { formatMeasured, formatNumber, formatStep, formatUnit, traceToText } from "./format";
 
 const b01 = bandul.flags.find((f) => f.check === "B-01")!;
 
@@ -10,8 +10,17 @@ describe("format", () => {
     expect(formatNumber(0.0469612)).toBe("0.0469612");
   });
 
+  it("prints whole-number exponents of a unit raised, and leaves any other as written", () => {
+    expect(formatUnit("m/s^2")).toBe("m/s²");
+    expect(formatUnit("kg*m^2/s^-2")).toBe("kg*m²/s⁻²");
+    expect(formatUnit("m^10")).toBe("m¹⁰");
+    expect(formatUnit("m^2.5")).toBe("m^2.5");
+    expect(formatUnit("m^(1/2)")).toBe("m^(1/2)");
+    expect(formatUnit("kΩ")).toBe("kΩ");
+  });
+
   it("formats reported and expected values", () => {
-    expect(formatMeasured(b01.reported)).toBe("9.35 ± 0.03 m/s^2");
+    expect(formatMeasured(b01.reported)).toBe("9.35 ± 0.03 m/s²");
     expect(formatMeasured(null)).toBe("–");
   });
 
@@ -23,8 +32,9 @@ describe("format", () => {
   it("turns a flag into copyable plain text", () => {
     const text = traceToText(b01);
     expect(text).toContain("B-01 · Uncertainty propagation · g (error)");
-    expect(text).toContain("Reported: 9.35 ± 0.03 m/s^2");
-    expect(text).toContain("Expected: 9.35 ± 0.05 m/s^2");
+    expect(text).toContain("Reported: 9.35 ± 0.03 m/s²");
+    expect(text).toContain("Expected: 9.35 ± 0.05 m/s²");
+    // The formula stays in the syntax the student types it in.
     expect(text).toContain("1. formula: target = g, expr = 4*pi^2*L/T^2");
     expect(text).toContain("Fingerprint: M-01 Power factor dropped (likely)");
     expect(text).toContain(`Explanation: ${b01.explanation}`);

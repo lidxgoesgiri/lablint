@@ -14,9 +14,16 @@ const bricolage = localFont({
   display: "swap",
 });
 
+const title = "LabLint · Every number in your lab report, recomputed";
+const description =
+  "LabLint recomputes every number in a student lab report from the report's own raw data, and shows the calculation behind every flag.";
+
 export const metadata: Metadata = {
-  title: "LabLint",
-  description: "Every number in your lab report, recomputed.",
+  title,
+  description,
+  // The preview image is the opengraph-image file next to this layout.
+  openGraph: { type: "website", siteName: "LabLint", title, description },
+  twitter: { card: "summary_large_image" },
 };
 
 // Matches --background, so the browser chrome blends with the page.

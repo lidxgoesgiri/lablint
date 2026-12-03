@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Claims, DocumentModel, Flag } from "@/lib/api/types";
 import { LeftOut } from "@/features/claim-review/left-out";
@@ -65,8 +65,19 @@ export function ResultsView({
         </h2>
         {flags.length === 0 ? (
           <p className="surface flex items-start gap-3 rounded-3xl p-6 leading-relaxed">
-            <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-ok" />
-            Every claim LabLint could recompute matches what you wrote.
+            {/* No flag is not a pass while items were left out: the engine may have had nothing to recompute. */}
+            {claims?.rejected.length ? (
+              <>
+                <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-sev-warning" />
+                Nothing was flagged in what LabLint could read. Part of the report was not read safely, so this is not an
+                all-clear. See the list below.
+              </>
+            ) : (
+              <>
+                <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-ok" />
+                Every claim LabLint could recompute matches what you wrote.
+              </>
+            )}
           </p>
         ) : (
           <FlagList

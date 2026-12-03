@@ -44,10 +44,17 @@ export function formatNumber(value: number): string {
   return String(Number(value.toPrecision(6)));
 }
 
+const RAISED: Record<string, string> = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+
+/** A unit as a report prints it: `m/s^2` reads m/s². Only whole-number exponents; the rest stay as typed. */
+export function formatUnit(unit: string): string {
+  return unit.replace(/\^(-?\d+)(?![\d.])/g, (_, power: string) => [...power].map((c) => RAISED[c]).join(""));
+}
+
 export function formatMeasured(m: Measured | null): string {
   if (!m) return "–";
   const u = m.uncertainty === null ? "" : ` ± ${formatNumber(m.uncertainty)}`;
-  return `${formatNumber(m.value)}${u}${m.unit ? ` ${m.unit}` : ""}`;
+  return `${formatNumber(m.value)}${u}${m.unit ? ` ${formatUnit(m.unit)}` : ""}`;
 }
 
 function formatValue(value: unknown): string {
@@ -55,7 +62,7 @@ function formatValue(value: unknown): string {
   if (Array.isArray(value)) {
     const [v, u, unit] = value;
     if (value.length === 3 && typeof v === "number" && typeof u === "number" && typeof unit === "string") {
-      return `${formatNumber(v)} ± ${formatNumber(u)} ${unit}`;
+      return `${formatNumber(v)} ± ${formatNumber(u)} ${formatUnit(unit)}`;
     }
     return `[${value.map(formatValue).join(", ")}]`;
   }

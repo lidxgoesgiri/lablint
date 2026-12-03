@@ -20,12 +20,12 @@ export function PanelsSkeleton() {
 export function RunSkeleton() {
   return (
     <div aria-busy="true" className="mx-auto w-full max-w-7xl px-4 pt-8 pb-24 sm:px-6 sm:pt-10">
-      <div className="mb-8 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+      <div className="mb-8 grid items-start gap-x-6 gap-y-4 sm:grid-cols-[minmax(0,1fr)_auto]">
         <div className="space-y-3">
           <div className="skeleton h-9 w-72 max-w-full rounded-lg" />
           <div className="skeleton h-5 w-96 max-w-full rounded-md" />
         </div>
-        <div className="skeleton h-8 w-28 rounded-full" />
+        <div className="skeleton h-8 w-28 justify-self-start rounded-full" />
       </div>
       <div className="skeleton mb-8 h-9 w-full max-w-2xl rounded-full" />
       <PanelsSkeleton />

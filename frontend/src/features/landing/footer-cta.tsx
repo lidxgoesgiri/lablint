@@ -73,7 +73,7 @@ export function FooterCta() {
             <h3 className="text-base">Limits</h3>
             <ul className="mt-2 list-disc space-y-1.5 pl-4 text-muted-foreground marker:text-faint">
               <li>DOCX, PDFs with a text layer, XLSX and CSV. No OCR, no handwriting.</li>
-              <li>Lab profiles for the simple pendulum and Ohm’s law.</li>
+              <li>Lab profiles for the simple pendulum, Ohm’s law and density.</li>
               <li>The example reports on this page are synthetic.</li>
               <li>LabLint explains mistakes. It never rewrites your report.</li>
             </ul>

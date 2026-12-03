@@ -1,5 +1,5 @@
 import type { Claim, ClaimGraph, DocElement, DocumentModel, Formula, Quantity, Statement } from "@/lib/api/types";
-import { formatNumber } from "@/features/flags/format";
+import { formatNumber, formatUnit } from "@/features/flags/format";
 
 export type ItemKind = "quantities" | "formulas" | "claims" | "statements";
 export type Item =
@@ -23,13 +23,13 @@ export function itemsOf(graph: ClaimGraph, kind: ItemKind): Item[] {
 }
 
 const pm = (v?: number | null, u?: number | null, unit?: string | null) =>
-  `${v == null ? "?" : formatNumber(v)}${u != null ? ` ± ${formatNumber(u)}` : ""}${unit ? ` ${unit}` : ""}`;
+  `${v == null ? "?" : formatNumber(v)}${u != null ? ` ± ${formatNumber(u)}` : ""}${unit ? ` ${formatUnit(unit)}` : ""}`;
 
 export function summary(item: Item): string {
   switch (item.kind) {
     case "quantities": {
       const q = item.data;
-      if (q.kind === "data_column") return `${q.name}: ${q.values?.length ?? 0} values${q.unit ? ` in ${q.unit}` : ""}`;
+      if (q.kind === "data_column") return `${q.name}: ${q.values?.length ?? 0} values${q.unit ? ` in ${formatUnit(q.unit)}` : ""}`;
       return `${q.name} = ${pm(q.value, q.uncertainty, q.unit)}`;
     }
     case "formulas":

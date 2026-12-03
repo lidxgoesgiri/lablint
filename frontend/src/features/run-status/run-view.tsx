@@ -5,7 +5,7 @@ import { Check, CircleAlert } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { runsApi } from "@/lib/api/runs";
 import { ApiError } from "@/lib/api/runs-http";
 import { EXAMPLE_RUN_ID } from "@/lib/api/runs-mock";
@@ -79,10 +79,34 @@ export function RunView() {
   if (status === "completed" && flags.data?.length === 0 && claims.data?.rejected.length) {
     pill = { kind: "review", label: "No issues in what was read" };
   }
+  // A poll that fails keeps the last state on screen: the next one may well succeed.
+  if (run.isError && run.data && pill.kind === "busy") pill = { kind: "busy", label: "Reconnecting" };
   let view: { key: string; title: string; text: string; body: React.ReactNode };
-  if (run.isError) {
-    pill = { kind: "failed", label: "Not found" };
-    view = { key: "missing", title: "This run could not be loaded", text: run.error.message, body: <Retry label="Check a report" /> };
+  if (run.isError && !run.data) {
+    // The API answers 404 for a run it does not know and 422 for an address that is no run ID at all.
+    const http = run.error instanceof ApiError ? run.error.problem.status : undefined;
+    if (http === 404 || http === 422) {
+      pill = { kind: "failed", label: "Not found" };
+      view = {
+        key: "missing",
+        title: "This run does not exist",
+        text: http === 404 ? run.error.message : "No run has this address. The link may be cut short or mistyped.",
+        body: <Retry label="Check a report" />,
+      };
+    } else {
+      // Anything else says nothing about the run itself, so the same address is worth another try.
+      pill = { kind: "failed", label: "Load failed" };
+      view = {
+        key: "unloaded",
+        title: "This run could not be loaded",
+        text: run.error.message,
+        body: (
+          <Button size="lg" onClick={() => void run.refetch()}>
+            Try again
+          </Button>
+        ),
+      };
+    }
   } else if (reviewing && document.data && claims.data) {
     view = {
       key: "confirm",
@@ -154,7 +178,8 @@ export function RunView() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 pt-8 pb-24 sm:px-6 sm:pt-10">
       {/* The status pill stays mounted across every state, so it can morph and announce changes. */}
-      <div className="mb-8 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+      {/* Two fixed columns from tablet up: a wrapping row let longer text push the pill, and the page, down. */}
+      <div className="mb-8 grid items-start gap-x-6 gap-y-4 sm:grid-cols-[minmax(0,1fr)_auto]">
         <motion.div
           key={view.key}
           initial={{ opacity: 0, y: 6 }}
@@ -164,7 +189,7 @@ export function RunView() {
           <h1 className="text-3xl sm:text-4xl">{view.title}</h1>
           <p className="mt-2 max-w-xl text-muted-foreground">{view.text}</p>
         </motion.div>
-        <StatusPill state={pill} />
+        <StatusPill state={pill} className="justify-self-start" />
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div

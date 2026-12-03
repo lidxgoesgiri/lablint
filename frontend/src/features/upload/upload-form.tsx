@@ -4,12 +4,14 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Check, CircleAlert, FileText, ShieldAlert, Table2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AI_PROVIDERS } from "@/config/providers";
 import { runsApi } from "@/lib/api/runs";
 import { spring } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
+import { labsQuery, modelsQuery } from "./queries";
+import { SAMPLE } from "./sample";
 import { validateFiles } from "./validate";
 
 /**
@@ -18,8 +20,10 @@ import { validateFiles } from "./validate";
  */
 export function UploadForm() {
   const router = useRouter();
-  const labs = useQuery({ queryKey: ["labs"], queryFn: () => runsApi.listLabs() });
-  const models = useQuery({ queryKey: ["models"], queryFn: () => runsApi.listModels() });
+  const labs = useQuery(labsQuery);
+  const models = useQuery(modelsQuery);
+  // The API's free host sleeps when idle: a wait this long is it waking up, so say so.
+  const waking = useSlow(labs.isPending, 4000);
   const [report, setReport] = useState<File | null>(null);
   const [data, setData] = useState<File[]>([]);
   const [lab, setLab] = useState<string>("");
@@ -53,6 +57,19 @@ export function UploadForm() {
     onSuccess: (s) => router.push(`/runs/${s.run_id}`),
   });
   const busy = submit.isPending || submit.isSuccess;
+
+  // The sample goes through the same slot, checks and consent as a report the visitor chose.
+  const sample = useMutation({
+    mutationFn: async () => {
+      const res = await fetch(SAMPLE.url);
+      if (!res.ok) throw new Error(`sample: HTTP ${res.status}`);
+      return new File([await res.arrayBuffer()], SAMPLE.name);
+    },
+    onSuccess: (file) => {
+      setReport(file);
+      setLab(SAMPLE.lab);
+    },
+  });
 
   return (
     <form
@@ -95,6 +112,17 @@ export function UploadForm() {
           onChange={(files) => setData((prev) => [...prev, ...files])}
           onRemove={(i) => setData((prev) => prev.filter((_, j) => j !== i))}
         />
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-2 pb-2 text-[0.8125rem] text-muted-foreground">
+          <p>No report at hand? Try a synthetic pendulum report with three planted mistakes.</p>
+          <Button type="button" variant="outline" size="sm" disabled={sample.isPending} onClick={() => sample.mutate()}>
+            Use the sample report
+          </Button>
+          {sample.isError && (
+            <p role="alert" className="text-sev-error">
+              The sample report could not be loaded.
+            </p>
+          )}
+        </div>
       </Step>
 
       <Step
@@ -105,6 +133,11 @@ export function UploadForm() {
       >
         <div role="radiogroup" aria-label="Lab" className="grid gap-2 sm:grid-cols-2">
           {labs.isPending && <div className="skeleton h-14 rounded-2xl" />}
+          {waking && (
+            <p role="status" className="px-2 text-sm text-muted-foreground sm:col-span-2">
+              The server is waking up. After a quiet spell this can take up to a minute.
+            </p>
+          )}
           {labs.data?.map((l, i) => {
             const checked = lab === l.id;
             return (
@@ -272,6 +305,17 @@ export function UploadForm() {
       </div>
     </form>
   );
+}
+
+/** True once `pending` has lasted `ms` without a break. */
+function useSlow(pending: boolean, ms: number): boolean {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!pending) return;
+    const timer = setTimeout(() => setSlow(true), ms);
+    return () => clearTimeout(timer);
+  }, [pending, ms]);
+  return pending && slow;
 }
 
 /** One numbered step: a card shell with its controls as wells inside (concentric 28 / 20px radii). */
