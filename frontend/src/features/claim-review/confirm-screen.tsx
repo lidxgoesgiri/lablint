@@ -175,7 +175,8 @@ export function ConfirmScreen({ document, graph: initial, rejected = [], onConfi
           )}
           {rejected.length > 0 && (
             <div className="mt-4">
-              <LeftOut items={rejected} />
+              {/* Grouped by the graph as the API sent it, so the lists stay put while items are edited. */}
+              <LeftOut items={rejected} graph={initial} />
             </div>
           )}
         </div>

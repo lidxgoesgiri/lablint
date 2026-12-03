@@ -75,9 +75,8 @@ export function RunView() {
   let pill: PillState = pillFor(status, flags.data?.length);
   if (quota) pill = { kind: "idle", label: "Daily limit reached" };
   else if (manual) pill = { kind: "failed", label: "Extraction failed" };
-  // Nothing flagged is not an all-clear while part of the report was never checked.
-  const leftOut = claims.data?.rejected ?? [];
-  if (status === "completed" && flags.data?.length === 0 && leftOut.length > 0) {
+  // Nothing flagged is not an all-clear while part of the report was never read.
+  if (status === "completed" && flags.data?.length === 0 && claims.data?.rejected.length) {
     pill = { kind: "review", label: "No issues in what was read" };
   }
   let view: { key: string; title: string; text: string; body: React.ReactNode };
@@ -141,7 +140,7 @@ export function RunView() {
       key: "results",
       title: "Results",
       text: "Select a flag to see the expected value, the calculation trace and why it was flagged.",
-      body: <ResultsView document={document.data} flags={flags.data} leftOut={leftOut} />,
+      body: <ResultsView document={document.data} flags={flags.data} claims={claims.data} />,
     };
   } else {
     view = {

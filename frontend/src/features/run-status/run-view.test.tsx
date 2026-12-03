@@ -96,4 +96,29 @@ describe("RunView when the check found nothing", () => {
     expect(leftOut.textContent).toContain("did not check them");
     await waitFor(() => expect(pill()).toBe("No issues in what was read"), SOON);
   });
+
+  it("does not count a column kept without its uncertainty as left out", async () => {
+    const T = { name: "T", kind: "data_column", unit: "s", values: [2.19, 2.21], anchor_id: "t-1", source_text: "T (s)" };
+    const graph = { version: 1, quantities: [T], formulas: [], claims: [], statements: [] };
+    const rejected_items = [
+      {
+        kind: "quantity",
+        reason: "number",
+        detail: "uncertainty 0.006 is not written at the anchor; T is kept without it",
+        item: { ...T, uncertainty: 0.006 },
+      },
+    ];
+    show({
+      "/api/v1/runs/run-1": [200, { id: "run-1", status: "completed", created_at: "2026-12-02T03:00:00Z", error: null, editable: false }],
+      "/api/v1/runs/run-1/document": [200, bandul.document],
+      "/api/v1/runs/run-1/flags": [200, []],
+      "/api/v1/runs/run-1/claims": [200, { version: 2, source: "edited", confirmed: true, graph, rejected_items }],
+    });
+
+    const kept = await screen.findByRole("region", { name: "1 item kept without a number" }, SOON);
+    expect(kept.textContent).toContain("Checked, but without a number");
+    expect(screen.queryByRole("region", { name: /left out of the check/ })).toBeNull();
+    // One number was still not read, so it is not an all-clear either.
+    await waitFor(() => expect(pill()).toBe("No issues in what was read"), SOON);
+  });
 });
