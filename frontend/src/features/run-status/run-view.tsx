@@ -36,7 +36,7 @@ export function RunView() {
   const status = run.data?.status;
   // Extraction failed, but the report was read: the claims can still be entered by hand (PRD 8.4).
   const manual = status === "failed" && run.data?.editable === true;
-  // The free model's daily allowance ran out. Nobody did anything wrong, so it reads as a notice.
+  // The model's daily allowance ran out. Nobody did anything wrong, so it reads as a notice.
   const quota = manual && run.data?.error?.code === "quota_exhausted";
   const reviewing = status === "awaiting_confirmation" || manual;
 
@@ -86,9 +86,9 @@ export function RunView() {
   } else if (reviewing && document.data && claims.data) {
     view = {
       key: "confirm",
-      title: quota ? "Today's free AI quota is used up" : manual ? "Enter the claims by hand" : "Check what was read",
+      title: quota ? "Today's AI quota is used up" : manual ? "Enter the claims by hand" : "Check what was read",
       text: quota
-        ? "LabLint reads reports with a free AI model, and every visitor shares its daily limit. Try again tomorrow, or open the example report to see a full result."
+        ? "LabLint reads reports with an AI model on a daily allowance that every visitor shares. Try again tomorrow, or open the example report to see a full result."
         : manual
           ? "The report was read, but its numbers could not be extracted. Add the values it states, then check them."
           : "Confirm the numbers LabLint found before the engine recomputes them.",

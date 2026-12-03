@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { AI_PROVIDERS } from "@/config/providers";
 import { runsApi } from "@/lib/api/runs";
 import { spring } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
@@ -148,8 +149,8 @@ export function UploadForm() {
       >
         <div className="space-y-2 px-4 pb-3 text-[0.9375rem] leading-relaxed">
           <p>
-            This demo reads reports with a free AI model through OpenRouter. Free model providers may store what they
-            receive or use it for training. <strong className="font-semibold">Do not upload anything with personal data</strong>{" "}
+            This demo sends the text of your report to an AI model at {AI_PROVIDERS}. The provider may store what
+            it receives or use it for training. <strong className="font-semibold">Do not upload anything with personal data</strong>{" "}
             such as names, student IDs or signatures. Use a copy without them, or a synthetic report.
           </p>
           <p className="text-[0.8125rem] text-muted-foreground">

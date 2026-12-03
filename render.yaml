@@ -17,6 +17,16 @@ services:
         sync: false
       - key: LLM_MODELS
         sync: false
+      # The provider's OpenAI-compatible address. Empty means OpenRouter. For Adaption:
+      # https://api.prod.adaptionlabs.ai/api/v1, with an Adaption key and Adaption model IDs.
+      - key: LLM_BASE_URL
+        sync: false
+      # Sent with every request. Adaption's deepseek-v4-flash needs "none"; leave it empty on
+      # OpenRouter.
+      - key: LLM_REASONING_EFFORT
+        sync: false
+      # Render asks for the values above only when the Blueprint is created. On a service that
+      # already exists, set or change them by hand in its Environment tab.
       # Random values made by Render once and kept across deploys.
       - key: SESSION_SECRET
         generateValue: true

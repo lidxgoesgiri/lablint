@@ -147,7 +147,7 @@ test("when the day's quota is spent, the page says so calmly and stays useful", 
       await expect(title).toHaveText(/quota is used up|by hand/, { timeout: 30_000 });
       if ((await title.textContent())?.includes("quota")) break;
     }
-    await expect(title).toHaveText("Today's free AI quota is used up");
+    await expect(title).toHaveText("Today's AI quota is used up");
     await expect(page.getByRole("status")).toHaveText("Daily limit reached");
     // A notice, not an error: the API's message is not announced as an alert.
     await expect(page.getByRole("alert").filter({ hasText: "quota" })).toHaveCount(0);

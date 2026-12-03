@@ -136,7 +136,7 @@ def summary(rows: list[Row]) -> dict[str, dict[str, float]]:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0] if __doc__ else None)
     parser.add_argument("files", nargs="+", type=Path)
-    parser.add_argument("--model", required=True, help="one OpenRouter model id")
+    parser.add_argument("--model", required=True, help="one model id at LLM_BASE_URL")
     parser.add_argument("--truth", type=Path, help="folder with <stem>.json true claim graphs")
     parser.add_argument(
         "--cache", type=Path, default=Path.home() / ".cache" / "lablint" / "extraction"
@@ -151,7 +151,11 @@ def main(argv: list[str] | None = None) -> None:
     if settings.llm_api_key is None:
         sys.exit("LLM_API_KEY is not set")
     client = LLMClient(
-        OpenRouterProvider(settings.llm_base_url, settings.llm_api_key.get_secret_value()),
+        OpenRouterProvider(
+            settings.llm_base_url,
+            settings.llm_api_key.get_secret_value(),
+            reasoning_effort=limits.llm_reasoning_effort,
+        ),
         [args.model],
         limiter=RateLimiter(limits.llm_requests_per_minute),
         quota=DailyQuota(limits.llm_daily_quota),

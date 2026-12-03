@@ -58,7 +58,7 @@ describe("RunView when the report was read but not extracted", () => {
       message: "Today's extraction quota is used up. Try again tomorrow, or enter the claims by hand.",
     });
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Today's free AI quota is used up" }, SOON)).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "Today's AI quota is used up" }, SOON)).toBeTruthy();
     expect((await exampleLink()).getAttribute("href")).toBe("/runs/example-pendulum");
     // Nobody did anything wrong: no alert, and the pill does not call it a failure.
     expect(screen.queryByRole("alert")).toBeNull();

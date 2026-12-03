@@ -6,9 +6,9 @@ See docs/features/extraction.md.
 import json
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from lablint.core.config import get_settings
 from lablint.extraction.cache import ExtractionCache, MemoryCache, cache_key
@@ -43,10 +43,20 @@ _PROMPTS = Path(__file__).parent / "prompts"
 
 
 class LimitSettings(BaseSettings):
-    """Self-imposed limits under OpenRouter's free tier: 20 per minute and 50 per day."""
+    """Self-imposed limits, and the reasoning effort sent with each request.
+
+    The defaults sit under OpenRouter's free tier (20 per minute, 50 per day). On an endpoint
+    that bills per token, such as Adaption, the daily quota is a budget of your own choosing.
+    """
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
 
     llm_requests_per_minute: int = 15
     llm_daily_quota: int = 50  # 1000 after a one-time $10 credit purchase (PRD 11.4)
+    # Unset sends nothing. Adaption's deepseek-v4-flash needs "none", or it spends the whole
+    # output on reasoning and returns no JSON. It goes with every request, to every model in
+    # LLM_MODELS, and an endpoint answers 400 to a value it does not know: hence the fixed set.
+    llm_reasoning_effort: Literal["none", "minimal", "low", "medium", "high", "xhigh"] | None = None
 
 
 @lru_cache
@@ -57,7 +67,11 @@ def default_client() -> LLMClient:
         raise ExtractionFailed("LLM_API_KEY is not set")
     models = [m.strip() for m in settings.llm_models.split(",") if m.strip()]
     return LLMClient(
-        OpenRouterProvider(settings.llm_base_url, settings.llm_api_key.get_secret_value()),
+        OpenRouterProvider(
+            settings.llm_base_url,
+            settings.llm_api_key.get_secret_value(),
+            reasoning_effort=limits.llm_reasoning_effort,
+        ),
         models,
         limiter=RateLimiter(limits.llm_requests_per_minute),
         quota=DailyQuota(limits.llm_daily_quota),

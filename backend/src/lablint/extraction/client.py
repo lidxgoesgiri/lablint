@@ -10,6 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any, Protocol, cast
+from urllib.parse import urlsplit
 
 import openai
 from openai.types.chat import ChatCompletionMessageParam
@@ -66,13 +67,24 @@ class Provider(Protocol):
 
 
 class OpenRouterProvider:
-    """Chat completions through the ``openai`` SDK with strict structured outputs."""
+    """Chat completions through the ``openai`` SDK with strict structured outputs.
 
-    def __init__(self, base_url: str, api_key: str) -> None:
+    Works with any OpenAI-compatible endpoint. OpenRouter's provider routing is sent only to
+    openrouter.ai, because other endpoints such as Adaption reject fields they do not know.
+    """
+
+    def __init__(self, base_url: str, api_key: str, *, reasoning_effort: str | None = None) -> None:
         # Retries are ours, so every request is counted by the rate limiter and the quota.
         self.client = openai.OpenAI(
             base_url=base_url, api_key=api_key, max_retries=0, timeout=REQUEST_TIMEOUT_S
         )
+        self.openrouter = urlsplit(base_url).hostname == "openrouter.ai"
+        extra: dict[str, Any] = {}
+        if self.openrouter:
+            extra["provider"] = OPENROUTER_PROVIDER
+        if reasoning_effort:
+            extra["reasoning_effort"] = reasoning_effort
+        self.extra_body = extra or None
 
     def complete(self, model: str, messages: list[dict[str, str]], schema: dict[str, Any]) -> Reply:
         response_format = ResponseFormatJSONSchema(
@@ -85,10 +97,12 @@ class OpenRouterProvider:
                 messages=cast(list[ChatCompletionMessageParam], messages),
                 temperature=0,
                 response_format=response_format,
-                extra_body={"provider": OPENROUTER_PROVIDER},
+                extra_body=self.extra_body,
             )
         except openai.RateLimitError as exc:
-            if _daily_limit(exc):
+            # The reset header is OpenRouter's. Another endpoint may use the same name for
+            # something else, and a misread one would stop extraction until the next UTC day.
+            if self.openrouter and _daily_limit(exc):
                 raise QuotaExhausted(str(exc)) from exc
             raise RateLimited(str(exc)) from exc
         except (openai.APITimeoutError, openai.InternalServerError) as exc:

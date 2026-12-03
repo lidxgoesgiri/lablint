@@ -12,6 +12,7 @@ from lablint.api.v1.router import router
 from lablint.core.config import get_settings
 from lablint.core.errors import install_error_handlers, problem_response
 from lablint.core.logging import configure_logging, memory_mb
+from lablint.extraction import LimitSettings
 from lablint.jobs.lifespan import run_jobs
 from lablint.services.settings import get_run_settings
 
@@ -31,6 +32,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     configure_logging(get_settings().log_level)
+    LimitSettings()  # a mistyped limit or reasoning effort fails the deploy, not every upload
     app = FastAPI(title="LabLint API", version="0.1.0", lifespan=lifespan)
     install_error_handlers(app)
     app.include_router(router)
