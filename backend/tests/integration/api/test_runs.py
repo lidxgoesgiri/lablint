@@ -148,11 +148,18 @@ def test_full_run_with_fake_llm(client: TestClient, monkeypatch: pytest.MonkeyPa
 def test_same_document_uses_extraction_cache(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    provider = fake_llm(monkeypatch, [ok(sample_reply())])
+    reply = sample_reply()
+    reply["claims"][0]["value"] = 123456.789  # not written in the report
+    provider = fake_llm(monkeypatch, [ok(reply)])
+    claims = []
     for _ in range(2):
         run_id = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])["run_id"]
         assert client.get(f"/api/v1/runs/{run_id}").json()["status"] == "awaiting_confirmation"
+        claims.append(client.get(f"/api/v1/runs/{run_id}/claims").json())
     assert len(provider.calls) == 1
+    first, again = claims
+    assert [item["reason"] for item in first["rejected_items"]] == ["number"]
+    assert again == first  # the second upload lists the rejected claim too
 
 
 def test_extraction_failure_allows_manual_entry(
