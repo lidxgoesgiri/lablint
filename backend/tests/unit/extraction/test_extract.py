@@ -8,7 +8,8 @@ import httpx2
 import openai
 import pytest
 
-from lablint.extraction import PROMPT_VERSION, MemoryCache, extract, messages
+from lablint.core.config import get_settings
+from lablint.extraction import PROMPT_VERSION, MemoryCache, default_client, extract, messages
 from lablint.extraction.benchmark import (
     FileCache,
     PrivateSampleError,
@@ -185,8 +186,60 @@ def test_openrouter_request_uses_strict_schema(monkeypatch: pytest.MonkeyPatch) 
     with pytest.raises(RateLimited):
         provider.complete("m:free", [{"role": "user", "content": "hi"}], output_schema())
     assert sent["response_format"]["json_schema"]["strict"] is True
-    assert sent["extra_body"] == {"provider": {"require_parameters": True}}
     assert sent["model"] == "m:free"
+
+
+ROUTING = {"provider": {"require_parameters": True}}
+
+
+@pytest.mark.parametrize(
+    ("base_url", "effort", "extra_body"),
+    [
+        ("https://openrouter.ai/api/v1", None, ROUTING),
+        ("https://openrouter.ai/api/v1", "low", {**ROUTING, "reasoning_effort": "low"}),
+        # Other OpenAI-compatible endpoints, such as Adaption, reject OpenRouter's routing field.
+        ("https://api.prod.adaptionlabs.ai/api/v1", None, None),
+        ("https://api.prod.adaptionlabs.ai/api/v1", "none", {"reasoning_effort": "none"}),
+    ],
+)
+def test_request_extras_follow_the_endpoint(
+    monkeypatch: pytest.MonkeyPatch, base_url: str, effort: str | None, extra_body: Any
+) -> None:
+    provider = OpenRouterProvider(base_url, "test-key", reasoning_effort=effort)
+    sent: dict[str, Any] = {}
+
+    def create(**kwargs: Any) -> Any:
+        sent.update(kwargs)
+        raise rate_limited({})
+
+    monkeypatch.setattr(provider.client.chat.completions, "create", create)
+    with pytest.raises(RateLimited):
+        provider.complete("m", [], output_schema())
+    assert sent["extra_body"] == extra_body
+
+
+def test_default_client_reads_reasoning_effort_from_env_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    env = {
+        "LLM_BASE_URL": "https://api.prod.adaptionlabs.ai/api/v1",
+        "LLM_API_KEY": "test-key",
+        "LLM_MODELS": "m",
+        "LLM_REASONING_EFFORT": "none",
+    }
+    (tmp_path / ".env").write_text("".join(f"{k}={v}\n" for k, v in env.items()), "utf-8")
+    monkeypatch.chdir(tmp_path)
+    for name in env:
+        monkeypatch.delenv(name, raising=False)
+    get_settings.cache_clear()
+    default_client.cache_clear()
+    try:
+        provider = default_client().provider
+    finally:
+        get_settings.cache_clear()
+        default_client.cache_clear()
+    assert isinstance(provider, OpenRouterProvider)
+    assert provider.extra_body == {"reasoning_effort": "none"}
 
 
 @pytest.mark.parametrize(
