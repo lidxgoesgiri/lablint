@@ -85,8 +85,8 @@ test("reduced motion gets the highlight without drawing it, and no ambient loops
   const path = page.locator("h1 svg.rough-annotation path").first();
   await expect(path).toBeAttached();
   expect(await path.evaluate((el) => (el as SVGPathElement).style.animation)).toBe("");
-  // Nothing loops: no WebGL background either.
-  await expect(page.locator("canvas.vanta-canvas")).toHaveCount(0);
+  // Nothing loops: the background has no canvas to animate either.
+  await expect(page.locator("[data-hero='backdrop'] canvas")).toHaveCount(0);
   await context.close();
 });
 
