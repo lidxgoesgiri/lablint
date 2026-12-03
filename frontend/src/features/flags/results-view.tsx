@@ -2,7 +2,7 @@
 
 import { CircleCheck } from "lucide-react";
 import { useMemo, useState } from "react";
-import type { DocumentModel, Flag, RejectedItem } from "@/lib/api/types";
+import type { Claims, DocumentModel, Flag } from "@/lib/api/types";
 import { LeftOut } from "@/features/claim-review/left-out";
 import { ReportPanel, showAnchor, type Mark } from "@/features/report-viewer/report-viewer";
 import { CHECKS, SEVERITY_LABEL } from "./format";
@@ -14,11 +14,12 @@ const RANK = { error: 0, warning: 1, info: 2 } as const;
 export function ResultsView({
   document,
   flags,
-  leftOut = [],
+  claims,
 }: {
   document: DocumentModel;
   flags: Flag[];
-  leftOut?: RejectedItem[];
+  /** The claims that were checked, with what the API's validators kept out of them. */
+  claims?: Claims;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = flags.find((f) => f.id === selectedId) ?? null;
@@ -78,9 +79,9 @@ export function ResultsView({
             }}
           />
         )}
-        {leftOut.length > 0 && (
+        {claims && claims.rejected.length > 0 && (
           <div className="mt-4">
-            <LeftOut items={leftOut} done />
+            <LeftOut items={claims.rejected} graph={claims.graph} done />
           </div>
         )}
       </section>

@@ -83,7 +83,7 @@ describe("ConfirmScreen", () => {
     render(
       <ConfirmScreen
         document={bandul.document}
-        graph={bandul.graph}
+        graph={{ version: 1, quantities: [], formulas: [], claims: [], statements: [] }}
         rejected={[
           {
             kind: "quantity",
@@ -108,6 +108,39 @@ describe("ConfirmScreen", () => {
     // What the API said about it stays visible: it names what is undefined.
     expect(within(leftOut).getByText("undefined: L, T")).toBeTruthy();
     expect(within(leftOut).getByText(/will not check them/)).toBeTruthy();
+  });
+
+  it("lists a column that was kept without its uncertainty apart from what was left out", () => {
+    render(
+      <ConfirmScreen
+        document={bandul.document}
+        graph={bandul.graph}
+        rejected={[
+          {
+            // The API kept T in the graph and dropped only the number it could not find.
+            kind: "quantity",
+            reason: "number",
+            detail: "uncertainty 0.006 is not written at the anchor; T is kept without it",
+            item: { name: "T", kind: "data_column", uncertainty: 0.006, anchor_id: "t-1", source_text: "T (s)" },
+          },
+          {
+            kind: "claim",
+            reason: "ambiguous_number",
+            detail: "T mean 2.2 can be read two ways",
+            item: { quantity: "T", stat: "mean", anchor_id: "p-9", source_text: "T = 2.200 s" },
+          },
+        ]}
+        onConfirm={vi.fn()}
+      />,
+    );
+
+    const kept = screen.getByRole("region", { name: "1 item kept without a number" });
+    expect(within(kept).getByText("T (s)")).toBeTruthy();
+    expect(within(kept).getByText(/T is kept without it/)).toBeTruthy();
+    // The claim really is out of the check, and the column is not counted with it.
+    const leftOut = screen.getByRole("region", { name: "1 item left out of the check" });
+    expect(within(leftOut).getByText("T = 2.200 s")).toBeTruthy();
+    expect(within(leftOut).queryByText("T (s)")).toBeNull();
   });
 
   it("rejects a value that is not a number", () => {
