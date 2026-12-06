@@ -3,6 +3,7 @@ import { FooterCta } from "@/features/landing/footer-cta";
 import { Hero } from "@/features/landing/hero";
 import { HowItWorks } from "@/features/landing/how-it-works";
 import { Navbar } from "@/features/landing/navbar";
+import { ParticleBackdrop } from "@/features/landing/particle-backdrop";
 import { Personas } from "@/features/landing/personas";
 import { SmoothScroll } from "@/features/landing/smooth-scroll";
 import { Workflow } from "@/features/landing/workflow";
@@ -14,12 +15,17 @@ export default function Home() {
       <SmoothScroll />
       <ApiWarmup />
       <Navbar />
+      <ParticleBackdrop />
       <main id="main" className="flex-1">
         <Hero />
-        <Workflow />
-        <Bento />
-        <HowItWorks />
-        <Personas />
+        {/* Every section here covers the particle field where it has text; the hero and the
+            footer do so themselves. */}
+        <div className="*:field-cover">
+          <Workflow />
+          <Bento />
+          <HowItWorks />
+          <Personas />
+        </div>
       </main>
       <FooterCta />
     </>
