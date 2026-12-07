@@ -142,7 +142,14 @@ function TableCell({ cell, header, ...rest }: Omit<ElementProps, "el"> & { cell:
   return (
     <Tag scope={header ? "col" : undefined} className="border-border px-1 py-0.5 text-left font-normal not-last:border-r">
       <Marked id={cell.id} {...rest} cell>
-        {cell.text || (cell.formula ? <span className="text-sev-warning">={cell.formula}</span> : "")}
+        {cell.text ||
+          (cell.formula ? (
+            <span className="text-sev-warning">
+              {cell.formula.startsWith("=") ? cell.formula : `=${cell.formula}`}
+            </span>
+          ) : (
+            ""
+          ))}
       </Marked>
     </Tag>
   );

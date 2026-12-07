@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { CircleAlert, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { ClaimGraph, DocumentModel, RejectedItem } from "@/lib/api/types";
@@ -31,6 +31,8 @@ type Props = {
   rejected?: RejectedItem[];
   onConfirm: (graph: ClaimGraph) => void;
   confirming?: boolean;
+  /** Error from saving or confirming the edited claims. */
+  error?: string | null;
 };
 
 const SINGULAR: Record<ItemKind, string> = {
@@ -59,7 +61,7 @@ function rowId(data: object): string {
  * Two-panel confirmation (PRD 8.1 step 4, FR-CF-1, FR-CF-2). Left: the report with every
  * extracted item highlighted. Right: the items. Selecting either side selects the other.
  */
-export function ConfirmScreen({ document, graph: initial, rejected = [], onConfirm, confirming }: Props) {
+export function ConfirmScreen({ document, graph: initial, rejected = [], onConfirm, confirming, error }: Props) {
   const [graph, setGraph] = useState(initial);
   const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
@@ -316,6 +318,15 @@ export function ConfirmScreen({ document, graph: initial, rejected = [], onConfi
           editing === null && "sticky bottom-4",
         )}
       >
+        {error && (
+          <p
+            role="alert"
+            className="mb-2 flex items-start gap-2 rounded-2xl bg-sev-error/10 px-3 py-2 text-xs leading-relaxed text-sev-error"
+          >
+            <CircleAlert aria-hidden className="mt-0.5 size-3.5 shrink-0" />
+            <span>{error}</span>
+          </p>
+        )}
         <Button
           type="button"
           size="lg"

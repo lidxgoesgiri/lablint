@@ -205,3 +205,35 @@ describe("RunView when the run cannot be loaded", () => {
     await waitFor(() => expect(pill()).toBe("Extracting"), { timeout: 4000 });
   }, 12_000);
 });
+
+describe("RunView when saving edited claims is rejected", () => {
+  it("shows a 422 save rejection in the sticky confirm bar beside the button", async () => {
+    show({
+      "/api/v1/runs/run-1": [
+        200,
+        { id: "run-1", status: "awaiting_confirmation", created_at: "2026-12-02T03:00:00Z", error: null, editable: true },
+      ],
+      "/api/v1/runs/run-1/document": [200, bandul.document],
+      "/api/v1/runs/run-1/claims": [
+        [200, { version: 1, source: "extracted", confirmed: false, graph: bandul.graph, rejected_items: [] }],
+        [
+          422,
+          {
+            type: "about:blank",
+            title: "Unprocessable Entity",
+            status: 422,
+            detail: "Formula for g could not be read.",
+            code: "invalid_formula",
+          },
+        ],
+      ],
+    });
+
+    const confirm = await screen.findByRole("button", { name: "Looks right, check the numbers" }, SOON);
+    fireEvent.click(confirm);
+
+    const alert = await screen.findByRole("alert", {}, SOON);
+    expect(alert.textContent).toBe("Formula for g could not be read.");
+    expect(confirm.parentElement?.contains(alert)).toBe(true);
+  });
+});

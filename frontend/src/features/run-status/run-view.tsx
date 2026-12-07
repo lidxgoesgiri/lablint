@@ -141,14 +141,9 @@ export function RunView() {
             graph={claims.data.graph}
             rejected={claims.data.rejected}
             confirming={confirm.isPending}
+            error={confirm.isError ? confirm.error.message : null}
             onConfirm={(g) => confirm.mutate(g)}
           />
-          {confirm.isError && (
-            <p role="alert" className="mt-4 flex items-center gap-2 text-sm text-sev-error">
-              <CircleAlert aria-hidden className="size-4 shrink-0" />
-              {confirm.error.message}
-            </p>
-          )}
         </>
       ),
     };

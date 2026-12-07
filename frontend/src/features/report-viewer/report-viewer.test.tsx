@@ -48,4 +48,31 @@ describe("ReportViewer", () => {
     // Unmarked paragraphs stay plain text.
     expect(screen.queryByRole("button", { name: /Conclusion/ })).toBeNull();
   });
+
+  it("renders an uncached spreadsheet formula with a single leading equals sign", () => {
+    const sheet: DocumentModel = {
+      version: 1,
+      source: { kind: "xlsx", filename: "data.xlsx", sha256: "y" },
+      locale: "en",
+      elements: [
+        {
+          id: "t-1",
+          type: "table",
+          rows: [
+            [
+              { id: "t-1:r0:c0", text: "v^2" },
+              { id: "t-1:r0:c1", text: "sum" },
+            ],
+            [
+              { id: "t-1:r1:c0", text: "", formula: "=C3^2" },
+              { id: "t-1:r1:c1", text: "", formula: "A1+B1" },
+            ],
+          ],
+        },
+      ],
+    };
+    render(<ReportViewer document={sheet} marks={{}} />);
+    expect(screen.getByRole("cell", { name: "=C3^2" })).toBeTruthy();
+    expect(screen.getByRole("cell", { name: "=A1+B1" })).toBeTruthy();
+  });
 });

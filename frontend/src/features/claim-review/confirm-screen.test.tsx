@@ -183,6 +183,21 @@ describe("ConfirmScreen", () => {
     fireEvent.click(within(form).getByRole("button", { name: "Save" }));
     expect(within(form).getByText("Enter a number")).toBeTruthy();
   });
+
+  it("shows a save error inside the sticky confirm bar next to the confirm button", () => {
+    render(
+      <ConfirmScreen
+        document={bandul.document}
+        graph={bandul.graph}
+        onConfirm={vi.fn()}
+        error="Formula for g could not be read."
+      />,
+    );
+    const confirm = screen.getByRole("button", { name: "Looks right, check the numbers" });
+    const alert = screen.getByRole("alert");
+    expect(alert.textContent).toBe("Formula for g could not be read.");
+    expect(confirm.parentElement?.contains(alert)).toBe(true);
+  });
 });
 
 const g = bandul.graph.claims.find((c) => c.quantity === "g" && c.stat === "value")!;
