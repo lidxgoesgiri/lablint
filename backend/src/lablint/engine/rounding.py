@@ -14,11 +14,16 @@ _NUMBER = re.compile(
 _PLUS_MINUS = re.compile(r"±|\+/-|\+-")
 _SUPERSCRIPT = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789-+")
 _SUPERSCRIPT_RUN = re.compile("[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+")
+_GROUPED_SCI = re.compile(
+    r"\(\s*(?P<a>[-−]?\d+(?:[.,]\d+)*)\s*(?P<pm>±|\+/-|\+-)\s*(?P<b>\d+(?:[.,]\d+)*)\s*\)"
+    r"\s*(?P<pow>(?:[eE]|[×x·*]\s*10\s*\^)\s*[-−+]?\d{1,3})(?!\d)"
+)
 
 
 def consistent(reported: float, computed: float, decimals: int) -> bool:
-    """|r − c| ≤ 0.5 × 10^(−d) + ε, with ε = 1e-9 × max(1, |c|)."""
-    return abs(reported - computed) <= 0.5 * 10.0**-decimals + 1e-9 * max(1.0, abs(computed))
+    """|r − c| ≤ 0.5 × 10^(−d) + ε, with ε scaled to |c| and the rounding half-step."""
+    half_step = 0.5 * 10.0**-decimals
+    return abs(reported - computed) <= half_step + 1e-9 * max(half_step, abs(computed))
 
 
 def _decimal(x: float) -> Decimal:
@@ -131,6 +136,7 @@ def written(number: float, text: str | None) -> Written:
     """
     # 10⁻³ becomes 10^-3, so the exponent cannot run into the digits before it.
     text = _SUPERSCRIPT_RUN.sub(lambda m: "^" + m[0].translate(_SUPERSCRIPT), text or "")
+    text = _GROUPED_SCI.sub(lambda m: f"{m['a']} {m['pow']} {m['pm']} {m['b']} {m['pow']}", text)
     parts = _PLUS_MINUS.split(text)
     for chunk in (parts[1:] if len(parts) > 1 else []) + [text]:
         for m in _NUMBER.finditer(chunk):
