@@ -1,6 +1,7 @@
 """CSV to one table. Cells keep their exact text; a decimal comma shows up as locale `id`."""
 
 import csv
+import re
 from io import StringIO
 
 import pandas as pd
@@ -9,19 +10,23 @@ from lablint.ingestion.document_model import Cell, Element, Table
 from lablint.ingestion.limits import Deadline, unsupported
 from lablint.ingestion.units import header_unit
 
-_DELIMITERS = ",;\t|"
+_DELIMITERS = ";\t|,"
 
 
 def read_csv(data: bytes, deadline: Deadline) -> list[Element]:
     text = _decode(data)
-    delimiter = detect_delimiter(text)
     try:
-        # Ragged rows are common in hand-made CSV, so name enough columns for the widest row.
-        width = max(
-            (len(row) for row in csv.reader(StringIO(text), delimiter=delimiter)), default=0
-        )
-        if width == 0:
+        delimiter = detect_delimiter(text)
+        widths = []
+        for row in csv.reader(StringIO(text), delimiter=delimiter):
+            if row:
+                deadline.count(len(row))
+                widths.append(len(row))
+        if not widths:
             return []
+        # Ragged rows are common in hand-made CSV, so name enough columns for the widest row.
+        width = max(widths)
+        deadline.count(width * len(widths) - sum(widths))  # short rows are padded
         frame = pd.read_csv(
             StringIO(text),
             sep=delimiter,
@@ -46,13 +51,21 @@ def read_csv(data: bytes, deadline: Deadline) -> list[Element]:
 
 
 def detect_delimiter(text: str) -> str:
-    try:
-        return csv.Sniffer().sniff(text[:65536], delimiters=_DELIMITERS).delimiter
-    except csv.Error:
-        # One column, or a sample the sniffer cannot decide on: take the most frequent candidate.
-        first = text.split("\n", 1)[0]
-        best = max(_DELIMITERS, key=first.count)
-        return best if first.count(best) else ","
+    lines = text[:65536].splitlines()
+    if len(text) > 65536 and len(lines) > 1:
+        lines.pop()  # the sample may end in the middle of a row
+    # The comma is tried last, because it may be a decimal mark: "1;2,03" is two cells.
+    for delimiter in _DELIMITERS:
+        widths = {len(row) for row in csv.reader(lines, delimiter=delimiter) if row}
+        if len(widths) == 1 and widths != {1}:
+            return delimiter
+    # Ragged rows, or one column: take the most frequent candidate. A comma between two
+    # digits is a decimal mark, unless the file writes its decimals with a point.
+    sample = "\n".join(lines)
+    if not re.search(r"\d\.\d", sample):
+        sample = re.sub(r"(?<=\d),(?=\d)", "", sample)
+    best = max(_DELIMITERS, key=sample.count)
+    return best if sample.count(best) else ";"  # no separator: one column
 
 
 def _decode(data: bytes) -> str:

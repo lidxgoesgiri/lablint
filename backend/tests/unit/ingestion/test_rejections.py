@@ -5,9 +5,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import cast
 
+import openpyxl
 import pytest
 
-from lablint.ingestion import RejectedFile, read_document
+from lablint.ingestion import RejectedFile, limits, read_document
 from lablint.ingestion.document_model import FileKind
 from lablint.ingestion.limits import MAX_FILE_BYTES, MAX_ZIP_ENTRIES
 
@@ -121,6 +122,45 @@ def test_too_large(tmp_path: Path) -> None:
     path.write_bytes(b"%PDF-1.7\n" + bytes(MAX_FILE_BYTES))
 
     assert _reason(path, "pdf") == "too_large"
+
+
+@pytest.mark.parametrize(
+    "fixture, kind, items",
+    [
+        ("docx_path", "docx", 4 + 6 + 1),  # paragraphs, table cells and the equation
+        ("pdf_path", "pdf", 2 * (2 + 6)),  # on each page: lines and table cells
+        ("xlsx_path", "xlsx", 3 * 4),
+        ("csv_path", "csv", 3 * 2),
+    ],
+)
+def test_too_many_cells(
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    fixture: str,
+    kind: FileKind,
+    items: int,
+) -> None:
+    path = request.getfixturevalue(fixture)
+
+    monkeypatch.setattr(limits, "MAX_ITEMS", items)
+    read_document(path, kind)  # a file exactly at the limit is still read
+
+    monkeypatch.setattr(limits, "MAX_ITEMS", items - 1)
+    assert _reason(path, kind) == "too_large"
+
+
+def test_cells_are_counted_across_sheets(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    wb = openpyxl.Workbook()
+    for ws in (wb.active, wb.create_sheet()):
+        assert ws is not None
+        ws.append(["T (s)", "L (m)"])
+        ws.append([2.031, 1.0])
+    path = tmp_path / "two-sheets.xlsx"
+    wb.save(path)
+
+    monkeypatch.setattr(limits, "MAX_ITEMS", 2 * 4 - 1)
+
+    assert _reason(path, "xlsx") == "too_large"
 
 
 def test_type_is_checked_from_content(

@@ -19,6 +19,10 @@ MAX_ZIP_ENTRIES = 1000
 MAX_COMPRESSION_RATIO = 100
 RATIO_MIN_BYTES = 1024 * 1024  # small entries cannot do harm, whatever their ratio
 PARSE_TIMEOUT_S = 30.0
+# Table cells, paragraphs, lines and equations of one file. Reading a document and building
+# the prompt from it takes 1.2 to 1.5 kB of memory per item, and two runs of six files each
+# must fit in 512 MB next to the 200 MB of an idle server.
+MAX_ITEMS = 10_000
 
 RejectReason = Literal[
     "too_large",
@@ -49,7 +53,9 @@ class RejectedFile(Exception):
 
 
 class Deadline:
-    """Parse time budget. Readers call `check()` between steps.
+    """Parse budget of one file: time, and the items it may hold.
+
+    Readers call `check()` between steps, and `count()` for what they keep.
 
     shortcut: cooperative checks only, so one slow library call can overrun the budget.
     Move parsing to a subprocess if that shows up in practice.
@@ -57,10 +63,18 @@ class Deadline:
 
     def __init__(self, seconds: float):
         self._end = time.monotonic() + seconds
+        self._items = 0
 
     def check(self) -> None:
         if time.monotonic() >= self._end:
             raise RejectedFile("parse_timeout", "Reading the file took too long.")
+
+    def count(self, items: int = 1) -> None:
+        self._items += items
+        if self._items > MAX_ITEMS:
+            raise RejectedFile(
+                "too_large", f"The file has more than {MAX_ITEMS:,} table cells or paragraphs."
+            )
 
 
 def unsupported(
