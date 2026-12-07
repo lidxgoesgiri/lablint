@@ -49,9 +49,13 @@ MESSAGES = {
     ),
     "file_missing": "The uploaded file is no longer on the server. Upload it again.",
     "internal_error": "Something went wrong while checking this report. Try again.",
+    # Follows the ingestion message of each data file that was not read.
+    "data_file_too_large": (
+        "Enter the claims by hand, or check the report again without the large data file."
+    ),
 }
 # After these failures the document exists, so the user can still enter claims by hand.
-MANUAL_ENTRY_CODES = ("extraction_failed", "quota_exhausted")
+MANUAL_ENTRY_CODES = ("extraction_failed", "quota_exhausted", "data_file_too_large")
 
 
 class RunFailed(Exception):
@@ -148,12 +152,26 @@ def ingest_and_extract(run_id: uuid.UUID, claim: uuid.UUID) -> None:
             select(File).where(File.submission_id == run.submission_id).order_by(File.position)
         ).all()
         auto_confirm, picked = run.auto_confirm, run.extractor_model
-    doc = merge([_read(f) for f in files])
+    docs, too_large = [], []
+    for f in files:
+        try:
+            docs.append(_read(f))
+        except RunFailed as exc:
+            # A data file over the size limits of ingestion, such as a long sensor log: the
+            # report can still be checked with values entered by hand.
+            if f.role != "data" or exc.code != "file_rejected.too_large":
+                raise
+            too_large.append(exc.message)
+    doc = merge(docs)
 
     with session() as s:
         _advance(s, run_id, claim, status="extracting")
         s.merge(RunDocument(run_id=run_id, model=doc.model_dump(mode="json", exclude_none=True)))
         s.commit()
+    if too_large:
+        raise RunFailed(
+            "data_file_too_large", " ".join([*too_large, MESSAGES["data_file_too_large"]])
+        )
     try:
         result = extract(doc, cache=PgExtractionCache(), client=llm_client(picked))
     except QuotaExhausted as exc:
