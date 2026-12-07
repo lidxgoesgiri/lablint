@@ -38,6 +38,21 @@ describe("FlagList", () => {
     expect(within(b01).getByText("9.35 ± 0.05 m/s²")).toBeTruthy();
   });
 
+  it("shows a dash where the engine gives no expected value, as for an impossible mean", () => {
+    // H-03 as the API sends it: the mean that was written, and no single mean to expect in its place.
+    const h03 = {
+      ...allFlags[0],
+      id: "h03",
+      check: "H-03",
+      quantity: "I",
+      reported: { value: 0.025, uncertainty: null, unit: "A" },
+      expected: { value: null, uncertainty: null, unit: "A" },
+    };
+    render(<FlagList flags={[h03]} selectedId={null} onSelect={() => {}} onShowInReport={() => {}} />);
+    expect(within(card("H-03")).getByText("0.025 A")).toBeTruthy();
+    expect(within(card("H-03")).getByText("–")).toBeTruthy();
+  });
+
   it("filters by severity", async () => {
     render(<Harness />);
     fireEvent.click(screen.getByRole("button", { name: /Error/, pressed: true }));

@@ -4,7 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Check, CircleAlert, FileText, ShieldAlert, Table2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { AI_PROVIDERS } from "@/config/providers";
 import { runsApi } from "@/lib/api/runs";
@@ -35,6 +35,7 @@ export function UploadForm() {
   const [consent, setConsent] = useState(false);
   const [progress, setProgress] = useState(0);
   const [touched, setTouched] = useState(false);
+  const [leaving, startLeaving] = useTransition();
   const ids = { report: useId(), data: useId(), lab: useId(), model: useId(), consent: useId() };
 
   const fileProblems = validateFiles(report, data);
@@ -54,9 +55,19 @@ export function UploadForm() {
       }
       return runsApi.createSubmission({ uploadIds, lab, consent, model });
     },
-    onSuccess: (s) => router.push(`/runs/${s.run_id}`),
+    // This route stays mounted, hidden, behind the run page. Emptied in the same transition as the
+    // navigation, the form is fresh for the next report and never looks empty while it is still shown.
+    onSuccess: (s) =>
+      startLeaving(() => {
+        setReport(null);
+        setData([]);
+        setConsent(false);
+        setTouched(false);
+        setProgress(0);
+        router.push(`/runs/${s.run_id}`);
+      }),
   });
-  const busy = submit.isPending || submit.isSuccess;
+  const busy = submit.isPending || leaving;
 
   // The sample goes through the same slot, checks and consent as a report the visitor chose.
   const sample = useMutation({
