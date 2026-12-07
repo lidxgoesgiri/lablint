@@ -93,9 +93,20 @@ describe("UploadForm model choice", () => {
     expect(submissions[0].model).toBe("baidu/ernie-5.5-flash-preview:free");
   });
 
-  it("sends the recommended model when the visitor leaves the choice alone", async () => {
+  // A named model runs alone at the API. Unnamed, the API starts with the recommended one and
+  // goes on to its next model when that one cannot answer.
+  it("names no model when the visitor leaves the choice alone", async () => {
     const submissions = form();
-    await radio(/Recommended$/);
+    expect((await radio(/Recommended$/)).checked).toBe(true);
+    await fillInAndSubmit();
+    await waitFor(() => expect(submissions).toHaveLength(1));
+    expect(submissions[0]).not.toHaveProperty("model");
+  });
+
+  it("sends the recommended model once the visitor has picked it", async () => {
+    const submissions = form();
+    fireEvent.click(await radio("ernie-5.5-flash-preview"));
+    fireEvent.click(await radio(/Recommended$/));
     await fillInAndSubmit();
     await waitFor(() => expect(submissions).toHaveLength(1));
     expect(submissions[0].model).toBe("deepseek-v4-flash");

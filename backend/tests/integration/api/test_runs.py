@@ -15,11 +15,12 @@ from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import text, update
 
+from lablint import extraction
 from lablint.api.v1.routes import submissions
 from lablint.core.config import get_settings
 from lablint.db.session import get_engine
 from lablint.extraction import Offered
-from lablint.extraction.client import LLMClient, TransientError
+from lablint.extraction.client import LLMClient, ModelError, TransientError
 from lablint.main import create_app
 from lablint.models.runs import CheckRun, File
 from lablint.services import rate_limit, run_pipeline
@@ -181,6 +182,41 @@ def test_a_run_reads_the_report_with_the_model_that_was_picked(
     assert run["extractor_model"] == "vendor/model-b:free"
     # The first model of the list was not asked instead, nor after it.
     assert provider.calls == ["vendor/model-b:free"]
+
+
+# The two tests below go through the real choice of models (client_for), over a provider whose
+# first model, the recommended one, is gone. The upload form names a model only when the visitor
+# picked one.
+def test_a_run_that_named_no_model_goes_on_to_the_next_when_the_first_cannot_serve(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gone = ModelError("HTTP 404: This model is unavailable for free.")
+    llm, provider = make_client([gone, ok(sample_reply())])
+    monkeypatch.setattr(extraction, "clients", lambda: (llm,))
+    report = upload(client, SAMPLE.with_suffix(".docx"), DOCX)
+
+    created = submit(client, [report])
+
+    run = client.get(f"/api/v1/runs/{created['run_id']}").json()
+    assert run["status"] == "awaiting_confirmation", run
+    assert provider.calls == ["model-a", "model-b"]
+    assert run["extractor_model"] == "model-b"  # the model that answered
+
+
+def test_a_picked_model_that_cannot_serve_fails_the_run_and_no_other_is_asked(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gone = ModelError("HTTP 404: This model is unavailable for free.")
+    llm, provider = make_client([gone, ok(sample_reply())])  # model-b would answer, if asked
+    monkeypatch.setattr(extraction, "clients", lambda: (llm,))
+    report = upload(client, SAMPLE.with_suffix(".docx"), DOCX)
+
+    created = submit(client, [report], model="model-a")
+
+    run = client.get(f"/api/v1/runs/{created['run_id']}").json()
+    assert run["status"] == "failed", run
+    assert run["error"]["code"] == "extraction_failed"
+    assert provider.calls == ["model-a"]
 
 
 def test_a_model_that_is_not_offered_is_refused(

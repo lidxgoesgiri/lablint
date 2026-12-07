@@ -28,7 +28,8 @@ export function UploadForm() {
   const [data, setData] = useState<File[]>([]);
   const [lab, setLab] = useState<string>("");
   const [chosen, setChosen] = useState<string | null>(null);
-  // The recommended model stands until the visitor picks another. No list, no choice: the API decides.
+  // The recommended model shows as picked until the visitor picks one. Only a pick is sent: the API
+  // runs a named model alone, and without a name it may go on to its next model when one cannot answer.
   const model = chosen ?? models.data?.find((m) => m.recommended)?.id ?? models.data?.[0]?.id;
   // The step holds its place while the list loads, so the steps below do not jump when it arrives.
   const offersModels = models.isPending || (models.data?.length ?? 0) > 0;
@@ -53,7 +54,7 @@ export function UploadForm() {
         uploadIds.push(await runsApi.upload(file, (f) => setProgress((done + f * file.size) / total)));
         done += file.size;
       }
-      return runsApi.createSubmission({ uploadIds, lab, consent, model });
+      return runsApi.createSubmission({ uploadIds, lab, consent, model: chosen ?? undefined });
     },
     // This route stays mounted, hidden, behind the run page. Emptied in the same transition as the
     // navigation, the form is fresh for the next report and never looks empty while it is still shown.
