@@ -12,8 +12,16 @@ Hand-computed reference numbers:
 """
 
 from lablint.engine import ClaimGraph, Profile, run_checks
-from lablint.engine.graph import Claim
-from tests.unit.engine.builders import claim, column, const, formula, graph, summary
+from lablint.engine.graph import Claim, Quantity, Statement
+from tests.unit.engine.builders import (
+    claim,
+    column,
+    const,
+    formula,
+    graph,
+    statement,
+    summary,
+)
 
 # --- inputs without a unit ---------------------------------------------------------------------
 
@@ -125,3 +133,44 @@ def test_a_result_rounded_to_three_figures_without_an_uncertainty_is_not_flagged
         claim("rho", "value", 2680.0, 0, unit="kg/m^3", text="rho = 2680 kg/m^3"),
     )
     assert run_checks(report) == []
+
+
+# --- reports without uncertainties -------------------------------------------------------------
+
+
+def _single_shot(*items: Claim | Quantity | Statement) -> ClaimGraph:
+    """m and V measured once, with no ± written on them: ρ = 50.0/20.0 = 2.5 g/cm³ exactly."""
+    return graph(const("m", 50.0, "g"), const("V", 20.0, "cm^3"), formula("rho", "m/V"), *items)
+
+
+def test_agreement_is_not_judged_without_any_uncertainty() -> None:
+    report = graph(
+        const("g", 9.80, "m/s^2"),
+        const("g_ref", 9.81, "m/s^2"),
+        claim("g", "value", 9.80, 2, unit="m/s^2", text="g = 9,80 m/s^2"),
+        statement("agrees", "g", "g_ref"),
+    )
+    assert run_checks(report) == []
+
+
+def test_an_uncertainty_is_not_checked_when_no_input_has_one() -> None:
+    stated = claim("rho", "value", 2.50, 2, u=0.05, unit="g/cm^3", text="rho = 2,50 ± 0,05 g/cm^3")
+    assert run_checks(_single_shot(stated)) == []
+
+
+def test_agreement_uses_the_stated_uncertainty_when_none_can_be_propagated() -> None:
+    # z = |2.50 − 2.52| / 0.05 = 0.4 with the uncertainty the report states
+    report = _single_shot(
+        const("rho_ref", 2.52, "g/cm^3"),
+        claim("rho", "value", 2.50, 2, u=0.05, unit="g/cm^3", text="rho = 2,50 ± 0,05 g/cm^3"),
+        statement("agrees", "rho", "rho_ref"),
+    )
+    assert run_checks(report) == []
+
+
+def test_a_wrong_value_from_exact_inputs_keeps_its_decimals() -> None:
+    wrong = claim("rho", "value", 2.61, 2, u=0.05, unit="g/cm^3", text="rho = 2,61 ± 0,05 g/cm^3")
+    flags = run_checks(_single_shot(wrong))
+    assert summary(flags) == [("A-02", None)]
+    assert flags[0].expected is not None
+    assert (flags[0].expected.value, flags[0].expected.uncertainty) == (2.5, None)

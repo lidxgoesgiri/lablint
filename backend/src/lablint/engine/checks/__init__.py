@@ -58,7 +58,7 @@ def expected(
 
     u is rounded to its sig figs and the value to the last digit of u (2680 ± 20).
     """
-    if uncertainty is None:
+    if not uncertainty:  # none, or 0 from exact inputs: no digit for the value to follow
         return Reading(value=float(round_decimals(value, decimals)), unit=unit)
     u = round_sig(uncertainty, rule)
     return Reading(value=float(round_decimals(value, place_in(u))), uncertainty=float(u), unit=unit)

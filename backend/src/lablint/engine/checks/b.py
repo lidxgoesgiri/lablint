@@ -35,8 +35,8 @@ def run(ctx: Context) -> list[Flag]:
                     )
                 )
             continue
-        if prop is None:
-            continue  # an input has no stated uncertainty, so δ cannot be verified
+        if prop is None or not prop.uncertainty:
+            continue  # an input, or every input, has no stated uncertainty: δ cannot be verified
         place = written(claim.uncertainty, claim.source_text).place
         if consistent(claim.uncertainty, prop.uncertainty, place):
             continue

@@ -28,7 +28,8 @@ def _recomputed(ctx: Context, claim: Claim) -> tuple[float, float] | None:
         return None
     der = ctx.derivation(claim.quantity, claim.unit)
     prop = der.recomputed(ctx.profile.propagation) if der and not der.dims_error else None
-    return (prop.value, prop.uncertainty) if prop else None
+    # 0 means no input has an uncertainty, not that the result is exact
+    return (prop.value, prop.uncertainty) if prop and prop.uncertainty else None
 
 
 def run(ctx: Context) -> list[Flag]:
@@ -58,6 +59,8 @@ def run(ctx: Context) -> list[Flag]:
         name, ref_value, ref_u = ref
         rep = (claim.value, claim.uncertainty or 0.0)
         rec = _recomputed(ctx, claim) or rep
+        if not (rec[1] or ref_u):
+            continue  # no uncertainty on either side: agreement cannot be judged
         a = assess(rep, rec, (ref_value, ref_u), profile.compatibility)
         truth = a.with_recomputed.result
         if st.kind == "agrees" and truth == "incompatible":
