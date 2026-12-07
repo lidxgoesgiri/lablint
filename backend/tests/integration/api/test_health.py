@@ -1,9 +1,12 @@
 import os
+from collections.abc import Iterator
 
 import pytest
+from fastapi import Request
 from fastapi.testclient import TestClient
 
-from lablint.main import create_app
+from lablint.ingestion.limits import MAX_FILE_BYTES
+from lablint.main import MAX_BODY_BYTES, create_app
 from tests.conftest import DEAD_DATABASE_URL, ClientFactory
 
 
@@ -67,3 +70,63 @@ def test_request_id_is_echoed_only_when_valid(make_client: ClientFactory) -> Non
 
     assert echoed.headers["x-request-id"] == "abc-123"
     assert replaced.headers["x-request-id"] not in ("", "bad id\nwith newline")
+
+
+def test_request_body_over_limit_by_content_length_returns_413() -> None:
+    app = create_app()
+
+    @app.post("/echo")
+    async def echo(request: Request) -> dict[str, int]:
+        return {"size": len(await request.body())}
+
+    client = TestClient(app)
+    ok = client.post("/echo", content=b"x" * 1024)
+    assert ok.status_code == 200
+    assert ok.json() == {"size": 1024}
+
+    too_large = client.post("/echo", content=b"x" * (MAX_BODY_BYTES + 1))
+    assert too_large.status_code == 413
+    assert too_large.headers["content-type"] == "application/problem+json"
+    assert too_large.json()["code"] == "payload_too_large"
+    assert too_large.headers["x-request-id"]
+
+
+def test_streamed_request_body_over_limit_returns_413() -> None:
+    app = create_app()
+
+    @app.post("/echo")
+    async def echo(request: Request) -> dict[str, int]:
+        return {"size": len(await request.body())}
+
+    def chunks() -> Iterator[bytes]:
+        chunk = b"a" * (256 * 1024)
+        for _ in range(5):
+            yield chunk
+
+    response = TestClient(app).post("/echo", content=chunks())
+    assert response.status_code == 413
+    assert response.headers["content-type"] == "application/problem+json"
+    assert response.json()["code"] == "payload_too_large"
+    assert response.headers["x-request-id"]
+
+
+def test_upload_put_uses_file_limit_instead_of_json_limit() -> None:
+    app = create_app()
+
+    @app.put("/api/v1/uploads/test-limit/echo")
+    async def put_test(request: Request) -> dict[str, int]:
+        return {"size": len(await request.body())}
+
+    client = TestClient(app)
+    over_json = client.put("/api/v1/uploads/test-limit/echo", content=b"x" * (MAX_BODY_BYTES + 10))
+    assert over_json.status_code == 200
+    assert over_json.json() == {"size": MAX_BODY_BYTES + 10}
+
+    over_file = client.put(
+        "/api/v1/uploads/test-limit/echo",
+        content=b"",
+        headers={"Content-Length": str(MAX_FILE_BYTES + 1)},
+    )
+    assert over_file.status_code == 413
+    assert over_file.headers["content-type"] == "application/problem+json"
+    assert over_file.json()["code"] == "payload_too_large"
