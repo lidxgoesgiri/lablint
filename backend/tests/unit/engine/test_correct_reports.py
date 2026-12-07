@@ -1,0 +1,294 @@
+"""Correct reports in everyday shapes are not flagged.
+
+Hand-computed reference numbers:
+- pendulum with a count: L = 50.0 ± 0.1 cm, t = [14.21, 14.18, 14.25] ± 0.02 s for n = 10 swings,
+  T = t/n = 1.42133 s, g = 4π²·0.500/T² = 9.771 m/s², u_g = g·√(0.002² + (2·0.02/14.2133)²) = 0.034
+  Without converting cm to m the same formula gives 977.1.
+- cylinder: m = 134.4 ± 0.1 g, d = 2.520 ± 0.01 cm, h = 10.040 ± 0.01 cm, ρ = 4m/(πd²h)
+  = 537.6/200.300 = 2.68397 g/cm³ = 2684.0 kg/m³,
+  u_ρ = ρ·√((0.1/134.4)² + (2·0.01/2.52)² + (0.01/10.04)²) = ρ·0.008033 = 21.6 kg/m³
+- resistor: V = 9.42 ± 0.05 V, I = 2.00 ± 0.02 mA, R = V/I = 4710 Ω,
+  u_R = R·√((0.05/9.42)² + (0.02/2.00)²) = R·0.011321 = 53.3 Ω
+- PRD 10.3 pendulum: g = 4π²·1.000/2.026² = 9.6178 m/s², written 9,62 ± 0,11. Percent error
+  against 9.81: |9.6178 − 9.81|/9.81 = 1.959 % before rounding, |9.62 − 9.81|/9.81 = 1.937 % after
+- resistor fit: I = 1…6 mA, V = [0.48, 0.93, 1.42, 1.86, 2.37, 2.80] V, Sxx = 17.5, Sxy = 8.18,
+  slope = 0.46743 V/mA = 467.4 Ω. The residuals leave s = √(1.3676e-3/4) = 0.01849 V, so the
+  standard error from the scatter is s/√Sxx = 4.42 Ω; from σ_V = 0.01 V alone it is
+  0.01/√17.5 = 2.39 Ω
+"""
+
+import pytest
+
+from lablint.engine import ClaimGraph, Profile, run_checks
+from lablint.engine.graph import Claim, Quantity, Statement
+from tests.unit.engine.builders import (
+    claim,
+    column,
+    const,
+    formula,
+    graph,
+    pendulum,
+    statement,
+    summary,
+)
+
+# --- inputs without a unit ---------------------------------------------------------------------
+
+
+def _swings(*claims: Claim) -> ClaimGraph:
+    return graph(
+        const("L", 50.0, "cm", 0.1),
+        column("t", [14.21, 14.18, 14.25], "s", 0.02),
+        const("n", 10.0),  # a count: no unit is written
+        formula("T", "t/n"),
+        formula("g", "4*pi^2*L/T^2"),
+        *claims,
+    )
+
+
+def test_a_count_without_a_unit_keeps_unit_conversion() -> None:
+    report = _swings(
+        claim("g", "value", 9.77, 2, u=0.03, unit="m/s^2", text="g = 9,77 ± 0,03 m/s^2")
+    )
+    assert run_checks(report) == []
+
+
+def test_a_unit_slip_is_still_found_next_to_a_count() -> None:
+    flags = run_checks(
+        _swings(claim("g", "value", 977.0, 0, u=3.0, unit="m/s^2", text="g = 977 ± 3 m/s^2"))
+    )
+    assert summary(flags) == [("D-02", "M-05")]
+    assert flags[0].expected is not None
+    assert flags[0].expected.value == 9.77
+
+
+def test_a_missing_unit_that_is_not_a_plain_number_is_used_as_written() -> None:
+    # m has no unit in the graph although it is a mass: nothing can be converted or proven.
+    report = graph(
+        const("m", 50.0, None, 0.2),
+        const("V", 20.0, "cm^3", 0.2),
+        formula("rho", "m/V"),
+        claim("rho", "value", 2.50, 2, u=0.03, unit="g/cm^3", text="rho = 2,50 ± 0,03 g/cm^3"),
+    )
+    assert run_checks(report) == []
+
+
+def test_an_angle_without_a_unit_follows_the_profile() -> None:
+    report = graph(
+        const("theta", 30.0),
+        const("l", 2.0, "m"),
+        formula("y", "l*sin(theta)"),
+        claim("y", "value", 1.0, 2, unit="m"),
+    )
+    assert run_checks(report, Profile(angle_unit="deg")) == []
+
+
+# --- results rounded to the tens or hundreds ---------------------------------------------------
+
+
+def _cylinder(*claims: Claim) -> ClaimGraph:
+    return graph(
+        const("m", 134.4, "g", 0.1),
+        const("d", 2.520, "cm", 0.01),
+        const("h", 10.040, "cm", 0.01),
+        formula("rho", "4*m/(pi*d^2*h)"),
+        *claims,
+    )
+
+
+def _density(value: float, u: float) -> Claim:
+    text = f"rho = {value:.0f} ± {u:.0f} kg/m^3"
+    return claim("rho", "value", value, 0, u=u, unit="kg/m^3", text=text)
+
+
+def test_a_result_rounded_to_the_tens_is_not_flagged() -> None:
+    assert run_checks(_cylinder(_density(2680.0, 20.0))) == []
+
+
+def test_an_uncertainty_rounded_to_the_tens_is_not_flagged() -> None:
+    report = graph(
+        const("V", 9.42, "V", 0.05),
+        const("I", 2.00, "mA", 0.02),
+        formula("R", "V/I"),
+        claim("R", "value", 4710.0, 0, u=50.0, unit="ohm", text="R = 4710 ± 50 ohm"),
+    )
+    assert run_checks(report) == []
+
+
+def test_a_value_written_to_the_units_next_to_tens_of_uncertainty_is_not_flagged() -> None:
+    assert run_checks(_cylinder(_density(2684.0, 20.0))) == []
+
+
+def test_a_wrong_value_in_the_tens_is_still_found() -> None:
+    flags = run_checks(_cylinder(_density(2710.0, 20.0)))
+    assert summary(flags) == [("A-02", None)]
+    assert flags[0].expected is not None
+    assert (flags[0].expected.value, flags[0].expected.uncertainty) == (2680.0, 20.0)
+
+
+def test_a_wrong_uncertainty_in_the_tens_is_still_found() -> None:
+    flags = run_checks(_cylinder(_density(2680.0, 50.0)))
+    assert summary(flags) == [("B-01", None)]
+    assert flags[0].expected is not None
+    assert (flags[0].expected.value, flags[0].expected.uncertainty) == (2680.0, 20.0)
+
+
+def test_a_result_rounded_to_three_figures_without_an_uncertainty_is_not_flagged() -> None:
+    report = graph(
+        const("m", 134.4, "g"),
+        const("d", 2.520, "cm"),
+        const("h", 10.040, "cm"),
+        formula("rho", "4*m/(pi*d^2*h)"),
+        claim("rho", "value", 2680.0, 0, unit="kg/m^3", text="rho = 2680 kg/m^3"),
+    )
+    assert run_checks(report) == []
+
+
+# --- reports without uncertainties -------------------------------------------------------------
+
+
+def _single_shot(*items: Claim | Quantity | Statement) -> ClaimGraph:
+    """m and V measured once, with no ± written on them: ρ = 50.0/20.0 = 2.5 g/cm³ exactly."""
+    return graph(const("m", 50.0, "g"), const("V", 20.0, "cm^3"), formula("rho", "m/V"), *items)
+
+
+def test_agreement_is_not_judged_without_any_uncertainty() -> None:
+    report = graph(
+        const("g", 9.80, "m/s^2"),
+        const("g_ref", 9.81, "m/s^2"),
+        claim("g", "value", 9.80, 2, unit="m/s^2", text="g = 9,80 m/s^2"),
+        statement("agrees", "g", "g_ref"),
+    )
+    assert run_checks(report) == []
+
+
+def test_an_uncertainty_is_not_checked_when_no_input_has_one() -> None:
+    stated = claim("rho", "value", 2.50, 2, u=0.05, unit="g/cm^3", text="rho = 2,50 ± 0,05 g/cm^3")
+    assert run_checks(_single_shot(stated)) == []
+
+
+def test_agreement_uses_the_stated_uncertainty_when_none_can_be_propagated() -> None:
+    # z = |2.50 − 2.52| / 0.05 = 0.4 with the uncertainty the report states
+    report = _single_shot(
+        const("rho_ref", 2.52, "g/cm^3"),
+        claim("rho", "value", 2.50, 2, u=0.05, unit="g/cm^3", text="rho = 2,50 ± 0,05 g/cm^3"),
+        statement("agrees", "rho", "rho_ref"),
+    )
+    assert run_checks(report) == []
+
+
+def test_a_wrong_value_from_exact_inputs_keeps_its_decimals() -> None:
+    wrong = claim("rho", "value", 2.61, 2, u=0.05, unit="g/cm^3", text="rho = 2,61 ± 0,05 g/cm^3")
+    flags = run_checks(_single_shot(wrong))
+    assert summary(flags) == [("A-02", None)]
+    assert flags[0].expected is not None
+    assert (flags[0].expected.value, flags[0].expected.uncertainty) == (2.5, None)
+
+
+# --- percent -----------------------------------------------------------------------------------
+
+
+def _efficiency(expr: str, value: float, decimals: int, text: str) -> ClaimGraph:
+    """42.5 W out of 50.0 W: η = 0.85 = 85 %."""
+    return graph(
+        const("P_out", 42.5, "W"),
+        const("P_in", 50.0, "W"),
+        formula("eta", expr),
+        claim("eta", "value", value, decimals, unit="%", text=text),
+    )
+
+
+@pytest.mark.parametrize("expr", ["P_out/P_in*100", "100*P_out/P_in", "P_out/P_in"])
+def test_a_percent_result_is_accepted_with_or_without_the_factor_100(expr: str) -> None:
+    assert run_checks(_efficiency(expr, 85.0, 1, "eta = 85,0 %")) == []
+
+
+@pytest.mark.parametrize("expr", ["P_out/P_in*100", "P_out/P_in"])
+def test_a_fraction_written_as_percent_is_still_found(expr: str) -> None:
+    flags = run_checks(_efficiency(expr, 0.85, 2, "eta = 0,85 %"))
+    assert [f.severity for f in flags] == ["error"]
+    assert flags[0].expected is not None
+    assert flags[0].expected.value == 85.0
+
+
+@pytest.mark.parametrize("unit", ["m/s^2", None])
+@pytest.mark.parametrize("expr", ["u_g/g*100", "u_g/g"])
+def test_a_relative_uncertainty_in_percent_is_accepted(expr: str, unit: str | None) -> None:
+    # 0.11/9.62 = 0.01143 = 1.1 %
+    report = graph(
+        const("g", 9.62, unit),
+        const("u_g", 0.11, unit),
+        formula("KR", expr),
+        claim("KR", "value", 1.1, 1, unit="%", text="KR = 1,1 %"),
+    )
+    assert run_checks(report) == []
+
+
+def _percent_error(value: float, decimals: int) -> ClaimGraph:
+    return pendulum(
+        const("g_ref", 9.81, "m/s^2"),
+        claim("g", "value", 9.62, 2, u=0.11, unit="m/s^2", text="g = 9,62 ± 0,11 m/s^2"),
+        claim("g", "percent_error", value, decimals, unit="%", text=f"{value} %"),
+        statement("agrees", "g", "g_ref"),
+    )
+
+
+@pytest.mark.parametrize("value, decimals", [(1.96, 2), (2.0, 1), (1.94, 2), (1.9, 1)])
+def test_a_percent_error_is_accepted_from_the_value_before_or_after_rounding(
+    value: float, decimals: int
+) -> None:
+    assert run_checks(_percent_error(value, decimals)) == []
+
+
+def test_a_wrong_percent_error_is_still_found() -> None:
+    assert summary(run_checks(_percent_error(2.5, 1))) == [("G-04", None)]
+
+
+def test_a_percent_error_is_accepted_from_a_mean_before_rounding() -> None:
+    # mean T = 2.026 s, written 2,03 s: |2.026 − 2.007|/2.007 = 0.947 %; from 2.03 it is 1.146 %
+    report = graph(
+        column("T", [2.031, 2.024, 2.023], "s"),
+        const("T_ref", 2.007, "s"),
+        claim("T", "mean", 2.03, 2, unit="s", text="T = 2,03 s"),
+        claim("T", "percent_error", 0.95, 2, unit="%", text="0,95 %"),
+        statement("agrees", "T", "T_ref"),
+    )
+    assert run_checks(report) == []
+
+
+# --- fits and means ----------------------------------------------------------------------------
+
+
+def _resistor_fit(u: float) -> ClaimGraph:
+    return graph(
+        column("I", [1.0, 2.0, 3.0, 4.0, 5.0, 6.0], "mA"),
+        column("V", [0.48, 0.93, 1.42, 1.86, 2.37, 2.80], "V", 0.01),
+        claim("R", "slope", 467.0, 0, u=u, unit="ohm", x="I", y="V", text=f"R = 467 ± {u:.0f} ohm"),
+    )
+
+
+@pytest.mark.parametrize("u", [4.0, 2.0])
+def test_a_slope_uncertainty_from_the_scatter_or_from_the_column_is_accepted(u: float) -> None:
+    assert run_checks(_resistor_fit(u)) == []
+
+
+def test_a_wrong_slope_uncertainty_is_still_found_next_to_a_column_uncertainty() -> None:
+    flags = run_checks(_resistor_fit(9.0))
+    assert summary(flags) == [("F-01", None)]
+    assert flags[0].expected is not None
+    assert (flags[0].expected.value, flags[0].expected.uncertainty) == (467.0, 2.0)
+
+
+def test_a_mean_in_another_unit_is_not_held_to_the_whole_numbers_of_its_column() -> None:
+    # 10, 20, 30 and 40 mA average to 25 mA = 0.025 A; no four whole numbers average to 0.025
+    report = graph(
+        column("I", [10.0, 20.0, 30.0, 40.0], "mA"),
+        claim("I", "mean", 0.025, 3, unit="A", text="I = 0,025 A"),
+    )
+    assert run_checks(report) == []
+
+
+def test_an_impossible_mean_in_the_unit_of_its_column_is_still_found() -> None:
+    # three whole numbers average to x.00, x.33 or x.67
+    report = graph(column("t", [3.0, 4.0, 4.0], "s"), claim("t", "mean", 3.65, 2, unit="s"))
+    assert "H-03" in [flag.check for flag in run_checks(report)]

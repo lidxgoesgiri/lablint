@@ -31,7 +31,7 @@ def run(ctx: Context) -> list[Flag]:
             assert der.naive is not None  # unit_slip() is False without it
             decision = fp.decide(
                 claim.value,
-                claim.decimals,
+                claim.place,
                 [fp.Candidate("M-05", der.naive, {"cause": "input units not converted"})],
             )
             trace = [
@@ -42,7 +42,7 @@ def run(ctx: Context) -> list[Flag]:
                     "unconverted": fp.sig(der.naive),
                     "unit": der.unit,
                 },
-                compare_step(claim.value, der.value, claim.decimals),
+                compare_step(claim.value, der.value, claim.place),
             ]
             flags.append(
                 make_flag(

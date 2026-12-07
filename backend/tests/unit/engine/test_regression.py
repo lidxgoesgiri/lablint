@@ -74,3 +74,18 @@ def test_needs_three_distinct_points() -> None:
         fit([1.0, 1.0, 1.0], [1.0, 2.0, 3.0])
     with pytest.raises(ValueError):
         fit([1.0, 2.0, 3.0], [1.0, 2.0])
+
+
+@pytest.mark.parametrize("y", [[2.0, 2.0, 2.0], [0.1, 0.1, 0.1]])
+@pytest.mark.parametrize("sigma", [None, 0.1])
+def test_a_flat_line_is_not_fitted(y: list[float], sigma: float | None) -> None:
+    # r is 0/0 when y does not vary. For r and both standard errors scipy returns nan with
+    # y = 2.0 and rounding noise (r = 0, errors of 1.7e-17) with y = 0.1.
+    with pytest.raises(ValueError):
+        fit([1.0, 2.0, 3.0], y, sigma)
+
+
+def test_a_fit_outside_the_float_range_is_refused() -> None:
+    # the squared residuals overflow: both standard errors come out infinite
+    with pytest.raises(ValueError):
+        fit([1.0, 2.0, 3.0], [1e200, 2e200, 3e200])

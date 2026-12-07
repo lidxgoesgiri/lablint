@@ -24,6 +24,13 @@ describe("format", () => {
     expect(formatMeasured(null)).toBe("–");
   });
 
+  it("prints a dash for a reading without a value, as H-03 sends for the expected mean", () => {
+    // No single mean is the expected one when the reported mean is impossible, so the engine sends none.
+    const h03 = { ...b01, check: "H-03", expected: { value: null, uncertainty: null, unit: "A" } };
+    expect(formatMeasured(h03.expected)).toBe("–");
+    expect(traceToText(h03)).toContain("Expected: –");
+  });
+
   it("formats input triples in a trace step", () => {
     const inputs = b01.trace.find((s) => s.step === "inputs")!;
     expect(formatStep(inputs).detail).toBe("L = 0.8 ± 0.002 m, T = 1.8375 ± 0.004 s");

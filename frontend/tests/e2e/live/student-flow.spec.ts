@@ -25,7 +25,7 @@ async function addQuantity(page: Page, name: string, value: string) {
   await page.getByRole("button", { name: "Add item" }).click();
   const editor = page.getByRole("form", { name: "Edit item" });
   await editor.getByLabel("Name", { exact: true }).fill(name);
-  await editor.getByLabel("Value (optional)", { exact: true }).fill(value);
+  await editor.getByLabel("Value", { exact: true }).fill(value);
   await editor.getByRole("button", { name: "Save" }).click();
 }
 
@@ -126,7 +126,8 @@ test("the example on the landing page needs neither the API nor a model", async 
   await a01.getByRole("button", { name: "Explain" }).click();
   await expect(a01.getByText("Population and sample SD swapped", { exact: true })).toBeVisible();
 
-  expect(calls).toEqual([]);
+  // The landing page wakes a sleeping API by asking for the labs and the models. The example asks for nothing.
+  expect(calls.filter((url) => !/\/api\/v1\/(labs|models)$/.test(url))).toEqual([]);
   expect(await asked(request)).toBe(before);
 });
 

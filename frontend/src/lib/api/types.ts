@@ -47,7 +47,7 @@ export type Claim = {
   value: number;
   uncertainty?: number | null;
   unit?: string | null;
-  decimals?: number | null;
+  decimals: number;
   anchor_id: string;
   source_text: string;
   x?: string | null;
@@ -57,7 +57,7 @@ export type Claim = {
 export type Statement = {
   kind: StatementKind;
   quantity: string;
-  reference: string;
+  reference: string | null;
   anchor_id: string;
   source_text: string;
 };
@@ -71,7 +71,8 @@ export type ClaimGraph = {
 };
 
 export type Severity = "error" | "warning" | "info";
-export type Measured = { value: number; uncertainty: number | null; unit: string | null };
+/** `value` is null where the engine has no single number to give, such as the expected mean of H-03. */
+export type Measured = { value: number | null; uncertainty: number | null; unit: string | null };
 export type Fingerprint = { code: string; confidence: "likely" | "possible" | "unclassified"; reproduced?: number | null };
 export type TraceStep = { step: string } & Record<string, unknown>;
 
