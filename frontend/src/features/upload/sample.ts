@@ -1,3 +1,3 @@
-// The showcase report of samples/synthetic/demo, served from public/ so that a visitor without a
-// report of their own can try the upload. `lab` is the profile it was written for.
-export const SAMPLE = { url: "/samples/demo-bandul.docx", name: "demo-bandul.docx", lab: "pendulum" } as const;
+// A synthetic English pendulum report served from public/ so visitors without a report of their
+// own can try the upload in English. `lab` is the profile it was written for.
+export const SAMPLE = { url: "/samples/demo-pendulum.docx", name: "demo-pendulum.docx", lab: "pendulum" } as const;
