@@ -15,6 +15,9 @@ from lablint.ingestion.document_model import FileKind
 
 MAX_FILE_BYTES = 10 * 1024 * 1024
 MAX_UNZIPPED_BYTES = 50 * 1024 * 1024
+# All XML parts of a DOCX or XLSX together. The parsers build them in memory before the first
+# paragraph or cell is counted, at 10 to 25 MB per MB of XML that Word or Excel wrote.
+MAX_XML_BYTES = 4 * 1024 * 1024
 MAX_ZIP_ENTRIES = 1000
 MAX_COMPRESSION_RATIO = 100
 RATIO_MIN_BYTES = 1024 * 1024  # small entries cannot do harm, whatever their ratio
@@ -120,13 +123,21 @@ def check_office_zip(data: bytes, kind: Literal["docx", "xlsx"], deadline: Deadl
                     i.compress_size, 1
                 ):
                     raise _zip_bomb()
+            # shortcut: sized for the files Word and Excel write, not for a hostile one.
+            # Parse in a subprocess with a memory limit if those show up.
+            if sum(i.file_size for i in infos if _is_xml(i)) > MAX_XML_BYTES:
+                megabytes = MAX_XML_BYTES // (1024 * 1024)
+                raise RejectedFile(
+                    "too_large",
+                    f"The text, tables and formatting in the file take more than {megabytes} MB.",
+                )
             if any(i.flag_bits & 0x1 for i in infos):
                 raise unsupported("Password-protected Office files are not supported.")
             if any(i.filename.lower().rsplit("/", 1)[-1] == "vbaproject.bin" for i in infos):
                 raise _macro()
 
             for i in infos:
-                if i.filename.lower().endswith((".xml", ".rels")):
+                if _is_xml(i):
                     deadline.check()
                     _check_xml_prolog(zf, i)
 
@@ -142,6 +153,10 @@ def check_office_zip(data: bytes, kind: Literal["docx", "xlsx"], deadline: Deadl
         raise _macro()
     if _MAIN_CONTENT_TYPE[kind] not in types:
         raise unsupported()
+
+
+def _is_xml(info: zipfile.ZipInfo) -> bool:
+    return info.filename.lower().endswith((".xml", ".rels"))
 
 
 def _check_xml_prolog(zf: zipfile.ZipFile, info: zipfile.ZipInfo) -> None:

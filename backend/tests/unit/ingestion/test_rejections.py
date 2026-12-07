@@ -163,6 +163,27 @@ def test_cells_are_counted_across_sheets(tmp_path: Path, monkeypatch: pytest.Mon
     assert _reason(path, "xlsx") == "too_large"
 
 
+@pytest.mark.parametrize("fixture, kind", [("docx_path", "docx"), ("xlsx_path", "xlsx")])
+def test_too_much_xml(
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    rezip: Callable[..., Path],
+    fixture: str,
+    kind: FileKind,
+) -> None:
+    # A picture is not parsed, so its size does not count.
+    picture = {"media/image1.jpg": bytes(4096)}
+    path = rezip(request.getfixturevalue(fixture), f"picture.{kind}", add=picture)
+    with zipfile.ZipFile(path) as zf:
+        xml = sum(i.file_size for i in zf.infolist() if i.filename.endswith((".xml", ".rels")))
+
+    monkeypatch.setattr(limits, "MAX_XML_BYTES", xml)
+    read_document(path, kind)  # a file exactly at the limit is still read
+
+    monkeypatch.setattr(limits, "MAX_XML_BYTES", xml - 1)
+    assert _reason(path, kind) == "too_large"
+
+
 def test_type_is_checked_from_content(
     docx_path: Path, xlsx_path: Path, pdf_path: Path, tmp_path: Path
 ) -> None:
