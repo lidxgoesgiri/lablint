@@ -8,9 +8,8 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import get_args
 
-from lablint.ingestion.csv_reader import read_csv
+from lablint.ingestion import child
 from lablint.ingestion.document_model import DocumentModel, Element, FileKind, Source, Table
-from lablint.ingestion.docx_reader import read_docx
 from lablint.ingestion.limits import (
     PARSE_TIMEOUT_S,
     Deadline,
@@ -19,26 +18,44 @@ from lablint.ingestion.limits import (
     read_checked,
 )
 from lablint.ingestion.locale_detect import detect_locale
-from lablint.ingestion.pdf_reader import read_pdf
-from lablint.ingestion.xlsx_reader import read_xlsx
 
 __all__ = ["DocumentModel", "FileKind", "RejectReason", "RejectedFile", "read_document"]
 
 
 def read_document(path: Path, kind: FileKind, *, timeout: float = PARSE_TIMEOUT_S) -> DocumentModel:
-    """Read one uploaded file. Raises RejectedFile with a stable reason code."""
+    """Read one uploaded file. Raises RejectedFile with a stable reason code.
+
+    On Linux, DOCX, PDF and XLSX are read in a child process with capped memory (child.py).
+    """
     if kind not in get_args(FileKind):
         raise RejectedFile("unsupported_type", f"Unsupported file kind: {kind!r}.")
+    if child.ENABLED and kind != "csv":
+        return child.read(path, kind, timeout)
+    return read_here(path, kind, timeout)
+
+
+def read_here(path: Path, kind: FileKind, timeout: float = PARSE_TIMEOUT_S) -> DocumentModel:
+    """Read one file in this process."""
     deadline = Deadline(timeout)
     data = read_checked(path, kind, deadline)
     pages = None
+    # Each reader is imported where it is used: together they take 50 MB that the API process
+    # does not need.
     if kind == "docx":
+        from lablint.ingestion.docx_reader import read_docx
+
         elements = read_docx(data, deadline)
     elif kind == "pdf":
+        from lablint.ingestion.pdf_reader import read_pdf
+
         elements, pages = read_pdf(data, deadline)
     elif kind == "xlsx":
+        from lablint.ingestion.xlsx_reader import read_xlsx
+
         elements = read_xlsx(data, deadline)
     else:
+        from lablint.ingestion.csv_reader import read_csv
+
         elements = read_csv(data, deadline)
     return DocumentModel(
         source=Source(

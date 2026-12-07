@@ -16,6 +16,7 @@ from lablint.ingestion.units import header_unit
 
 _P, _TBL, _TR, _TC = qn("w:p"), qn("w:tbl"), qn("w:tr"), qn("w:tc")
 _R = qn("w:r")
+_VERT_ALIGN, _VAL = f"{qn('w:rPr')}/{qn('w:vertAlign')}", qn("w:val")
 _OMATH, _OMATH_PARA = qn("m:oMath"), qn("m:oMathPara")
 # Inline wrappers whose runs are part of the visible text. w:del and w:moveFrom are not.
 _INLINE_CONTAINERS = {
@@ -47,16 +48,18 @@ def read_docx(data: bytes, deadline: Deadline) -> list[Element]:
         deadline.check()
         if block.tag == _TBL:
             n_tbl += 1
-            elements.append(_table(block, f"t-{n_tbl}"))
+            elements.append(_table(block, f"t-{n_tbl}", deadline))
             continue
         equations: list[str] = []
         text = _inline_text(block, equations)
         if text.strip():
             n_par += 1
+            deadline.count()
             elements.append(Paragraph(id=f"p-{n_par}", text=text))
         for eq in equations:
             if eq.strip():
                 n_eq += 1
+                deadline.count()
                 elements.append(Equation(id=f"eq-{n_eq}", text=eq.strip()))
     return elements
 
@@ -69,15 +72,16 @@ def _blocks(parent: etree._Element) -> Iterator[etree._Element]:
             yield from _blocks(child)
 
 
-def _table(tbl: etree._Element, table_id: str) -> Table:
+def _table(tbl: etree._Element, table_id: str, deadline: Deadline) -> Table:
     # Direct children only: a nested table stays inside its cell's text.
-    rows = [
-        [
+    rows = []
+    for r, tr in enumerate(tbl.iterchildren(_TR)):
+        cells = [
             Cell(id=f"{table_id}:r{r}:c{c}", text="\n".join(_inline_text(p) for p in tc.iter(_P)))
             for c, tc in enumerate(tr.iterchildren(_TC))
         ]
-        for r, tr in enumerate(tbl.iterchildren(_TR))
-    ]
+        deadline.count(len(cells))
+        rows.append(cells)
     if rows:
         for cell in rows[0]:
             cell.unit = header_unit(cell.text)
@@ -90,19 +94,34 @@ def _inline_text(el: etree._Element, equations: list[str] | None = None) -> str:
     Equations go to `equations` when it is given, and stay inline otherwise (table cells).
     """
     parts: list[str] = []
+    raised = False
+    for text, superscript in _pieces(el, equations):
+        # 10 with a raised 3 is 10^3, not 103. Word may split one exponent over runs, also
+        # over an edit or a link around some of them.
+        parts.append("^" + text if superscript and not raised else text)
+        raised = superscript
+    return "".join(parts)
+
+
+def _pieces(el: etree._Element, equations: list[str] | None) -> Iterator[tuple[str, bool]]:
+    """Text of the runs and inline equations in document order, and whether it is raised."""
     for child in el:
         if child.tag == _R:
-            parts.append(child.text or "")  # CT_R.text joins the run's text nodes
+            text = child.text or ""  # CT_R.text joins the run's text nodes
+            if text:
+                align = child.find(_VERT_ALIGN)
+                raised = align is not None and align.get(_VAL) == "superscript"
+                yield text, raised and bool(text.strip())  # a raised space is no exponent
         elif child.tag in (_OMATH, _OMATH_PARA):
             maths = [child] if child.tag == _OMATH else child.iter(_OMATH)
             linear = [omml_to_text(m) for m in maths]
             if equations is None:
-                parts.append(" ".join(linear))
+                yield " ".join(linear), False
             else:
                 equations.extend(linear)
+                yield "", False
         elif child.tag in _INLINE_CONTAINERS:
-            parts.append(_inline_text(child, equations))
-    return "".join(parts)
+            yield from _pieces(child, equations)
 
 
 def omml_to_text(el: etree._Element) -> str:

@@ -5,8 +5,15 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal, localcontext
 from typing import cast
 
-_NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
+# A number with the power of ten it may carry: 0,20, 2,70 × 10^3 or 2.5e-4. A float has no
+# exponent of four digits, and int() refuses one of thousands.
+_NUMBER = re.compile(
+    r"(?P<digits>\d+(?:[.,]\d+)*)"
+    r"(?:\s*(?:[eE]|[×x·*]\s*10\s*\^)\s*(?P<exp>[-−+]?\d{1,3})(?!\d))?"
+)
 _PLUS_MINUS = re.compile(r"±|\+/-|\+-")
+_SUPERSCRIPT = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789-+")
+_SUPERSCRIPT_RUN = re.compile("[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+")
 
 
 def consistent(reported: float, computed: float, decimals: int) -> bool:
@@ -70,6 +77,7 @@ class Written:
     leading: int
     digits: str  # significant digits, e.g. "20" for 0,20
     place: int  # decimal place of the last significant digit: 2 for 0,20 and -1 for 20
+    scientific: bool = False  # 2,70 × 10^3, whose mantissa says which zeros are digits
 
 
 def sig_figs_ok(rule: str, w: Written) -> bool:
@@ -82,29 +90,36 @@ def sig_figs_ok(rule: str, w: Written) -> bool:
     return w.sig_figs == 1 or (w.sig_figs == 2 and (w.leading == 1 or w.digits == "20"))
 
 
-def _from_digits(integer: str, fraction: str) -> Written:
+def _from_digits(integer: str, fraction: str, exp: int | None = None) -> Written:
+    """``exp`` is the power of ten after the mantissa, None for a number written without one."""
     digits = (integer + fraction).lstrip("0") or "0"
     zeros = 0
     if not fraction:
         significant = digits.rstrip("0") or "0"  # trailing zeros of an integer are not significant
         zeros, digits = len(digits) - len(significant), significant
+    place = (len(fraction) or -zeros) - (exp or 0)
     return Written(
-        decimals=len(fraction),
+        decimals=max(0, place),
         sig_figs=len(digits),
         leading=int(digits[0]),
         digits=digits,
-        place=len(fraction) or -zeros,
+        place=place,
+        scientific=exp is not None,
     )
 
 
-def _read(token: str, number: float) -> Written | None:
+def _read(token: str, exp: int | None, number: float) -> Written | None:
     """Read a token with either decimal separator; keep the reading equal to ``number``."""
     for decimal_sep, thousands_sep in ((".", ","), (",", ".")):
         integer, _, fraction = token.replace(thousands_sep, "").partition(decimal_sep)
         if decimal_sep in fraction:
             continue
-        if abs(float(f"{integer}.{fraction or 0}") - abs(number)) <= 1e-12 * max(1.0, abs(number)):
-            return _from_digits(integer, fraction)
+        reading = float(f"{integer}.{fraction or 0}") * 10.0 ** (exp or 0)
+        # Relative for a power of ten: an absolute margin would match 1,6 × 10^-19 with any
+        # other tiny number of the text.
+        margin = 1e-9 * abs(number) if exp else 1e-12 * max(1.0, abs(number))
+        if abs(reading - abs(number)) <= margin:
+            return _from_digits(integer, fraction, exp)
     return None
 
 
@@ -114,11 +129,13 @@ def written(number: float, text: str | None) -> Written:
     Trailing zeros (0,10) only survive in the text, so the text is read first; numbers after
     a ± sign come first. Without a match the float itself is used, which loses trailing zeros.
     """
-    text = text or ""
+    # 10⁻³ becomes 10^-3, so the exponent cannot run into the digits before it.
+    text = _SUPERSCRIPT_RUN.sub(lambda m: "^" + m[0].translate(_SUPERSCRIPT), text or "")
     parts = _PLUS_MINUS.split(text)
     for chunk in (parts[1:] if len(parts) > 1 else []) + [text]:
-        for token in _NUMBER.findall(chunk):
-            if (w := _read(token, number)) is not None:
+        for m in _NUMBER.finditer(chunk):
+            exp = int(m["exp"].replace("−", "-")) if m["exp"] else None
+            if abs(exp or 0) <= 300 and (w := _read(m["digits"], exp, number)) is not None:
                 return w
     d = _decimal(abs(number)).normalize()
     integer, _, fraction = f"{d:f}".partition(".")

@@ -86,6 +86,11 @@ def test_decimals_of(x: float, expected: int) -> None:
         (1250.0, "m = 12.500 ± 1.250 kg", 0, 3),  # Indonesian thousands separator
         (0.05, "no numbers here", 2, 1),  # falls back to the float itself
         (2.0, "x = 10 ± 2", 0, 1),
+        (1e-4, "I = 2,0 × 10^-3 A ± 1,0 × 10^-4 A", 5, 2),  # the mantissa keeps its zero
+        (2e-4, "I = 2,00 × 10^-3 A ± 0,20 × 10^-3 A", 5, 2),
+        (1e-4, "± 1,0 × 10⁻⁴", 5, 2),
+        (2.5e-4, "± 2.5e-4", 5, 2),
+        (5e4, "± 5 × 10^4", 0, 1),
     ],
 )
 def test_written(number: float, text: str, decimals: int, sig_figs: int) -> None:
@@ -103,6 +108,11 @@ def test_written(number: float, text: str, decimals: int, sig_figs: int) -> None
         (1250.0, "m = 12.500 ± 1.250 kg", -1),
         (20.0, "x = 100,0 ± 20,0", 1),
         (0.0, "± 0", 0),
+        (2700.0, "rho = 2,70 × 10^3 kg/m^3", -1),  # the mantissa says which zeros are digits
+        (340.0, "x = 3,40 × 10^2", 0),
+        (1e6, "R = 1,00 × 10^6 Ω", -4),
+        (5e4, "± 5 × 10^4", -4),
+        (1.602e-19, "e = 1,602 × 10^-19 C", 22),
     ],
 )
 def test_written_place(number: float, text: str, place: int) -> None:
@@ -119,7 +129,11 @@ def test_written_place(number: float, text: str, place: int) -> None:
         ("rho = 2680 ± 5", 2680.0, 0, 5.0, 0),
         ("rho = 2684 ± 20", 2684.0, 0, 20.0, 0),
         ("rho = 2700", 2700.0, 0, None, -2),  # no uncertainty: the zeros may all hold a place
-        ("I = 6 × 10^-3", 0.006, 0, None, 0),
+        ("I = 6 × 10^-3", 0.006, 0, None, 3),  # scientific notation says where the digits end
+        ("rho = 2,70 × 10^3", 2700.0, 0, None, -1),
+        ("x = 3,40 × 10^2", 340.0, 0, None, 0),
+        ("R = 1,4 × 10^6", 1.4e6, 0, None, -5),
+        ("R = 2,7 × 10^3 ± 5", 2700.0, 0, 5.0, -2),  # E-02 tells it to follow the uncertainty
     ],
 )
 def test_claim_place(text: str, value: float, decimals: int, u: float | None, place: int) -> None:

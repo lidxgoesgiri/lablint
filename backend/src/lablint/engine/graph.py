@@ -59,13 +59,16 @@ class Claim(_Model):
     def place(self) -> int:
         """Decimal place the value was written to; below zero from the tens up.
 
-        ``decimals`` stops at 0 and cannot say that 2680 ± 20 ends at the tens. The zeros that
-        end a whole number count as written digits only as far as its uncertainty reaches
-        (2680 ± 5 ends at the units); without an uncertainty they may all hold a place.
-        A count is exact.
+        ``decimals`` stops at 0 and cannot say that 2680 ± 20 ends at the tens. Scientific
+        notation says it: 2,70 × 10^3 ends at the tens and 3,40 × 10^2 at the units. Otherwise
+        the zeros that end a whole number count as written digits only as far as its
+        uncertainty reaches (2680 ± 5 ends at the units); without an uncertainty they may all
+        hold a place. A count is exact.
         """
         if self.decimals or self.stat == "n":
             return self.decimals
+        if (w := written(self.value, self.source_text)).scientific:
+            return w.place
         zeros = trailing_zeros(self.value)
         if self.uncertainty:
             zeros = min(zeros, max(0, -written(self.uncertainty, self.source_text).place))

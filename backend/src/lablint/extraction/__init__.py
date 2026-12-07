@@ -43,7 +43,7 @@ __all__ = [
     "offered",
 ]
 
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
 _PROMPTS = Path(__file__).parent / "prompts"
 
 

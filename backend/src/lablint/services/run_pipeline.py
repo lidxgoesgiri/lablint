@@ -4,6 +4,7 @@ A worker claims a run with one atomic UPDATE and fences every later write on tha
 run is never processed twice, even if a stale worker is still busy with it (ADR-3).
 """
 
+import re
 import time
 import uuid
 from datetime import UTC, datetime
@@ -56,6 +57,16 @@ MESSAGES = {
 }
 # After these failures the document exists, so the user can still enter claims by hand.
 MANUAL_ENTRY_CODES = ("extraction_failed", "quota_exhausted", "data_file_too_large")
+# What the log keeps of a failed extraction: per attempt the model, then a status code or the
+# client's own wording. The provider's words stay out: they can quote the request, and the
+# request is the report.
+# shortcut: repeats the wording of extraction.client, so an attempt worded otherwise is missing
+# from the log. Read the reasons as data once ExtractionFailed carries them.
+_ATTEMPT = re.compile(
+    r"(?:^|; )((?:[\w./:@-]+: )?(?:HTTP \d{3}|Error code: \d{3}|Request timed out"
+    r"|Connection error|empty response|output cut off|output fails the schema \(\d+ errors\)))",
+    re.ASCII,
+)
 
 
 class RunFailed(Exception):
@@ -125,7 +136,7 @@ def process(run_id: uuid.UUID) -> None:
     except ClaimLost:
         log.warning("run_claim_lost")
     except RunFailed as exc:
-        log.info("run_failed", code=exc.code)
+        log.info("run_failed", code=exc.code, reason=_ATTEMPT.findall(str(exc.__cause__)))
         _fail(run_id, claim, exc.code, exc.message)
     except Exception:
         log.exception("run_error", attempts=attempts)
