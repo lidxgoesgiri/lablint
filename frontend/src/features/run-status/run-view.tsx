@@ -74,6 +74,7 @@ export function RunView() {
 
   let pill: PillState = pillFor(status, flags.data?.length);
   if (quota) pill = { kind: "idle", label: "Daily limit reached" };
+  else if (manual && run.data?.error?.code === "data_file_too_large") pill = { kind: "failed", label: "Data file too large" };
   else if (manual) pill = { kind: "failed", label: "Extraction failed" };
   // Nothing flagged is not an all-clear while part of the report was never read.
   if (status === "completed" && flags.data?.length === 0 && claims.data?.rejected.length) {

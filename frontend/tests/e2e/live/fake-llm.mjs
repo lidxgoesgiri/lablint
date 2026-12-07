@@ -1,4 +1,4 @@
-// A stand-in for OpenRouter, so the live suite never calls a real model (AGENTS.md).
+// A stand-in for OpenRouter, so the live suite never calls a real model.
 // It speaks just enough of the chat completions API for the backend's extraction step.
 //
 // For the synthetic pendulum showcase report it answers with that report's true claim graph, as

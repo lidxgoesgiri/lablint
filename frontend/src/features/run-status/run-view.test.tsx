@@ -86,6 +86,18 @@ describe("RunView when the report was read but not extracted", () => {
     expect(screen.getByRole("alert").textContent).toBe("Extraction failed. Try again, or enter the claims by hand.");
     await waitFor(() => expect(pill()).toBe("Extraction failed"), SOON);
   });
+
+  it("labels an oversized data file with its own status pill alongside manual entry", async () => {
+    failedRun({
+      code: "data_file_too_large",
+      message: "sensor.csv: The file has more than 10,000 table cells. Enter the claims by hand.",
+    });
+
+    expect((await exampleLink()).getAttribute("href")).toBe("/runs/example-pendulum");
+    expect(screen.getByRole("heading", { level: 1, name: "Enter the claims by hand" })).toBeTruthy();
+    expect(screen.getByRole("alert").textContent).toContain("sensor.csv");
+    await waitFor(() => expect(pill()).toBe("Data file too large"), SOON);
+  });
 });
 
 const ALL_CLEAR = "Every claim LabLint could recompute matches what you wrote.";
