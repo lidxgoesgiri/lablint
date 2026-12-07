@@ -21,6 +21,7 @@ from lablint.core.config import get_settings
 from lablint.db.session import get_engine
 from lablint.extraction import Offered
 from lablint.extraction.client import LLMClient, ModelError, TransientError
+from lablint.ingestion import DocumentModel, FileKind, RejectedFile, read_document
 from lablint.main import create_app
 from lablint.models.runs import CheckRun, File
 from lablint.services import rate_limit, run_pipeline
@@ -391,6 +392,33 @@ def test_rejected_file_fails_run_with_reason(
     assert run["status"] == "failed"
     assert run["error"]["code"] == "file_rejected.unsupported_type"
     assert not run["editable"]
+
+
+def test_data_file_over_the_limit_leaves_the_report_for_manual_entry(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse_data(path: Path, kind: FileKind) -> DocumentModel:
+        if kind == "csv":  # a sensor log over the item limit of ingestion
+            raise RejectedFile("too_large", "The file has more than 10,000 table cells.")
+        return read_document(path, kind)
+
+    monkeypatch.setattr(run_pipeline, "read_document", refuse_data)
+    report = upload(client, SAMPLE.with_suffix(".docx"), DOCX)
+    data = upload(client, SAMPLE.with_suffix(".csv"), "text/csv")
+    run_url = f"/api/v1/runs/{submit(client, [report, data])['run_id']}"
+
+    run = client.get(run_url).json()
+    assert run["status"] == "failed"
+    assert run["error"]["code"] == "data_file_too_large"
+    assert "bandul-01.csv" in run["error"]["message"]
+    assert run["editable"]
+    doc = client.get(f"{run_url}/document").json()
+    assert doc["source"]["filename"] == "bandul-01.docx"
+    assert not any(el["id"].startswith("d1:") for el in doc["elements"])
+
+    graph: dict[str, list[Any]] = {"quantities": [], "formulas": [], "claims": [], "statements": []}
+    assert client.put(f"{run_url}/claims", json={"graph": graph}).status_code == 200
+    assert client.post(f"{run_url}/confirm").status_code == 202
 
 
 def test_restart_recovers_stuck_run_once(
