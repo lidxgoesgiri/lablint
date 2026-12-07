@@ -6,44 +6,44 @@
     "source": {
       "kind": "docx",
       "filename": "bandul-18.docx",
-      "sha256": "e0c81598dbc52d3193fe25ee86598b67b4db5465006e15d0e6cbd845a6a6a40d"
+      "sha256": "b9cee7dc0505132fd5c7d880ac5fefb65fd12e56b610df2fc423a9b0d1eada06"
     },
-    "locale": "id",
+    "locale": "en",
     "elements": [
       {
         "id": "p-1",
         "type": "paragraph",
-        "text": "Laporan Praktikum Fisika Dasar: Bandul Sederhana"
+        "text": "Physics Lab Report: Simple Pendulum"
       },
       {
         "id": "p-2",
         "type": "paragraph",
-        "text": "DATA SINTETIS. Laporan ini dibuat otomatis untuk pengujian LabLint, bukan laporan mahasiswa asli."
+        "text": "SYNTHETIC DATA. This report was generated automatically for testing LabLint, not a real student report."
       },
       {
         "id": "p-3",
         "type": "paragraph",
-        "text": "Penyusun: Mahasiswa Sintetis 18 (fiktif)"
+        "text": "Author: Synthetic Student 18 (fictional)"
       },
       {
         "id": "p-4",
         "type": "paragraph",
-        "text": "A. Data pengamatan"
+        "text": "A. Experimental Data"
       },
       {
         "id": "p-5",
         "type": "paragraph",
-        "text": "Panjang tali: L = 0,700 ± 0,002 m"
+        "text": "String length: L = 0.700 ± 0.002 m"
       },
       {
         "id": "p-6",
         "type": "paragraph",
-        "text": "Sudut simpangan awal: theta = 5°"
+        "text": "Initial release angle: theta = 5°"
       },
       {
         "id": "p-7",
         "type": "paragraph",
-        "text": "Periode satu ayunan diukur dengan stopwatch beresolusi 0,01 s."
+        "text": "The period of one oscillation was measured with a stopwatch of 0.01 s resolution."
       },
       {
         "id": "t-1",
@@ -67,7 +67,7 @@
             },
             {
               "id": "t-1:r1:c1",
-              "text": "1,68"
+              "text": "1.68"
             }
           ],
           [
@@ -77,7 +77,7 @@
             },
             {
               "id": "t-1:r2:c1",
-              "text": "1,68"
+              "text": "1.68"
             }
           ],
           [
@@ -87,7 +87,7 @@
             },
             {
               "id": "t-1:r3:c1",
-              "text": "1,65"
+              "text": "1.65"
             }
           ],
           [
@@ -97,7 +97,7 @@
             },
             {
               "id": "t-1:r4:c1",
-              "text": "1,67"
+              "text": "1.67"
             }
           ],
           [
@@ -107,7 +107,7 @@
             },
             {
               "id": "t-1:r5:c1",
-              "text": "1,67"
+              "text": "1.67"
             }
           ],
           [
@@ -117,7 +117,7 @@
             },
             {
               "id": "t-1:r6:c1",
-              "text": "1,67"
+              "text": "1.67"
             }
           ],
           [
@@ -127,7 +127,7 @@
             },
             {
               "id": "t-1:r7:c1",
-              "text": "1,68"
+              "text": "1.68"
             }
           ]
         ]
@@ -135,62 +135,62 @@
       {
         "id": "p-8",
         "type": "paragraph",
-        "text": "B. Pengolahan data"
+        "text": "B. Data Analysis"
       },
       {
         "id": "p-9",
         "type": "paragraph",
-        "text": "Rata-rata periode: T = 1,671 s"
+        "text": "Mean period: T = 1.671 s"
       },
       {
         "id": "p-10",
         "type": "paragraph",
-        "text": "Simpangan baku: s_T = 0,0107 s"
+        "text": "Standard deviation: s_T = 0.0107 s"
       },
       {
         "id": "p-11",
         "type": "paragraph",
-        "text": "Ketidakpastian periode: u_T = s_T/akar(n) = 0,004 s"
+        "text": "Period uncertainty: u_T = s_T/sqrt(n) = 0.004 s"
       },
       {
         "id": "p-12",
         "type": "paragraph",
-        "text": "Rumus: g = 4·pi²·L/T²"
+        "text": "Formula: g = 4·pi²·L/T²"
       },
       {
         "id": "p-13",
         "type": "paragraph",
-        "text": "Hasil: g = 9,89 ± 0,04 m/s²"
+        "text": "Result: g = 9.89 ± 0.04 m/s²"
       },
       {
         "id": "p-14",
         "type": "paragraph",
-        "text": "Rumus tinggi awal beban: h = L·(1 - cos theta)"
+        "text": "Initial bob height formula: h = L·(1 - cos theta)"
       },
       {
         "id": "p-15",
         "type": "paragraph",
-        "text": "Tinggi awal beban: h = 0,2664 ± 0,0008 cm"
+        "text": "Initial bob height: h = 0.2664 ± 0.0008 cm"
       },
       {
         "id": "p-16",
         "type": "paragraph",
-        "text": "Nilai acuan: g_ref = 9,81 m/s²"
+        "text": "Reference value: g_ref = 9.81 m/s²"
       },
       {
         "id": "p-17",
         "type": "paragraph",
-        "text": "Persentase kesalahan terhadap g_ref: 0,8 %"
+        "text": "Percent error relative to g_ref: 0.8 %"
       },
       {
         "id": "p-18",
         "type": "paragraph",
-        "text": "C. Kesimpulan"
+        "text": "C. Conclusion"
       },
       {
         "id": "p-19",
         "type": "paragraph",
-        "text": "Nilai g hasil percobaan tidak sesuai dengan nilai acuan."
+        "text": "The experimental value of g does not agree with the reference value."
       }
     ]
   },
@@ -205,7 +205,7 @@
         "value": 0.7,
         "uncertainty": 0.002,
         "anchor_id": "p-5",
-        "source_text": "Panjang tali: L = 0,700 ± 0,002 m"
+        "source_text": "String length: L = 0.700 ± 0.002 m"
       },
       {
         "name": "theta",
@@ -215,7 +215,7 @@
         "value": 5.0,
         "uncertainty": null,
         "anchor_id": "p-6",
-        "source_text": "Sudut simpangan awal: theta = 5°"
+        "source_text": "Initial release angle: theta = 5°"
       },
       {
         "name": "T",
@@ -243,7 +243,7 @@
         "value": 9.81,
         "uncertainty": null,
         "anchor_id": "p-16",
-        "source_text": "Nilai acuan: g_ref = 9,81 m/s²"
+        "source_text": "Reference value: g_ref = 9.81 m/s²"
       }
     ],
     "formulas": [
@@ -251,13 +251,13 @@
         "target": "g",
         "expr": "4*pi^2*L/T^2",
         "anchor_id": "p-12",
-        "source_text": "Rumus: g = 4·pi²·L/T²"
+        "source_text": "Formula: g = 4·pi²·L/T²"
       },
       {
         "target": "h",
         "expr": "L*(1-cos(theta))",
         "anchor_id": "p-14",
-        "source_text": "Rumus tinggi awal beban: h = L·(1 - cos theta)"
+        "source_text": "Initial bob height formula: h = L·(1 - cos theta)"
       }
     ],
     "claims": [
@@ -269,7 +269,7 @@
         "unit": "s",
         "decimals": 3,
         "anchor_id": "p-9",
-        "source_text": "Rata-rata periode: T = 1,671 s",
+        "source_text": "Mean period: T = 1.671 s",
         "x": null,
         "y": null
       },
@@ -281,7 +281,7 @@
         "unit": "s",
         "decimals": 4,
         "anchor_id": "p-10",
-        "source_text": "Simpangan baku: s_T = 0,0107 s",
+        "source_text": "Standard deviation: s_T = 0.0107 s",
         "x": null,
         "y": null
       },
@@ -293,7 +293,7 @@
         "unit": "s",
         "decimals": 3,
         "anchor_id": "p-11",
-        "source_text": "Ketidakpastian periode: u_T = s_T/akar(n) = 0,004 s",
+        "source_text": "Period uncertainty: u_T = s_T/sqrt(n) = 0.004 s",
         "x": null,
         "y": null
       },
@@ -305,7 +305,7 @@
         "unit": "m/s^2",
         "decimals": 2,
         "anchor_id": "p-13",
-        "source_text": "Hasil: g = 9,89 ± 0,04 m/s²",
+        "source_text": "Result: g = 9.89 ± 0.04 m/s²",
         "x": null,
         "y": null
       },
@@ -317,7 +317,7 @@
         "unit": "cm",
         "decimals": 4,
         "anchor_id": "p-15",
-        "source_text": "Tinggi awal beban: h = 0,2664 ± 0,0008 cm",
+        "source_text": "Initial bob height: h = 0.2664 ± 0.0008 cm",
         "x": null,
         "y": null
       },
@@ -329,7 +329,7 @@
         "unit": null,
         "decimals": 1,
         "anchor_id": "p-17",
-        "source_text": "Persentase kesalahan terhadap g_ref: 0,8 %",
+        "source_text": "Percent error relative to g_ref: 0.8 %",
         "x": null,
         "y": null
       }
@@ -340,7 +340,7 @@
         "quantity": "g",
         "reference": "g_ref",
         "anchor_id": "p-19",
-        "source_text": "Nilai g hasil percobaan tidak sesuai dengan nilai acuan."
+        "source_text": "The experimental value of g does not agree with the reference value."
       }
     ]
   },

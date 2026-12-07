@@ -26,22 +26,22 @@ endobj
 endobj
 4 0 obj
 <<
-/Length 2416
+/Length 2427
 >>
 stream
 2 J
 0.57 w
 BT /F1 14.00 Tf ET
-BT 31.18 796.59 Td (Laporan Praktikum Fisika Dasar: Bandul Sederhana) Tj ET
+BT 31.18 796.59 Td (Physics Lab Report: Simple Pendulum) Tj ET
 BT /F2 11.00 Tf ET
-BT 31.18 774.81 Td (DATA SINTETIS. Laporan ini dibuat otomatis untuk pengujian LabLint, bukan laporan mahasiswa asli.) Tj ET
-BT 31.18 754.97 Td (Penyusun: Mahasiswa Sintetis 19 \(fiktif\)) Tj ET
+BT 31.18 774.81 Td (SYNTHETIC DATA. This report was generated automatically for testing LabLint, not a real student report.) Tj ET
+BT 31.18 754.97 Td (Author: Synthetic Student 19 \(fictional\)) Tj ET
 BT /F1 12.00 Tf ET
-BT 31.18 731.99 Td (A. Data pengamatan) Tj ET
+BT 31.18 731.99 Td (A. Experimental Data) Tj ET
 BT /F2 11.00 Tf ET
-BT 31.18 709.61 Td (Panjang tali: L = 0,500 ± 0,002 m) Tj ET
-BT 31.18 689.77 Td (Sudut simpangan awal: theta = 5°) Tj ET
-BT 31.18 669.93 Td (Periode satu ayunan diukur dengan stopwatch beresolusi 0,01 s.) Tj ET
+BT 31.18 709.61 Td (String length: L = 0.500 ± 0.002 m) Tj ET
+BT 31.18 689.77 Td (Initial release angle: theta = 5°) Tj ET
+BT 31.18 669.93 Td (The period of one oscillation was measured with a stopwatch of 0.01 s resolution.) Tj ET
 28.35 646.30 85.04 17.01 re S
 BT /F1 11.00 Tf ET
 BT 31.18 651.50 Td (No.) Tj ET
@@ -53,47 +53,47 @@ BT /F2 11.00 Tf ET
 BT 31.18 634.50 Td (1) Tj ET
 113.39 629.29 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 634.50 Td (1,44) Tj ET
+BT 116.22 634.50 Td (1.44) Tj ET
 28.35 612.28 85.04 17.01 re S
 BT /F2 11.00 Tf ET
 BT 31.18 617.49 Td (2) Tj ET
 113.39 612.28 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 617.49 Td (1,44) Tj ET
+BT 116.22 617.49 Td (1.44) Tj ET
 28.35 595.28 85.04 17.01 re S
 BT /F2 11.00 Tf ET
 BT 31.18 600.48 Td (3) Tj ET
 113.39 595.28 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 600.48 Td (1,44) Tj ET
+BT 116.22 600.48 Td (1.44) Tj ET
 28.35 578.27 85.04 17.01 re S
 BT /F2 11.00 Tf ET
 BT 31.18 583.47 Td (4) Tj ET
 113.39 578.27 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 583.47 Td (1,46) Tj ET
+BT 116.22 583.47 Td (1.46) Tj ET
 28.35 561.26 85.04 17.01 re S
 BT /F2 11.00 Tf ET
 BT 31.18 566.46 Td (5) Tj ET
 113.39 561.26 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 566.46 Td (1,44) Tj ET
+BT 116.22 566.46 Td (1.44) Tj ET
 BT /F1 12.00 Tf ET
-BT 31.18 536.40 Td (B. Pengolahan data) Tj ET
+BT 31.18 536.40 Td (B. Data Analysis) Tj ET
 BT /F2 11.00 Tf ET
-BT 31.18 514.02 Td (Rata-rata periode: T = 1,444 s) Tj ET
-BT 31.18 494.18 Td (Simpangan baku: s_T = 0,0089 s) Tj ET
-BT 31.18 474.34 Td (Ketidakpastian periode: u_T = s_T/akar\(n\) = 0,004 s) Tj ET
-BT 31.18 454.50 Td (Rumus: g = 4·pi²·L/T²) Tj ET
-BT 31.18 434.65 Td (Hasil: g = 8,63 ± 0,09 m/s²) Tj ET
-BT 31.18 414.81 Td (Rumus tinggi awal beban: h = L·\(1 - cos theta\)) Tj ET
-BT 31.18 394.97 Td (Tinggi awal beban: h = 0,1903 ± 0,0008 cm) Tj ET
-BT 31.18 375.13 Td (Nilai acuan: g_ref = 9,81 m/s²) Tj ET
-BT 31.18 355.28 Td (Persentase kesalahan terhadap g_ref: 12,0 %) Tj ET
+BT 31.18 514.02 Td (Mean period: T = 1.444 s) Tj ET
+BT 31.18 494.18 Td (Standard deviation: s_T = 0.0089 s) Tj ET
+BT 31.18 474.34 Td (Period uncertainty: u_T = s_T/sqrt\(n\) = 0.004 s) Tj ET
+BT 31.18 454.50 Td (Formula: g = 4·pi²·L/T²) Tj ET
+BT 31.18 434.65 Td (Result: g = 8.63 ± 0.09 m/s²) Tj ET
+BT 31.18 414.81 Td (Initial bob height formula: h = L·\(1 - cos theta\)) Tj ET
+BT 31.18 394.97 Td (Initial bob height: h = 0.1903 ± 0.0008 cm) Tj ET
+BT 31.18 375.13 Td (Reference value: g_ref = 9.81 m/s²) Tj ET
+BT 31.18 355.28 Td (Percent error relative to g_ref: 12.0 %) Tj ET
 BT /F1 12.00 Tf ET
-BT 31.18 332.31 Td (C. Kesimpulan) Tj ET
+BT 31.18 332.31 Td (C. Conclusion) Tj ET
 BT /F2 11.00 Tf ET
-BT 31.18 309.93 Td (Percobaan dinilai berhasil karena persentase kesalahannya kecil.) Tj ET
+BT 31.18 309.93 Td (The experiment succeeded because the percent error is small.) Tj ET
 
 endstream
 endobj
@@ -122,9 +122,9 @@ endobj
 endobj
 8 0 obj
 <<
-/Author (LabLint \(data sintetis\))
+/Author (LabLint \(synthetic data\))
 /CreationDate (D:20260101000000Z)
-/Title (Laporan Praktikum Fisika Dasar: Bandul Sederhana)
+/Title (Physics Lab Report: Simple Pendulum)
 >>
 endobj
 xref
@@ -134,17 +134,17 @@ xref
 0000000102 00000 n 
 0000000205 00000 n 
 0000000285 00000 n 
-0000002753 00000 n 
-0000002855 00000 n 
-0000002952 00000 n 
-0000003049 00000 n 
+0000002764 00000 n 
+0000002866 00000 n 
+0000002963 00000 n 
+0000003060 00000 n 
 trailer
 <<
 /Size 9
 /Root 2 0 R
 /Info 8 0 R
-/ID [<33069E83FD7A686321A54045CADA5BCC><33069E83FD7A686321A54045CADA5BCC>]
+/ID [<8555AC5E70623DE1634130DE55FF4097><8555AC5E70623DE1634130DE55FF4097>]
 >>
 startxref
-3198
+3197
 %%EOF

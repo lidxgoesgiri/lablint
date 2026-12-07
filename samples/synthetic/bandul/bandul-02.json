@@ -14,7 +14,7 @@
     "csv": "bandul-02.csv"
   },
   "profile": {
-    "locale": "id",
+    "locale": "en",
     "lab": {
       "resolution": {
         "T": 0.01
@@ -31,7 +31,7 @@
         "value": 0.9,
         "uncertainty": 0.002,
         "anchor_id": "p-5",
-        "source_text": "Panjang tali: L = 0,900 ± 0,002 m"
+        "source_text": "String length: L = 0.900 ± 0.002 m"
       },
       {
         "name": "theta",
@@ -39,7 +39,7 @@
         "unit": "deg",
         "value": 15.0,
         "anchor_id": "p-6",
-        "source_text": "Sudut simpangan awal: theta = 15°"
+        "source_text": "Initial release angle: theta = 15°"
       },
       {
         "name": "T",
@@ -64,7 +64,7 @@
         "unit": "m/s^2",
         "value": 9.81,
         "anchor_id": "p-16",
-        "source_text": "Nilai acuan: g_ref = 9,81 m/s²"
+        "source_text": "Reference value: g_ref = 9.81 m/s²"
       }
     ],
     "formulas": [
@@ -72,13 +72,13 @@
         "target": "g",
         "expr": "4*pi^2*L/T^2",
         "anchor_id": "p-12",
-        "source_text": "Rumus: g = 4·pi²·L/T²"
+        "source_text": "Formula: g = 4·pi²·L/T²"
       },
       {
         "target": "h",
         "expr": "L*(1-cos(theta))",
         "anchor_id": "p-14",
-        "source_text": "Rumus tinggi awal beban: h = L·(1 - cos theta)"
+        "source_text": "Initial bob height formula: h = L·(1 - cos theta)"
       }
     ],
     "claims": [
@@ -89,7 +89,7 @@
         "unit": "s",
         "decimals": 3,
         "anchor_id": "p-9",
-        "source_text": "Rata-rata periode: T = 1,906 s"
+        "source_text": "Mean period: T = 1.906 s"
       },
       {
         "quantity": "T",
@@ -98,7 +98,7 @@
         "unit": "s",
         "decimals": 4,
         "anchor_id": "p-10",
-        "source_text": "Simpangan baku: s_T = 0,0199 s"
+        "source_text": "Standard deviation: s_T = 0.0199 s"
       },
       {
         "quantity": "T",
@@ -107,7 +107,7 @@
         "unit": "s",
         "decimals": 3,
         "anchor_id": "p-11",
-        "source_text": "Ketidakpastian periode: u_T = s_T/akar(n) = 0,008 s"
+        "source_text": "Period uncertainty: u_T = s_T/sqrt(n) = 0.008 s"
       },
       {
         "quantity": "g",
@@ -117,7 +117,7 @@
         "unit": "m/s^2",
         "decimals": 3,
         "anchor_id": "p-13",
-        "source_text": "Hasil: g = 9,783 ± 0,010 m/s²"
+        "source_text": "Result: g = 9.783 ± 0.010 m/s²"
       },
       {
         "quantity": "h",
@@ -127,7 +127,7 @@
         "unit": "cm",
         "decimals": 3,
         "anchor_id": "p-15",
-        "source_text": "Tinggi awal beban: h = 3,067 ± 0,007 cm"
+        "source_text": "Initial bob height: h = 3.067 ± 0.007 cm"
       },
       {
         "quantity": "g",
@@ -135,7 +135,7 @@
         "value": 0.003,
         "decimals": 3,
         "anchor_id": "p-17",
-        "source_text": "Persentase kesalahan terhadap g_ref: 0,003 %"
+        "source_text": "Percent error relative to g_ref: 0.003 %"
       }
     ],
     "statements": [
@@ -144,7 +144,7 @@
         "quantity": "g",
         "reference": "g_ref",
         "anchor_id": "p-19",
-        "source_text": "Nilai g hasil percobaan sesuai dengan nilai acuan dalam batas ketidakpastian."
+        "source_text": "The experimental value of g agrees with the reference value within uncertainty."
       }
     ]
   },

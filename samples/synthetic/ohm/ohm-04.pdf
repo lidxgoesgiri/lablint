@@ -26,20 +26,20 @@ endobj
 endobj
 4 0 obj
 <<
-/Length 2706
+/Length 2732
 >>
 stream
 2 J
 0.57 w
 BT /F1 14.00 Tf ET
-BT 31.18 796.59 Td (Laporan Praktikum Fisika Dasar: Hukum Ohm) Tj ET
+BT 31.18 796.59 Td (Physics Lab Report: Ohm's Law) Tj ET
 BT /F2 11.00 Tf ET
-BT 31.18 774.81 Td (DATA SINTETIS. Laporan ini dibuat otomatis untuk pengujian LabLint, bukan laporan mahasiswa asli.) Tj ET
-BT 31.18 754.97 Td (Penyusun: Mahasiswa Sintetis 04 \(fiktif\)) Tj ET
+BT 31.18 774.81 Td (SYNTHETIC DATA. This report was generated automatically for testing LabLint, not a real student report.) Tj ET
+BT 31.18 754.97 Td (Author: Synthetic Student 04 \(fictional\)) Tj ET
 BT /F1 12.00 Tf ET
-BT 31.18 731.99 Td (A. Data pengamatan) Tj ET
+BT 31.18 731.99 Td (A. Experimental Data) Tj ET
 BT /F2 11.00 Tf ET
-BT 31.18 709.61 Td (Resistor yang diuji bernilai nominal 56 ohm.) Tj ET
+BT 31.18 709.61 Td (The resistor under test has a nominal value of 56 ohm.) Tj ET
 28.35 685.98 85.04 17.01 re S
 BT /F1 11.00 Tf ET
 BT 31.18 691.19 Td (No.) Tj ET
@@ -54,66 +54,66 @@ BT /F2 11.00 Tf ET
 BT 31.18 674.18 Td (1) Tj ET
 113.39 668.98 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 674.18 Td (9,9) Tj ET
+BT 116.22 674.18 Td (9.9) Tj ET
 198.43 668.98 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 201.26 674.18 Td (0,55) Tj ET
+BT 201.26 674.18 Td (0.55) Tj ET
 28.35 651.97 85.04 17.01 re S
 BT /F2 11.00 Tf ET
 BT 31.18 657.17 Td (2) Tj ET
 113.39 651.97 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 657.17 Td (19,9) Tj ET
+BT 116.22 657.17 Td (19.9) Tj ET
 198.43 651.97 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 201.26 657.17 Td (1,13) Tj ET
+BT 201.26 657.17 Td (1.13) Tj ET
 28.35 634.96 85.04 17.01 re S
 BT /F2 11.00 Tf ET
 BT 31.18 640.16 Td (3) Tj ET
 113.39 634.96 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 640.16 Td (29,9) Tj ET
+BT 116.22 640.16 Td (29.9) Tj ET
 198.43 634.96 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 201.26 640.16 Td (1,71) Tj ET
+BT 201.26 640.16 Td (1.71) Tj ET
 28.35 617.95 85.04 17.01 re S
 BT /F2 11.00 Tf ET
 BT 31.18 623.16 Td (4) Tj ET
 113.39 617.95 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 623.16 Td (39,9) Tj ET
+BT 116.22 623.16 Td (39.9) Tj ET
 198.43 617.95 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 201.26 623.16 Td (2,27) Tj ET
+BT 201.26 623.16 Td (2.27) Tj ET
 28.35 600.95 85.04 17.01 re S
 BT /F2 11.00 Tf ET
 BT 31.18 606.15 Td (5) Tj ET
 113.39 600.95 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 606.15 Td (49,9) Tj ET
+BT 116.22 606.15 Td (49.9) Tj ET
 198.43 600.95 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 201.26 606.15 Td (2,83) Tj ET
+BT 201.26 606.15 Td (2.83) Tj ET
 28.35 583.94 85.04 17.01 re S
 BT /F2 11.00 Tf ET
 BT 31.18 589.14 Td (6) Tj ET
 113.39 583.94 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 589.14 Td (60,2) Tj ET
+BT 116.22 589.14 Td (60.2) Tj ET
 198.43 583.94 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 201.26 589.14 Td (3,43) Tj ET
+BT 201.26 589.14 Td (3.43) Tj ET
 BT /F1 12.00 Tf ET
-BT 31.18 559.08 Td (B. Pengolahan data) Tj ET
+BT 31.18 559.08 Td (B. Data Analysis) Tj ET
 BT /F2 11.00 Tf ET
-BT 31.18 536.70 Td (Grafik V terhadap I difit dengan regresi linear V = R·I + b.) Tj ET
-BT 31.18 516.86 Td (Kemiringan: R = 57,1 ± 0,9 ohm) Tj ET
-BT 31.18 497.02 Td (Titik potong: b = -0,008 ± 0,008 V) Tj ET
-BT 31.18 477.17 Td (Koefisien determinasi: R² = 0,9999) Tj ET
+BT 31.18 536.70 Td (The graph of V against I is fitted with a linear regression V = R·I + b.) Tj ET
+BT 31.18 516.86 Td (Slope: R = 57.1 ± 0.9 ohm) Tj ET
+BT 31.18 497.02 Td (Intercept: b = -0.008 ± 0.008 V) Tj ET
+BT 31.18 477.17 Td (Coefficient of determination: R² = 0.9999) Tj ET
 BT /F1 12.00 Tf ET
-BT 31.18 454.20 Td (C. Kesimpulan) Tj ET
+BT 31.18 454.20 Td (C. Conclusion) Tj ET
 BT /F2 11.00 Tf ET
-BT 31.18 431.82 Td (Grafik V terhadap I berbentuk garis lurus, sesuai hukum Ohm.) Tj ET
+BT 31.18 431.82 Td (The graph of V against I is a straight line, consistent with Ohm's law.) Tj ET
 
 endstream
 endobj
@@ -142,9 +142,9 @@ endobj
 endobj
 8 0 obj
 <<
-/Author (LabLint \(data sintetis\))
+/Author (LabLint \(synthetic data\))
 /CreationDate (D:20260101000000Z)
-/Title (Laporan Praktikum Fisika Dasar: Hukum Ohm)
+/Title (Physics Lab Report: Ohm's Law)
 >>
 endobj
 xref
@@ -154,17 +154,17 @@ xref
 0000000102 00000 n 
 0000000205 00000 n 
 0000000285 00000 n 
-0000003043 00000 n 
-0000003145 00000 n 
-0000003242 00000 n 
-0000003339 00000 n 
+0000003069 00000 n 
+0000003171 00000 n 
+0000003268 00000 n 
+0000003365 00000 n 
 trailer
 <<
 /Size 9
 /Root 2 0 R
 /Info 8 0 R
-/ID [<C5DD16B1CE9DB26C45BD59D62E0EE754><C5DD16B1CE9DB26C45BD59D62E0EE754>]
+/ID [<16FBA9D08CA653E3DE7987E3C84780D4><16FBA9D08CA653E3DE7987E3C84780D4>]
 >>
 startxref
-3481
+3496
 %%EOF

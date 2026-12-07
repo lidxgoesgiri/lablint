@@ -22,7 +22,7 @@ describe("ConfirmScreen", () => {
   it("selecting an item highlights its anchor in the report", () => {
     setup();
     fireEvent.click(item(/^g \(value\) = 9\.35 ± 0\.03 m\/s²/));
-    const anchor = screen.getByRole("button", { name: /^Claim g \(value\).*Hasil: g = 9,35/ });
+    const anchor = screen.getByRole("button", { name: /^Claim g \(value\).*Result: g = 9\.35/ });
     expect(anchor.getAttribute("aria-pressed")).toBe("true");
   });
 

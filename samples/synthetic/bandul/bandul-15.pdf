@@ -26,22 +26,22 @@ endobj
 endobj
 4 0 obj
 <<
-/Length 2588
+/Length 2605
 >>
 stream
 2 J
 0.57 w
 BT /F1 14.00 Tf ET
-BT 31.18 796.59 Td (Laporan Praktikum Fisika Dasar: Bandul Sederhana) Tj ET
+BT 31.18 796.59 Td (Physics Lab Report: Simple Pendulum) Tj ET
 BT /F2 11.00 Tf ET
-BT 31.18 774.81 Td (DATA SINTETIS. Laporan ini dibuat otomatis untuk pengujian LabLint, bukan laporan mahasiswa asli.) Tj ET
-BT 31.18 754.97 Td (Penyusun: Mahasiswa Sintetis 15 \(fiktif\)) Tj ET
+BT 31.18 774.81 Td (SYNTHETIC DATA. This report was generated automatically for testing LabLint, not a real student report.) Tj ET
+BT 31.18 754.97 Td (Author: Synthetic Student 15 \(fictional\)) Tj ET
 BT /F1 12.00 Tf ET
-BT 31.18 731.99 Td (A. Data pengamatan) Tj ET
+BT 31.18 731.99 Td (A. Experimental Data) Tj ET
 BT /F2 11.00 Tf ET
-BT 31.18 709.61 Td (Panjang tali: L = 1,200 ± 0,002 m) Tj ET
-BT 31.18 689.77 Td (Sudut simpangan awal: theta = 15°) Tj ET
-BT 31.18 669.93 Td (Periode satu ayunan diukur dengan stopwatch beresolusi 0,01 s.) Tj ET
+BT 31.18 709.61 Td (String length: L = 1.200 ± 0.002 m) Tj ET
+BT 31.18 689.77 Td (Initial release angle: theta = 15°) Tj ET
+BT 31.18 669.93 Td (The period of one oscillation was measured with a stopwatch of 0.01 s resolution.) Tj ET
 28.35 646.30 85.04 17.01 re S
 BT /F1 11.00 Tf ET
 BT 31.18 651.50 Td (No.) Tj ET
@@ -53,53 +53,53 @@ BT /F2 11.00 Tf ET
 BT 31.18 634.50 Td (1) Tj ET
 113.39 629.29 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 634.50 Td (2,20) Tj ET
+BT 116.22 634.50 Td (2.20) Tj ET
 28.35 612.28 85.04 17.01 re S
 BT /F2 11.00 Tf ET
 BT 31.18 617.49 Td (2) Tj ET
 113.39 612.28 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 617.49 Td (2,21) Tj ET
+BT 116.22 617.49 Td (2.21) Tj ET
 28.35 595.28 85.04 17.01 re S
 BT /F2 11.00 Tf ET
 BT 31.18 600.48 Td (3) Tj ET
 113.39 595.28 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 600.48 Td (2,22) Tj ET
+BT 116.22 600.48 Td (2.22) Tj ET
 28.35 578.27 85.04 17.01 re S
 BT /F2 11.00 Tf ET
 BT 31.18 583.47 Td (4) Tj ET
 113.39 578.27 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 583.47 Td (2,21) Tj ET
+BT 116.22 583.47 Td (2.21) Tj ET
 28.35 561.26 85.04 17.01 re S
 BT /F2 11.00 Tf ET
 BT 31.18 566.46 Td (5) Tj ET
 113.39 561.26 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 566.46 Td (2,20) Tj ET
+BT 116.22 566.46 Td (2.20) Tj ET
 28.35 544.25 85.04 17.01 re S
 BT /F2 11.00 Tf ET
 BT 31.18 549.46 Td (6) Tj ET
 113.39 544.25 85.04 17.01 re S
 BT /F2 11.00 Tf ET
-BT 116.22 549.46 Td (2,18) Tj ET
+BT 116.22 549.46 Td (2.18) Tj ET
 BT /F1 12.00 Tf ET
-BT 31.18 519.39 Td (B. Pengolahan data) Tj ET
+BT 31.18 519.39 Td (B. Data Analysis) Tj ET
 BT /F2 11.00 Tf ET
-BT 31.18 497.02 Td (Rata-rata periode: T = 2,207 s) Tj ET
-BT 31.18 477.17 Td (Simpangan baku: s_T = 0,0125 s) Tj ET
-BT 31.18 457.33 Td (Ketidakpastian periode: u_T = s_T/akar\(n\) = 0,006 s) Tj ET
-BT 31.18 437.49 Td (Rumus: g = 4·pi²·L/T²) Tj ET
-BT 31.18 417.65 Td (Hasil: g = 8,90 ± 0,06 m/s²) Tj ET
-BT 31.18 397.80 Td (Rumus tinggi awal beban: h = L·\(1 - cos theta\)) Tj ET
-BT 31.18 377.96 Td (Tinggi awal beban: h = 4,089 ± 0,007 cm) Tj ET
-BT 31.18 358.12 Td (Nilai acuan: g_ref = 9,81 m/s²) Tj ET
-BT 31.18 338.28 Td (Persentase kesalahan terhadap g_ref: 9,3 %) Tj ET
+BT 31.18 497.02 Td (Mean period: T = 2.207 s) Tj ET
+BT 31.18 477.17 Td (Standard deviation: s_T = 0.0125 s) Tj ET
+BT 31.18 457.33 Td (Period uncertainty: u_T = s_T/sqrt\(n\) = 0.006 s) Tj ET
+BT 31.18 437.49 Td (Formula: g = 4·pi²·L/T²) Tj ET
+BT 31.18 417.65 Td (Result: g = 8.90 ± 0.06 m/s²) Tj ET
+BT 31.18 397.80 Td (Initial bob height formula: h = L·\(1 - cos theta\)) Tj ET
+BT 31.18 377.96 Td (Initial bob height: h = 4.089 ± 0.007 cm) Tj ET
+BT 31.18 358.12 Td (Reference value: g_ref = 9.81 m/s²) Tj ET
+BT 31.18 338.28 Td (Percent error relative to g_ref: 9.3 %) Tj ET
 BT /F1 12.00 Tf ET
-BT 31.18 315.30 Td (C. Kesimpulan) Tj ET
+BT 31.18 315.30 Td (C. Conclusion) Tj ET
 BT /F2 11.00 Tf ET
-BT 31.18 292.92 Td (Nilai g hasil percobaan sesuai dengan nilai acuan dalam batas ketidakpastian.) Tj ET
+BT 31.18 292.92 Td (The experimental value of g agrees with the reference value within uncertainty.) Tj ET
 
 endstream
 endobj
@@ -128,9 +128,9 @@ endobj
 endobj
 8 0 obj
 <<
-/Author (LabLint \(data sintetis\))
+/Author (LabLint \(synthetic data\))
 /CreationDate (D:20260101000000Z)
-/Title (Laporan Praktikum Fisika Dasar: Bandul Sederhana)
+/Title (Physics Lab Report: Simple Pendulum)
 >>
 endobj
 xref
@@ -140,17 +140,17 @@ xref
 0000000102 00000 n 
 0000000205 00000 n 
 0000000285 00000 n 
-0000002925 00000 n 
-0000003027 00000 n 
-0000003124 00000 n 
-0000003221 00000 n 
+0000002942 00000 n 
+0000003044 00000 n 
+0000003141 00000 n 
+0000003238 00000 n 
 trailer
 <<
 /Size 9
 /Root 2 0 R
 /Info 8 0 R
-/ID [<6DCE33FEC2E3E911CBEDD479B0AD909E><6DCE33FEC2E3E911CBEDD479B0AD909E>]
+/ID [<FE11EA2239820062F32864D0FC97E5D5><FE11EA2239820062F32864D0FC97E5D5>]
 >>
 startxref
-3370
+3375
 %%EOF

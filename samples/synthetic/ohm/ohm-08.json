@@ -14,7 +14,7 @@
     "csv": "ohm-08.csv"
   },
   "profile": {
-    "locale": "id"
+    "locale": "en"
   },
   "graph": {
     "version": 1,
@@ -68,7 +68,7 @@
         "unit": "ohm",
         "decimals": 1,
         "anchor_id": "p-8",
-        "source_text": "Kemiringan: R = 81,4 ± 0,6 ohm"
+        "source_text": "Slope: R = 81.4 ± 0.6 ohm"
       },
       {
         "quantity": "b",
@@ -80,7 +80,7 @@
         "unit": "V",
         "decimals": 3,
         "anchor_id": "p-9",
-        "source_text": "Titik potong: b = 0,011 ± 0,018 V"
+        "source_text": "Intercept: b = 0.011 ± 0.018 V"
       },
       {
         "quantity": "R",
@@ -90,7 +90,7 @@
         "value": 99.97,
         "decimals": 2,
         "anchor_id": "p-10",
-        "source_text": "Koefisien determinasi: R² = 99,97"
+        "source_text": "Coefficient of determination: R² = 99.97"
       }
     ],
     "statements": []

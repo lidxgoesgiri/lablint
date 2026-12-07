@@ -45,7 +45,7 @@ createServer((request, response) => {
     const { model = "fixture", messages = [] } = JSON.parse(body || "{}");
     const document = messages.map((message) => message.content).join("\n");
     // A line only the pendulum showcase report has.
-    if (!document.includes("Panjang tali")) return send(400, { error: { message: "no fixture answer for this document" } });
+    if (!document.includes("String length")) return send(400, { error: { message: "no fixture answer for this document" } });
     send(200, {
       id: "fixture",
       object: "chat.completion",
