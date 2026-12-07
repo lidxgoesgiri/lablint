@@ -139,8 +139,8 @@ class Derivation:
         """The reported number matches the formula only when the units are not converted."""
         return (
             self.naive is not None
-            and not consistent(claim.value, self.value, claim.decimals)
-            and consistent(claim.value, self.naive, claim.decimals)
+            and not consistent(claim.value, self.value, claim.place)
+            and consistent(claim.value, self.naive, claim.place)
         )
 
 

@@ -37,8 +37,8 @@ def run(ctx: Context) -> list[Flag]:
             continue
         if prop is None:
             continue  # an input has no stated uncertainty, so δ cannot be verified
-        decimals = written(claim.uncertainty, claim.source_text).decimals
-        if consistent(claim.uncertainty, prop.uncertainty, decimals):
+        place = written(claim.uncertainty, claim.source_text).place
+        if consistent(claim.uncertainty, prop.uncertainty, place):
             continue
         relative = prop.uncertainty / abs(prop.value) if prop.value else None
         trace = [
@@ -69,7 +69,7 @@ def run(ctx: Context) -> list[Flag]:
                 reported=reported(claim),
                 expected=derived_expected(ctx, der, claim),
                 trace=trace,
-                decision=fp.decide(claim.uncertainty, decimals, candidates),
+                decision=fp.decide(claim.uncertainty, place, candidates),
             )
         )
     return flags

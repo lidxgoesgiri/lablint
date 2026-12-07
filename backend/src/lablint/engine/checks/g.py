@@ -90,7 +90,7 @@ def run(ctx: Context) -> list[Flag]:
                 quantity=st.quantity,
                 reported=reported(claim),
                 expected=expected(
-                    rec[0], rec[1] or None, claim.unit, profile.uncertainty_sig_figs, claim.decimals
+                    rec[0], rec[1] or None, claim.unit, profile.uncertainty_sig_figs, claim.place
                 ),
                 trace=trace,
             )
@@ -113,7 +113,7 @@ def _percent_errors(ctx: Context) -> list[Flag]:
         if value_claim is None or ref is None or ref[1] == 0:
             continue
         correct = abs(value_claim.value - ref[1]) / abs(ref[1]) * 100
-        if consistent(claim.value, correct, claim.decimals):
+        if consistent(claim.value, correct, claim.place):
             continue
         trace = [
             {
@@ -122,7 +122,7 @@ def _percent_errors(ctx: Context) -> list[Flag]:
                 "reference": ref[1],
                 "result": fp.sig(correct),
             },
-            compare_step(claim.value, correct, claim.decimals),
+            compare_step(claim.value, correct, claim.place),
         ]
         flags.append(
             make_flag(
@@ -132,10 +132,10 @@ def _percent_errors(ctx: Context) -> list[Flag]:
                 quantity=claim.quantity,
                 reported=reported(claim),
                 expected=Reading(
-                    value=float(round_decimals(correct, claim.decimals)), unit=claim.unit
+                    value=float(round_decimals(correct, claim.place)), unit=claim.unit
                 ),
                 trace=trace,
-                decision=fp.decide(claim.value, claim.decimals, fp.scaled(correct, False)),
+                decision=fp.decide(claim.value, claim.place, fp.scaled(correct, False)),
             )
         )
     return flags

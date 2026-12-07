@@ -8,7 +8,7 @@ from lablint.engine.context import Context, Derivation
 from lablint.engine.fingerprints import Decision, sig
 from lablint.engine.flag import Anchor, Flag, Reading
 from lablint.engine.graph import Claim, Formula, Quantity, Statement
-from lablint.engine.rounding import decimals_in, round_decimals, round_sig
+from lablint.engine.rounding import place_in, round_decimals, round_sig
 
 ASSUMPTION = {"step": "assumption", "text": "inputs are independent (no covariance)"}
 
@@ -56,14 +56,12 @@ def expected(
 ) -> Reading:
     """Recomputed numbers written the way the profile asks.
 
-    u is rounded to its sig figs and the value to u's decimals.
+    u is rounded to its sig figs and the value to the last digit of u (2680 ± 20).
     """
     if uncertainty is None:
         return Reading(value=float(round_decimals(value, decimals)), unit=unit)
     u = round_sig(uncertainty, rule)
-    return Reading(
-        value=float(round_decimals(value, decimals_in(u))), uncertainty=float(u), unit=unit
-    )
+    return Reading(value=float(round_decimals(value, place_in(u))), uncertainty=float(u), unit=unit)
 
 
 def derived_expected(ctx: Context, der: Derivation, claim: Claim) -> Reading:
@@ -73,7 +71,7 @@ def derived_expected(ctx: Context, der: Derivation, claim: Claim) -> Reading:
         prop.uncertainty if prop else None,
         der.unit,
         ctx.profile.uncertainty_sig_figs,
-        claim.decimals,
+        claim.place,
     )
 
 

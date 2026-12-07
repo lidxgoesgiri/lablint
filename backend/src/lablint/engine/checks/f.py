@@ -38,13 +38,11 @@ def run(ctx: Context) -> list[Flag]:
             "r2": (result.r2, None),
         }[claim.stat]
         value, u = value * factor, (u * factor if u is not None else None)
-        value_ok = consistent(claim.value, value, claim.decimals)
+        value_ok = consistent(claim.value, value, claim.place)
         u_ok = (
             claim.uncertainty is None
             or u is None
-            or consistent(
-                claim.uncertainty, u, written(claim.uncertainty, claim.source_text).decimals
-            )
+            or consistent(claim.uncertainty, u, written(claim.uncertainty, claim.source_text).place)
         )
         if value_ok and u_ok:
             continue
@@ -52,7 +50,7 @@ def run(ctx: Context) -> list[Flag]:
             value, dimensional(claim.unit)
         )
         decision = (
-            fp.unclassified() if value_ok else fp.decide(claim.value, claim.decimals, candidates)
+            fp.unclassified() if value_ok else fp.decide(claim.value, claim.place, candidates)
         )
         trace = [
             {
@@ -79,7 +77,7 @@ def run(ctx: Context) -> list[Flag]:
                 quantity=claim.quantity,
                 reported=reported(claim),
                 expected=expected(
-                    value, u, claim.unit, ctx.profile.uncertainty_sig_figs, claim.decimals
+                    value, u, claim.unit, ctx.profile.uncertainty_sig_figs, claim.place
                 ),
                 trace=trace,
                 decision=decision,

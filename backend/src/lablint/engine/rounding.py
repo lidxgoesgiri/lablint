@@ -25,8 +25,18 @@ def decimals_of(x: float) -> int:
     return max(0, -cast(int, _decimal(x).normalize().as_tuple().exponent))
 
 
+def trailing_zeros(x: float) -> int:
+    """Zeros that end a whole number (1 for 2680). They may hold a place, not a measured digit."""
+    return max(0, cast(int, _decimal(x).normalize().as_tuple().exponent))
+
+
+def place_in(d: Decimal) -> int:
+    """Decimal place of the last digit of ``d``; below zero from the tens up (2E+1 is -1)."""
+    return -cast(int, d.as_tuple().exponent)
+
+
 def decimals_in(d: Decimal) -> int:
-    return max(0, -cast(int, d.as_tuple().exponent))
+    return max(0, place_in(d))
 
 
 def round_decimals(x: float, decimals: int) -> Decimal:
@@ -59,6 +69,7 @@ class Written:
     sig_figs: int
     leading: int
     digits: str  # significant digits, e.g. "20" for 0,20
+    place: int  # decimal place of the last significant digit: 2 for 0,20 and -1 for 20
 
 
 def sig_figs_ok(rule: str, w: Written) -> bool:
@@ -73,10 +84,16 @@ def sig_figs_ok(rule: str, w: Written) -> bool:
 
 def _from_digits(integer: str, fraction: str) -> Written:
     digits = (integer + fraction).lstrip("0") or "0"
+    zeros = 0
     if not fraction:
-        digits = digits.rstrip("0") or "0"  # trailing zeros of an integer are not significant
+        significant = digits.rstrip("0") or "0"  # trailing zeros of an integer are not significant
+        zeros, digits = len(digits) - len(significant), significant
     return Written(
-        decimals=len(fraction), sig_figs=len(digits), leading=int(digits[0]), digits=digits
+        decimals=len(fraction),
+        sig_figs=len(digits),
+        leading=int(digits[0]),
+        digits=digits,
+        place=len(fraction) or -zeros,
     )
 
 

@@ -4,6 +4,11 @@ Hand-computed reference numbers:
 - pendulum with a count: L = 50.0 ± 0.1 cm, t = [14.21, 14.18, 14.25] ± 0.02 s for n = 10 swings,
   T = t/n = 1.42133 s, g = 4π²·0.500/T² = 9.771 m/s², u_g = g·√(0.002² + (2·0.02/14.2133)²) = 0.034
   Without converting cm to m the same formula gives 977.1.
+- cylinder: m = 134.4 ± 0.1 g, d = 2.520 ± 0.01 cm, h = 10.040 ± 0.01 cm, ρ = 4m/(πd²h)
+  = 537.6/200.300 = 2.68397 g/cm³ = 2684.0 kg/m³,
+  u_ρ = ρ·√((0.1/134.4)² + (2·0.01/2.52)² + (0.01/10.04)²) = ρ·0.008033 = 21.6 kg/m³
+- resistor: V = 9.42 ± 0.05 V, I = 2.00 ± 0.02 mA, R = V/I = 4710 Ω,
+  u_R = R·√((0.05/9.42)² + (0.02/2.00)²) = R·0.011321 = 53.3 Ω
 """
 
 from lablint.engine import ClaimGraph, Profile, run_checks
@@ -59,3 +64,64 @@ def test_an_angle_without_a_unit_follows_the_profile() -> None:
         claim("y", "value", 1.0, 2, unit="m"),
     )
     assert run_checks(report, Profile(angle_unit="deg")) == []
+
+
+# --- results rounded to the tens or hundreds ---------------------------------------------------
+
+
+def _cylinder(*claims: Claim) -> ClaimGraph:
+    return graph(
+        const("m", 134.4, "g", 0.1),
+        const("d", 2.520, "cm", 0.01),
+        const("h", 10.040, "cm", 0.01),
+        formula("rho", "4*m/(pi*d^2*h)"),
+        *claims,
+    )
+
+
+def _density(value: float, u: float) -> Claim:
+    text = f"rho = {value:.0f} ± {u:.0f} kg/m^3"
+    return claim("rho", "value", value, 0, u=u, unit="kg/m^3", text=text)
+
+
+def test_a_result_rounded_to_the_tens_is_not_flagged() -> None:
+    assert run_checks(_cylinder(_density(2680.0, 20.0))) == []
+
+
+def test_an_uncertainty_rounded_to_the_tens_is_not_flagged() -> None:
+    report = graph(
+        const("V", 9.42, "V", 0.05),
+        const("I", 2.00, "mA", 0.02),
+        formula("R", "V/I"),
+        claim("R", "value", 4710.0, 0, u=50.0, unit="ohm", text="R = 4710 ± 50 ohm"),
+    )
+    assert run_checks(report) == []
+
+
+def test_a_value_written_to_the_units_next_to_tens_of_uncertainty_is_not_flagged() -> None:
+    assert run_checks(_cylinder(_density(2684.0, 20.0))) == []
+
+
+def test_a_wrong_value_in_the_tens_is_still_found() -> None:
+    flags = run_checks(_cylinder(_density(2710.0, 20.0)))
+    assert summary(flags) == [("A-02", None)]
+    assert flags[0].expected is not None
+    assert (flags[0].expected.value, flags[0].expected.uncertainty) == (2680.0, 20.0)
+
+
+def test_a_wrong_uncertainty_in_the_tens_is_still_found() -> None:
+    flags = run_checks(_cylinder(_density(2680.0, 50.0)))
+    assert summary(flags) == [("B-01", None)]
+    assert flags[0].expected is not None
+    assert (flags[0].expected.value, flags[0].expected.uncertainty) == (2680.0, 20.0)
+
+
+def test_a_result_rounded_to_three_figures_without_an_uncertainty_is_not_flagged() -> None:
+    report = graph(
+        const("m", 134.4, "g"),
+        const("d", 2.520, "cm"),
+        const("h", 10.040, "cm"),
+        formula("rho", "4*m/(pi*d^2*h)"),
+        claim("rho", "value", 2680.0, 0, unit="kg/m^3", text="rho = 2680 kg/m^3"),
+    )
+    assert run_checks(report) == []
