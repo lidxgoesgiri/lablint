@@ -24,8 +24,11 @@ def read_pdf(data: bytes, deadline: Deadline) -> tuple[list[Element], int]:
         with pdfplumber.open(BytesIO(data)) as pdf:
             return _read(pdf, deadline)
     except PdfminerException as e:
-        if e.args and isinstance(e.args[0], PDFPasswordIncorrect):
+        cause = e.args[0] if e.args else None
+        if isinstance(cause, PDFPasswordIncorrect):
             raise _encrypted() from None
+        if isinstance(cause, MemoryError):  # not a damaged file: child.py rejects it as too_large
+            raise cause from None
         raise unsupported() from None
     except (PSException, MalformedPDFException):
         raise unsupported() from None

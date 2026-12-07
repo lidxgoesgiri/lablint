@@ -10,6 +10,8 @@ import pytest
 from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls
 from fpdf import FPDF
+from pdfplumber.page import Page
+from pdfplumber.utils.exceptions import PdfminerException
 
 from lablint.ingestion import limits, read_document
 from lablint.ingestion.csv_reader import detect_delimiter
@@ -174,6 +176,19 @@ def test_pdf_lines_and_tables(pdf_path: Path) -> None:
     assert doc.locale == "id"
 
 
+def test_pdf_out_of_memory_is_not_a_damaged_file(
+    pdf_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # pdfplumber wraps what pdfminer raises, MemoryError included.
+    def out_of_memory(*_: object) -> None:
+        raise PdfminerException(MemoryError())
+
+    monkeypatch.setattr(Page, "find_tables", out_of_memory)
+
+    with pytest.raises(MemoryError):  # a child turns it into too_large
+        read_pdf(pdf_path.read_bytes(), Deadline(PARSE_TIMEOUT_S))
+
+
 def test_pdf_table_running_past_the_page_edge(tmp_path: Path) -> None:
     rows = [("No", "L (m)", "T (s)"), ("1", "1,000", "2,031"), ("2", "0,800", "1,795")]
     pdf = FPDF()
@@ -269,6 +284,7 @@ def test_xlsx_skips_the_empty_columns_before_a_stray_cell(tmp_path: Path) -> Non
     assert peak < 4 * 1024 * 1024  # the 16381 columns in between never became cells
 
 
+@pytest.mark.usefixtures("in_process")
 def test_xlsx_blocks_apart_are_tables_of_their_own(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -292,6 +308,7 @@ def test_xlsx_blocks_apart_are_tables_of_their_own(
     assert tables[1].rows[1][1].id == "t-2:r1:c1"
 
 
+@pytest.mark.usefixtures("in_process")
 def test_xlsx_rows_with_only_formulas_are_left_out(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
