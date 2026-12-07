@@ -34,7 +34,9 @@ def _walk(node: sympy.Expr, env: Mapping[str, Any]) -> Any:
         if node.name not in env:
             raise ExprError(f"no value for {node.name}")
         return env[node.name]
-    if node.is_number:
+    # Only atoms go through SymPy: float() of a compound constant such as exp(-exp(300000)) is
+    # worked out at arbitrary precision and can take seconds. numpy gives 0, inf or nan at once.
+    if node.is_Number or node.is_NumberSymbol:
         return np.float64(float(node))
     args = [_walk(arg, env) for arg in node.args]
     if node.is_Add:
@@ -43,7 +45,7 @@ def _walk(node: sympy.Expr, env: Mapping[str, Any]) -> Any:
         return reduce(operator.mul, args)
     if node.is_Pow:
         exponent = node.args[1]
-        return args[0] ** (float(exponent) if exponent.is_number else _plain(args[1]))
+        return args[0] ** (float(exponent) if exponent.is_Number else _plain(args[1]))
     if node.func in _NUMPY:
         return _NUMPY[node.func](*args)
     raise ExprError(f"cannot evaluate {node.func.__name__}")

@@ -55,7 +55,7 @@ def _descriptive(ctx: Context, claim: Claim, q: Quantity) -> list[Flag]:
         sd = float(np.std(values, ddof=1)) if n > 1 else 0.0
         factor = (conversion(q.unit, claim.unit) if claim.unit and q.unit else None) or 1.0
         correct = {"mean": float(np.mean(values)), "sd": sd, "se": sd / np.sqrt(n)}[stat] * factor
-        if consistent(claim.value, correct, claim.decimals):
+        if consistent(claim.value, correct, claim.place):
             return []
         candidates = fp.scaled(correct, dimensional(unit)) + fp.descriptive(stat, values, factor)
     trace: list[dict[str, Any]] = [
@@ -67,7 +67,7 @@ def _descriptive(ctx: Context, claim: Claim, q: Quantity) -> list[Flag]:
             "result": fp.sig(correct),
             "unit": unit,
         },
-        compare_step(claim.value, correct, claim.decimals),
+        compare_step(claim.value, correct, claim.place),
     ]
     return [
         make_flag(
@@ -76,24 +76,24 @@ def _descriptive(ctx: Context, claim: Claim, q: Quantity) -> list[Flag]:
             claim,
             quantity=claim.quantity,
             reported=reported(claim),
-            expected=Reading(value=float(round_decimals(correct, claim.decimals)), unit=unit),
+            expected=Reading(value=float(round_decimals(correct, claim.place)), unit=unit),
             trace=trace,
-            decision=fp.decide(claim.value, claim.decimals, candidates),
+            decision=fp.decide(claim.value, claim.place, candidates),
             key=(claim.stat,),
         )
     ]
 
 
 def _derived(ctx: Context, claim: Claim, der: Derivation) -> list[Flag]:
-    if consistent(claim.value, der.value, claim.decimals):
+    if consistent(claim.value, der.value, claim.place):
         return []
     decision = fp.decide(
-        claim.value, claim.decimals, fp.derived_value(ctx, der, dimensional(der.unit))
+        claim.value, claim.place, fp.derived_value(ctx, der, dimensional(der.unit))
     )
     trace = [
         *formula_steps(ctx, der),
         {"step": "evaluate", "result": fp.sig(der.value), "unit": der.unit},
-        compare_step(claim.value, der.value, claim.decimals),
+        compare_step(claim.value, der.value, claim.place),
     ]
     return [
         make_flag(

@@ -4,6 +4,8 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from lablint.engine.rounding import trailing_zeros, written
+
 Name = Field(pattern=r"^[A-Za-z][A-Za-z0-9_]*$", max_length=64)
 
 
@@ -52,6 +54,22 @@ class Claim(_Model):
     # Not in contracts.md v1: regression claims need their axes (x, y column names).
     x: str | None = None
     y: str | None = None
+
+    @property
+    def place(self) -> int:
+        """Decimal place the value was written to; below zero from the tens up.
+
+        ``decimals`` stops at 0 and cannot say that 2680 ± 20 ends at the tens. The zeros that
+        end a whole number count as written digits only as far as its uncertainty reaches
+        (2680 ± 5 ends at the units); without an uncertainty they may all hold a place.
+        A count is exact.
+        """
+        if self.decimals or self.stat == "n":
+            return self.decimals
+        zeros = trailing_zeros(self.value)
+        if self.uncertainty:
+            zeros = min(zeros, max(0, -written(self.uncertainty, self.source_text).place))
+        return -zeros
 
 
 class Statement(_Model):

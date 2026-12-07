@@ -4,9 +4,9 @@ import math
 from collections import defaultdict
 
 from lablint.engine.checks import make_flag, reported
-from lablint.engine.context import Context
+from lablint.engine.context import Context, conversion
 from lablint.engine.flag import Flag, Reading
-from lablint.engine.graph import Quantity
+from lablint.engine.graph import Claim, Quantity
 from lablint.engine.rounding import decimals_of, round_decimals
 
 
@@ -80,15 +80,26 @@ def _duplicates(ctx: Context) -> list[Flag]:
     return flags
 
 
+def _other_unit(q: Quantity, claim: Claim) -> bool:
+    """The mean is written in another unit than its column: 25 mA as 0,025 A."""
+    if not (q.unit and claim.unit) or q.unit == claim.unit:
+        return False
+    factor = conversion(q.unit, claim.unit)
+    return factor is None or not math.isclose(factor, 1.0)
+
+
 def _grim(ctx: Context) -> list[Flag]:
     flags = []
     for claim in ctx.graph.claims:
         q = ctx.quantities.get(claim.quantity)
+        # shortcut: a mean in another unit is skipped, not tested against the converted whole
+        # numbers; convert the possible means if such reports should be tested too.
         if (
             claim.stat != "mean"
             or not q
             or not q.values
             or not all(float(v).is_integer() for v in q.values)
+            or _other_unit(q, claim)
         ):
             continue
         n, d = len(q.values), claim.decimals
