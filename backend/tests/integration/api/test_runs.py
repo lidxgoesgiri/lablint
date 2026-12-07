@@ -266,6 +266,120 @@ def test_extraction_failure_allows_manual_entry(
     assert client.get(f"/api/v1/runs/{run_id}").json()["status"] == "completed"
 
 
+def test_a_failed_extraction_logs_what_each_attempt_ran_into(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level("INFO")  # whatever LOG_LEVEL a local .env sets
+    # A provider words its own errors and can quote the request there: the request is the report.
+    quoted = "input flagged: 'Panjang tali: L = 0,700 ± 0,002 m'"
+    fake_llm(
+        monkeypatch,
+        [
+            TransientError("Request timed out."),
+            TransientError(f"Error code: 429 - {quoted}"),
+            ModelError(f"HTTP 403: Error code: 403 - {quoted}"),
+        ],
+    )
+    run_id = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])["run_id"]
+
+    assert client.get(f"/api/v1/runs/{run_id}").json()["error"]["code"] == "extraction_failed"
+    events = [r.msg for r in caplog.records if isinstance(r.msg, dict)]
+    [failed] = [e for e in events if e["event"] == "run_failed"]
+    assert failed["reason"] == [
+        "model-a: Request timed out",
+        "model-a: Error code: 429",
+        "model-b: HTTP 403",
+    ]
+    assert "Panjang tali" not in str(failed)
+
+
+def extracted(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> tuple[str, dict[str, Any]]:
+    """A run that awaits confirmation: the URL of its claims, and the graph that was extracted."""
+    fake_llm(monkeypatch, [ok(sample_reply())])
+    run_id = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])["run_id"]
+    url = f"/api/v1/runs/{run_id}/claims"
+    graph: dict[str, Any] = client.get(url).json()["graph"]
+    return url, graph
+
+
+@pytest.mark.parametrize(
+    ("expr", "reason"),
+    [
+        ("4*pi**2*L/T**2", "invalid expression: '4*pi**2*L/T**2'"),
+        ("4 pi^2 L / T^2", "invalid expression: '4 pi^2 L / T^2'"),
+        ("4×π²×L/T²", "invalid expression: '4×π²×L/T²'"),
+        ("4*pi^2*l/t^2", "undefined: l, t"),  # the report's quantities are L and T
+    ],
+)
+def test_an_edited_formula_the_engine_cannot_use_is_refused(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, expr: str, reason: str
+) -> None:
+    url, graph = extracted(client, monkeypatch)
+    formulas = {f["target"]: f for f in graph["formulas"]}
+    formulas["g"]["expr"] = expr
+
+    response = client.put(url, json={"graph": graph})
+
+    assert response.status_code == 422, response.text
+    assert response.headers["content-type"] == "application/problem+json"
+    assert response.json()["code"] == "invalid_formula"
+    assert response.json()["detail"] == f"Formula g: {reason}"
+    assert client.get(url).json()["version"] == 1  # nothing was saved
+
+
+def test_every_edited_formula_the_engine_cannot_use_is_named(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    url, graph = extracted(client, monkeypatch)
+    formulas = {f["target"]: f for f in graph["formulas"]}
+    formulas["g"]["expr"] = "4*pi**2*L/T**2"
+    formulas["h"]["expr"] = "L*(1-cos(Theta))"
+
+    response = client.put(url, json={"graph": graph})
+
+    assert response.status_code == 422, response.text
+    assert response.json()["detail"] == (
+        "Formula g: invalid expression: '4*pi**2*L/T**2'; Formula h: undefined: Theta"
+    )
+
+
+def test_a_graph_with_more_formulas_than_a_report_needs_is_refused_unread(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Every formula is parsed on save, so their number bounds what one request costs.
+    url, graph = extracted(client, monkeypatch)
+    g = graph["formulas"][0]
+    graph["formulas"] = [g | {"target": f"f{i}", "expr": f"L*{i}"} for i in range(50)]
+    assert client.put(url, json={"graph": graph}).status_code == 200
+
+    # Unread: this formula would be named if it were parsed.
+    graph["formulas"].append(g | {"target": "f50", "expr": "4*pi**2*L/T**2"})
+    response = client.put(url, json={"graph": graph})
+
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == "too_many_formulas"
+    assert response.json()["detail"] == "At most 50 formulas can be saved."
+    assert client.get(url).json()["version"] == 2  # the refused save was not stored
+
+
+def test_a_graph_edited_by_hand_is_saved_when_the_engine_can_use_its_formulas(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    url, graph = extracted(client, monkeypatch)
+    quantities = {q["name"]: q for q in graph["quantities"]}
+    quantities["L"]["value"] = 0.705  # typed by hand: the report says 0,700
+    formulas = {f["target"]: f for f in graph["formulas"]}
+    # T2 is no quantity: another formula defines it.
+    graph["formulas"].append(formulas["g"] | {"target": "T2", "expr": "T^2"})
+    formulas["g"]["expr"] = "4*pi^2*L/T2"
+
+    response = client.put(url, json={"graph": graph})
+
+    assert response.status_code == 200, response.text
+    assert response.json()["version"] == 2
+    assert response.json()["graph"] == graph
+
+
 def test_rejected_file_fails_run_with_reason(
     client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
