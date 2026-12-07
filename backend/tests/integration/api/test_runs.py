@@ -19,7 +19,7 @@ from lablint.api.v1.routes import submissions
 from lablint.core.config import get_settings
 from lablint.db.session import get_engine
 from lablint.extraction import Offered
-from lablint.extraction.client import LLMClient, TransientError
+from lablint.extraction.client import LLMClient, ModelError, TransientError
 from lablint.main import create_app
 from lablint.models.runs import CheckRun, File
 from lablint.services import rate_limit, run_pipeline
@@ -228,6 +228,33 @@ def test_extraction_failure_allows_manual_entry(
     assert client.put(f"/api/v1/runs/{run_id}/claims", json={"graph": graph}).status_code == 200
     assert client.post(f"/api/v1/runs/{run_id}/confirm").status_code == 202
     assert client.get(f"/api/v1/runs/{run_id}").json()["status"] == "completed"
+
+
+def test_a_failed_extraction_logs_what_each_attempt_ran_into(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level("INFO")  # whatever LOG_LEVEL a local .env sets
+    # A provider words its own errors and can quote the request there: the request is the report.
+    quoted = "input flagged: 'Panjang tali: L = 0,700 ± 0,002 m'"
+    fake_llm(
+        monkeypatch,
+        [
+            TransientError("Request timed out."),
+            TransientError(f"Error code: 429 - {quoted}"),
+            ModelError(f"HTTP 403: Error code: 403 - {quoted}"),
+        ],
+    )
+    run_id = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])["run_id"]
+
+    assert client.get(f"/api/v1/runs/{run_id}").json()["error"]["code"] == "extraction_failed"
+    events = [r.msg for r in caplog.records if isinstance(r.msg, dict)]
+    [failed] = [e for e in events if e["event"] == "run_failed"]
+    assert failed["reason"] == [
+        "model-a: Request timed out",
+        "model-a: Error code: 429",
+        "model-b: HTTP 403",
+    ]
+    assert "Panjang tali" not in str(failed)
 
 
 def extracted(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> tuple[str, dict[str, Any]]:
