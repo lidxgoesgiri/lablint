@@ -25,7 +25,7 @@ async function addQuantity(page: Page, name: string, value: string) {
   await page.getByRole("button", { name: "Add item" }).click();
   const editor = page.getByRole("form", { name: "Edit item" });
   await editor.getByLabel("Name", { exact: true }).fill(name);
-  await editor.getByLabel("Value (optional)", { exact: true }).fill(value);
+  await editor.getByLabel("Value", { exact: true }).fill(value);
   await editor.getByRole("button", { name: "Save" }).click();
 }
 

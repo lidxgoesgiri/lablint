@@ -110,6 +110,23 @@ describe("UploadForm model choice", () => {
   });
 });
 
+describe("UploadForm after an upload went through", () => {
+  it("is empty and ready for the next report", async () => {
+    const submissions = form();
+    await fillInAndSubmit();
+    await waitFor(() => expect(submissions).toHaveLength(1));
+
+    // The route stays mounted, hidden, behind the run page: this is the form the visitor comes back to.
+    const submit = screen.getByRole<HTMLButtonElement>("button", { name: /Check my report|Uploading/ });
+    await waitFor(() => expect(submit.disabled).toBe(false));
+    await waitFor(() => expect(screen.queryByText("report.docx")).toBeNull());
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    // Consent is given per upload (FR-UP-6). The lab is the same for a whole class, so it stays.
+    expect(screen.getByLabelText<HTMLInputElement>("I understand, and my upload contains no personal data.").checked).toBe(false);
+    expect((await radio("Simple pendulum")).checked).toBe(true);
+  });
+});
+
 describe("UploadForm on a server that was asleep", () => {
   it("says the server is waking up once the labs have kept the visitor waiting", async () => {
     vi.useFakeTimers();
