@@ -77,11 +77,8 @@ def derived_expected(ctx: Context, der: Derivation, claim: Claim) -> Reading:
 
 def formula_steps(ctx: Context, der: Derivation) -> list[dict[str, Any]]:
     return [
-        {
-            "step": "formula",
-            "target": der.target,
-            "expr": ctx.formula_text.get(der.target, str(der.expr)),
-        },
+        # every derivation has its text; printing der.expr instead would sort its terms in SymPy
+        {"step": "formula", "target": der.target, "expr": ctx.formula_text[der.target]},
         {"step": "inputs", **{n: [der.raw[n], der.raw_u[n], der.units[n]] for n in der.raw}},
     ]
 
