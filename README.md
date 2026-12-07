@@ -15,13 +15,6 @@ Checks student physics lab reports against their own raw data, flags calculation
 [![Frontend CI](https://github.com/lidxgoesgiri/lablint/actions/workflows/frontend.yml/badge.svg)](https://github.com/lidxgoesgiri/lablint/actions/workflows/frontend.yml)
 
 </div>
-
-## 🎬 Video
-
-[![Watch the LabLint explainer](https://img.youtube.com/vi/0SW1FVjx8qM/hqdefault.jpg)](https://youtu.be/0SW1FVjx8qM)
-
-*3-minute explainer*
-
 ## ✨ Why LabLint
 
 - 🧮 **Lab reports fail silently on small math slips.** Swapping population and sample standard deviation, dropping an exponent during uncertainty propagation, mixing unit prefixes, or rounding finer than uncertainty can flip a conclusion, and verifying every step by hand takes lecturers hours.
