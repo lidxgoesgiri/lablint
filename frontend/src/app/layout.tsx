@@ -19,6 +19,7 @@ const description =
   "LabLint recomputes every number in a student lab report from the report's own raw data, and shows the calculation behind every flag.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://lablint.vercel.app"),
   title,
   description,
   // The preview image is the opengraph-image file next to this layout.
