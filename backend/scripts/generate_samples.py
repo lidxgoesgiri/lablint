@@ -41,8 +41,8 @@ SEED = 2026
 OUT = Path(__file__).resolve().parents[2] / "samples" / "synthetic"
 FIXED_TIME = datetime(2026, 1, 1, tzinfo=UTC)
 LABEL = (
-    "DATA SINTETIS. Laporan ini dibuat otomatis untuk pengujian LabLint, "
-    "bukan laporan mahasiswa asli."
+    "SYNTHETIC DATA. This report was generated automatically for testing LabLint, "
+    "not a real student report."
 )
 REPORTS_PER_EXPERIMENT = 20
 SUFFIXES = (".docx", ".pdf", ".xlsx", ".csv", ".json")
@@ -64,9 +64,9 @@ def rnd(x: float, places: int) -> float:
 
 
 def num(x: float, places: int) -> str:
-    """Decimal comma, as in Indonesian reports."""
+    """Decimal point, as in English reports."""
     value = rnd(x, places)
-    return f"{abs(value) if value == 0 else value:.{places}f}".replace(".", ",")
+    return f"{abs(value) if value == 0 else value:.{places}f}"
 
 
 def parse(text: str) -> float:
@@ -170,19 +170,19 @@ class Report:
 
 
 def start(report_id: str, experiment: str, title: str, planted: list[str], n: int) -> Report:
-    r = Report(report_id, experiment, title, planted, {"locale": "id"})
+    r = Report(report_id, experiment, title, planted, {"locale": "en"})
     r.add(Heading(title, 1))
     r.add(LABEL)
-    r.add(f"Penyusun: Mahasiswa Sintetis {n:02d} (fiktif)")
+    r.add(f"Author: Synthetic Student {n:02d} (fictional)")
     return r
 
 
 def conclusion(r: Report, kind: str, quantity: str, reference: str, ref_label: str) -> str:
     text = {
-        "agrees": f"Nilai {quantity} hasil percobaan sesuai dengan {ref_label} "
-        "dalam batas ketidakpastian.",
-        "disagrees": f"Nilai {quantity} hasil percobaan tidak sesuai dengan {ref_label}.",
-        "percent_error_only": "Percobaan dinilai berhasil karena persentase kesalahannya kecil.",
+        "agrees": f"The experimental value of {quantity} agrees with {ref_label} "
+        "within uncertainty.",
+        "disagrees": f"The experimental value of {quantity} does not agree with {ref_label}.",
+        "percent_error_only": "The experiment succeeded because the percent error is small.",
     }[kind]
     anchor = r.add(text)
     r.statements.append(
@@ -309,16 +309,16 @@ def pendulum(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> 
     if not z_ok(g, ug, G_REF, agree):
         return None
 
-    r = start(rid, "bandul", "Laporan Praktikum Fisika Dasar: Bandul Sederhana", kinds, n_student)
+    r = start(rid, "bandul", "Physics Lab Report: Simple Pendulum", kinds, n_student)
     r.profile["lab"] = {"resolution": {"T": 0.01}}
-    r.add(Heading("A. Data pengamatan"))
+    r.add(Heading("A. Experimental Data"))
     if "D-02" in kinds:  # L written in cm and plugged in unconverted
         L_text, L_q = (
-            f"Panjang tali: L = {num(100 * L, 1)} ± {num(100 * uL, 1)} cm",
+            f"String length: L = {num(100 * L, 1)} ± {num(100 * uL, 1)} cm",
             (100 * L, "cm"),
         )
     else:
-        L_text, L_q = f"Panjang tali: L = {num(L, 3)} ± {num(uL, 3)} m", (L, "m")
+        L_text, L_q = f"String length: L = {num(L, 3)} ± {num(uL, 3)} m", (L, "m")
     a = r.add(L_text)
     r.quantity(
         a,
@@ -329,23 +329,23 @@ def pendulum(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> 
         value=L_q[0],
         uncertainty=uL * (100 if L_q[1] == "cm" else 1),
     )
-    theta_text = f"Sudut simpangan awal: theta = {theta}°"
+    theta_text = f"Initial release angle: theta = {theta}°"
     a = r.add(theta_text)
     r.quantity(a, theta_text, name="theta", kind="constant", unit="deg", value=float(theta))
-    r.add("Periode satu ayunan diukur dengan stopwatch beresolusi 0,01 s.")
+    r.add("The period of one oscillation was measured with a stopwatch of 0.01 s resolution.")
     table = r.add(Table(["No.", "T (s)"], [[str(i + 1), c] for i, c in enumerate(cells)]))
     r.quantity(table, "T (s)", name="T", kind="data_column", unit="s", values=T, uncertainty=uT)
     if "H-01" in kinds:
         r.expect("H-01", "warning", table, "T")
 
-    r.add(Heading("B. Pengolahan data"))
+    r.add(Heading("B. Data Analysis"))
     mean_places = 2 if "M-06" in kinds else 3
     mean_written = rnd(mean, mean_places)
     if "A-01" in kinds:
         mean_written = rnd(mean + rng.choice([-1, 1]) * rng.uniform(0.004, 0.009), 3)
         if near(mean_written, mean, 3):
             return None
-    a = r.add(f"Rata-rata periode: T = {num(mean_written, mean_places)} s")
+    a = r.add(f"Mean period: T = {num(mean_written, mean_places)} s")
     r.claim(a, quantity="T", stat="mean", value=mean_written, unit="s", decimals=mean_places)
     if "A-01" in kinds:
         r.expect("A-01", "error", a, "T", UNCLASSIFIED)
@@ -356,14 +356,14 @@ def pendulum(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> 
     rivals = [v for k, v in sd_values.items() if k != sd_kind] + scaled(sd)
     if not unique(sd_written, 4, sd_values[sd_kind], rivals):
         return None
-    a = r.add(f"Simpangan baku: s_T = {num(sd_written, 4)} s")
+    a = r.add(f"Standard deviation: s_T = {num(sd_written, 4)} s")
     r.claim(a, quantity="T", stat="sd", value=sd_written, unit="s", decimals=4)
     if sd_kind != "ok":
         r.expect("A-01", "error", a, "T", likely(sd_kind.split(":")[0]))
-    a = r.add(f"Ketidakpastian periode: u_T = s_T/akar(n) = {num(uT, udec(se))} s")
+    a = r.add(f"Period uncertainty: u_T = s_T/sqrt(n) = {num(uT, udec(se))} s")
     r.claim(a, quantity="T", stat="se", value=uT, unit="s", decimals=udec(se))
 
-    f = r.add("Rumus: g = 4·pi²·L/T²")
+    f = r.add("Formula: g = 4·pi²·L/T²")
     r.formulas.append(
         {"target": "g", "expr": "4*pi^2*L/T^2", "anchor_id": f, "source_text": r.text(f)}
     )
@@ -403,7 +403,7 @@ def pendulum(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> 
             f" ± {num(ug, u_places + 2)}" if "E-01" in kinds else f" ± {num(u_written, u_places)}"
         )
     g_written = rnd(g_value, g_places)
-    claim_g = r.add(f"Hasil: g = {num(g_written, g_places)}{u_text} m/s²")
+    claim_g = r.add(f"Result: g = {num(g_written, g_places)}{u_text} m/s²")
     u_claim = (rnd(ug, u_places + 2) if "E-01" in kinds else u_written) if u_text else None
     r.claim(
         claim_g,
@@ -427,7 +427,7 @@ def pendulum(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> 
     if u_kind != "ok":
         r.expect("B-01", "error", claim_g, "g", likely(u_kind))
 
-    f = r.add("Rumus tinggi awal beban: h = L·(1 - cos theta)")
+    f = r.add("Initial bob height formula: h = L·(1 - cos theta)")
     r.formulas.append(
         {"target": "h", "expr": "L*(1-cos(theta))", "anchor_id": f, "source_text": r.text(f)}
     )
@@ -443,7 +443,7 @@ def pendulum(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> 
             return None
     else:
         h_own, uh_own, h_places = h, uh, udec(uh)
-    a = r.add(f"Tinggi awal beban: h = {num(h_own, h_places)} ± {num(uh_own, h_places)} cm")
+    a = r.add(f"Initial bob height: h = {num(h_own, h_places)} ± {num(uh_own, h_places)} cm")
     r.claim(
         a,
         quantity="h",
@@ -457,14 +457,14 @@ def pendulum(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> 
         r.expect("A-02", "error", a, "h", likely("M-11"))
         r.expect("B-01", "error", a, "h", likely("M-11"))
 
-    ref_text = "Nilai acuan: g_ref = 9,81 m/s²"
+    ref_text = "Reference value: g_ref = 9.81 m/s²"
     a = r.add(ref_text)
     r.quantity(a, ref_text, name="g_ref", kind="constant", unit="m/s^2", value=G_REF)
     if "D-02" not in kinds and not percent_error(r, rng, kinds, "g", g_written, G_REF, "g_ref"):
         return None
 
-    r.add(Heading("C. Kesimpulan"))
-    a = conclusion(r, statement_kind(kinds, agree), "g", "g_ref", "nilai acuan")
+    r.add(Heading("C. Conclusion"))
+    a = conclusion(r, statement_kind(kinds, agree), "g", "g_ref", "the reference value")
     expect_statement(r, kinds, a, "g")
     return r
 
@@ -484,7 +484,7 @@ def percent_error(
         places, value = 3, rnd(pe / 100, 3)
         if not unique(value, places, pe / 100, [pe, pe * 100]):
             return False
-    a = r.add(f"Persentase kesalahan terhadap {ref_name}: {num(value, places)} %")
+    a = r.add(f"Percent error relative to {ref_name}: {num(value, places)} %")
     r.claim(a, quantity=quantity, stat="percent_error", value=value, decimals=places)
     if "M-08" in kinds:
         r.expect("G-04", "error", a, quantity, likely("M-08"))
@@ -553,9 +553,9 @@ def ohm(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> Repor
     fit, swapped = ols(current_ma, volts), ols(volts, current_ma)
     R, uR = 1000 * fit.slope, 1000 * fit.slope_u
 
-    r = start(rid, "ohm", "Laporan Praktikum Fisika Dasar: Hukum Ohm", kinds, n_student)
-    r.add(Heading("A. Data pengamatan"))
-    r.add(f"Resistor yang diuji bernilai nominal {nominal} ohm.")
+    r = start(rid, "ohm", "Physics Lab Report: Ohm's Law", kinds, n_student)
+    r.add(Heading("A. Experimental Data"))
+    r.add(f"The resistor under test has a nominal value of {nominal} ohm.")
     table = r.add(
         Table(["No.", "I (mA)", "V (V)"], [[str(k + 1), *row] for k, row in enumerate(rows)])
     )
@@ -564,8 +564,8 @@ def ohm(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> Repor
     if "H-02" in kinds:
         r.expect("H-02", "info", table, "I, V")
 
-    r.add(Heading("B. Pengolahan data"))
-    r.add("Grafik V terhadap I difit dengan regresi linear V = R·I + b.")
+    r.add(Heading("B. Data Analysis"))
+    r.add("The graph of V against I is fitted with a linear regression V = R·I + b.")
     own, own_u, fp = R, uR, None
     if "M-12" in kinds:  # I regressed on V
         own, own_u, fp = swapped.slope, swapped.slope_u, likely("M-12")
@@ -584,7 +584,7 @@ def ohm(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> Repor
     if own_u != uR and near(rnd(own_u, u_places), uR, u_places):
         return None
     u_text = num(uR, u_places + 2) if "E-01" in kinds else num(own_u, u_places)
-    a = r.add(f"Kemiringan: R = {num(own, value_places)} ± {u_text} ohm")
+    a = r.add(f"Slope: R = {num(own, value_places)} ± {u_text} ohm")
     r.claim(
         a,
         quantity="R",
@@ -608,7 +608,7 @@ def ohm(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> Repor
         rnd(b, b_places), b_places, b, [fit.intercept, swapped.intercept, *scaled(fit.intercept)]
     ):
         return None
-    a = r.add(f"Titik potong: b = {num(b, b_places)} ± {num(fit.intercept_u, b_places)} V")
+    a = r.add(f"Intercept: b = {num(b, b_places)} ± {num(fit.intercept_u, b_places)} V")
     r.claim(
         a,
         quantity="b",
@@ -626,13 +626,13 @@ def ohm(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> Repor
     r2_places, r2 = (2, 100 * fit.r2) if "M-08" in kinds else (4, fit.r2)
     if "M-08" in kinds and not unique(rnd(r2, 2), 2, r2, [fit.r2]):
         return None
-    a = r.add(f"Koefisien determinasi: R² = {num(r2, r2_places)}")
+    a = r.add(f"Coefficient of determination: R² = {num(r2, r2_places)}")
     r.claim(a, quantity="R", stat="r2", x="I", y="V", value=rnd(r2, r2_places), decimals=r2_places)
     if "M-08" in kinds:
         r.expect("F-01", "error", a, "R", likely("M-08"))
 
-    r.add(Heading("C. Kesimpulan"))
-    r.add("Grafik V terhadap I berbentuk garis lurus, sesuai hukum Ohm.")
+    r.add(Heading("C. Conclusion"))
+    r.add("The graph of V against I is a straight line, consistent with Ohm's law.")
     return r
 
 
@@ -707,12 +707,12 @@ def density(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> R
     r = start(
         rid,
         "massa_jenis",
-        "Laporan Praktikum Fisika Dasar: Massa Jenis Silinder Aluminium",
+        "Physics Lab Report: Density of an Aluminium Cylinder",
         kinds,
         n_student,
     )
-    r.add(Heading("A. Data pengamatan"))
-    m_text = f"Massa silinder: m = {num(m, 1)} ± {num(um, 1)} g"
+    r.add(Heading("A. Experimental Data"))
+    m_text = f"Cylinder mass: m = {num(m, 1)} ± {num(um, 1)} g"
     a = r.add(m_text)
     r.quantity(a, m_text, name="m", kind="constant", unit="g", value=m, uncertainty=um)
     table = r.add(
@@ -721,7 +721,7 @@ def density(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> R
     r.quantity(table, "d (cm)", name="d", kind="data_column", unit="cm", values=d, uncertainty=ud)
     r.quantity(table, "h (cm)", name="h", kind="data_column", unit="cm", values=h, uncertainty=uh)
 
-    r.add(Heading("B. Pengolahan data"))
+    r.add(Heading("B. Data Analysis"))
     d_places = 2 if "M-06" in kinds else 3
     d_written = rnd(md, d_places)
     d_shown = d_written
@@ -730,11 +730,11 @@ def density(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> R
         if not unique(d_shown, 2, 10 * md, [md, *scaled(md)[1:]]):
             return None
     shown_places = 2 if "M-05" in kinds else d_places
-    a = r.add(f"Rata-rata diameter: d = {num(d_shown, shown_places)} cm")
+    a = r.add(f"Mean diameter: d = {num(d_shown, shown_places)} cm")
     r.claim(a, quantity="d", stat="mean", value=d_shown, unit="cm", decimals=shown_places)
     if "M-05" in kinds:
         r.expect("A-01", "error", a, "d", likely("M-05"))
-    a = r.add(f"Ketidakpastian diameter: u_d = s_d/akar(n) = {num(ud, 4)} cm")
+    a = r.add(f"Diameter uncertainty: u_d = s_d/sqrt(n) = {num(ud, 4)} cm")
     r.claim(a, quantity="d", stat="se", value=ud, unit="cm", decimals=4)
     if se_kind != "ok":
         r.expect("A-01", "error", a, "d", likely(se_kind))
@@ -744,14 +744,14 @@ def density(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> R
         h_written = rnd(mh + rng.choice([-1, 1]) * rng.uniform(0.004, 0.009), 3)
         if near(h_written, mh, 3):
             return None
-    a = r.add(f"Rata-rata tinggi: h = {num(h_written, 3)} cm")
+    a = r.add(f"Mean height: h = {num(h_written, 3)} cm")
     r.claim(a, quantity="h", stat="mean", value=h_written, unit="cm", decimals=3)
     if "A-01" in kinds:
         r.expect("A-01", "error", a, "h", UNCLASSIFIED)
-    a = r.add(f"Ketidakpastian tinggi: u_h = s_h/akar(n) = {num(uh, 4)} cm")
+    a = r.add(f"Height uncertainty: u_h = s_h/sqrt(n) = {num(uh, 4)} cm")
     r.claim(a, quantity="h", stat="se", value=uh, unit="cm", decimals=4)
 
-    f = r.add("Rumus: rho = 4·m/(pi·d²·h)")
+    f = r.add("Formula: rho = 4·m/(pi·d²·h)")
     r.formulas.append(
         {"target": "rho", "expr": "4*m/(pi*d^2*h)", "anchor_id": f, "source_text": r.text(f)}
     )
@@ -782,7 +782,7 @@ def density(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> R
     if "B-02" not in kinds:
         u_claim = rnd(urho, u_places + 2) if "E-01" in kinds else u_written
         u_text = f" ± {num(u_claim, u_places + 2 if 'E-01' in kinds else u_places)}"
-    claim_rho = r.add(f"Hasil: rho = {num(rho_written, rho_places)}{u_text} {unit_text}")
+    claim_rho = r.add(f"Result: rho = {num(rho_written, rho_places)}{u_text} {unit_text}")
     r.claim(
         claim_rho,
         quantity="rho",
@@ -805,14 +805,16 @@ def density(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> R
     if u_kind != "ok":
         r.expect("B-01", "error", claim_rho, "rho", likely(u_kind))
 
-    ref_text = "Nilai acuan aluminium: rho_ref = 2,70 g/cm³"
+    ref_text = "Aluminium reference value: rho_ref = 2.70 g/cm³"
     a = r.add(ref_text)
     r.quantity(a, ref_text, name="rho_ref", kind="constant", unit="g/cm^3", value=RHO_REF)
     if not percent_error(r, rng, kinds, "rho", rho_written, RHO_REF, "rho_ref"):
         return None
 
-    r.add(Heading("C. Kesimpulan"))
-    a = conclusion(r, statement_kind(kinds, agree), "rho", "rho_ref", "nilai acuan aluminium")
+    r.add(Heading("C. Conclusion"))
+    a = conclusion(
+        r, statement_kind(kinds, agree), "rho", "rho_ref", "the aluminium reference value"
+    )
     expect_statement(r, kinds, a, "rho")
     return r
 
@@ -906,7 +908,7 @@ def normalized_zip(data: bytes) -> bytes:
 def to_docx(r: Report) -> bytes:
     document = docx.Document()
     props = document.core_properties
-    props.author = props.last_modified_by = "LabLint (data sintetis)"
+    props.author = props.last_modified_by = "LabLint (synthetic data)"
     props.title = r.title
     props.created = props.modified = FIXED_TIME.replace(tzinfo=None)
     props.revision = 1
@@ -932,7 +934,7 @@ def to_pdf(r: Report) -> bytes:
     pdf.set_creation_date(FIXED_TIME)
     pdf.set_compression(False)  # plain streams: identical bytes whatever zlib the machine has
     pdf.set_title(r.title)
-    pdf.set_author("LabLint (data sintetis)")
+    pdf.set_author("LabLint (synthetic data)")
     pdf.add_page()
     for block in r.body:
         if isinstance(block, Heading):
@@ -956,7 +958,7 @@ def to_xlsx(r: Report) -> bytes:
     table = r.table()
     workbook = openpyxl.Workbook()
     props = workbook.properties
-    props.creator = props.lastModifiedBy = "LabLint (data sintetis)"
+    props.creator = props.lastModifiedBy = "LabLint (synthetic data)"
     props.title = r.title
     props.created = props.modified = FIXED_TIME.replace(tzinfo=None)
     sheet = workbook.active
@@ -966,7 +968,7 @@ def to_xlsx(r: Report) -> bytes:
     for row in table.rows:
         sheet.append([int(row[0]), *(parse(text) for text in row[1:])])
         for cell, text in zip(sheet[sheet.max_row][1:], row[1:], strict=True):
-            places = len(text.partition(",")[2])
+            places = len(text.partition(".")[2])
             cell.number_format = "0." + "0" * places if places else "0"
     buffer = io.BytesIO()
     workbook.save(buffer)
@@ -976,7 +978,7 @@ def to_xlsx(r: Report) -> bytes:
 def to_csv(r: Report) -> bytes:
     table = r.table()
     buffer = io.StringIO()
-    writer = csv.writer(buffer, delimiter=";", lineterminator="\n")
+    writer = csv.writer(buffer, delimiter=",", lineterminator="\n")
     writer.writerows([table.header, *table.rows])
     return buffer.getvalue().encode()
 

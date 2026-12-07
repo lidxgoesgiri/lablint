@@ -15,7 +15,7 @@
     "csv": "massa_jenis-01.csv"
   },
   "profile": {
-    "locale": "id"
+    "locale": "en"
   },
   "graph": {
     "version": 1,
@@ -27,7 +27,7 @@
         "value": 52.2,
         "uncertainty": 0.1,
         "anchor_id": "p-5",
-        "source_text": "Massa silinder: m = 52,2 ± 0,1 g"
+        "source_text": "Cylinder mass: m = 52.2 ± 0.1 g"
       },
       {
         "name": "d",
@@ -65,7 +65,7 @@
         "unit": "g/cm^3",
         "value": 2.7,
         "anchor_id": "p-13",
-        "source_text": "Nilai acuan aluminium: rho_ref = 2,70 g/cm³"
+        "source_text": "Aluminium reference value: rho_ref = 2.70 g/cm³"
       }
     ],
     "formulas": [
@@ -73,7 +73,7 @@
         "target": "rho",
         "expr": "4*m/(pi*d^2*h)",
         "anchor_id": "p-11",
-        "source_text": "Rumus: rho = 4·m/(pi·d²·h)"
+        "source_text": "Formula: rho = 4·m/(pi·d²·h)"
       }
     ],
     "claims": [
@@ -84,7 +84,7 @@
         "unit": "cm",
         "decimals": 3,
         "anchor_id": "p-7",
-        "source_text": "Rata-rata diameter: d = 2,505 cm"
+        "source_text": "Mean diameter: d = 2.505 cm"
       },
       {
         "quantity": "d",
@@ -93,7 +93,7 @@
         "unit": "cm",
         "decimals": 4,
         "anchor_id": "p-8",
-        "source_text": "Ketidakpastian diameter: u_d = s_d/akar(n) = 0,0022 cm"
+        "source_text": "Diameter uncertainty: u_d = s_d/sqrt(n) = 0.0022 cm"
       },
       {
         "quantity": "h",
@@ -102,7 +102,7 @@
         "unit": "cm",
         "decimals": 3,
         "anchor_id": "p-9",
-        "source_text": "Rata-rata tinggi: h = 3,922 cm"
+        "source_text": "Mean height: h = 3.922 cm"
       },
       {
         "quantity": "h",
@@ -111,7 +111,7 @@
         "unit": "cm",
         "decimals": 4,
         "anchor_id": "p-10",
-        "source_text": "Ketidakpastian tinggi: u_h = s_h/akar(n) = 0,0020 cm"
+        "source_text": "Height uncertainty: u_h = s_h/sqrt(n) = 0.0020 cm"
       },
       {
         "quantity": "rho",
@@ -121,7 +121,7 @@
         "unit": "g/cm^3",
         "decimals": 3,
         "anchor_id": "p-12",
-        "source_text": "Hasil: rho = 2,701 ± 0,006 g/cm³"
+        "source_text": "Result: rho = 2.701 ± 0.006 g/cm³"
       },
       {
         "quantity": "rho",
@@ -129,7 +129,7 @@
         "value": 0.0,
         "decimals": 1,
         "anchor_id": "p-14",
-        "source_text": "Persentase kesalahan terhadap rho_ref: 0,0 %"
+        "source_text": "Percent error relative to rho_ref: 0.0 %"
       }
     ],
     "statements": [
@@ -138,7 +138,7 @@
         "quantity": "rho",
         "reference": "rho_ref",
         "anchor_id": "p-16",
-        "source_text": "Nilai rho hasil percobaan tidak sesuai dengan nilai acuan aluminium."
+        "source_text": "The experimental value of rho does not agree with the aluminium reference value."
       }
     ]
   },

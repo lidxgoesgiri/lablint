@@ -6,34 +6,34 @@
     "source": {
       "kind": "docx",
       "filename": "demo-ohm.docx",
-      "sha256": "0426ce6582a0937dae962ba51c3dd56ae81ad619127cfb7066de934e112ae73b"
+      "sha256": "b8f10b5e8ec9328e295ab5e7bcacdb5f1521b6f65b2f88e8163e8d61b9b31b1d"
     },
-    "locale": "id",
+    "locale": "en",
     "elements": [
       {
         "id": "p-1",
         "type": "paragraph",
-        "text": "Laporan Praktikum Fisika Dasar: Hukum Ohm"
+        "text": "Physics Lab Report: Ohm's Law"
       },
       {
         "id": "p-2",
         "type": "paragraph",
-        "text": "DATA SINTETIS. Laporan ini dibuat otomatis untuk pengujian LabLint, bukan laporan mahasiswa asli."
+        "text": "SYNTHETIC DATA. This report was generated automatically for testing LabLint, not a real student report."
       },
       {
         "id": "p-3",
         "type": "paragraph",
-        "text": "Penyusun: Mahasiswa Sintetis 51 (fiktif)"
+        "text": "Author: Synthetic Student 51 (fictional)"
       },
       {
         "id": "p-4",
         "type": "paragraph",
-        "text": "A. Data pengamatan"
+        "text": "A. Experimental Data"
       },
       {
         "id": "p-5",
         "type": "paragraph",
-        "text": "Resistor yang diuji bernilai nominal 220 ohm."
+        "text": "The resistor under test has a nominal value of 220 ohm."
       },
       {
         "id": "t-1",
@@ -62,11 +62,11 @@
             },
             {
               "id": "t-1:r1:c1",
-              "text": "4,8"
+              "text": "4.8"
             },
             {
               "id": "t-1:r1:c2",
-              "text": "1,11"
+              "text": "1.11"
             }
           ],
           [
@@ -76,11 +76,11 @@
             },
             {
               "id": "t-1:r2:c1",
-              "text": "15,1"
+              "text": "15.1"
             },
             {
               "id": "t-1:r2:c2",
-              "text": "3,29"
+              "text": "3.29"
             }
           ],
           [
@@ -90,11 +90,11 @@
             },
             {
               "id": "t-1:r3:c1",
-              "text": "25,0"
+              "text": "25.0"
             },
             {
               "id": "t-1:r3:c2",
-              "text": "5,66"
+              "text": "5.66"
             }
           ],
           [
@@ -104,11 +104,11 @@
             },
             {
               "id": "t-1:r4:c1",
-              "text": "25,0"
+              "text": "25.0"
             },
             {
               "id": "t-1:r4:c2",
-              "text": "5,66"
+              "text": "5.66"
             }
           ],
           [
@@ -118,11 +118,11 @@
             },
             {
               "id": "t-1:r5:c1",
-              "text": "34,9"
+              "text": "34.9"
             },
             {
               "id": "t-1:r5:c2",
-              "text": "7,83"
+              "text": "7.83"
             }
           ],
           [
@@ -132,11 +132,11 @@
             },
             {
               "id": "t-1:r6:c1",
-              "text": "45,0"
+              "text": "45.0"
             },
             {
               "id": "t-1:r6:c2",
-              "text": "10,20"
+              "text": "10.20"
             }
           ],
           [
@@ -146,11 +146,11 @@
             },
             {
               "id": "t-1:r7:c1",
-              "text": "55,0"
+              "text": "55.0"
             },
             {
               "id": "t-1:r7:c2",
-              "text": "12,41"
+              "text": "12.41"
             }
           ]
         ]
@@ -158,37 +158,37 @@
       {
         "id": "p-6",
         "type": "paragraph",
-        "text": "B. Pengolahan data"
+        "text": "B. Data Analysis"
       },
       {
         "id": "p-7",
         "type": "paragraph",
-        "text": "Grafik V terhadap I difit dengan regresi linear V = R·I + b."
+        "text": "The graph of V against I is fitted with a linear regression V = R·I + b."
       },
       {
         "id": "p-8",
         "type": "paragraph",
-        "text": "Kemiringan: R = 0,2264 ± 0,0014 ohm"
+        "text": "Slope: R = 0.2264 ± 0.0014 ohm"
       },
       {
         "id": "p-9",
         "type": "paragraph",
-        "text": "Titik potong: b = -0,03 ± 0,05 V"
+        "text": "Intercept: b = -0.03 ± 0.05 V"
       },
       {
         "id": "p-10",
         "type": "paragraph",
-        "text": "Koefisien determinasi: R² = 0,9998"
+        "text": "Coefficient of determination: R² = 0.9998"
       },
       {
         "id": "p-11",
         "type": "paragraph",
-        "text": "C. Kesimpulan"
+        "text": "C. Conclusion"
       },
       {
         "id": "p-12",
         "type": "paragraph",
-        "text": "Grafik V terhadap I berbentuk garis lurus, sesuai hukum Ohm."
+        "text": "The graph of V against I is a straight line, consistent with Ohm's law."
       }
     ]
   },
@@ -242,7 +242,7 @@
         "unit": "ohm",
         "decimals": 4,
         "anchor_id": "p-8",
-        "source_text": "Kemiringan: R = 0,2264 ± 0,0014 ohm",
+        "source_text": "Slope: R = 0.2264 ± 0.0014 ohm",
         "x": "I",
         "y": "V"
       },
@@ -254,7 +254,7 @@
         "unit": "V",
         "decimals": 2,
         "anchor_id": "p-9",
-        "source_text": "Titik potong: b = -0,03 ± 0,05 V",
+        "source_text": "Intercept: b = -0.03 ± 0.05 V",
         "x": "I",
         "y": "V"
       },
@@ -266,7 +266,7 @@
         "unit": null,
         "decimals": 4,
         "anchor_id": "p-10",
-        "source_text": "Koefisien determinasi: R² = 0,9998",
+        "source_text": "Coefficient of determination: R² = 0.9998",
         "x": "I",
         "y": "V"
       }

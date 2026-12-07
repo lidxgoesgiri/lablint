@@ -11,7 +11,7 @@
     "csv": "bersih-02.csv"
   },
   "profile": {
-    "locale": "id"
+    "locale": "en"
   },
   "graph": {
     "version": 1,
@@ -63,7 +63,7 @@
         "unit": "ohm",
         "decimals": 2,
         "anchor_id": "p-8",
-        "source_text": "Kemiringan: R = 22,22 ± 0,14 ohm"
+        "source_text": "Slope: R = 22.22 ± 0.14 ohm"
       },
       {
         "quantity": "b",
@@ -75,7 +75,7 @@
         "unit": "V",
         "decimals": 3,
         "anchor_id": "p-9",
-        "source_text": "Titik potong: b = -0,001 ± 0,003 V"
+        "source_text": "Intercept: b = -0.001 ± 0.003 V"
       },
       {
         "quantity": "R",
@@ -85,7 +85,7 @@
         "value": 0.9998,
         "decimals": 4,
         "anchor_id": "p-10",
-        "source_text": "Koefisien determinasi: R² = 0,9998"
+        "source_text": "Coefficient of determination: R² = 0.9998"
       }
     ],
     "statements": []
