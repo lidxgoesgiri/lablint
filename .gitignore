@@ -34,5 +34,7 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Local tool settings and worktrees
+# Local tool settings, worktrees and workspace guides
 .claude/
+AGENTS.md
+CLAUDE.md

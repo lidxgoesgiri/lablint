@@ -19,8 +19,6 @@ Live demo: https://lablint.vercel.app
 
 ## Development
 
-Rules for AI coding assistants are in [AGENTS.md](AGENTS.md).
-
 Requirements: Docker, GNU make, [uv](https://docs.astral.sh/uv/), Node.js 24 and pnpm.
 
 | Command | What it does |
