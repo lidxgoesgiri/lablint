@@ -460,6 +460,37 @@ def test_f01_weighted_fit_when_y_has_uncertainty() -> None:
     assert flags_of(g) == []
 
 
+@pytest.mark.parametrize("sigma", [None, 0.1])
+@pytest.mark.parametrize(
+    "stat, value, decimals, u",
+    [
+        ("slope", 5.0, 1, None),
+        ("slope", 0.0, 1, 0.1),
+        ("intercept", 3.0, 1, None),
+        ("r2", 0.99, 2, None),
+    ],
+)
+def test_f01_does_not_judge_a_flat_line(
+    stat: str, value: float, decimals: int, u: float | None, sigma: float | None
+) -> None:
+    # every y equal: r is 0/0 and there is no scatter to take an uncertainty from
+    g = graph(
+        column("x", [1.0, 2.0, 3.0], "s"),
+        column("y", [2.0, 2.0, 2.0], "m", sigma),
+        claim("k", stat, value, decimals, u=u, x="x", y="y"),
+    )
+    assert flags_of(g) == []
+
+
+def test_f01_is_skipped_when_the_fit_leaves_the_float_range() -> None:
+    g = graph(
+        column("x", [1.0, 2.0, 3.0], "s"),
+        column("y", [1e200, 2e200, 3e200], "m"),
+        claim("k", "slope", 5.0, 1, x="x", y="y"),
+    )
+    assert flags_of(g) == []
+
+
 # --- G: conclusions --------------------------------------------------------------------------
 
 
