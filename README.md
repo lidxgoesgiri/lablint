@@ -9,7 +9,7 @@
 Checks student physics lab reports against their own raw data, flags calculation and conclusion errors with step-by-step traces, and names the likely mistake behind each number.
 
 [![Live demo](https://img.shields.io/badge/Live%20demo-lablint.vercel.app-E8DCC7?style=flat-square&labelColor=0C0B0A)](https://lablint.vercel.app)
-[![Watch the video](https://img.shields.io/badge/Watch%20the%20video-YouTube-FF7E76?style=flat-square&labelColor=0C0B0A)](https://youtu.be/0SW1FVjx8qM)
+[![Watch the video](https://img.shields.io/badge/Watch_the_video-YouTube-FF7E76?style=flat-square&logo=youtube&logoColor=white&labelColor=0C0B0A)](https://youtu.be/0SW1FVjx8qM)
 [![SLAY HACKS 2026](https://img.shields.io/badge/Built%20for-SLAY%20HACKS%202026-262320?style=flat-square&labelColor=0C0B0A)](https://slayy-hacks.devpost.com/)
 [![Backend CI](https://github.com/lidxgoesgiri/lablint/actions/workflows/backend.yml/badge.svg)](https://github.com/lidxgoesgiri/lablint/actions/workflows/backend.yml)
 [![Frontend CI](https://github.com/lidxgoesgiri/lablint/actions/workflows/frontend.yml/badge.svg)](https://github.com/lidxgoesgiri/lablint/actions/workflows/frontend.yml)
