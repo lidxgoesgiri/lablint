@@ -307,6 +307,25 @@ def test_every_edited_formula_the_engine_cannot_use_is_named(
     )
 
 
+def test_a_graph_with_more_formulas_than_a_report_needs_is_refused_unread(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Every formula is parsed on save, so their number bounds what one request costs.
+    url, graph = extracted(client, monkeypatch)
+    g = graph["formulas"][0]
+    graph["formulas"] = [g | {"target": f"f{i}", "expr": f"L*{i}"} for i in range(50)]
+    assert client.put(url, json={"graph": graph}).status_code == 200
+
+    # Unread: this formula would be named if it were parsed.
+    graph["formulas"].append(g | {"target": "f50", "expr": "4*pi**2*L/T**2"})
+    response = client.put(url, json={"graph": graph})
+
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == "too_many_formulas"
+    assert response.json()["detail"] == "At most 50 formulas can be saved."
+    assert client.get(url).json()["version"] == 2  # the refused save was not stored
+
+
 def test_a_graph_edited_by_hand_is_saved_when_the_engine_can_use_its_formulas(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:

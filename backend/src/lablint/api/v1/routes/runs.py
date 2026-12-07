@@ -82,6 +82,9 @@ class ClaimsIn(BaseModel):
 
 
 NOT_FOUND = ProblemError(404, "run_not_found", "No run with this ID.")
+# Reports have a few formulas. Each one is parsed on save, up to 20 ms for the slowest that fit in
+# 200 characters, so their number bounds what one request costs.
+MAX_FORMULAS = 50
 
 
 @router.get("/runs/{run_id}")
@@ -122,6 +125,9 @@ def save_claims(run_id: uuid.UUID, body: ClaimsIn) -> ClaimsOut:
         run = _run(s, run_id)
         if not _editable(run):
             raise ProblemError(409, "not_editable", "The claims of this run cannot change now.")
+        if len(body.graph.formulas) > MAX_FORMULAS:
+            detail = f"At most {MAX_FORMULAS} formulas can be saved."
+            raise ProblemError(422, "too_many_formulas", detail)
         unusable = _unusable_formulas(body.graph)
         if unusable:
             raise ProblemError(422, "invalid_formula", "; ".join(unusable))
