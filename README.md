@@ -16,8 +16,7 @@ Checks student physics lab reports against their own raw data, flags calculation
 
 </div>
 
-
-##✨ Why LabLint
+## ✨ Why LabLint
 
 - 🧮 **Lab reports fail silently on small math slips.** Swapping population and sample standard deviation, dropping an exponent during uncertainty propagation, mixing unit prefixes, or rounding finer than uncertainty can flip a conclusion, and verifying every step by hand takes lecturers hours.
 - 📐 **Every reported number is recomputed from the report's own raw data.** LabLint checks descriptive statistics, derived formulas, uncertainty propagation, units, rounding, linear fits, percent error, and conclusions, attaching a step-by-step calculation trace to every flag.
