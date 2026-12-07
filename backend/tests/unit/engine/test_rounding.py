@@ -88,6 +88,8 @@ def test_decimals_of(x: float, expected: int) -> None:
         (2.0, "x = 10 ± 2", 0, 1),
         (1e-4, "I = 2,0 × 10^-3 A ± 1,0 × 10^-4 A", 5, 2),  # the mantissa keeps its zero
         (2e-4, "I = 2,00 × 10^-3 A ± 0,20 × 10^-3 A", 5, 2),
+        (3e-5, "I = (1,52 ± 0,03) × 10^-3 A", 5, 1),
+        (3e-5, "I = (1.52 ± 0.03) × 10⁻³ A", 5, 1),
         (1e-4, "± 1,0 × 10⁻⁴", 5, 2),
         (2.5e-4, "± 2.5e-4", 5, 2),
         (5e4, "± 5 × 10^4", 0, 1),
@@ -147,6 +149,13 @@ def test_a_count_is_exact() -> None:
 def test_written_leading_digit() -> None:
     assert written(0.0196, "± 0.0196").leading == 1
     assert written(0.06, "± 0,06").leading == 6
+
+
+def test_consistent_checks_sub_1e9_values() -> None:
+    assert consistent(1.6e-19, 1.62e-19, 20)
+    assert not consistent(1.6e-19, 3.2e-19, 20)
+    assert not consistent(5e-11, 1e-11, 12)
+    assert consistent(0.0, 0.0, 2)
 
 
 @pytest.mark.parametrize(
