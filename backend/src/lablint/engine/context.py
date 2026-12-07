@@ -1,12 +1,15 @@
 """Resolve a claim graph into the numbers, units and expanded formulas the checks use."""
 
+import contextlib
+import re
 from dataclasses import dataclass, field
 from functools import cached_property
+from graphlib import CycleError, TopologicalSorter
 
 import numpy as np
 import sympy
 
-from lablint.engine.expr import ExprError, evaluate, parse
+from lablint.engine.expr import ExprError, evaluate, parse, substitute
 from lablint.engine.graph import Claim, ClaimGraph, Quantity
 from lablint.engine.profile import Profile
 from lablint.engine.propagation import Method, Propagation, PropagationError, propagate
@@ -16,6 +19,23 @@ from lablint.engine.units import Unit, UnitError, parse_unit, ureg
 _TRIG = (sympy.sin, sympy.cos, sympy.tan)
 _INVERSE = (sympy.asin, sympy.acos, sympy.atan)
 DEGREE = sympy.pi / 180
+# shortcut: the percent factor is found as a literal 100 in the formula text, so 1e2 or 10^2
+# is missed; compare both readings with the claim if such formulas show up.
+_HUNDRED = re.compile(r"(?<![\w.])100(?:\.0*)?(?![\w.])")
+
+
+# A formula written out down to its measured inputs is not checked beyond this size. Real reports
+# stay under 50 nodes and 10 levels. A chain that uses each result twice doubles at every link,
+# and differentiating 500 nodes or 20 nested functions already takes 0.1 to 0.2 s.
+MAX_NODES, MAX_LEVELS = 500, 20
+
+
+def _shape(expr: sympy.Expr, known: dict[sympy.Expr, tuple[int, int]]) -> tuple[int, int]:
+    """Nodes and depth of ``expr`` written out as a tree; ``known`` holds parts measured before."""
+    if expr not in known:
+        parts = [_shape(arg, known) for arg in expr.args]
+        known[expr] = (1 + sum(n for n, _ in parts), 1 + max((d for _, d in parts), default=0))
+    return known[expr]
 
 
 def scale_angles(expr: sympy.Expr, factor: sympy.Expr) -> sympy.Expr:
@@ -139,8 +159,8 @@ class Derivation:
         """The reported number matches the formula only when the units are not converted."""
         return (
             self.naive is not None
-            and not consistent(claim.value, self.value, claim.decimals)
-            and consistent(claim.value, self.naive, claim.decimals)
+            and not consistent(claim.value, self.value, claim.place)
+            and consistent(claim.value, self.naive, claim.place)
         )
 
 
@@ -159,6 +179,7 @@ class Context:
                 self.formula_text[f.target] = f.expr
             except ExprError:
                 pass  # extraction validates formulas; an invalid one is skipped, not fatal
+        self._expanded = self._expand_all()
         self._derivations: dict[tuple[str, str | None], Derivation | None] = {}
 
     def claimed_value(self, name: str) -> Claim | None:
@@ -181,19 +202,41 @@ class Context:
         u = q.uncertainty if q.uncertainty is not None else (0.0 if q.kind == "constant" else None)
         return value, u
 
-    def expanded(self, target: str, seen: tuple[str, ...] = ()) -> sympy.Expr | None:
+    def _expand_all(self) -> dict[str, sympy.Expr]:
+        """Every formula with its derived inputs replaced by their own formulas.
+
+        A formula is left out when one it needs is missing or circular, when the result holds a
+        number ``parse`` would refuse, or when it is too large or too deep to check quickly.
+        The formulas are taken in dependency order, each exactly once.
+        """
+        needs = {
+            target: {s for s in expr.free_symbols if s.name in self.formulas}
+            for target, expr in self.formulas.items()
+        }
+        order = TopologicalSorter({t: {s.name for s in inner} for t, inner in needs.items()})
+        with contextlib.suppress(CycleError):
+            order.prepare()  # formulas in a cycle never come up as ready
+        expanded: dict[str, sympy.Expr] = {}
+        shapes: dict[sympy.Expr, tuple[int, int]] = {}
+        while order.is_active():
+            for target in order.get_ready():
+                order.done(target)
+                if any(s.name not in expanded for s in needs[target]):
+                    continue
+                values = {s: expanded[s.name] for s in needs[target]}
+                # Measured before anything is built: a symbol counts as the formula it stands for.
+                stands_for = {s: shapes[e] for s, e in values.items()}
+                nodes, levels = _shape(self.formulas[target], stands_for)
+                if values and (nodes > MAX_NODES or levels > MAX_LEVELS):
+                    continue
+                with contextlib.suppress(ExprError):
+                    expanded[target] = substitute(self.formulas[target], values)
+                    _shape(expanded[target], shapes)
+        return expanded
+
+    def expanded(self, target: str) -> sympy.Expr | None:
         """Formula for ``target`` with derived inputs substituted by their own formulas."""
-        if target in seen or target not in self.formulas:
-            return None
-        expr = self.formulas[target]
-        subs = {}
-        for sym in expr.free_symbols:
-            if sym.name in self.formulas:
-                inner = self.expanded(sym.name, seen + (target,))
-                if inner is None:
-                    return None
-                subs[sym] = inner
-        return expr.xreplace(subs)
+        return self._expanded.get(target)
 
     def derivation(self, target: str, unit_text: str | None) -> Derivation | None:
         key = (target, unit_text)
@@ -217,17 +260,30 @@ class Context:
                 columns[name] = list(self.quantities[name].values or [])
         if unit_text is None and target in self.quantities:
             unit_text = self.quantities[target].unit
-        in_units = {n: unit_or_none(units[n]) for n in names}
+        # An input with no unit written is read as a plain number (a count, a ratio).
+        unitless = any(units[n] is None for n in names)
+        in_units = {
+            n: ureg.dimensionless if units[n] is None else unit_or_none(units[n]) for n in names
+        }
         out_unit = unit_or_none(unit_text)
+        dims_error = None
         si = out_unit is not None and all(u is not None for u in in_units.values())
         if si and out_unit is not None:  # si implies out_unit; restated for the type checker
+            dims_error = self._dimensions(expr, raw, in_units, out_unit)
+            # shortcut: an angle without a unit under a degree profile keeps the written numbers,
+            # so nothing else in that formula is converted; give such angles a unit if it matters.
+            degrees = self.profile.angle_unit == "deg" and has_angles(expr)
+            if unitless and (dims_error or degrees):
+                si, dims_error = False, None  # the plain-number reading does not fit: no proof
+        if si and out_unit is not None:
             factor = {
                 n: float(ureg.Quantity(1.0, in_units[n]).to_base_units().magnitude) for n in names
             }
             out_factor = float(ureg.Quantity(1.0, out_unit).to_base_units().magnitude)
-            dims_error = self._dimensions(expr, raw, in_units, out_unit)
+            if out_unit == ureg.percent and _HUNDRED.search(self.formula_text[target]):
+                out_factor = 1.0  # the formula multiplies by 100 itself: its result is in percent
         else:
-            factor, out_factor, dims_error = dict.fromkeys(names, 1.0), 1.0, None
+            factor, out_factor = dict.fromkeys(names, 1.0), 1.0
             if self.profile.angle_unit == "deg":
                 expr = scale_angles(expr, DEGREE)
         der = Derivation(

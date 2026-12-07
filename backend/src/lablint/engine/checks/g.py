@@ -28,7 +28,19 @@ def _recomputed(ctx: Context, claim: Claim) -> tuple[float, float] | None:
         return None
     der = ctx.derivation(claim.quantity, claim.unit)
     prop = der.recomputed(ctx.profile.propagation) if der and not der.dims_error else None
-    return (prop.value, prop.uncertainty) if prop else None
+    # 0 means no input has an uncertainty, not that the result is exact
+    return (prop.value, prop.uncertainty) if prop and prop.uncertainty else None
+
+
+def _unrounded(ctx: Context, claim: Claim) -> float | None:
+    """The claimed value before it was rounded: from its formula, or the mean of its column."""
+    if claim.quantity in ctx.formulas:
+        der = ctx.derivation(claim.quantity, claim.unit)
+        return der.value if der and not der.dims_error else None
+    q, base = ctx.quantities.get(claim.quantity), ctx.base(claim.quantity)
+    if q is None or base is None:
+        return None
+    return base[0] * ((conversion(q.unit, claim.unit) if q.unit and claim.unit else None) or 1.0)
 
 
 def run(ctx: Context) -> list[Flag]:
@@ -58,6 +70,8 @@ def run(ctx: Context) -> list[Flag]:
         name, ref_value, ref_u = ref
         rep = (claim.value, claim.uncertainty or 0.0)
         rec = _recomputed(ctx, claim) or rep
+        if not (rec[1] or ref_u):
+            continue  # no uncertainty on either side: agreement cannot be judged
         a = assess(rep, rec, (ref_value, ref_u), profile.compatibility)
         truth = a.with_recomputed.result
         if st.kind == "agrees" and truth == "incompatible":
@@ -90,7 +104,7 @@ def run(ctx: Context) -> list[Flag]:
                 quantity=st.quantity,
                 reported=reported(claim),
                 expected=expected(
-                    rec[0], rec[1] or None, claim.unit, profile.uncertainty_sig_figs, claim.decimals
+                    rec[0], rec[1] or None, claim.unit, profile.uncertainty_sig_figs, claim.place
                 ),
                 trace=trace,
             )
@@ -113,7 +127,11 @@ def _percent_errors(ctx: Context) -> list[Flag]:
         if value_claim is None or ref is None or ref[1] == 0:
             continue
         correct = abs(value_claim.value - ref[1]) / abs(ref[1]) * 100
-        if consistent(claim.value, correct, claim.decimals):
+        exact = _unrounded(ctx, value_claim)  # the percent error may come from the calculator
+        if consistent(claim.value, correct, claim.place) or (
+            exact is not None
+            and consistent(claim.value, abs(exact - ref[1]) / abs(ref[1]) * 100, claim.place)
+        ):
             continue
         trace = [
             {
@@ -122,7 +140,7 @@ def _percent_errors(ctx: Context) -> list[Flag]:
                 "reference": ref[1],
                 "result": fp.sig(correct),
             },
-            compare_step(claim.value, correct, claim.decimals),
+            compare_step(claim.value, correct, claim.place),
         ]
         flags.append(
             make_flag(
@@ -132,10 +150,10 @@ def _percent_errors(ctx: Context) -> list[Flag]:
                 quantity=claim.quantity,
                 reported=reported(claim),
                 expected=Reading(
-                    value=float(round_decimals(correct, claim.decimals)), unit=claim.unit
+                    value=float(round_decimals(correct, claim.place)), unit=claim.unit
                 ),
                 trace=trace,
-                decision=fp.decide(claim.value, claim.decimals, fp.scaled(correct, False)),
+                decision=fp.decide(claim.value, claim.place, fp.scaled(correct, False)),
             )
         )
     return flags

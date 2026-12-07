@@ -15,7 +15,6 @@ import {
   KIND_LABEL,
   anchorText,
   blankItem,
-  itemKey,
   itemsOf,
   summary,
   withItem,
@@ -42,7 +41,9 @@ const SINGULAR: Record<ItemKind, string> = {
 };
 
 // Items have no id in the claim graph, so each row gets one that survives edits and deletions.
-// Without it, deleting a row would animate out the last row of the list instead.
+// Without it, deleting a row would animate out the last row of the list instead. The selection and
+// the open editor go by it too: a position in the list means another item once a row above it
+// comes or goes.
 const rowIds = new WeakMap<object, string>();
 let nextRowId = 0;
 function rowId(data: object): string {
@@ -62,6 +63,7 @@ export function ConfirmScreen({ document, graph: initial, rejected = [], onConfi
   const [graph, setGraph] = useState(initial);
   const [selected, setSelected] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
+  // The row "Add item" made, until it is saved. It lives only as long as its editor is open.
   const [newKey, setNewKey] = useState<string | null>(null);
   const [addKind, setAddKind] = useState<ItemKind>("claims");
   // The last deleted item, kept so one click brings it back.
@@ -77,7 +79,7 @@ export function ConfirmScreen({ document, graph: initial, rejected = [], onConfi
   }, [dirty, confirming]);
 
   const items = useMemo(() => KINDS.flatMap((k) => itemsOf(graph, k)), [graph]);
-  const byKey = new Map(items.map((it) => [itemKey(it.kind, it.index), it]));
+  const byKey = new Map(items.map((it) => [rowId(it.data), it]));
   const selectedItem = selected ? byKey.get(selected) : undefined;
 
   const marks = useMemo(() => {
@@ -94,9 +96,9 @@ export function ConfirmScreen({ document, graph: initial, rejected = [], onConfi
     const matches = items.filter((it) => it.data.anchor_id === anchorId);
     if (matches.length === 0) return;
     // Clicking the same highlight again cycles through items that share the anchor.
-    const current = matches.findIndex((it) => itemKey(it.kind, it.index) === selected);
+    const current = matches.findIndex((it) => rowId(it.data) === selected);
     const next = matches[(current + 1) % matches.length];
-    const key = itemKey(next.kind, next.index);
+    const key = rowId(next.data);
     setSelected(key);
     window.document.getElementById(`item-${key}`)?.scrollIntoView({ block: "nearest" });
     window.document.getElementById(`item-${key}`)?.focus({ preventScroll: true });
@@ -108,11 +110,20 @@ export function ConfirmScreen({ document, graph: initial, rejected = [], onConfi
     if (it) showAnchor(it.data.anchor_id);
   };
 
-  const remove = (it: Item, undoable = true) => {
-    setGraph((g) => withoutItem(g, it.kind, it.index));
-    setRemoved(undoable ? it : null);
+  /** Opens the editor of one row, or closes the open one. A row that was added and never saved goes with its editor. */
+  const edit = (key: string | null) => {
+    const unsaved = newKey ? byKey.get(newKey) : undefined;
+    if (unsaved) setGraph((g) => withoutItem(g, unsaved));
+    setNewKey(null);
+    setEditing(key);
+  };
+
+  const remove = (it: Item) => {
+    setGraph((g) => withoutItem(g, it));
+    // A blank item that was never saved just goes away; there is nothing to undo.
+    if (rowId(it.data) !== newKey) setRemoved(it);
     setSelected(null);
-    setEditing(null);
+    edit(null);
   };
 
   const undo = () => {
@@ -124,19 +135,11 @@ export function ConfirmScreen({ document, graph: initial, rejected = [], onConfi
   const add = () => {
     const anchorId = selectedItem?.data.anchor_id ?? document.elements[0]?.id ?? "";
     const data = blankItem(addKind, anchorId, anchorText(document, anchorId));
-    const index = graph[addKind].length;
     setGraph((g) => ({ ...g, [addKind]: [...g[addKind], data] }));
-    const key = itemKey(addKind, index);
+    const key = rowId(data);
     setSelected(key);
     setEditing(key);
     setNewKey(key);
-  };
-
-  const cancelEdit = (it: Item) => {
-    // A blank item that was never saved just goes away; there is nothing to undo.
-    if (newKey === itemKey(it.kind, it.index)) remove(it, false);
-    setEditing(null);
-    setNewKey(null);
   };
 
   const save = (prev: Item, next: Item) => {
@@ -192,12 +195,12 @@ export function ConfirmScreen({ document, graph: initial, rejected = [], onConfi
               <ul className="relative space-y-1.5">
                 <AnimatePresence initial={true} mode="popLayout">
                   {list.map((it, i) => {
-                    const key = itemKey(it.kind, it.index);
+                    const key = rowId(it.data);
                     const isSel = key === selected;
                     return (
                       // Rows move and resize with FLIP transforms; nothing here animates height.
                       <motion.li
-                        key={rowId(it.data)}
+                        key={key}
                         layout
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0, transition: { ...spring.snappy, delay: i * stagger.tight } }}
@@ -234,7 +237,7 @@ export function ConfirmScreen({ document, graph: initial, rejected = [], onConfi
                             aria-expanded={editing === key}
                             onClick={() => {
                               setSelected(key);
-                              setEditing(editing === key ? null : key);
+                              edit(editing === key ? null : key);
                             }}
                           >
                             <Pencil aria-hidden />
@@ -256,7 +259,7 @@ export function ConfirmScreen({ document, graph: initial, rejected = [], onConfi
                             animate={{ opacity: 1, y: 0 }}
                             transition={spring.fluid}
                           >
-                            <ItemEditor item={it} document={document} onCancel={() => cancelEdit(it)} onSave={(next) => save(it, next)} />
+                            <ItemEditor item={it} document={document} onCancel={() => edit(null)} onSave={(next) => save(it, next)} />
                           </motion.div>
                         )}
                       </motion.li>

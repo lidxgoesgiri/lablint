@@ -165,7 +165,35 @@ def test_cells_are_counted_across_sheets(tmp_path: Path, monkeypatch: pytest.Mon
     assert _reason(path, "xlsx") == "too_large"
 
 
-@pytest.mark.parametrize("fixture, kind", [("docx_path", "docx"), ("xlsx_path", "xlsx")])
+@pytest.mark.parametrize(
+    "text, built",
+    [
+        # A wide note line and a line of spaces: neither makes the table wider.
+        ("t (s),V (V)\n" + "0.1,2.0\n" * 20 + "   \nCatatan: a,b,c,d,e,f,g,h,i,j,k\n", 21 * 2 + 11),
+        # Excel ends every row with the empty cells of a wider range, and a note sits in it.
+        ("No;L (m);T (s);;;;;;Catatan\n" + "1;1,00;2,03;;;;;;\n" * 20, 9 + 20 * 3),
+    ],
+)
+def test_csv_counts_the_cells_it_builds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, text: str, built: int
+) -> None:
+    path = tmp_path / "log.csv"
+    path.write_text(text, encoding="utf-8")
+
+    monkeypatch.setattr(limits, "MAX_ITEMS", built)
+    read_document(path, "csv")
+
+    monkeypatch.setattr(limits, "MAX_ITEMS", built - 1)
+    assert _reason(path, "csv") == "too_large"
+
+
+@pytest.mark.parametrize(
+    "fixture, kind, parsed, raw",
+    [
+        ("docx_path", "docx", "word/document.xml", "word/theme/theme1.xml"),
+        ("xlsx_path", "xlsx", "xl/styles.xml", "xl/theme/theme1.xml"),
+    ],
+)
 @pytest.mark.usefixtures("in_process")
 def test_too_much_xml(
     request: pytest.FixtureRequest,
@@ -173,18 +201,27 @@ def test_too_much_xml(
     rezip: Callable[..., Path],
     fixture: str,
     kind: FileKind,
+    parsed: str,
+    raw: str,
 ) -> None:
-    # A picture is not parsed, so its size does not count.
-    picture = {"media/image1.jpg": bytes(4096)}
-    path = rezip(request.getfixturevalue(fixture), f"picture.{kind}", add=picture)
-    with zipfile.ZipFile(path) as zf:
-        xml = sum(i.file_size for i in zf.infolist() if i.filename.endswith((".xml", ".rels")))
+    src = request.getfixturevalue(fixture)
+    padding = b"<!--" + b" " * (900 * 1024) + b"-->"  # after the root element: still well-formed
+    with zipfile.ZipFile(src) as zf:
+        raw_grown = rezip(src, f"raw.{kind}", replace={raw: zf.read(raw) + padding})
+        parsed_grown = rezip(src, f"parsed.{kind}", replace={parsed: zf.read(parsed) + padding})
+    monkeypatch.setattr(limits, "MAX_XML_BYTES", 800 * 1024)
 
-    monkeypatch.setattr(limits, "MAX_XML_BYTES", xml)
-    read_document(path, kind)  # a file exactly at the limit is still read
+    read_document(raw_grown, kind)  # kept as bytes by the reader: its size does not count
+    assert _reason(parsed_grown, kind) == "too_large"
 
-    monkeypatch.setattr(limits, "MAX_XML_BYTES", xml - 1)
-    assert _reason(path, kind) == "too_large"
+
+def test_macro_is_found_before_the_xml_size(
+    docx_path: Path, rezip: Callable[..., Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = rezip(docx_path, "report.docm", add={"word/vbaProject.bin": b"\xd0\xcf\x11\xe0"})
+    monkeypatch.setattr(limits, "MAX_XML_BYTES", 1)
+
+    assert _reason(path, "docx") == "macro_enabled"
 
 
 def test_type_is_checked_from_content(

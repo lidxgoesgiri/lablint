@@ -4,6 +4,7 @@ Input text is never passed to ``sympify``, ``parse_expr``, ``eval`` or ``exec``.
 """
 
 import re
+from collections.abc import Mapping
 
 import sympy
 from lark import Lark, Token, Transformer, Tree, v_args
@@ -67,12 +68,27 @@ def symbol(name: str) -> sympy.Symbol:
 
 
 def _checked(node: sympy.Expr) -> sympy.Expr:
+    if node.is_number and not node.is_Atom:
+        # A constant outside the float range is refused before SymPy reasons about it:
+        # anything built on exp(300000) costs seconds of arbitrary-precision arithmetic.
+        from lablint.engine.expr.evaluate import evaluate  # evaluate imports this module
+
+        try:
+            evaluate(node, {})
+        except ExprError:
+            raise ExprError("constant is not a finite real number") from None
     if node.is_number and node.is_real is False:
         raise ExprError("expression is not a real number")
     for atom in node.atoms(sympy.Rational):
         if max(abs(atom.p), atom.q).bit_length() > MAX_INT_BITS:
             raise ExprError("number too large")
     return node
+
+
+def _power(base: sympy.Expr, exponent: sympy.Expr) -> sympy.Expr:
+    if exponent.is_number and abs(exponent) > MAX_EXPONENT:
+        raise ExprError("exponent too large")
+    return _checked(base**exponent)
 
 
 @v_args(inline=True)
@@ -111,9 +127,7 @@ class _ToSympy(Transformer[Token, sympy.Expr]):
         return -a
 
     def pow(self, base: sympy.Expr, exponent: sympy.Expr) -> sympy.Expr:
-        if exponent.is_number and abs(exponent) > MAX_EXPONENT:
-            raise ExprError("exponent too large")
-        return _checked(base**exponent)
+        return _power(base, exponent)
 
 
 def _depth(tree: Tree[Token]) -> int:
@@ -161,3 +175,17 @@ def parse(text: str) -> sympy.Expr:
     if isinstance(result, Tree):
         result = result.children[0]
     return _checked(result)
+
+
+def substitute(expr: sympy.Expr, values: Mapping[sympy.Symbol, sympy.Expr]) -> sympy.Expr:
+    """``expr`` with symbols replaced by other formulas, under the limits ``parse`` applies.
+
+    Two formulas that each parse can still add up to exp(exp(exp(700))) or 2^(10^12), so every
+    node is checked as it is rebuilt. Raises ExprError when one is refused.
+    """
+    if expr in values:
+        return values[expr]
+    args = [substitute(arg, values) for arg in expr.args]
+    if all(new is old for new, old in zip(args, expr.args, strict=True)):
+        return expr
+    return _power(*args) if expr.is_Pow else _checked(expr.func(*args))

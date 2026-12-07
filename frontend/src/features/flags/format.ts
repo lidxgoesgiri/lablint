@@ -52,7 +52,7 @@ export function formatUnit(unit: string): string {
 }
 
 export function formatMeasured(m: Measured | null): string {
-  if (!m) return "–";
+  if (!m || m.value === null) return "–";
   const u = m.uncertainty === null ? "" : ` ± ${formatNumber(m.uncertainty)}`;
   return `${formatNumber(m.value)}${u}${m.unit ? ` ${formatUnit(m.unit)}` : ""}`;
 }

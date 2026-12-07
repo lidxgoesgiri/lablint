@@ -95,24 +95,33 @@ def _inline_text(el: etree._Element, equations: list[str] | None = None) -> str:
     """
     parts: list[str] = []
     raised = False
+    for text, superscript in _pieces(el, equations):
+        # 10 with a raised 3 is 10^3, not 103. Word may split one exponent over runs, also
+        # over an edit or a link around some of them.
+        parts.append("^" + text if superscript and not raised else text)
+        raised = superscript
+    return "".join(parts)
+
+
+def _pieces(el: etree._Element, equations: list[str] | None) -> Iterator[tuple[str, bool]]:
+    """Text of the runs and inline equations in document order, and whether it is raised."""
     for child in el:
         if child.tag == _R:
             text = child.text or ""  # CT_R.text joins the run's text nodes
             if text:
-                # 10 with a raised 3 is 10^3, not 103. Word may split one exponent over runs.
                 align = child.find(_VERT_ALIGN)
-                was_raised, raised = raised, align is not None and align.get(_VAL) == "superscript"
-                parts.append("^" + text if raised and not was_raised else text)
+                raised = align is not None and align.get(_VAL) == "superscript"
+                yield text, raised and bool(text.strip())  # a raised space is no exponent
         elif child.tag in (_OMATH, _OMATH_PARA):
             maths = [child] if child.tag == _OMATH else child.iter(_OMATH)
             linear = [omml_to_text(m) for m in maths]
             if equations is None:
-                parts.append(" ".join(linear))
+                yield " ".join(linear), False
             else:
                 equations.extend(linear)
+                yield "", False
         elif child.tag in _INLINE_CONTAINERS:
-            parts.append(_inline_text(child, equations))
-    return "".join(parts)
+            yield from _pieces(child, equations)
 
 
 def omml_to_text(el: etree._Element) -> str:

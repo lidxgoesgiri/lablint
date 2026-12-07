@@ -8,7 +8,7 @@ from lablint.engine.context import Context, Derivation
 from lablint.engine.fingerprints import Decision, sig
 from lablint.engine.flag import Anchor, Flag, Reading
 from lablint.engine.graph import Claim, Formula, Quantity, Statement
-from lablint.engine.rounding import decimals_in, round_decimals, round_sig
+from lablint.engine.rounding import place_in, round_decimals, round_sig
 
 ASSUMPTION = {"step": "assumption", "text": "inputs are independent (no covariance)"}
 
@@ -56,14 +56,12 @@ def expected(
 ) -> Reading:
     """Recomputed numbers written the way the profile asks.
 
-    u is rounded to its sig figs and the value to u's decimals.
+    u is rounded to its sig figs and the value to the last digit of u (2680 ± 20).
     """
-    if uncertainty is None:
+    if not uncertainty:  # none, or 0 from exact inputs: no digit for the value to follow
         return Reading(value=float(round_decimals(value, decimals)), unit=unit)
     u = round_sig(uncertainty, rule)
-    return Reading(
-        value=float(round_decimals(value, decimals_in(u))), uncertainty=float(u), unit=unit
-    )
+    return Reading(value=float(round_decimals(value, place_in(u))), uncertainty=float(u), unit=unit)
 
 
 def derived_expected(ctx: Context, der: Derivation, claim: Claim) -> Reading:
@@ -73,17 +71,14 @@ def derived_expected(ctx: Context, der: Derivation, claim: Claim) -> Reading:
         prop.uncertainty if prop else None,
         der.unit,
         ctx.profile.uncertainty_sig_figs,
-        claim.decimals,
+        claim.place,
     )
 
 
 def formula_steps(ctx: Context, der: Derivation) -> list[dict[str, Any]]:
     return [
-        {
-            "step": "formula",
-            "target": der.target,
-            "expr": ctx.formula_text.get(der.target, str(der.expr)),
-        },
+        # every derivation has its text; printing der.expr instead would sort its terms in SymPy
+        {"step": "formula", "target": der.target, "expr": ctx.formula_text[der.target]},
         {"step": "inputs", **{n: [der.raw[n], der.raw_u[n], der.units[n]] for n in der.raw}},
     ]
 

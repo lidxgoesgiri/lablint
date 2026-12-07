@@ -62,12 +62,15 @@ def _page_elements(page: Page, deadline: Deadline) -> list[Element]:
     p = page.page_number
     tables: list[Table] = []
     rest = page
-    for n, found in enumerate(page.find_tables(), start=1):
+    for found in page.find_tables():
         deadline.check()
-        table_id = f"pg-{p}:t{n}"
+        texts = found.extract()
+        if not any(any(row) for row in texts):
+            continue  # the gridlines of a chart, read as a table of empty cells
+        table_id = f"pg-{p}:t{len(tables) + 1}"
         rows = [
             [Cell(id=f"{table_id}:r{r}:c{c}", text=text or "") for c, text in enumerate(row)]
-            for r, row in enumerate(found.extract())
+            for r, row in enumerate(texts)
         ]
         deadline.count(sum(map(len, rows)))
         if rows:
