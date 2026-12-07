@@ -48,6 +48,7 @@ D-02.M-05: "{quantity} yang dihitung ulang dengan konversi satuan adalah {expect
 
 E-01: "Ketidakpastian {reported_u} ditulis dengan {written_sig_figs} angka penting. Menurut aturan mata kuliah ini ({round_rule}), tulis {round_result}."
 E-02: "Nilai ditulis dengan {decimals_value} angka di belakang koma, tetapi ketidakpastiannya {decimals_uncertainty}. Tulis {decimals_write}."
+E-02.place: "Nilai dan ketidakpastiannya berakhir di digit yang berbeda: bulatkan nilai di digit terakhir ketidakpastiannya. Tulis {decimals_write}."
 
 F-01: "{result_stat} {fit_y} terhadap {fit_x} hasil hitung ulang adalah {result_value} (ketidakpastian {result_uncertainty}), tetapi kamu menulis {reported_value}."
 F-01.M-05: "{result_stat} {fit_y} terhadap {fit_x} adalah {result_value}. Angkamu ({reported_value}) berbeda faktor {fingerprint_factor}; cek prefiks satuan kolomnya."

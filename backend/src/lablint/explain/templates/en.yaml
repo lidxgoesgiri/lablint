@@ -51,6 +51,7 @@ D-02.M-05: "{quantity} recomputed with unit conversion is {expected_value} {expe
 
 E-01: "The uncertainty {reported_u} is written with {written_sig_figs} significant figures. Under this course's rule ({round_rule}) write it as {round_result}."
 E-02: "The value is written with {decimals_value} decimals, but its uncertainty has {decimals_uncertainty}. Write {decimals_write}."
+E-02.place: "The value and its uncertainty end at different digits: round the value where its uncertainty ends. Write {decimals_write}."
 
 F-01: "The {result_stat} of {fit_y} against {fit_x} recomputed is {result_value} (uncertainty {result_uncertainty}), but you wrote {reported_value}."
 F-01.M-05: "The {result_stat} of {fit_y} against {fit_x} is {result_value}. Yours ({reported_value}) is off by a factor of {fingerprint_factor}; check the unit prefixes of the columns."

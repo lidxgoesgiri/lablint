@@ -3,7 +3,14 @@
 from lablint.engine.checks import make_flag, reported
 from lablint.engine.context import Context
 from lablint.engine.flag import Flag, Reading
-from lablint.engine.rounding import decimals_in, round_decimals, round_sig, sig_figs_ok, written
+from lablint.engine.rounding import (
+    decimals_in,
+    place_in,
+    round_decimals,
+    round_sig,
+    sig_figs_ok,
+    written,
+)
 
 
 def run(ctx: Context) -> list[Flag]:
@@ -35,28 +42,33 @@ def run(ctx: Context) -> list[Flag]:
                 )
             )
         decimals = decimals_in(u)  # the value follows the uncertainty as it should be written
-        if claim.decimals != decimals:
-            flags.append(
-                make_flag(
-                    "E-02",
-                    "warning",
-                    claim,
-                    quantity=claim.quantity,
-                    reported=reported(claim),
-                    expected=Reading(
-                        value=float(round_decimals(claim.value, decimals)),
-                        uncertainty=float(u),
-                        unit=claim.unit,
-                    ),
-                    trace=[
-                        {
-                            "step": "decimals",
-                            "value": claim.decimals,
-                            "uncertainty": decimals,
-                            "rule": ctx.profile.value_rounding,
-                            "write": f"{round_decimals(claim.value, decimals)} ± {u}",
-                        }
-                    ],
-                )
+        place = w.place if ok else place_in(u)
+        # Left of the point both counts stop at 0, so 2,7 × 10^3 ± 5 (hundreds against units)
+        # passed. A value that ends left of where its uncertainty ends is flagged as well; one
+        # that ends right of it in a whole number, as 2684 ± 20, stays accepted.
+        coarse = claim.decimals == decimals and claim.place < place
+        if claim.decimals != decimals or coarse:
+            target = place if coarse else decimals
+            value = round_decimals(claim.value, target)
+            flag = make_flag(
+                "E-02",
+                "warning",
+                claim,
+                quantity=claim.quantity,
+                reported=reported(claim),
+                expected=Reading(value=float(value), uncertainty=float(u), unit=claim.unit),
+                trace=[
+                    {
+                        "step": "decimals",
+                        "value": claim.place if coarse else claim.decimals,
+                        "uncertainty": target,
+                        "rule": ctx.profile.value_rounding,
+                        # 2700 ± 5, not 2.7E+3 ± 5
+                        "write": f"{value:f} ± {u:f}" if coarse else f"{value} ± {u}",
+                    }
+                ],
             )
+            if coarse:  # "0 decimals, and 0 for the uncertainty" would explain nothing
+                flag = flag.model_copy(update={"explanation_key": "E-02.place"})
+            flags.append(flag)
     return flags
