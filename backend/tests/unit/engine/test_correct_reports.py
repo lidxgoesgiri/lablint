@@ -11,6 +11,10 @@ Hand-computed reference numbers:
   u_R = R·√((0.05/9.42)² + (0.02/2.00)²) = R·0.011321 = 53.3 Ω
 - PRD 10.3 pendulum: g = 4π²·1.000/2.026² = 9.6178 m/s², written 9,62 ± 0,11. Percent error
   against 9.81: |9.6178 − 9.81|/9.81 = 1.959 % before rounding, |9.62 − 9.81|/9.81 = 1.937 % after
+- resistor fit: I = 1…6 mA, V = [0.48, 0.93, 1.42, 1.86, 2.37, 2.80] V, Sxx = 17.5, Sxy = 8.18,
+  slope = 0.46743 V/mA = 467.4 Ω. The residuals leave s = √(1.3676e-3/4) = 0.01849 V, so the
+  standard error from the scatter is s/√Sxx = 4.42 Ω; from σ_V = 0.01 V alone it is
+  0.01/√17.5 = 2.39 Ω
 """
 
 import pytest
@@ -250,3 +254,27 @@ def test_a_percent_error_is_accepted_from_a_mean_before_rounding() -> None:
         statement("agrees", "T", "T_ref"),
     )
     assert run_checks(report) == []
+
+
+# --- fits and means ----------------------------------------------------------------------------
+
+
+def _resistor_fit(u: float) -> ClaimGraph:
+    return graph(
+        column("I", [1.0, 2.0, 3.0, 4.0, 5.0, 6.0], "mA"),
+        column("V", [0.48, 0.93, 1.42, 1.86, 2.37, 2.80], "V", 0.01),
+        claim("R", "slope", 467.0, 0, u=u, unit="ohm", x="I", y="V", text=f"R = 467 ± {u:.0f} ohm"),
+    )
+
+
+@pytest.mark.parametrize("u", [4.0, 2.0])
+def test_a_slope_uncertainty_from_the_scatter_or_from_the_column_is_accepted(u: float) -> None:
+    assert run_checks(_resistor_fit(u)) == []
+
+
+def test_a_wrong_slope_uncertainty_is_still_found_next_to_a_column_uncertainty() -> None:
+    flags = run_checks(_resistor_fit(9.0))
+    assert summary(flags) == [("F-01", None)]
+    assert flags[0].expected is not None
+    assert (flags[0].expected.value, flags[0].expected.uncertainty) == (467.0, 2.0)
+

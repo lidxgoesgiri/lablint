@@ -29,20 +29,29 @@ def run(ctx: Context) -> list[Flag]:
             continue
         try:
             result = fit(qx.values, qy.values, qy.uncertainty or None)
+            # With an uncertainty on y a report may still quote the standard error from the
+            # scatter of the points, as a spreadsheet gives it. Either one is accepted.
+            scatter = fit(qx.values, qy.values) if result.method == "weighted" else result
         except ValueError:
             continue
         factor = (conversion(_unit_of(ctx, claim), claim.unit) if claim.unit else None) or 1.0
-        value, u = {
-            "slope": (result.slope, result.slope_u),
-            "intercept": (result.intercept, result.intercept_u),
-            "r2": (result.r2, None),
+        value, u, u_scatter = {
+            "slope": (result.slope, result.slope_u, scatter.slope_u),
+            "intercept": (result.intercept, result.intercept_u, scatter.intercept_u),
+            "r2": (result.r2, None, None),
         }[claim.stat]
         value, u = value * factor, (u * factor if u is not None else None)
         value_ok = consistent(claim.value, value, claim.place)
         u_ok = (
             claim.uncertainty is None
             or u is None
-            or consistent(claim.uncertainty, u, written(claim.uncertainty, claim.source_text).place)
+            or u_scatter is None
+            or any(
+                consistent(
+                    claim.uncertainty, each, written(claim.uncertainty, claim.source_text).place
+                )
+                for each in (u, u_scatter * factor)
+            )
         )
         if value_ok and u_ok:
             continue
