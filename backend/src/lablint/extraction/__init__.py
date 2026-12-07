@@ -32,6 +32,7 @@ __all__ = [
     "ExtractionError",
     "ExtractionFailed",
     "ExtractionResult",
+    "FallbackClient",
     "MemoryCache",
     "Offered",
     "QuotaExhausted",
@@ -43,7 +44,7 @@ __all__ = [
     "offered",
 ]
 
-PROMPT_VERSION = "v3"
+PROMPT_VERSION = "v4"
 _PROMPTS = Path(__file__).parent / "prompts"
 
 
@@ -119,8 +120,33 @@ def clients() -> tuple[LLMClient, ...]:
     return tuple(found)
 
 
+class FallbackClient:
+    """Tries each configured provider in order when the visitor did not pick a specific model."""
+
+    def __init__(self, provider_clients: tuple[LLMClient, ...]) -> None:
+        self._clients = provider_clients
+        self.models = list(dict.fromkeys(m for c in provider_clients for m in c.models))
+
+    def run(self, messages: list[dict[str, str]], schema: dict[str, Any]) -> tuple[str, LLMOutput]:
+        errors: list[str] = []
+        quota_error: QuotaExhausted | None = None
+        all_quota = True
+        for client in self._clients:
+            try:
+                return client.run(messages, schema)
+            except QuotaExhausted as exc:
+                quota_error = exc
+                errors.append(str(exc))
+            except ExtractionFailed as exc:
+                all_quota = False
+                errors.append(str(exc))
+        if all_quota and quota_error is not None:
+            raise quota_error
+        raise ExtractionFailed("; ".join(errors))
+
+
 def default_client() -> LLMClient:
-    """The first provider with all its models, tried in order: for a run that picked no model."""
+    """The first provider with all its models, tried in order."""
     if not clients():
         raise ExtractionFailed("no model provider is configured (LLM_API_KEY and LLM_MODELS)")
     return clients()[0]
@@ -136,10 +162,13 @@ def offered() -> list[Offered]:
     ]
 
 
-def client_for(model: str | None = None) -> LLMClient:
-    """The client for a run: only the model it picked, at the provider that has it."""
+def client_for(model: str | None = None) -> LLMClient | FallbackClient:
+    """The client for a run: only the model it picked, or every configured provider in order."""
     if model is None:
-        return default_client()
+        configured = clients()
+        if not configured:
+            raise ExtractionFailed("no model provider is configured (LLM_API_KEY and LLM_MODELS)")
+        return configured[0] if len(configured) == 1 else FallbackClient(configured)
     for client in clients():
         if model in client.models:
             return client.only(model)
@@ -177,7 +206,10 @@ def _storable(output: LLMOutput) -> bool:
 
 
 def extract(
-    doc: DocumentModel, *, cache: ExtractionCache, client: LLMClient | None = None
+    doc: DocumentModel,
+    *,
+    cache: ExtractionCache,
+    client: LLMClient | FallbackClient | None = None,
 ) -> ExtractionResult:
     """Extract and validate the claim graph of ``doc``.
 
