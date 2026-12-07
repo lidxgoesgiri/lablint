@@ -40,7 +40,9 @@ def docx_path(tmp_path: Path) -> Path:
     return path
 
 
-def _pdf(pages: int = 1, text: bool = True, table: bool = True, **encryption: Any) -> FPDF:
+def _pdf(
+    pages: int = 1, text: bool = True, table: bool = True, lines: int = 0, **encryption: Any
+) -> FPDF:
     pdf = FPDF()
     pdf.set_font("Helvetica", size=12)
     if encryption:
@@ -60,6 +62,9 @@ def _pdf(pages: int = 1, text: bool = True, table: bool = True, **encryption: An
                         cells.cell(value)
             pdf.ln(6)
         pdf.cell(text="Hasil: g = 9,62 m/s2")
+        for _ in range(lines):
+            pdf.ln(6)
+            pdf.cell(text="Percepatan gravitasi dihitung dari periode ayunan dan panjang tali.")
     return pdf
 
 

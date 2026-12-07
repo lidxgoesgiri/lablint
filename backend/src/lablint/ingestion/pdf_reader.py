@@ -9,6 +9,7 @@ from pdfminer.psparser import PSException
 from pdfplumber.page import Page
 from pdfplumber.pdf import PDF
 from pdfplumber.utils.exceptions import MalformedPDFException, PdfminerException
+from pdfplumber.utils.geometry import get_bbox_overlap
 
 from lablint.ingestion.document_model import BBox, Cell, Element, Line, Table
 from lablint.ingestion.limits import Deadline, RejectedFile, unsupported
@@ -45,6 +46,7 @@ def _read(pdf: PDF, deadline: Deadline) -> tuple[list[Element], int]:
     for page in pages:
         deadline.check()
         elements.extend(_page_elements(page, deadline))
+        page.close()  # or pdfplumber keeps the characters of every page until the file is closed
     return elements, len(pages)
 
 
@@ -57,18 +59,25 @@ def _page_elements(page: Page, deadline: Deadline) -> list[Element]:
     p = page.page_number
     tables: list[Table] = []
     rest = page
-    for n, found in enumerate(page.find_tables(), start=1):
+    for found in page.find_tables():
         deadline.check()
-        table_id = f"pg-{p}:t{n}"
+        texts = found.extract()
+        if not any(any(row) for row in texts):
+            continue  # the gridlines of a chart, read as a table of empty cells
+        table_id = f"pg-{p}:t{len(tables) + 1}"
         rows = [
             [Cell(id=f"{table_id}:r{r}:c{c}", text=text or "") for c, text in enumerate(row)]
-            for r, row in enumerate(found.extract())
+            for r, row in enumerate(texts)
         ]
+        deadline.count(sum(map(len, rows)))
         if rows:
             for cell in rows[0]:
                 cell.unit = header_unit(cell.text)
-        tables.append(Table(id=table_id, page=p, bbox=_bbox(found.bbox), rows=rows))
-        rest = rest.outside_bbox(found.bbox)  # words inside a table are not repeated as lines
+        # A table may run past the page edge: its text is kept, its box is clipped to the page.
+        box = get_bbox_overlap(found.bbox, page.bbox) or found.bbox
+        tables.append(Table(id=table_id, page=p, bbox=_bbox(box), rows=rows))
+        # Words inside a table are not repeated as lines.
+        rest = rest.outside_bbox(found.bbox, strict=False)
 
     deadline.check()
     lines = [
@@ -80,6 +89,7 @@ def _page_elements(page: Page, deadline: Deadline) -> list[Element]:
         )
         for n, line in enumerate(rest.extract_text_lines(return_chars=False), start=1)
     ]
+    deadline.count(len(lines))
     # Reading order on the page: top to bottom, tables placed where they start.
     placed: list[Line | Table] = [*lines, *tables]
     ordered = sorted(placed, key=_top)

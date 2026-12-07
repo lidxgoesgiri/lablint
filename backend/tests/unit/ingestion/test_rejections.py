@@ -5,9 +5,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import cast
 
+import openpyxl
 import pytest
 
-from lablint.ingestion import RejectedFile, read_document
+from lablint.ingestion import RejectedFile, limits, read_document
 from lablint.ingestion.document_model import FileKind
 from lablint.ingestion.limits import MAX_FILE_BYTES, MAX_ZIP_ENTRIES
 
@@ -121,6 +122,103 @@ def test_too_large(tmp_path: Path) -> None:
     path.write_bytes(b"%PDF-1.7\n" + bytes(MAX_FILE_BYTES))
 
     assert _reason(path, "pdf") == "too_large"
+
+
+@pytest.mark.parametrize(
+    "fixture, kind, items",
+    [
+        ("docx_path", "docx", 4 + 6 + 1),  # paragraphs, table cells and the equation
+        ("pdf_path", "pdf", 2 * (2 + 6)),  # on each page: lines and table cells
+        ("xlsx_path", "xlsx", 3 * 4),
+        ("csv_path", "csv", 3 * 2),
+    ],
+)
+def test_too_many_cells(
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    fixture: str,
+    kind: FileKind,
+    items: int,
+) -> None:
+    path = request.getfixturevalue(fixture)
+
+    monkeypatch.setattr(limits, "MAX_ITEMS", items)
+    read_document(path, kind)  # a file exactly at the limit is still read
+
+    monkeypatch.setattr(limits, "MAX_ITEMS", items - 1)
+    assert _reason(path, kind) == "too_large"
+
+
+def test_cells_are_counted_across_sheets(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    wb = openpyxl.Workbook()
+    for ws in (wb.active, wb.create_sheet()):
+        assert ws is not None
+        ws.append(["T (s)", "L (m)"])
+        ws.append([2.031, 1.0])
+    path = tmp_path / "two-sheets.xlsx"
+    wb.save(path)
+
+    monkeypatch.setattr(limits, "MAX_ITEMS", 2 * 4 - 1)
+
+    assert _reason(path, "xlsx") == "too_large"
+
+
+@pytest.mark.parametrize(
+    "text, built",
+    [
+        # A wide note line and a line of spaces: neither makes the table wider.
+        ("t (s),V (V)\n" + "0.1,2.0\n" * 20 + "   \nCatatan: a,b,c,d,e,f,g,h,i,j,k\n", 21 * 2 + 11),
+        # Excel ends every row with the empty cells of a wider range, and a note sits in it.
+        ("No;L (m);T (s);;;;;;Catatan\n" + "1;1,00;2,03;;;;;;\n" * 20, 9 + 20 * 3),
+    ],
+)
+def test_csv_counts_the_cells_it_builds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, text: str, built: int
+) -> None:
+    path = tmp_path / "log.csv"
+    path.write_text(text, encoding="utf-8")
+
+    monkeypatch.setattr(limits, "MAX_ITEMS", built)
+    read_document(path, "csv")
+
+    monkeypatch.setattr(limits, "MAX_ITEMS", built - 1)
+    assert _reason(path, "csv") == "too_large"
+
+
+@pytest.mark.parametrize(
+    "fixture, kind, parsed, raw",
+    [
+        ("docx_path", "docx", "word/document.xml", "word/theme/theme1.xml"),
+        ("xlsx_path", "xlsx", "xl/styles.xml", "xl/theme/theme1.xml"),
+    ],
+)
+def test_too_much_xml(
+    request: pytest.FixtureRequest,
+    monkeypatch: pytest.MonkeyPatch,
+    rezip: Callable[..., Path],
+    fixture: str,
+    kind: FileKind,
+    parsed: str,
+    raw: str,
+) -> None:
+    src = request.getfixturevalue(fixture)
+    padding = b"<!--" + b" " * (900 * 1024) + b"-->"  # after the root element: still well-formed
+    with zipfile.ZipFile(src) as zf:
+        raw_grown = rezip(src, f"raw.{kind}", replace={raw: zf.read(raw) + padding})
+        parsed_grown = rezip(src, f"parsed.{kind}", replace={parsed: zf.read(parsed) + padding})
+    monkeypatch.setattr(limits, "MAX_XML_BYTES", 800 * 1024)
+
+    read_document(raw_grown, kind)  # kept as bytes by the reader: its size does not count
+    assert _reason(parsed_grown, kind) == "too_large"
+
+
+def test_macro_is_found_before_the_xml_size(
+    docx_path: Path, rezip: Callable[..., Path], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = rezip(docx_path, "report.docm", add={"word/vbaProject.bin": b"\xd0\xcf\x11\xe0"})
+    monkeypatch.setattr(limits, "MAX_XML_BYTES", 1)
+
+    assert _reason(path, "docx") == "macro_enabled"
 
 
 def test_type_is_checked_from_content(
