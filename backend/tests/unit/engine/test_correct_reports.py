@@ -278,3 +278,17 @@ def test_a_wrong_slope_uncertainty_is_still_found_next_to_a_column_uncertainty()
     assert flags[0].expected is not None
     assert (flags[0].expected.value, flags[0].expected.uncertainty) == (467.0, 2.0)
 
+
+def test_a_mean_in_another_unit_is_not_held_to_the_whole_numbers_of_its_column() -> None:
+    # 10, 20, 30 and 40 mA average to 25 mA = 0.025 A; no four whole numbers average to 0.025
+    report = graph(
+        column("I", [10.0, 20.0, 30.0, 40.0], "mA"),
+        claim("I", "mean", 0.025, 3, unit="A", text="I = 0,025 A"),
+    )
+    assert run_checks(report) == []
+
+
+def test_an_impossible_mean_in_the_unit_of_its_column_is_still_found() -> None:
+    # three whole numbers average to x.00, x.33 or x.67
+    report = graph(column("t", [3.0, 4.0, 4.0], "s"), claim("t", "mean", 3.65, 2, unit="s"))
+    assert "H-03" in [flag.check for flag in run_checks(report)]
