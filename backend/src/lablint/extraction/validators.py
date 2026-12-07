@@ -30,14 +30,17 @@ _NUMBER = re.compile(
     r"(?<![\w.,^])(?<!\^[-−])(?P<sign>[-−]?)(?P<digits>\d+(?:[.,]\d+)*)"
     r"(?:\s*(?:[eE]|[×x·*]\s*10\s*\^)\s*(?P<exp>[-−+]?\d+))?"
 )
+# The run pipeline gives the tables of the data files the IDs d1:t-1, d2:t-1 and so on.
+_DATA_FILE = re.compile(r"d\d+:")
 
 
 @dataclass(frozen=True)
 class Number:
     value: float
-    decimals: int
+    decimals: int  # of the value as written: 3 for 6 × 10^-3, -1 for 2,70 × 10^3
     ambiguous: bool  # 1.250 where neither the document nor the table settles the decimal style
     scientific: bool
+    mantissa_decimals: int  # digits after the separator: 0 for 6 × 10^-3, 2 for 2,70 × 10^3
 
 
 class Rejected(Exception):
@@ -80,10 +83,13 @@ def _mixed(texts: list[str]) -> bool:
     return {"id", "en"} <= _styles(texts)
 
 
-def read_numbers(text: str, locale: Locale, *, mixed: bool = False) -> list[Number]:
+def read_numbers(
+    text: str, locale: Locale, *, mixed: bool = False, decimal_point: bool = False
+) -> list[Number]:
     """Every number written in ``text``, read with the document's decimal style.
 
     ``mixed`` says that the style is not settled: 1.250 is then read both ways and is ambiguous.
+    ``decimal_point`` says that the text is a cell of a data file, where 1.250 is 1.25.
     """
     numbers = []
     for m in _NUMBER.finditer(_prep(text)):
@@ -99,6 +105,8 @@ def read_numbers(text: str, locale: Locale, *, mixed: bool = False) -> list[Numb
                 styles = [style]
             elif len(re.split(r"[.,]", digits)) > 2:
                 continue  # a date or version such as 29.11.2026
+            elif decimal_point and "." in digits:
+                styles = ["en"]
             elif mixed:
                 # Offer both readings, so 1250 and 1.25 are both flagged, not silently dropped.
                 ambiguous, styles = True, ["en", "id"]
@@ -107,7 +115,9 @@ def read_numbers(text: str, locale: Locale, *, mixed: bool = False) -> list[Numb
             whole, _, frac = digits.replace(group_sep, "").partition(decimal_sep)
             value = float(f"{whole}.{frac or 0}") * 10.0**exp
             sign = -1 if m["sign"] else 1
-            numbers.append(Number(sign * value, len(frac), ambiguous, bool(m["exp"])))
+            numbers.append(
+                Number(sign * value, len(frac) - exp, ambiguous, bool(m["exp"]), len(frac))
+            )
     return numbers
 
 
@@ -155,10 +165,20 @@ class _Anchors:
         if not needle or not any(needle in _collapse(t) for t in texts):
             raise Rejected("anchor", f"source_text not found at {anchor_id!r}")
 
+    def read(self, anchor_id: str, text: str, mixed: bool) -> list[Number]:
+        """Numbers of ``text``, which is written at ``anchor_id``."""
+        # Ingestion prints a number cell of a spreadsheet with a decimal point, whatever the
+        # style of the report: 1.523 there is never 1523.
+        # shortcut: applied to every cell of a data file, so a CSV or a text cell that groups
+        # thousands (1.250 for 1250) is read as 1.25, have ingestion mark the cells it printed
+        # from a number when a real file trips over it.
+        data_file = _DATA_FILE.match(anchor_id) is not None
+        return read_numbers(text, self.locale, mixed=mixed, decimal_point=data_file)
+
     def numbers(self, anchor_id: str) -> list[Number]:
         texts = self.texts[anchor_id]
         mixed = self.unsettled or _mixed(texts)
-        return [n for t in texts for n in read_numbers(t, self.locale, mixed=mixed)]
+        return [n for t in texts for n in self.read(anchor_id, t, mixed)]
 
     def column_numbers(self, anchor_id: str, source_text: str) -> list[Number]:
         """Numbers of the table column whose header holds ``source_text``."""
@@ -171,7 +191,7 @@ class _Anchors:
             for col, cell in enumerate(row):
                 if needle in _collapse(cell.text):
                     cells = [r[col].text for r in table.rows if col < len(r)]
-                    return [n for t in cells for n in read_numbers(t, self.locale, mixed=mixed)]
+                    return [n for t in cells for n in self.read(anchor_id, t, mixed)]
         return []
 
 
@@ -233,15 +253,32 @@ def _quantity(q: Quantity, anchors: _Anchors, claims: list[Claim]) -> Rejected |
     return unvouched
 
 
-def _claim(c: Claim, anchors: _Anchors) -> None:
+def _claim(c: Claim, anchors: _Anchors) -> Claim:
     anchors.check(c.anchor_id, c.source_text)
-    numbers = read_numbers(c.source_text, anchors.locale, mixed=anchors.unsettled)
+    numbers = anchors.read(c.anchor_id, c.source_text, anchors.unsettled)
     found = _check_number(c.value, numbers, f"{c.quantity} {c.stat}")
-    if not any(n.decimals == c.decimals or n.scientific for n in found):
-        raise Rejected("number", f"decimals {c.decimals} do not match the text")
+    if not any(n.decimals == c.decimals for n in found):
+        # 6 × 10^-3 has three decimals, whatever the model counted in the mantissa: with 0 the
+        # engine cannot tell it from 2 × 10^-3. The prompt asks for the digits written after
+        # the separator, so that count tells which number is the claim's when the quote holds
+        # its value twice (C teori = 6,0 × 10^-3 F, C ukur = 6 × 10^-3 F).
+        scientific = [n for n in found if n.scientific]
+        mine = [n for n in scientific if n.mantissa_decimals == c.decimals] or scientific
+        places = sorted({n.decimals for n in mine})
+        if not places:
+            raise Rejected("number", f"decimals {c.decimals} do not match the text")
+        if len(places) > 1:
+            counts = " and ".join(map(str, places))
+            raise Rejected("ambiguous_number", f"{c.value} is written to {counts} decimals")
+        # The claim graph takes 0 to 15. With 0 for 2,70 × 10^3 (-1, rounded to the tens) the
+        # engine reads the place from the text itself (Claim.place).
+        # shortcut: a count above 15 is kept at 15, values that small sit under the engine's
+        # 1e-9 margin anyway, raise both when a report needs them.
+        c = c.model_copy(update={"decimals": min(max(places[0], 0), 15)})
     if c.uncertainty:
         _check_number(c.uncertainty, numbers, "uncertainty")
     _unit(c.unit)
+    return c
 
 
 def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[RejectedItem]]:
@@ -258,9 +295,7 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
     claims = []
     for raw_c in output.claims:
         try:
-            c = _model(Claim, raw_c)
-            _claim(c, anchors)
-            claims.append(c)
+            claims.append(_claim(_model(Claim, raw_c), anchors))
         except Rejected as exc:
             reject("claim", raw_c, exc)
 

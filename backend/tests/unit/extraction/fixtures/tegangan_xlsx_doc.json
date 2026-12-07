@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "source": { "kind": "docx", "filename": "tegangan.docx", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+  "locale": "id",
+  "elements": [
+    { "id": "p-1", "type": "paragraph", "text": "Tegangan rata-rata: V = 3,776 V" },
+    { "id": "d1:t-1", "type": "table", "rows": [
+      [ { "id": "d1:t-1:r0:c0", "text": "No" }, { "id": "d1:t-1:r0:c1", "text": "V (V)", "unit": "V" } ],
+      [ { "id": "d1:t-1:r1:c0", "text": "1" }, { "id": "d1:t-1:r1:c1", "text": "1.523" } ],
+      [ { "id": "d1:t-1:r2:c0", "text": "2" }, { "id": "d1:t-1:r2:c1", "text": "3.046" } ],
+      [ { "id": "d1:t-1:r3:c0", "text": "3" }, { "id": "d1:t-1:r3:c1", "text": "4.512" } ],
+      [ { "id": "d1:t-1:r4:c0", "text": "4" }, { "id": "d1:t-1:r4:c1", "text": "6.021" } ]
+    ] }
+  ]
+}

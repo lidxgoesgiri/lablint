@@ -1,0 +1,14 @@
+{
+  "quantities": [
+    { "name": "V", "kind": "constant", "unit": "V", "values": null, "value": 2.0, "uncertainty": null, "anchor_id": "p-1", "source_text": "V = 2,0 V" },
+    { "name": "R", "kind": "constant", "unit": "ohm", "values": null, "value": 1000.0, "uncertainty": null, "anchor_id": "p-2", "source_text": "R = 1000 Ω" },
+    { "name": "I", "kind": "derived", "unit": "A", "values": null, "value": null, "uncertainty": null, "anchor_id": "eq-1", "source_text": "I = V / R" }
+  ],
+  "formulas": [
+    { "target": "I", "expr": "V/R", "anchor_id": "eq-1", "source_text": "I = V / R" }
+  ],
+  "claims": [
+    { "quantity": "I", "stat": "value", "value": 0.006, "uncertainty": null, "unit": "A", "decimals": 0, "x": null, "y": null, "anchor_id": "p-3", "source_text": "I = 6 × 10^-3 A" }
+  ],
+  "statements": []
+}

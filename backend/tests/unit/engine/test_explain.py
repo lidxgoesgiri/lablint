@@ -88,6 +88,12 @@ def _scenarios() -> list[tuple[ClaimGraph, Profile | None]]:
             ]
         ],
         (graph(const("x", 9.6184), claim("x", "value", 9.6184, 4, u=0.0532)), None),
+        (
+            graph(
+                const("R", 2700.0), claim("R", "value", 2700.0, 0, u=5.0, text="R = 2,7 × 10^3 ± 5")
+            ),
+            None,
+        ),
         (graph(*ohm, claim("R", "slope", 4.12, 2, u=0.11, unit="ohm", x="I", y="V")), None),
         (graph(*ohm, claim("R", "slope", 0.200, 3, x="I", y="V")), None),
         (

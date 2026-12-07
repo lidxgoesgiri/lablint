@@ -138,6 +138,61 @@ def test_decimals_must_match_the_written_number(doc: DocumentModel, reply: dict[
 
 
 @pytest.mark.parametrize(
+    "text, locale, value, given, decimals",
+    [
+        ("I = 6 × 10^-3 A", "id", 6e-3, 0, 3),
+        ("k = 1,2 × 10⁻³ N/m", "id", 1.2e-3, 1, 4),
+        ("I = 6.0e-3 A", "en", 6e-3, 1, 4),
+        ("x = 5,00 × 10^1", "id", 50.0, 2, 1),
+        ("rho = 2,70 × 10^3 kg/m^3", "id", 2700.0, 2, 0),  # -1: the claim graph starts at 0
+        ("e = 1,602 × 10^-19 C", "id", 1.602e-19, 3, 15),  # 22: the claim graph stops at 15
+    ],
+)
+def test_decimals_of_scientific_notation_come_from_the_text(
+    doc: DocumentModel, text: str, locale: Locale, value: float, given: int, decimals: int
+) -> None:
+    # `given` is what a model counts after the decimal separator of the mantissa.
+    claims = [claim(text, value, given)]
+    graph, rejected = run(with_line(doc, text, locale), {**NO_ITEMS, "claims": claims})
+    assert rejected == []
+    assert graph.claims[0].decimals == decimals
+
+
+def test_wrong_claim_in_scientific_notation_is_flagged() -> None:
+    # The data give I = 2 × 10^-3 A. With the 0 decimals of the mantissa, 6 × 10^-3 and
+    # 2 × 10^-3 both round to 0, and the claim passed.
+    doc = DocumentModel.model_validate_json((FIXTURES / "arus_doc.json").read_text("utf-8"))
+    graph, rejected = run(doc, json.loads((FIXTURES / "arus_reply.json").read_text("utf-8")))
+    assert rejected == []
+    assert [(f.check, f.quantity) for f in run_checks(graph)] == [("A-02", "I")]
+
+
+# Both numbers have the claim's value: 6,0 × 10^-3 has four decimals, 6 × 10^-3 three.
+TWO_CAPACITIES = "Hasil: C teori = 6,0 × 10^-3 F, C ukur = 6 × 10^-3 F"
+
+
+@pytest.mark.parametrize("given, decimals", [(0, 3), (1, 4), (3, 3), (4, 4)])
+def test_claim_takes_the_decimals_of_the_number_its_count_points_at(
+    doc: DocumentModel, given: int, decimals: int
+) -> None:
+    # A model counts the digits after the separator, the mantissa's here: 0 is C ukur's.
+    # Taking four from C teori would flag a C ukur of 0,00625 F as A-02.
+    claims = [claim(TWO_CAPACITIES, 6e-3, given)]
+    graph, rejected = run(with_line(doc, TWO_CAPACITIES), {**NO_ITEMS, "claims": claims})
+    assert rejected == []
+    assert graph.claims[0].decimals == decimals
+
+
+def test_claim_written_twice_to_different_places_needs_a_count_that_picks_one(
+    doc: DocumentModel,
+) -> None:
+    claims = [claim(TWO_CAPACITIES, 6e-3, 2)]
+    assert run(with_line(doc, TWO_CAPACITIES), {**NO_ITEMS, "claims": claims})[1] == [
+        ("claim", "ambiguous_number")
+    ]
+
+
+@pytest.mark.parametrize(
     "expr, reason",
     [("4*pi^2*L/T^2", None), ("__import__('os')", "formula"), ("4*pi^2*L/T^2/m", "formula")],
 )
@@ -267,6 +322,76 @@ def test_mixed_style_table_marks_ambiguous_cells(doc: DocumentModel, reply: dict
     # L is readable either way; T (2,031 and 1,795) could be 2.031 or 2031.
     assert rejected[0] == ("quantity", "ambiguous_number")
     assert [q.name for q in graph.quantities] == ["L", "g_ref", "g"]
+
+
+# Data files. A spreadsheet stores numbers, and ingestion prints them with a decimal point
+# whatever the style of the report: the fixture is an Indonesian report merged with its XLSX.
+
+
+@pytest.fixture
+def data_doc() -> DocumentModel:
+    text = (FIXTURES / "tegangan_xlsx_doc.json").read_text("utf-8")
+    return DocumentModel.model_validate_json(text)
+
+
+@pytest.fixture
+def data_reply() -> dict[str, Any]:
+    reply: dict[str, Any] = json.loads((FIXTURES / "tegangan_xlsx_reply.json").read_text("utf-8"))
+    return reply
+
+
+def test_data_file_column_is_read_with_a_decimal_point(
+    data_doc: DocumentModel, data_reply: dict[str, Any]
+) -> None:
+    graph, rejected = run(data_doc, data_reply)
+    assert rejected == []
+    assert graph.quantities[0].values == [1.523, 3.046, 4.512, 6.021]
+    assert run_checks(graph) == []  # the mean the report states, 3,776 V, is right
+
+
+def test_data_file_column_is_not_read_as_thousands(
+    data_doc: DocumentModel, data_reply: dict[str, Any]
+) -> None:
+    # A model that follows the style of the report returns 1523 for the cell 1.523. That passed,
+    # and the right mean was flagged as off by a factor of 10^-3.
+    data_reply["quantities"][0]["values"] = [1523.0, 3046.0, 4512.0, 6021.0]
+    graph, rejected = run(data_doc, data_reply)
+    assert rejected == [("quantity", "number")]
+    assert run_checks(graph) == []
+
+
+def test_data_file_cell_beside_a_typed_decimal_comma_is_not_ambiguous(
+    data_doc: DocumentModel, data_reply: dict[str, Any]
+) -> None:
+    # A note typed into the sheet has a decimal comma, a number cell such as 0.5 has a point:
+    # the table shows both styles.
+    table = data_doc.elements[1]
+    assert isinstance(table, Table)
+    table.rows[0][0].text = "Skala 0,5 V"
+    table.rows[1][0].text = "0.5"
+    assert run(data_doc, data_reply)[1] == []
+
+
+def test_single_value_in_a_data_file_cell_is_read_with_a_decimal_point(
+    data_doc: DocumentModel,
+) -> None:
+    cell = {"anchor_id": "d1:t-1:r1:c1", "source_text": "1.523"}
+    constant = {"name": "V1", "kind": "constant", "unit": "V", "values": None, "value": 1.523}
+    reply = {
+        **NO_ITEMS,
+        "quantities": [{**constant, "uncertainty": None, **cell}],
+        "claims": [{**claim("1.523", 1.523, 3), **cell}],
+    }
+    assert run(data_doc, reply)[1] == []
+
+
+def test_table_of_the_report_itself_keeps_the_style_of_the_report(
+    data_doc: DocumentModel, data_reply: dict[str, Any]
+) -> None:
+    # The same table typed into the report: in `id`, 1.523 is 1523 there.
+    doc = DocumentModel.model_validate_json(data_doc.model_dump_json().replace("d1:", ""))
+    data_reply["quantities"][0]["anchor_id"] = "t-1"
+    assert run(doc, data_reply)[1] == [("quantity", "number")]
 
 
 @pytest.mark.parametrize(

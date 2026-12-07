@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "source": { "kind": "docx", "filename": "arus.docx", "sha256": "0000000000000000000000000000000000000000000000000000000000000000" },
+  "locale": "id",
+  "elements": [
+    { "id": "p-1", "type": "paragraph", "text": "Tegangan sumber: V = 2,0 V" },
+    { "id": "p-2", "type": "paragraph", "text": "Hambatan: R = 1000 Ω" },
+    { "id": "eq-1", "type": "equation", "text": "I = V / R" },
+    { "id": "p-3", "type": "paragraph", "text": "Hasil: I = 6 × 10^-3 A" }
+  ]
+}

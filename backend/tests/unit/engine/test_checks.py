@@ -163,6 +163,19 @@ def test_a02_angles_with_units_need_no_profile() -> None:
     assert flags_of(g) == []
 
 
+@pytest.mark.parametrize("m, flagged", [(0.2740, True), (0.2704, False)])
+def test_a02_scientific_value_is_compared_where_its_mantissa_ends(m: float, flagged: bool) -> None:
+    # 2,70 × 10^3 ends at the tens: 2704 rounds to it, 2740 does not. Its trailing zeros alone
+    # would put the end at the hundreds, where 2740 passes too.
+    g = graph(
+        const("m", m, "kg"),
+        const("V", 1e-4, "m^3"),
+        formula("rho", "m/V"),
+        claim("rho", "value", 2700.0, 0, unit="kg/m^3", text="rho = 2,70 × 10^3 kg/m^3"),
+    )
+    assert [f.check for f in flags_of(g)] == (["A-02"] if flagged else [])
+
+
 # --- B: uncertainty propagation --------------------------------------------------------------
 
 
@@ -364,6 +377,8 @@ def test_e01_profile_two_sig_figs() -> None:
         (9.6184, 4, 0.11, "x = 9,6184 ± 0,11", 9.62),
         (9.6, 1, 0.11, "x = 9,6 ± 0,11", 9.6),
         (9.6, 1, 0.1, "x = 9,6 ± 0,10", 9.6),  # 0,10 has two decimals, so 9,6 needs 9,60
+        (0.002, 4, 1e-4, "I = 2,0 × 10^-3 A ± 1,0 × 10^-4 A", 0.002),  # 0,00200 ± 0,00010
+        (2700.0, 0, 5.0, "R = 2,7 × 10^3 ± 5", 2700.0),  # ends at the hundreds: 2700 ± 5
     ],
 )
 def test_e02_value_decimals_follow_uncertainty(
@@ -382,6 +397,9 @@ def test_e02_value_decimals_follow_uncertainty(
         (9.60, 2, 0.10, "x = 9,60 ± 0,10"),
         (9.6, 1, 0.1, "x = 9,6 ± 0,1"),
         (962.0, 0, 11.0, "x = 962 ± 11"),
+        (0.002, 5, 2e-4, "I = 2,00 × 10^-3 A ± 0,20 × 10^-3 A"),
+        (2700.0, 0, 50.0, "rho = 2,70 × 10^3 ± 0,05 × 10^3"),
+        (2684.0, 0, 20.0, "R = 2,684 × 10^3 ± 20"),  # finer than its uncertainty, as 2684 ± 20
     ],
 )
 def test_e_rules_accept_correct_rounding(value: float, decimals: int, u: float, text: str) -> None:

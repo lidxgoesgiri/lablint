@@ -1,0 +1,10 @@
+{
+  "quantities": [
+    { "name": "V", "kind": "data_column", "unit": "V", "values": [1.523, 3.046, 4.512, 6.021], "value": null, "uncertainty": null, "anchor_id": "d1:t-1", "source_text": "V (V)" }
+  ],
+  "formulas": [],
+  "claims": [
+    { "quantity": "V", "stat": "mean", "value": 3.776, "uncertainty": null, "unit": "V", "decimals": 3, "x": null, "y": null, "anchor_id": "p-1", "source_text": "V = 3,776 V" }
+  ],
+  "statements": []
+}
