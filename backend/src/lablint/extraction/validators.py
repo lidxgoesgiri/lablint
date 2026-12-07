@@ -25,6 +25,11 @@ from lablint.ingestion.locale_detect import number_style
 
 _SUPERSCRIPT = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789-+")
 _SUPERSCRIPT_RUN = re.compile("[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+")
+# (1,52 ± 0,03) × 10^-3 -> 1,52 × 10^-3 ± 0,03 × 10^-3 so both value and uncertainty keep the scale.
+_GROUPED_SCI = re.compile(
+    r"\(\s*(?P<a>[-−]?\d+(?:[.,]\d+)*)\s*(?P<pm>±|\+/-|\+-)\s*(?P<b>\d+(?:[.,]\d+)*)\s*\)"
+    r"\s*(?P<pow>(?:[eE]|[×x·*]\s*10\s*\^)\s*[-−+]?\d+)"
+)
 # A number such as 9,81, -0.5, 1.250.000, 1,2 × 10^-3 or 6.02e23. The 2 of m/s^2 is not.
 _NUMBER = re.compile(
     r"(?<![\w.,^])(?<!\^[-−])(?P<sign>[-−]?)(?P<digits>\d+(?:[.,]\d+)*)"
@@ -55,7 +60,10 @@ def _collapse(text: str) -> str:
 
 def _prep(text: str) -> str:
     # 10⁻³ becomes 10^-3, so the exponent cannot run into the digits before it.
-    return _SUPERSCRIPT_RUN.sub(lambda m: "^" + m[0].translate(_SUPERSCRIPT), text)
+    normalized = _SUPERSCRIPT_RUN.sub(lambda m: "^" + m[0].translate(_SUPERSCRIPT), text)
+    return _GROUPED_SCI.sub(
+        lambda m: f"{m['a']} {m['pow']} {m['pm']} {m['b']} {m['pow']}", normalized
+    )
 
 
 def _style(digits: str) -> Locale | None:
@@ -122,7 +130,7 @@ def read_numbers(
 
 
 def _close(a: float, b: float) -> bool:
-    return math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)
+    return math.isclose(a, b, rel_tol=1e-9, abs_tol=0.0)
 
 
 def _check_number(value: float, numbers: list[Number], what: str) -> list[Number]:

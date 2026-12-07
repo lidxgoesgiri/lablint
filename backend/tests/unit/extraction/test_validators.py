@@ -403,6 +403,9 @@ def test_table_of_the_report_itself_keeps_the_style_of_the_report(
         ("v = -0,5 m/s dan L-2,0", "id", [-0.5, 2.0]),
         ("k = 1,2 × 10^-3", "id", [0.0012]),
         ("k = 1,2 × 10⁻³ N/m", "id", [0.0012]),
+        ("I = (1,52 ± 0,03) × 10^-3 A", "id", [0.00152, 0.00003]),
+        ("I = (1.52 ± 0.03) × 10⁻³ A", "en", [0.00152, 0.00003]),
+        ("q = (2.4 +/- 0.1)e-5 C", "en", [2.4e-5, 1e-6]),
         ("E = 6.02e23", "en", [6.02e23]),
         ("Tanggal 29.11.2026, T2 = 3", "id", [3.0]),
         ("x = 1e999", "en", []),  # out of range: skipped, no OverflowError
@@ -410,3 +413,48 @@ def test_table_of_the_report_itself_keeps_the_style_of_the_report(
 )
 def test_read_numbers(text: str, locale: Locale, expected: list[float]) -> None:
     assert [n.value for n in read_numbers(text, locale)] == pytest.approx(expected)
+
+
+def test_grouped_scientific_claim_and_tiny_values_are_validated(doc: DocumentModel) -> None:
+    text = "I = (1.52 ± 0.03) × 10^-3 A, e = 1.6e-19 C"
+    reply = {
+        **NO_ITEMS,
+        "claims": [
+            {
+                "quantity": "I",
+                "stat": "value",
+                "value": 0.00152,
+                "uncertainty": 0.00003,
+                "unit": "A",
+                "decimals": 2,
+                "x": None,
+                "y": None,
+                "anchor_id": "p-9",
+                "source_text": text,
+            }
+        ],
+    }
+    graph, rejected = run(with_line(doc, text, locale="en"), reply)
+    assert rejected == []
+    assert graph.claims[0].value == pytest.approx(0.00152)
+    assert graph.claims[0].uncertainty == pytest.approx(0.00003)
+
+    # A wrong tiny value (3.2e-19) must not match 1.6e-19.
+    wrong_tiny = {
+        **NO_ITEMS,
+        "claims": [
+            {
+                "quantity": "e",
+                "stat": "value",
+                "value": 3.2e-19,
+                "uncertainty": None,
+                "unit": "C",
+                "decimals": 1,
+                "x": None,
+                "y": None,
+                "anchor_id": "p-9",
+                "source_text": text,
+            }
+        ],
+    }
+    assert run(with_line(doc, text, locale="en"), wrong_tiny)[1] == [("claim", "number")]

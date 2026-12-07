@@ -6,8 +6,23 @@ from pathlib import Path
 import pytest
 
 from lablint.core.config import get_settings
-from lablint.extraction import ExtractionFailed, Offered, client_for, clients, offered
-from lablint.extraction.client import OpenRouterProvider
+from lablint.extraction import (
+    ExtractionFailed,
+    FallbackClient,
+    Offered,
+    QuotaExhausted,
+    client_for,
+    clients,
+    offered,
+)
+from lablint.extraction.client import (
+    DailyQuota,
+    LLMClient,
+    OpenRouterProvider,
+    RateLimiter,
+    Reply,
+    TransientError,
+)
 
 ADAPTION = "https://api.prod.adaptionlabs.ai/api/v1"
 ERNIE = "baidu/ernie-5.5-flash-preview:free"
@@ -62,6 +77,7 @@ def test_a_picked_model_goes_to_its_own_provider_and_no_other_model(
 ) -> None:
     configure(**TWO_PROVIDERS)
     client = client_for("deepseek-v4-flash")
+    assert isinstance(client, LLMClient)
     assert client.models == ["deepseek-v4-flash"]
     provider = client.provider
     assert isinstance(provider, OpenRouterProvider)
@@ -72,8 +88,15 @@ def test_a_picked_model_goes_to_its_own_provider_and_no_other_model(
 def test_picks_from_one_provider_share_its_daily_quota(configure: Callable[..., None]) -> None:
     configure(**TWO_PROVIDERS)
     # Each pick with a quota of its own would multiply the day's allowance.
-    assert client_for("vendor/other").quota is client_for(ERNIE).quota
-    assert client_for("deepseek-v4-flash").quota is not client_for(ERNIE).quota
+    other, ernie, deepseek = (
+        client_for("vendor/other"),
+        client_for(ERNIE),
+        client_for("deepseek-v4-flash"),
+    )
+    assert isinstance(other, LLMClient) and isinstance(ernie, LLMClient)
+    assert isinstance(deepseek, LLMClient)
+    assert other.quota is ernie.quota
+    assert deepseek.quota is not ernie.quota
 
 
 def test_a_model_nobody_offers_fails_the_extraction(configure: Callable[..., None]) -> None:
@@ -82,8 +105,68 @@ def test_a_model_nobody_offers_fails_the_extraction(configure: Callable[..., Non
         client_for("made-up")
 
 
-def test_without_a_pick_the_first_provider_tries_its_models_in_order(
+def test_without_a_pick_all_providers_are_tried_in_order(
     configure: Callable[..., None],
 ) -> None:
     configure(**TWO_PROVIDERS)
-    assert client_for(None).models == [ERNIE, "vendor/other"]
+    assert client_for(None).models == [ERNIE, "vendor/other", "deepseek-v4-flash"]
+
+
+def test_fallback_client_tries_second_provider_when_first_fails_or_hits_quota() -> None:
+    empty_graph = '{"quantities":[],"formulas":[],"claims":[],"statements":[]}'
+
+    class FailingProvider:
+        def complete(
+            self, model: str, messages: list[dict[str, str]], schema: dict[str, object]
+        ) -> Reply:
+            raise TransientError("timeout")
+
+    class OkProvider:
+        def complete(
+            self, model: str, messages: list[dict[str, str]], schema: dict[str, object]
+        ) -> Reply:
+            return Reply(empty_graph, "stop")
+
+    p1 = LLMClient(
+        FailingProvider(),
+        ["deepseek-v4-flash"],
+        limiter=RateLimiter(10),
+        quota=DailyQuota(10),
+        attempts=1,
+        sleep=lambda _: None,
+    )
+    p2 = LLMClient(
+        OkProvider(),
+        ["particle-ai/particle-1:free"],
+        limiter=RateLimiter(10),
+        quota=DailyQuota(10),
+        attempts=1,
+        sleep=lambda _: None,
+    )
+    model, output = FallbackClient((p1, p2)).run([], {})
+    assert model == "particle-ai/particle-1:free"
+    assert output.claims == []
+
+    # When provider 1 hits daily quota, provider 2 still answers.
+    exhausted = LLMClient(
+        OkProvider(),
+        ["deepseek-v4-flash"],
+        limiter=RateLimiter(10),
+        quota=DailyQuota(0),
+        attempts=1,
+        sleep=lambda _: None,
+    )
+    model2, _ = FallbackClient((exhausted, p2)).run([], {})
+    assert model2 == "particle-ai/particle-1:free"
+
+    # When every provider is out of quota, QuotaExhausted is raised.
+    exhausted2 = LLMClient(
+        OkProvider(),
+        ["particle-ai/particle-1:free"],
+        limiter=RateLimiter(10),
+        quota=DailyQuota(0),
+        attempts=1,
+        sleep=lambda _: None,
+    )
+    with pytest.raises(QuotaExhausted):
+        FallbackClient((exhausted, exhausted2)).run([], {})
