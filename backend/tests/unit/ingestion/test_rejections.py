@@ -133,6 +133,7 @@ def test_too_large(tmp_path: Path) -> None:
         ("csv_path", "csv", 3 * 2),
     ],
 )
+@pytest.mark.usefixtures("in_process")
 def test_too_many_cells(
     request: pytest.FixtureRequest,
     monkeypatch: pytest.MonkeyPatch,
@@ -149,6 +150,7 @@ def test_too_many_cells(
     assert _reason(path, kind) == "too_large"
 
 
+@pytest.mark.usefixtures("in_process")
 def test_cells_are_counted_across_sheets(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     wb = openpyxl.Workbook()
     for ws in (wb.active, wb.create_sheet()):
@@ -164,6 +166,7 @@ def test_cells_are_counted_across_sheets(tmp_path: Path, monkeypatch: pytest.Mon
 
 
 @pytest.mark.parametrize("fixture, kind", [("docx_path", "docx"), ("xlsx_path", "xlsx")])
+@pytest.mark.usefixtures("in_process")
 def test_too_much_xml(
     request: pytest.FixtureRequest,
     monkeypatch: pytest.MonkeyPatch,

@@ -7,6 +7,8 @@ import openpyxl
 import pytest
 from docx.oxml import parse_xml
 from fpdf import FPDF
+from pdfplumber.page import Page
+from pdfplumber.utils.exceptions import PdfminerException
 
 from lablint.ingestion import read_document
 from lablint.ingestion.document_model import DocumentModel, Element, FileKind, Locale, Table
@@ -119,6 +121,19 @@ def test_pdf_lines_and_tables(pdf_path: Path) -> None:
     assert doc.locale == "id"
 
 
+def test_pdf_out_of_memory_is_not_a_damaged_file(
+    pdf_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # pdfplumber wraps what pdfminer raises, MemoryError included.
+    def out_of_memory(*_: object) -> None:
+        raise PdfminerException(MemoryError())
+
+    monkeypatch.setattr(Page, "find_tables", out_of_memory)
+
+    with pytest.raises(MemoryError):  # a child turns it into too_large
+        read_pdf(pdf_path.read_bytes(), Deadline(PARSE_TIMEOUT_S))
+
+
 def test_pdf_table_running_past_the_page_edge(tmp_path: Path) -> None:
     rows = [("No", "L (m)", "T (s)"), ("1", "1,000", "2,031"), ("2", "0,800", "1,795")]
     pdf = FPDF()
@@ -188,7 +203,8 @@ def test_xlsx_skips_the_empty_columns_before_a_stray_cell(tmp_path: Path) -> Non
 
     table = _table(read_document(path, "xlsx").elements[0])
     data = path.read_bytes()
-    tracemalloc.start()  # after a first read, so that lazy imports do not count as memory
+    read_xlsx(data, Deadline(PARSE_TIMEOUT_S))  # here too, so that lazy imports do not count
+    tracemalloc.start()
     read_xlsx(data, Deadline(PARSE_TIMEOUT_S))
     peak = tracemalloc.get_traced_memory()[1]
     tracemalloc.stop()

@@ -11,6 +11,8 @@ import pytest
 from docx.oxml import parse_xml
 from fpdf import FPDF
 
+from lablint.ingestion import child
+
 M_NS = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"'
 # g = 4π^2 L / T^2
 OMML_PENDULUM = (
@@ -102,6 +104,12 @@ def csv_path(tmp_path: Path) -> Path:
     path = tmp_path / "data.csv"
     path.write_text("T (s);L / cm\n2,031;100,5\n1,795;80,25\n", encoding="utf-8")
     return path
+
+
+@pytest.fixture
+def in_process(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Read in the test process: a child would not see a limit the test lowers."""
+    monkeypatch.setattr(child, "ENABLED", False)
 
 
 @pytest.fixture
