@@ -114,6 +114,8 @@ In each cell the fraction is correct flags over raised flags (precision) or over
 
 - Prompt v1 was measured first, on reports 01 to 03 of each experiment and 3 reports without errors: precision 65% and recall 59% over all checks, in both formats. It left measured columns without their uncertainty, gave SD and SE claims names of their own, and read the line with the percent error as a conclusion. Prompt v2 and one validator rule address these three things.
 - Prompt v2 was tuned with the model on reports from 13 to 20 only. Those reports are not in any table here.
+- Prompt v3 added explicit handling for data-file decimal points (`d1:`, `d2:` cells) alongside scientific notation validation; prompt v4 clarifies that linear regression (`slope`, `intercept`, `r2`) belongs only in `claims`, not as prose in `formulas`.
+- The live demo now defaults to `deepseek-v4-flash` on Adaption (`reasoning_effort=none`) with automatic fallback to a configured secondary provider (OpenRouter) when a visitor leaves the default model selected.
 - The validator rule that accepts the uncertainty of a column was checked against the ground-truth claim graphs of all 65 reports, without an LLM.
 - All reports come from one generator. A report the prompt has not read still has the layout of the ones it was tuned on, so these numbers say nothing about reports with another layout.
 
