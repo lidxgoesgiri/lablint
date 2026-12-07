@@ -167,6 +167,31 @@ def test_wrong_claim_in_scientific_notation_is_flagged() -> None:
     assert [(f.check, f.quantity) for f in run_checks(graph)] == [("A-02", "I")]
 
 
+# Both numbers have the claim's value: 6,0 × 10^-3 has four decimals, 6 × 10^-3 three.
+TWO_CAPACITIES = "Hasil: C teori = 6,0 × 10^-3 F, C ukur = 6 × 10^-3 F"
+
+
+@pytest.mark.parametrize("given, decimals", [(0, 3), (1, 4), (3, 3), (4, 4)])
+def test_claim_takes_the_decimals_of_the_number_its_count_points_at(
+    doc: DocumentModel, given: int, decimals: int
+) -> None:
+    # A model counts the digits after the separator, the mantissa's here: 0 is C ukur's.
+    # Taking four from C teori would flag a C ukur of 0,00625 F as A-02.
+    claims = [claim(TWO_CAPACITIES, 6e-3, given)]
+    graph, rejected = run(with_line(doc, TWO_CAPACITIES), {**NO_ITEMS, "claims": claims})
+    assert rejected == []
+    assert graph.claims[0].decimals == decimals
+
+
+def test_claim_written_twice_to_different_places_needs_a_count_that_picks_one(
+    doc: DocumentModel,
+) -> None:
+    claims = [claim(TWO_CAPACITIES, 6e-3, 2)]
+    assert run(with_line(doc, TWO_CAPACITIES), {**NO_ITEMS, "claims": claims})[1] == [
+        ("claim", "ambiguous_number")
+    ]
+
+
 @pytest.mark.parametrize(
     "expr, reason",
     [("4*pi^2*L/T^2", None), ("__import__('os')", "formula"), ("4*pi^2*L/T^2/m", "formula")],

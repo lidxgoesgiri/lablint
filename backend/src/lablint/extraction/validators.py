@@ -40,6 +40,7 @@ class Number:
     decimals: int  # of the value as written: 3 for 6 × 10^-3, -1 for 2,70 × 10^3
     ambiguous: bool  # 1.250 where neither the document nor the table settles the decimal style
     scientific: bool
+    mantissa_decimals: int  # digits after the separator: 0 for 6 × 10^-3, 2 for 2,70 × 10^3
 
 
 class Rejected(Exception):
@@ -114,7 +115,9 @@ def read_numbers(
             whole, _, frac = digits.replace(group_sep, "").partition(decimal_sep)
             value = float(f"{whole}.{frac or 0}") * 10.0**exp
             sign = -1 if m["sign"] else 1
-            numbers.append(Number(sign * value, len(frac) - exp, ambiguous, bool(m["exp"])))
+            numbers.append(
+                Number(sign * value, len(frac) - exp, ambiguous, bool(m["exp"]), len(frac))
+            )
     return numbers
 
 
@@ -255,14 +258,21 @@ def _claim(c: Claim, anchors: _Anchors) -> Claim:
     numbers = anchors.read(c.anchor_id, c.source_text, anchors.unsettled)
     found = _check_number(c.value, numbers, f"{c.quantity} {c.stat}")
     if not any(n.decimals == c.decimals for n in found):
-        scientific = [n for n in found if n.scientific]
-        if not scientific:
-            raise Rejected("number", f"decimals {c.decimals} do not match the text")
         # 6 × 10^-3 has three decimals, whatever the model counted in the mantissa: with 0 the
-        # engine cannot tell it from 2 × 10^-3.
+        # engine cannot tell it from 2 × 10^-3. The prompt asks for the digits written after
+        # the separator, so that count tells which number is the claim's when the quote holds
+        # its value twice (C teori = 6,0 × 10^-3 F, C ukur = 6 × 10^-3 F).
+        scientific = [n for n in found if n.scientific]
+        mine = [n for n in scientific if n.mantissa_decimals == c.decimals] or scientific
+        places = sorted({n.decimals for n in mine})
+        if not places:
+            raise Rejected("number", f"decimals {c.decimals} do not match the text")
+        if len(places) > 1:
+            counts = " and ".join(map(str, places))
+            raise Rejected("ambiguous_number", f"{c.value} is written to {counts} decimals")
         # shortcut: the claim graph takes 0 to 15, so 2,70 × 10^3 (-1, rounded to the tens) is
         # compared to the unit, pass the count on once the engine rounds left of the point.
-        c = c.model_copy(update={"decimals": min(max(scientific[0].decimals, 0), 15)})
+        c = c.model_copy(update={"decimals": min(max(places[0], 0), 15)})
     if c.uncertainty:
         _check_number(c.uncertainty, numbers, "uncertainty")
     _unit(c.unit)
