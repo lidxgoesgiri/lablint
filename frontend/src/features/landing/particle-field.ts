@@ -1,6 +1,6 @@
 /**
- * The moving part of the hero background: glyphs that sink slowly, and beams that rise fast.
- * Only positions live here. hero-backdrop.tsx draws them.
+ * The moving part of the landing page's background: glyphs that sink slowly, and beams that rise
+ * fast. Only positions live here. particle-backdrop.tsx draws them.
  */
 export type Pointer = { x: number; y: number };
 export type Particle = { x: number; y: number; /** px per second, downward */ vy: number; glyph: string };
@@ -14,7 +14,7 @@ export const LINK = 120;
 /** How far the pointer reaches. */
 export const REACH = 180;
 
-/** The effect was drawn with 90 glyphs and 25 beams on a hero of this many square pixels. */
+/** The effect was drawn with 90 glyphs and 25 beams on this many square pixels. */
 const DRAWN_FOR = 1440 * 650;
 /** How often per second a glyph changes when nobody points at it. */
 const REWRITES = 1.2;
@@ -46,8 +46,8 @@ export function createField(width: number, height: number, random: () => number 
 }
 
 /**
- * The field for a hero of a new size. A hero that only changed height keeps what is on screen:
- * the glyphs sink into the new space, or wrap out of the lost one. A new width starts over.
+ * The field for a window of a new size. A window that only changed height keeps what is on
+ * screen: the glyphs sink into the new space, or wrap out of the lost one. A new width starts over.
  */
 export function resizeField(field: Field, width: number, height: number, random: () => number = Math.random): Field {
   return width === field.width ? { ...field, height } : createField(width, height, random);

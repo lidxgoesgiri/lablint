@@ -35,7 +35,7 @@ export function FooterCta() {
   });
 
   return (
-    <footer className="relative isolate overflow-hidden border-t border-border">
+    <footer className="field-cover relative isolate overflow-hidden border-t border-border">
       <div
         aria-hidden
         className="absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(ellipse_at_top,rgb(255_244_230/0.06),transparent_70%)]"

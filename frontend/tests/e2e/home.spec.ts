@@ -85,9 +85,32 @@ test("reduced motion gets the highlight without drawing it, and no ambient loops
   const path = page.locator("h1 svg.rough-annotation path").first();
   await expect(path).toBeAttached();
   expect(await path.evaluate((el) => (el as SVGPathElement).style.animation)).toBe("");
-  // Nothing loops: the background has no canvas to animate either.
-  await expect(page.locator("[data-hero='backdrop'] canvas")).toHaveCount(0);
+  // Nothing loops: the page has no canvas to animate either.
+  await expect(page.locator("canvas")).toHaveCount(0);
   await context.close();
+});
+
+test("the particle field stays behind the whole page and keeps moving down to its end", async ({ page }) => {
+  // A machine with four cores or fewer, as in CI, counts as weak and gets no field.
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "hardwareConcurrency", { get: () => 8 }));
+  await page.goto("/");
+  const field = page.locator("canvas");
+  // Everything drawn on the canvas, as one number that changes with every frame.
+  const frame = () =>
+    field.evaluate((el) => {
+      const canvas = el as HTMLCanvasElement;
+      const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+      let sum = 0;
+      for (let i = 3; i < data.length; i += 4) sum += data[i];
+      return sum;
+    });
+  await expect.poll(frame).toBeGreaterThan(0);
+  for (const block of ["#features", "footer"]) {
+    await page.locator(block).scrollIntoViewIfNeeded();
+    expect(await field.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize() });
+    const before = await frame();
+    await expect.poll(frame).not.toBe(before);
+  }
 });
 
 test("the feature illustrations are drawn, and hidden from assistive technology", async ({ page }) => {

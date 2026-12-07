@@ -91,7 +91,9 @@ function PinnedWorkflow() {
               <li
                 key={s.title}
                 aria-current={i === phase ? "step" : undefined}
-                className={cn("relative transition-opacity duration-(--dur-fast)", reached ? "opacity-100" : "opacity-70")}
+                // A step ahead of the scroll is dimmed. At 75% its text still keeps 4.5:1 over the
+                // particle field behind the section (`field-cover` in globals.css).
+                className={cn("relative transition-opacity duration-(--dur-fast)", reached ? "opacity-100" : "opacity-75")}
               >
                 <StepNumber n={i + 1} reached={reached} className="absolute top-0 -left-12" />
                 <h3 className="text-xl">
