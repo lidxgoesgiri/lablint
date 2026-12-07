@@ -32,6 +32,17 @@ def _recomputed(ctx: Context, claim: Claim) -> tuple[float, float] | None:
     return (prop.value, prop.uncertainty) if prop and prop.uncertainty else None
 
 
+def _unrounded(ctx: Context, claim: Claim) -> float | None:
+    """The claimed value before it was rounded: from its formula, or the mean of its column."""
+    if claim.quantity in ctx.formulas:
+        der = ctx.derivation(claim.quantity, claim.unit)
+        return der.value if der and not der.dims_error else None
+    q, base = ctx.quantities.get(claim.quantity), ctx.base(claim.quantity)
+    if q is None or base is None:
+        return None
+    return base[0] * ((conversion(q.unit, claim.unit) if q.unit and claim.unit else None) or 1.0)
+
+
 def run(ctx: Context) -> list[Flag]:
     flags = []
     profile = ctx.profile
@@ -116,7 +127,11 @@ def _percent_errors(ctx: Context) -> list[Flag]:
         if value_claim is None or ref is None or ref[1] == 0:
             continue
         correct = abs(value_claim.value - ref[1]) / abs(ref[1]) * 100
-        if consistent(claim.value, correct, claim.place):
+        exact = _unrounded(ctx, value_claim)  # the percent error may come from the calculator
+        if consistent(claim.value, correct, claim.place) or (
+            exact is not None
+            and consistent(claim.value, abs(exact - ref[1]) / abs(ref[1]) * 100, claim.place)
+        ):
             continue
         trace = [
             {

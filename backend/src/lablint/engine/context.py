@@ -1,5 +1,6 @@
 """Resolve a claim graph into the numbers, units and expanded formulas the checks use."""
 
+import re
 from dataclasses import dataclass, field
 from functools import cached_property
 
@@ -16,6 +17,9 @@ from lablint.engine.units import Unit, UnitError, parse_unit, ureg
 _TRIG = (sympy.sin, sympy.cos, sympy.tan)
 _INVERSE = (sympy.asin, sympy.acos, sympy.atan)
 DEGREE = sympy.pi / 180
+# shortcut: the percent factor is found as a literal 100 in the formula text, so 1e2 or 10^2
+# is missed; compare both readings with the claim if such formulas show up.
+_HUNDRED = re.compile(r"(?<![\w.])100(?:\.0*)?(?![\w.])")
 
 
 def scale_angles(expr: sympy.Expr, factor: sympy.Expr) -> sympy.Expr:
@@ -237,6 +241,8 @@ class Context:
                 n: float(ureg.Quantity(1.0, in_units[n]).to_base_units().magnitude) for n in names
             }
             out_factor = float(ureg.Quantity(1.0, out_unit).to_base_units().magnitude)
+            if out_unit == ureg.percent and _HUNDRED.search(self.formula_text[target]):
+                out_factor = 1.0  # the formula multiplies by 100 itself: its result is in percent
         else:
             factor, out_factor = dict.fromkeys(names, 1.0), 1.0
             if self.profile.angle_unit == "deg":

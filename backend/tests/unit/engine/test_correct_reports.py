@@ -9,7 +9,11 @@ Hand-computed reference numbers:
   u_ρ = ρ·√((0.1/134.4)² + (2·0.01/2.52)² + (0.01/10.04)²) = ρ·0.008033 = 21.6 kg/m³
 - resistor: V = 9.42 ± 0.05 V, I = 2.00 ± 0.02 mA, R = V/I = 4710 Ω,
   u_R = R·√((0.05/9.42)² + (0.02/2.00)²) = R·0.011321 = 53.3 Ω
+- PRD 10.3 pendulum: g = 4π²·1.000/2.026² = 9.6178 m/s², written 9,62 ± 0,11. Percent error
+  against 9.81: |9.6178 − 9.81|/9.81 = 1.959 % before rounding, |9.62 − 9.81|/9.81 = 1.937 % after
 """
+
+import pytest
 
 from lablint.engine import ClaimGraph, Profile, run_checks
 from lablint.engine.graph import Claim, Quantity, Statement
@@ -19,6 +23,7 @@ from tests.unit.engine.builders import (
     const,
     formula,
     graph,
+    pendulum,
     statement,
     summary,
 )
@@ -174,3 +179,74 @@ def test_a_wrong_value_from_exact_inputs_keeps_its_decimals() -> None:
     assert summary(flags) == [("A-02", None)]
     assert flags[0].expected is not None
     assert (flags[0].expected.value, flags[0].expected.uncertainty) == (2.5, None)
+
+
+# --- percent -----------------------------------------------------------------------------------
+
+
+def _efficiency(expr: str, value: float, decimals: int, text: str) -> ClaimGraph:
+    """42.5 W out of 50.0 W: η = 0.85 = 85 %."""
+    return graph(
+        const("P_out", 42.5, "W"),
+        const("P_in", 50.0, "W"),
+        formula("eta", expr),
+        claim("eta", "value", value, decimals, unit="%", text=text),
+    )
+
+
+@pytest.mark.parametrize("expr", ["P_out/P_in*100", "100*P_out/P_in", "P_out/P_in"])
+def test_a_percent_result_is_accepted_with_or_without_the_factor_100(expr: str) -> None:
+    assert run_checks(_efficiency(expr, 85.0, 1, "eta = 85,0 %")) == []
+
+
+@pytest.mark.parametrize("expr", ["P_out/P_in*100", "P_out/P_in"])
+def test_a_fraction_written_as_percent_is_still_found(expr: str) -> None:
+    flags = run_checks(_efficiency(expr, 0.85, 2, "eta = 0,85 %"))
+    assert [f.severity for f in flags] == ["error"]
+    assert flags[0].expected is not None
+    assert flags[0].expected.value == 85.0
+
+
+@pytest.mark.parametrize("unit", ["m/s^2", None])
+@pytest.mark.parametrize("expr", ["u_g/g*100", "u_g/g"])
+def test_a_relative_uncertainty_in_percent_is_accepted(expr: str, unit: str | None) -> None:
+    # 0.11/9.62 = 0.01143 = 1.1 %
+    report = graph(
+        const("g", 9.62, unit),
+        const("u_g", 0.11, unit),
+        formula("KR", expr),
+        claim("KR", "value", 1.1, 1, unit="%", text="KR = 1,1 %"),
+    )
+    assert run_checks(report) == []
+
+
+def _percent_error(value: float, decimals: int) -> ClaimGraph:
+    return pendulum(
+        const("g_ref", 9.81, "m/s^2"),
+        claim("g", "value", 9.62, 2, u=0.11, unit="m/s^2", text="g = 9,62 ± 0,11 m/s^2"),
+        claim("g", "percent_error", value, decimals, unit="%", text=f"{value} %"),
+        statement("agrees", "g", "g_ref"),
+    )
+
+
+@pytest.mark.parametrize("value, decimals", [(1.96, 2), (2.0, 1), (1.94, 2), (1.9, 1)])
+def test_a_percent_error_is_accepted_from_the_value_before_or_after_rounding(
+    value: float, decimals: int
+) -> None:
+    assert run_checks(_percent_error(value, decimals)) == []
+
+
+def test_a_wrong_percent_error_is_still_found() -> None:
+    assert summary(run_checks(_percent_error(2.5, 1))) == [("G-04", None)]
+
+
+def test_a_percent_error_is_accepted_from_a_mean_before_rounding() -> None:
+    # mean T = 2.026 s, written 2,03 s: |2.026 − 2.007|/2.007 = 0.947 %; from 2.03 it is 1.146 %
+    report = graph(
+        column("T", [2.031, 2.024, 2.023], "s"),
+        const("T_ref", 2.007, "s"),
+        claim("T", "mean", 2.03, 2, unit="s", text="T = 2,03 s"),
+        claim("T", "percent_error", 0.95, 2, unit="%", text="0,95 %"),
+        statement("agrees", "T", "T_ref"),
+    )
+    assert run_checks(report) == []
