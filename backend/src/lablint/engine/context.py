@@ -217,17 +217,28 @@ class Context:
                 columns[name] = list(self.quantities[name].values or [])
         if unit_text is None and target in self.quantities:
             unit_text = self.quantities[target].unit
-        in_units = {n: unit_or_none(units[n]) for n in names}
+        # An input with no unit written is read as a plain number (a count, a ratio).
+        unitless = any(units[n] is None for n in names)
+        in_units = {
+            n: ureg.dimensionless if units[n] is None else unit_or_none(units[n]) for n in names
+        }
         out_unit = unit_or_none(unit_text)
+        dims_error = None
         si = out_unit is not None and all(u is not None for u in in_units.values())
         if si and out_unit is not None:  # si implies out_unit; restated for the type checker
+            dims_error = self._dimensions(expr, raw, in_units, out_unit)
+            # shortcut: an angle without a unit under a degree profile keeps the written numbers,
+            # so nothing else in that formula is converted; give such angles a unit if it matters.
+            degrees = self.profile.angle_unit == "deg" and has_angles(expr)
+            if unitless and (dims_error or degrees):
+                si, dims_error = False, None  # the plain-number reading does not fit: no proof
+        if si and out_unit is not None:
             factor = {
                 n: float(ureg.Quantity(1.0, in_units[n]).to_base_units().magnitude) for n in names
             }
             out_factor = float(ureg.Quantity(1.0, out_unit).to_base_units().magnitude)
-            dims_error = self._dimensions(expr, raw, in_units, out_unit)
         else:
-            factor, out_factor, dims_error = dict.fromkeys(names, 1.0), 1.0, None
+            factor, out_factor = dict.fromkeys(names, 1.0), 1.0
             if self.profile.angle_unit == "deg":
                 expr = scale_angles(expr, DEGREE)
         der = Derivation(
