@@ -289,4 +289,4 @@ The full pipeline is implemented and running in the live demo: document ingestio
 
 ## 🙌 Credits
 
-Built by lidxgoesgiri (이다 바구스 기리) for [SLAY HACKS 2026](https://slayy-hacks.devpost.com/).
+Built by Ida Bagus Giri Krisnabhawa for [SLAY HACKS 2026](https://slayy-hacks.devpost.com/).
