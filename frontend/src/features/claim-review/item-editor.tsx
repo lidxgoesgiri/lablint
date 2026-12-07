@@ -3,32 +3,50 @@
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { DocumentModel } from "@/lib/api/types";
-import { anchorOptions, anchorText, decimalsOf, parseNumber, type Item, type ItemKind } from "./items";
+import { anchorOptions, anchorText, decimalsOf, parseNumber, writtenValue, type Item, type ItemKind } from "./items";
 
+type Values = Record<string, string>;
 type Field = {
   key: string;
   label: string;
   type: "text" | "number" | "numbers" | "select";
   options?: string[];
-  optional?: boolean;
+  /** May be left empty: always, or as the form stands. */
+  optional?: boolean | ((values: Values) => boolean);
+  /** What the text has to match, and what to say when it does not. */
+  must?: [RegExp, string];
   hint?: string;
 };
 
+// The rules in this file are the API's for a claim graph (backend engine/graph.py). A save that
+// breaks one comes back as "The request is not valid" for the whole graph, with no word on which item.
+// Formulas refer to quantities by name, so a name is one word: "g ref" or "T²" cannot be one.
+const NAME: Field["must"] = [/^[A-Za-z][A-Za-z0-9_]{0,63}$/, "Use letters, digits and _ only, starting with a letter, as in g_ref"];
+// The signs of the engine's formula grammar (backend engine/expr/parser.py). It reads nothing else,
+// not "²", "π", "×" or a decimal comma, and a formula it cannot read is skipped without a word.
+const EXPR: Field["must"] = [/^[A-Za-z0-9_+\-*/^(). \t]+$/, "Use + - * / ^, brackets and a decimal point, as in 4*pi^2*L/T^2"];
+
 const FIELDS: Record<ItemKind, Field[]> = {
   quantities: [
-    { key: "name", label: "Name", type: "text" },
+    { key: "name", label: "Name", type: "text", must: NAME },
     { key: "kind", label: "Kind", type: "select", options: ["constant", "data_column", "derived"] },
     { key: "unit", label: "Unit", type: "text", optional: true },
-    { key: "value", label: "Value", type: "number", optional: true },
+    { key: "value", label: "Value", type: "number", optional: (v) => v.kind !== "constant" },
     { key: "uncertainty", label: "Uncertainty", type: "number", optional: true },
-    { key: "values", label: "Values", type: "numbers", optional: true, hint: "Separate with ; or spaces" },
+    {
+      key: "values",
+      label: "Values",
+      type: "numbers",
+      optional: (v) => v.kind !== "data_column",
+      hint: "Separate with ; or spaces",
+    },
   ],
   formulas: [
-    { key: "target", label: "Target", type: "text" },
-    { key: "expr", label: "Expression", type: "text", hint: "+ - * / ^, brackets, sqrt, sin, cos, ln, pi…" },
+    { key: "target", label: "Target", type: "text", must: NAME },
+    { key: "expr", label: "Expression", type: "text", must: EXPR, hint: "+ - * / ^, brackets, sqrt, sin, cos, ln, pi…" },
   ],
   claims: [
-    { key: "quantity", label: "Quantity", type: "text" },
+    { key: "quantity", label: "Quantity", type: "text", must: NAME },
     {
       key: "stat",
       label: "Statistic",
@@ -41,10 +59,20 @@ const FIELDS: Record<ItemKind, Field[]> = {
   ],
   statements: [
     { key: "kind", label: "Kind", type: "select", options: ["agrees", "disagrees", "percent_error_only"] },
-    { key: "quantity", label: "Quantity", type: "text" },
-    { key: "reference", label: "Reference", type: "text" },
+    { key: "quantity", label: "Quantity", type: "text", must: NAME },
+    {
+      key: "reference",
+      label: "Reference",
+      type: "text",
+      must: NAME,
+      // A statement that only gives a percent error compares with nothing.
+      optional: (v) => v.kind === "percent_error_only",
+      hint: "The quantity to compare with, as in g_ref",
+    },
   ],
 };
+
+const isOptional = (f: Field, values: Values) => (typeof f.optional === "function" ? f.optional(values) : !!f.optional);
 
 function toText(value: unknown): string {
   if (value == null) return "";
@@ -63,8 +91,12 @@ type Props = {
 export function ItemEditor({ item, document, onSave, onCancel }: Props) {
   const fields = FIELDS[item.kind];
   const data = item.data as Record<string, unknown>;
-  const [values, setValues] = useState<Record<string, string>>(() =>
-    Object.fromEntries([...fields.map((f) => [f.key, toText(data[f.key])]), ["anchor_id", String(data.anchor_id ?? "")]]),
+  const written = item.kind === "claims" ? writtenValue(item.data.value, item.data.decimals) : null;
+  const [values, setValues] = useState<Values>(() =>
+    Object.fromEntries([
+      ...fields.map((f) => [f.key, f.key === "value" && written !== null ? written : toText(data[f.key])]),
+      ["anchor_id", String(data.anchor_id ?? "")],
+    ]),
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const formId = useId();
@@ -76,23 +108,26 @@ export function ItemEditor({ item, document, onSave, onCancel }: Props) {
     for (const f of fields) {
       const raw = values[f.key] ?? "";
       if (!raw.trim()) {
-        if (!f.optional) errs[f.key] = "Required";
+        if (!isOptional(f, values)) errs[f.key] = "Required";
         next[f.key] = null;
         continue;
       }
       if (f.type === "number") {
         const n = parseNumber(raw);
         if (n === null || Number.isNaN(n)) errs[f.key] = "Enter a number";
+        else if (f.key === "uncertainty" && n < 0) errs[f.key] = "Cannot be negative";
         else next[f.key] = n;
       } else if (f.type === "numbers") {
         const nums = raw.split(/[;\s]+/).filter(Boolean).map(parseNumber);
-        if (nums.some((n) => n === null || Number.isNaN(n))) errs[f.key] = "Enter numbers separated by ;";
+        if (nums.length === 0 || nums.some((n) => n === null || Number.isNaN(n))) errs[f.key] = "Enter numbers separated by ;";
         else next[f.key] = nums;
       } else {
+        if (f.must && !f.must[0].test(raw.trim())) errs[f.key] = f.must[1];
         next[f.key] = raw.trim();
       }
     }
-    if (item.kind === "claims") next.decimals = decimalsOf(values.value ?? "");
+    // A value left as it was keeps its decimals: counted again from the number alone, 9.30 would lose its zero.
+    if (written !== null && values.value !== written) next.decimals = decimalsOf(values.value ?? "");
     if (values.anchor_id !== data.anchor_id) {
       next.anchor_id = values.anchor_id;
       next.source_text = anchorText(document, values.anchor_id);
@@ -121,7 +156,7 @@ export function ItemEditor({ item, document, onSave, onCancel }: Props) {
             <div key={f.key} className={f.type === "numbers" || f.key === "expr" ? "col-span-2" : undefined}>
               <label htmlFor={id} className="mb-1.5 block text-[0.8125rem] text-muted-foreground">
                 {f.label}
-                {f.optional && " (optional)"}
+                {isOptional(f, values) && " (optional)"}
               </label>
               {f.type === "select" ? (
                 <select {...common} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })}>

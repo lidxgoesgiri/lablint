@@ -10,12 +10,13 @@ Hand-computed reference numbers:
   swapped axes slope 0.2001
 """
 
+import time
 from collections.abc import Callable
 
 import pytest
 
 from lablint.engine import ClaimGraph, Flag, Profile, run_checks
-from lablint.engine.graph import Claim
+from lablint.engine.graph import Claim, Formula
 from lablint.engine.profile import Compatibility, LabProfile
 from tests.unit.engine.builders import (
     claim,
@@ -459,6 +460,37 @@ def test_f01_weighted_fit_when_y_has_uncertainty() -> None:
     assert flags_of(g) == []
 
 
+@pytest.mark.parametrize("sigma", [None, 0.1])
+@pytest.mark.parametrize(
+    "stat, value, decimals, u",
+    [
+        ("slope", 5.0, 1, None),
+        ("slope", 0.0, 1, 0.1),
+        ("intercept", 3.0, 1, None),
+        ("r2", 0.99, 2, None),
+    ],
+)
+def test_f01_does_not_judge_a_flat_line(
+    stat: str, value: float, decimals: int, u: float | None, sigma: float | None
+) -> None:
+    # every y equal: r is 0/0 and there is no scatter to take an uncertainty from
+    g = graph(
+        column("x", [1.0, 2.0, 3.0], "s"),
+        column("y", [2.0, 2.0, 2.0], "m", sigma),
+        claim("k", stat, value, decimals, u=u, x="x", y="y"),
+    )
+    assert flags_of(g) == []
+
+
+def test_f01_is_skipped_when_the_fit_leaves_the_float_range() -> None:
+    g = graph(
+        column("x", [1.0, 2.0, 3.0], "s"),
+        column("y", [1e200, 2e200, 3e200], "m"),
+        claim("k", "slope", 5.0, 1, x="x", y="y"),
+    )
+    assert flags_of(g) == []
+
+
 # --- G: conclusions --------------------------------------------------------------------------
 
 
@@ -577,6 +609,69 @@ def test_unknown_quantities_and_bad_formulas_are_skipped() -> None:
         claim("nope", "mean", 1.0, 1),
     )
     assert flags_of(g) == []
+
+
+@pytest.mark.parametrize(
+    "formulas",
+    [
+        [formula("g", "4*pi^2*L/T^2 + exp(-exp(300000))")],
+        [formula("c", "exp(700)"), formula("g", "4*pi^2*L/T^2 + exp(-exp(exp(c)))")],
+    ],
+)
+def test_a_formula_with_a_constant_outside_the_float_range_is_skipped_at_once(
+    formulas: list[Formula],
+) -> None:
+    g = graph(
+        const("L", 1.000, "m", 0.001),
+        column("T", [2.03, 2.02, 2.03], "s", 0.01),
+        *formulas,
+        claim("g", "value", 9.62, 2, unit="m/s^2"),
+    )
+    start = time.perf_counter()
+    assert flags_of(g) == []
+    assert time.perf_counter() - start < 1.0  # it took several seconds, or never came back
+
+
+def _chain(body: str, links: int, value: float, decimals: int = 2) -> ClaimGraph:
+    """a1 to an, each written from the one before it: ``body`` with {p} for the previous name."""
+    return graph(
+        const("a0", 0.5),
+        *(formula(f"a{k}", body.format(p=f"a{k - 1}")) for k in range(1, links + 1)),
+        claim(f"a{links}", "value", value, decimals),
+    )
+
+
+@pytest.mark.parametrize("body", ["{p} + sin({p})", "{p} * (1 + cos({p}))"])
+def test_formulas_that_double_at_every_link_are_cut_off(body: str) -> None:
+    # Written out in full the last formula has 2^16 terms: 26 s for sixteen short formulas.
+    start = time.perf_counter()
+    assert flags_of(_chain(body, 16, 1.0)) == []
+    assert time.perf_counter() - start < 1.0
+
+
+def test_a_short_chain_that_doubles_is_still_checked() -> None:
+    # a1 = 0.5 + sin(0.5) = 0.979, a2 = 1.809, a3 = 2.781, a4 = 3.134
+    assert summary(flags_of(_chain("{p} + sin({p})", 4, 3.13))) == []
+    assert summary(flags_of(_chain("{p} + sin({p})", 4, 3.31))) == [("A-02", None)]
+
+
+def test_a_long_chain_of_formulas_is_followed_without_recursion() -> None:
+    assert flags_of(_chain("{p} + 1", 1500, 1500.5, 1)) == []
+    assert summary(flags_of(_chain("{p} + 1", 1500, 1400.5, 1))) == [("A-02", None)]
+
+
+def test_formulas_that_share_inputs_are_expanded_once() -> None:
+    # a_k = a_(k-1) - a_(k-2) repeats every six steps: 1, 3, 2, -1, -3, -2. Followed by
+    # recursion it takes as many steps as a Fibonacci number.
+    g = graph(
+        const("a0", 1.0),
+        const("a1", 3.0),
+        *(formula(f"a{k}", f"a{k - 1} - a{k - 2}") for k in range(2, 31)),
+        claim("a30", "value", 1.0, 1),
+    )
+    start = time.perf_counter()
+    assert flags_of(g) == []
+    assert time.perf_counter() - start < 1.0
 
 
 def test_flags_are_deterministic_with_stable_ids() -> None:

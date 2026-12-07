@@ -119,6 +119,12 @@
   --dur-fast: 220ms;
   --dur-normal: 450ms;
   --dur-cinematic: 750ms;
+
+  /* Where a block of the landing page opens to the particle field behind it (`field-cover` below):
+     no veil up to --field-open from the block's top and bottom edge, all of it from --field-full
+     on. Both lie inside the smallest padding a block has at that width: 5rem, and 7rem from md. */
+  --field-open: clamp(1.5rem, 4vw, 3.5rem);
+  --field-full: clamp(4.5rem, 9vw, 7rem);
 }
 
 @layer base {
@@ -209,6 +215,43 @@
 @utility well {
   background: var(--well);
   border: 1px solid var(--border);
+}
+
+/*
+ * The landing page over its particle field (features/landing/particle-backdrop.tsx): one canvas
+ * that stays behind the page at 70%. Its brightest pixel is --primary at full alpha, and text has
+ * to keep 4.5:1 over that pixel. So every block of the page lays a veil in the page color over
+ * the field, and opens at its top and bottom edge, inside its padding, where nothing is read.
+ */
+/* Sections and the footer. The veil leaves 12% of the field: over its brightest pixel the faint
+   section labels keep 4.7:1. */
+@utility field-cover {
+  --veil: color-mix(in srgb, var(--background) 83%, transparent);
+  background-image: linear-gradient(
+    transparent var(--field-open),
+    var(--veil) var(--field-full),
+    var(--veil) calc(100% - var(--field-full)),
+    transparent calc(100% - var(--field-open))
+  );
+}
+/* The hero, where the lamp glow and a line of the graph paper can lie over that pixel as well.
+   On one column the copy covers the whole hero, so the veil leaves 14% of the field everywhere:
+   muted copy keeps 4.8:1 there and the highlighted keyword 4.6:1. On two columns the veil thins
+   out to the right of the copy. The copy's right edge lies about 52% along the gradient at 1024px
+   (less on wider screens), where 17% of the field shows; 20% shows a little further, at 55%, and
+   all of it past 80%, where no copy lies. Copy and navigation links keep 4.6:1 or better. */
+@utility hero-veil {
+  --veil: color-mix(in srgb, var(--background) 80%, transparent);
+  background: var(--veil);
+  mask-image: linear-gradient(black calc(100% - var(--field-full)), transparent calc(100% - var(--field-open)));
+  @variant lg {
+    background: linear-gradient(
+      100deg,
+      var(--veil) 48.5%,
+      color-mix(in srgb, var(--background) 71%, transparent) 55%,
+      transparent 80%
+    );
+  }
 }
 
 /* Hover and press feedback that stays on the compositor: a wash layer fades in (opacity) and the

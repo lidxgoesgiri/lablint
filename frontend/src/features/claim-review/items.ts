@@ -16,8 +16,6 @@ export const KIND_LABEL: Record<ItemKind, string> = {
 };
 export const KINDS: ItemKind[] = ["quantities", "formulas", "claims", "statements"];
 
-export const itemKey = (kind: ItemKind, index: number) => `${kind}:${index}`;
-
 export function itemsOf(graph: ClaimGraph, kind: ItemKind): Item[] {
   return (graph[kind] as Item["data"][]).map((data, index) => ({ kind, index, data }) as Item);
 }
@@ -39,7 +37,7 @@ export function summary(item: Item): string {
       return `${c.quantity} (${c.stat}) = ${pm(c.value, c.uncertainty, c.unit)}`;
     }
     case "statements":
-      return `${item.data.quantity} ${item.data.kind.replaceAll("_", " ")} ${item.data.reference}`;
+      return [item.data.quantity, item.data.kind.replaceAll("_", " "), item.data.reference].filter(Boolean).join(" ");
   }
 }
 
@@ -49,8 +47,9 @@ export function withItem(graph: ClaimGraph, item: Item): ClaimGraph {
   return { ...graph, [item.kind]: list };
 }
 
-export function withoutItem(graph: ClaimGraph, kind: ItemKind, index: number): ClaimGraph {
-  return { ...graph, [kind]: graph[kind].filter((_, i) => i !== index) };
+/** Without `item`, found by identity: its position may have changed since it was read from the list. */
+export function withoutItem(graph: ClaimGraph, item: Item): ClaimGraph {
+  return { ...graph, [item.kind]: (graph[item.kind] as Item["data"][]).filter((data) => data !== item.data) };
 }
 
 /** Puts a removed item back at the position it had (undo). */
@@ -102,4 +101,13 @@ export function decimalsOf(text: string): number {
   const t = text.trim().replace(",", ".");
   const dot = t.indexOf(".");
   return dot < 0 ? 0 : t.length - dot - 1;
+}
+
+/**
+ * A claim's value with the decimals the report wrote: 9.3 with 2 decimals reads 9.30. As stored when
+ * those decimals cannot print it: 6 × 10^-3 has none, and 0.006 written with none would read 0.
+ */
+export function writtenValue(value: number, decimals: number): string {
+  const text = value.toFixed(decimals);
+  return Number(text) === value ? text : String(value);
 }

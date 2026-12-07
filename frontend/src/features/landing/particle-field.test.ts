@@ -8,7 +8,7 @@ const fixed = (...values: number[]) => {
 };
 
 describe("createField", () => {
-  it("fills the hero at the density the effect was drawn for, between a floor and a ceiling", () => {
+  it("fills the window at the density the effect was drawn for, between a floor and a ceiling", () => {
     const counts = (width: number, height: number) => {
       const field = createField(width, height, fixed(0.5));
       return [field.particles.length, field.beams.length];
@@ -35,7 +35,7 @@ describe("createField", () => {
 });
 
 describe("resizeField", () => {
-  it("keeps every glyph and beam where it is when the hero only changes height", () => {
+  it("keeps every glyph and beam where it is when the window only changes height", () => {
     const before = createField(800, 600, fixed(0.25, 0.5, 0.75));
     const after = resizeField(before, 800, 640, fixed(0.9));
     expect(after).toEqual({ ...before, height: 640 });

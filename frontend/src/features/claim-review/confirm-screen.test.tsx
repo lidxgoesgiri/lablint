@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { bandul } from "@/features/landing/data";
+import type { Claim, ClaimGraph } from "@/lib/api/types";
 import { ConfirmScreen } from "./confirm-screen";
 
 beforeAll(() => {
@@ -64,6 +65,37 @@ describe("ConfirmScreen", () => {
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(row()).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Looks right, check the numbers" }));
+    expect(onConfirm.mock.calls[0][0]).toEqual(bandul.graph);
+  });
+
+  it("cancelling a new item removes that item, not the claim an undo moved into its place", () => {
+    const onConfirm = setup();
+    fireEvent.click(screen.getByRole("button", { name: /^Delete T \(mean\)/ }));
+    // The blank claim is the last row. The undo puts T (mean) back on top, so every claim below moves down one.
+    fireEvent.click(screen.getByRole("button", { name: "Add item" }));
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    fireEvent.click(within(screen.getByRole("form", { name: "Edit item" })).getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Looks right, check the numbers" }));
+    expect(onConfirm.mock.calls[0][0]).toEqual(bandul.graph);
+  });
+
+  it("keeps the selection on its item when an undo moves the rows", () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: /^Delete T \(mean\)/ }));
+    fireEvent.click(item(/^g \(value\)/));
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.getByRole("button", { name: /^g \(value\)/, pressed: true })).toBeTruthy();
+  });
+
+  it("drops a new item that was never saved when another row is opened instead", async () => {
+    const onConfirm = setup();
+    fireEvent.click(screen.getByRole("button", { name: "Add item" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit g (value) = 9.35 ± 0.03 m/s²" }));
+    // One editor is left once the blank row has faded out: the one of g.
+    const form = await screen.findByRole("form", { name: "Edit item" });
+    fireEvent.click(within(form).getByRole("button", { name: "Cancel" }));
+    fireEvent.click(screen.getByRole("button", { name: "Looks right, check the numbers" }));
+    // Left in the list, the blank claim would be sent and the API would refuse the whole save.
     expect(onConfirm.mock.calls[0][0]).toEqual(bandul.graph);
   });
 
@@ -150,5 +182,126 @@ describe("ConfirmScreen", () => {
     fireEvent.change(within(form).getByLabelText("Value"), { target: { value: "nine" } });
     fireEvent.click(within(form).getByRole("button", { name: "Save" }));
     expect(within(form).getByText("Enter a number")).toBeTruthy();
+  });
+});
+
+const g = bandul.graph.claims.find((c) => c.quantity === "g" && c.stat === "value")!;
+
+/** Opens the editor of a lone claim. `saved` saves it and returns what confirming would send to the check. */
+function claimEditor(claim: Claim) {
+  const onConfirm = vi.fn();
+  const graph = { version: 1 as const, quantities: [], formulas: [], claims: [claim], statements: [] };
+  render(<ConfirmScreen document={bandul.document} graph={graph} onConfirm={onConfirm} />);
+  fireEvent.click(screen.getByRole("button", { name: /^Edit / }));
+  const form = within(screen.getByRole("form", { name: "Edit item" }));
+  const saved = () => {
+    fireEvent.click(form.getByRole("button", { name: "Save" }));
+    fireEvent.click(screen.getByRole("button", { name: "Looks right, check the numbers" }));
+    return onConfirm.mock.calls[0][0].claims[0] as Claim;
+  };
+  return { field: (label: string) => form.getByLabelText<HTMLInputElement>(label), saved };
+}
+
+// The engine's rounding checks read `decimals`: how many digits the report wrote after the separator.
+describe("ConfirmScreen claim decimals", () => {
+  it("shows a value as the report writes it and keeps its decimals when another field changes", () => {
+    const { field, saved } = claimEditor({ ...g, value: 9.3, decimals: 2 });
+    expect(field("Value").value).toBe("9.30");
+    fireEvent.change(field("Uncertainty (optional)"), { target: { value: "0,05" } });
+    expect(saved()).toMatchObject({ value: 9.3, decimals: 2, uncertainty: 0.05 });
+  });
+
+  it("takes the decimals from a value that is retyped", () => {
+    const { field, saved } = claimEditor({ ...g, value: 9.3, decimals: 2 });
+    fireEvent.change(field("Value"), { target: { value: "9,3" } });
+    expect(saved()).toMatchObject({ value: 9.3, decimals: 1 });
+  });
+
+  it("leaves value and decimals alone when the decimals cannot print the value", () => {
+    // "6 × 10^-3 A" has no digit after the separator: printed with none, 0.006 would read 0.
+    const { field, saved } = claimEditor({ ...g, value: 0.006, decimals: 0, uncertainty: null, unit: "A" });
+    expect(field("Value").value).toBe("0.006");
+    fireEvent.change(field("Quantity"), { target: { value: "I" } });
+    expect(saved()).toMatchObject({ quantity: "I", value: 0.006, decimals: 0 });
+  });
+});
+
+// A save the API refuses comes back as "The request is not valid" with no word on which item, so
+// the editor holds the API's rules for a claim graph itself (backend engine/graph.py).
+describe("ConfirmScreen editor rules", () => {
+  /** Adds an item of one kind and hands over its open editor. `sent` is what confirming would send. */
+  const added = (kind: string) => {
+    const onConfirm = setup();
+    fireEvent.change(screen.getByLabelText("Missing something?"), { target: { value: kind } });
+    fireEvent.click(screen.getByRole("button", { name: "Add item" }));
+    const form = within(screen.getByRole("form", { name: "Edit item" }));
+    return {
+      form,
+      type: (label: string, value: string) => fireEvent.change(form.getByLabelText(label), { target: { value } }),
+      save: () => fireEvent.click(form.getByRole("button", { name: "Save" })),
+      sent: () => {
+        fireEvent.click(screen.getByRole("button", { name: "Looks right, check the numbers" }));
+        return onConfirm.mock.calls[0][0] as ClaimGraph;
+      },
+    };
+  };
+
+  it("refuses a name that is more than letters, digits and _", () => {
+    const { form, type, save, sent } = added("claims");
+    type("Quantity", "g ref");
+    type("Value", "9,81");
+    save();
+    expect(form.getByText(/letters, digits and _ only/)).toBeTruthy();
+    type("Quantity", "g_ref");
+    save();
+    expect(sent().claims.at(-1)).toMatchObject({ quantity: "g_ref", value: 9.81, decimals: 2 });
+  });
+
+  it("refuses a formula written with signs the engine cannot read", () => {
+    const { form, type, save, sent } = added("formulas");
+    type("Target", "g");
+    // Read by nobody, such a formula is skipped and its claim goes unchecked without a word.
+    for (const unreadable of ["4·π²·L/T²", "0,5*m*v^2"]) {
+      type("Expression", unreadable);
+      save();
+      expect(form.getByText(/a decimal point, as in 4\*pi\^2\*L\/T\^2/)).toBeTruthy();
+    }
+    type("Expression", "4*pi^2*L/T^2");
+    save();
+    expect(sent().formulas.at(-1)).toMatchObject({ target: "g", expr: "4*pi^2*L/T^2" });
+  });
+
+  it("asks a constant for its value and a data column for its values", () => {
+    const { form, type, save, sent } = added("quantities");
+    type("Name", "g_ref");
+    save();
+    // The label does not call this value optional: a constant has one.
+    expect(form.getByLabelText("Value").getAttribute("aria-invalid")).toBe("true");
+    type("Kind", "data_column");
+    save();
+    expect(form.getByLabelText("Value (optional)").getAttribute("aria-invalid")).toBeNull();
+    expect(form.getByLabelText("Values").getAttribute("aria-invalid")).toBe("true");
+    type("Values", "2,03; 2,05");
+    save();
+    expect(sent().quantities.at(-1)).toMatchObject({ name: "g_ref", kind: "data_column", value: null, values: [2.03, 2.05] });
+  });
+
+  it("refuses a negative uncertainty", () => {
+    setup();
+    fireEvent.click(screen.getByRole("button", { name: "Edit g (value) = 9.35 ± 0.03 m/s²" }));
+    const form = within(screen.getByRole("form", { name: "Edit item" }));
+    fireEvent.change(form.getByLabelText("Uncertainty (optional)"), { target: { value: "-0,03" } });
+    fireEvent.click(form.getByRole("button", { name: "Save" }));
+    expect(form.getByText("Cannot be negative")).toBeTruthy();
+  });
+
+  it("lets a statement that only gives a percent error go without a reference", () => {
+    const { type, save, sent } = added("statements");
+    type("Kind", "percent_error_only");
+    type("Quantity", "g");
+    save();
+    // The row names what there is, with no "null" where the reference would be.
+    expect(screen.getByRole("button", { name: /^g percent error only/, pressed: true }).textContent).not.toContain("null");
+    expect(sent().statements.at(-1)).toMatchObject({ kind: "percent_error_only", quantity: "g", reference: null });
   });
 });
