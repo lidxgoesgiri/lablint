@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from lablint.core.errors import ProblemError
 from lablint.engine import ClaimGraph, Flag
+from lablint.engine.expr import ExprError, parse
 from lablint.extraction import RejectedItem
 from lablint.ingestion import DocumentModel
 from lablint.jobs.executor import enqueue
@@ -115,11 +116,15 @@ def get_claims(run_id: uuid.UUID) -> ClaimsOut:
 @router.put("/runs/{run_id}/claims")
 def save_claims(run_id: uuid.UUID, body: ClaimsIn) -> ClaimsOut:
     """Save the user's edits as a new version. Allowed while the run awaits confirmation, or
-    after extraction failed, so claims can be entered by hand (PRD 8.4)."""
+    after extraction failed, so claims can be entered by hand (PRD 8.4). A formula that cannot
+    be parsed or that uses an undefined name is refused: the engine would skip it without a word."""
     with session() as s:
         run = _run(s, run_id)
         if not _editable(run):
             raise ProblemError(409, "not_editable", "The claims of this run cannot change now.")
+        unusable = _unusable_formulas(body.graph)
+        if unusable:
+            raise ProblemError(422, "invalid_formula", "; ".join(unusable))
         latest = latest_graph(s, run_id)
         row = ClaimGraphVersion(
             run_id=run_id,
@@ -188,6 +193,25 @@ def _editable(run: CheckRun) -> bool:
         return True
     error: dict[str, Any] = run.error or {}
     return run.status == "failed" and error.get("code") in MANUAL_ENTRY_CODES
+
+
+def _unusable_formulas(graph: ClaimGraph) -> list[str]:
+    """Each formula that cannot be parsed or uses a name nothing defines, with the reason.
+
+    The two formula checks of ``extraction.validators``. Its anchor and number checks are left
+    out on purpose: a value typed by hand is not written in the report.
+    """
+    defined = {q.name for q in graph.quantities} | {f.target for f in graph.formulas}
+    unusable = []
+    for f in graph.formulas:
+        try:
+            missing = sorted({s.name for s in parse(f.expr).free_symbols} - defined)
+            reason = f"undefined: {', '.join(missing)}" if missing else None
+        except ExprError as exc:
+            reason = str(exc)
+        if reason:
+            unusable.append(f"Formula {f.target}: {reason}")
+    return unusable
 
 
 def _claims(row: ClaimGraphVersion) -> ClaimsOut:
