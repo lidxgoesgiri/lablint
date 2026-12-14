@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import type { Claims, DocumentModel, Flag } from "@/lib/api/types";
 import { LeftOut } from "@/features/claim-review/left-out";
 import { ReportPanel, showAnchor, type Mark } from "@/features/report-viewer/report-viewer";
+import { feedbackOf } from "./feedback-export";
+import { FeedbackActions, PrintableFeedback, usePrinting } from "./feedback-report";
 import { CHECKS, SEVERITY_LABEL } from "./format";
 import { FlagList } from "./flag-list";
 
@@ -23,6 +25,8 @@ export function ResultsView({
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = flags.find((f) => f.id === selectedId) ?? null;
+  const feedback = useMemo(() => feedbackOf(document.source.filename, flags, claims), [document, flags, claims]);
+  const printing = usePrinting();
 
   const marks = useMemo(() => {
     const m: Record<string, Mark> = {};
@@ -51,52 +55,58 @@ export function ResultsView({
   };
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
-      <ReportPanel
-        document={document}
-        marks={marks}
-        selectedId={selected?.anchor.id ?? null}
-        onSelect={selectFromReport}
-        hint={flags.length ? "Select a highlight to open its flag." : undefined}
-      />
-      <section aria-labelledby="flags-heading" className="min-w-0">
-        <h2 id="flags-heading" className="px-1 pt-3 pb-4 text-lg">
-          Flags
-        </h2>
-        {flags.length === 0 ? (
-          <p className="surface flex items-start gap-3 rounded-3xl p-6 leading-relaxed">
-            {/* No flag is not a pass while items were left out: the engine may have had nothing to recompute. */}
-            {claims?.rejected.length ? (
-              <>
-                <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-sev-warning" />
-                Nothing was flagged in what LabLint could read. Part of the report was not read safely, so this is not an
-                all-clear. See the list below.
-              </>
-            ) : (
-              <>
-                <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-ok" />
-                Every claim LabLint could recompute matches what you wrote.
-              </>
-            )}
-          </p>
-        ) : (
-          <FlagList
-            flags={flags}
-            graph={claims?.graph}
-            selectedId={selectedId}
-            onSelect={(id) => setSelectedId((cur) => (cur === id ? null : id))}
-            onShowInReport={(f) => {
-              setSelectedId(f.id);
-              showAnchor(f.anchor.id);
-            }}
-          />
-        )}
-        {claims && claims.rejected.length > 0 && (
-          <div className="mt-4">
-            <LeftOut items={claims.rejected} graph={claims.graph} done />
+    <>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)]">
+        <ReportPanel
+          document={document}
+          marks={marks}
+          selectedId={selected?.anchor.id ?? null}
+          onSelect={selectFromReport}
+          hint={flags.length ? "Select a highlight to open its flag." : undefined}
+        />
+        <section aria-labelledby="flags-heading" className="min-w-0">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 pt-3 pb-4">
+            <h2 id="flags-heading" className="text-lg">
+              Flags
+            </h2>
+            <FeedbackActions feedback={feedback} filename={document.source.filename} />
           </div>
-        )}
-      </section>
-    </div>
+          {flags.length === 0 ? (
+            <p className="surface flex items-start gap-3 rounded-3xl p-6 leading-relaxed">
+              {/* No flag is not a pass while items were left out: the engine may have had nothing to recompute. */}
+              {claims?.rejected.length ? (
+                <>
+                  <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-sev-warning" />
+                  Nothing was flagged in what LabLint could read. Part of the report was not read safely, so this is not an
+                  all-clear. See the list below.
+                </>
+              ) : (
+                <>
+                  <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-ok" />
+                  Every claim LabLint could recompute matches what you wrote.
+                </>
+              )}
+            </p>
+          ) : (
+            <FlagList
+              flags={flags}
+              graph={claims?.graph}
+              selectedId={selectedId}
+              onSelect={(id) => setSelectedId((cur) => (cur === id ? null : id))}
+              onShowInReport={(f) => {
+                setSelectedId(f.id);
+                showAnchor(f.anchor.id);
+              }}
+            />
+          )}
+          {claims && claims.rejected.length > 0 && (
+            <div className="mt-4">
+              <LeftOut items={claims.rejected} graph={claims.graph} done />
+            </div>
+          )}
+        </section>
+      </div>
+      {printing && <PrintableFeedback feedback={feedback} />}
+    </>
   );
 }

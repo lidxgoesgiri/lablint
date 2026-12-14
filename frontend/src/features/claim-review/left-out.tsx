@@ -1,7 +1,7 @@
 import { CircleAlert } from "lucide-react";
 import type { ClaimGraph, RejectedItem } from "@/lib/api/types";
 
-const KIND: Record<RejectedItem["kind"], string> = {
+export const KIND: Record<RejectedItem["kind"], string> = {
   quantity: "Quantity",
   formula: "Formula",
   claim: "Claim",
@@ -9,7 +9,7 @@ const KIND: Record<RejectedItem["kind"], string> = {
 };
 
 // The API's reason codes in a student's words. Its own detail is shown next to it: it names the item.
-const WHY: Record<RejectedItem["reason"], string> = {
+export const WHY: Record<RejectedItem["reason"], string> = {
   ambiguous_number: "A number here can be read two ways, for example 1.200 as 1.2 or as 1200.",
   number: "A number given for it is not written at that place in the report.",
   anchor: "Its place in the report could not be found.",
@@ -21,18 +21,22 @@ const WHY: Record<RejectedItem["reason"], string> = {
 
 const count = (n: number) => `${n} ${n === 1 ? "item" : "items"}`;
 
+/** Splits what the validators kept out into items left out of the check and columns kept without a number. */
+export function splitLeftOut(items: RejectedItem[], graph: ClaimGraph) {
+  // A data column whose uncertainty could not be vouched for stays in the graph without it, and
+  // is still listed by the API. It is checked, so it must not be counted as left out.
+  const names = new Set(graph.quantities.map((q) => q.name));
+  const isKept = (r: RejectedItem) => r.kind === "quantity" && typeof r.item.name === "string" && names.has(r.item.name);
+  return { out: items.filter((r) => !isKept(r)), kept: items.filter(isKept) };
+}
+
 /**
  * What the API's validators kept away from the engine. Without this list a report whose numbers
  * could not be read safely would come back as "nothing wrong", with nothing checked.
  * `graph` is the one the API sent with these items: it tells what was dropped from what was trimmed.
  */
 export function LeftOut({ items, graph, done }: { items: RejectedItem[]; graph: ClaimGraph; done?: boolean }) {
-  // A data column whose uncertainty could not be vouched for stays in the graph without it, and
-  // is still listed by the API. It is checked, so it must not be counted as left out.
-  const names = new Set(graph.quantities.map((q) => q.name));
-  const isKept = (r: RejectedItem) => r.kind === "quantity" && typeof r.item.name === "string" && names.has(r.item.name);
-  const kept = items.filter(isKept);
-  const out = items.filter((r) => !isKept(r));
+  const { out, kept } = splitLeftOut(items, graph);
   if (items.length === 0) return null;
   return (
     <div className="space-y-4">
