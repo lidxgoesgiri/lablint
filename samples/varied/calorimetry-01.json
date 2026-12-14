@@ -1,0 +1,104 @@
+{
+  "id": "calorimetry-01",
+  "experiment": "calorimetry",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "D-02",
+    "B-02"
+  ],
+  "files": {
+    "docx": "calorimetry-01.docx",
+    "pdf": "calorimetry-01.pdf"
+  },
+  "profile": {
+    "locale": "en"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "Q",
+        "kind": "constant",
+        "unit": "kJ",
+        "value": 4.62,
+        "uncertainty": 0.05,
+        "anchor_id": "p-5",
+        "source_text": "Heat supplied by immersion heater: Q = 4.62 ± 0.05 kJ"
+      },
+      {
+        "name": "m",
+        "kind": "constant",
+        "unit": "g",
+        "value": 300.0,
+        "uncertainty": 0.5,
+        "anchor_id": "p-6",
+        "source_text": "Copper block mass: m = 300.0 ± 0.5 g"
+      },
+      {
+        "name": "dT",
+        "kind": "constant",
+        "unit": "K",
+        "value": 40.0,
+        "uncertainty": 0.2,
+        "anchor_id": "p-7",
+        "source_text": "Temperature rise: dT = 40.0 ± 0.2 K"
+      }
+    ],
+    "formulas": [
+      {
+        "target": "c",
+        "expr": "Q/(m*dT)",
+        "anchor_id": "p-9",
+        "source_text": "Formula: c = Q/(m*dT)"
+      },
+      {
+        "target": "C_th",
+        "expr": "Q/dT",
+        "anchor_id": "p-11",
+        "source_text": "Heat capacity formula: C_th = Q/dT"
+      }
+    ],
+    "claims": [
+      {
+        "quantity": "c",
+        "stat": "value",
+        "value": 0.000385,
+        "decimals": 6,
+        "unit": "J/(kg*K)",
+        "anchor_id": "p-10",
+        "source_text": "Specific heat of copper: c = 0.000385 J/(kg*K)"
+      },
+      {
+        "quantity": "C_th",
+        "stat": "value",
+        "value": 115.5,
+        "decimals": 1,
+        "unit": "J/K",
+        "anchor_id": "p-12",
+        "source_text": "Total heat capacity of block: C_th = 115.5 J/K"
+      }
+    ],
+    "statements": []
+  },
+  "expected_flags": [
+    {
+      "check": "D-02",
+      "severity": "error",
+      "anchor_id": "p-10",
+      "quantity": "c",
+      "fingerprint": {
+        "code": "M-05",
+        "confidence": "likely"
+      }
+    },
+    {
+      "check": "B-02",
+      "severity": "warning",
+      "anchor_id": "p-12",
+      "quantity": "C_th",
+      "fingerprint": null
+    }
+  ],
+  "layout": "table-first-sheet"
+}

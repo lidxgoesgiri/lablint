@@ -1,0 +1,64 @@
+{
+  "seed": 2026,
+  "synthetic": true,
+  "reports": [
+    {
+      "id": "spring-01",
+      "experiment": "spring_oscillation",
+      "layout": "results-first-appendix",
+      "planted": [
+        "M-01",
+        "G-01"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "projectile-01",
+      "experiment": "projectile_range",
+      "layout": "compact-worksheet",
+      "planted": [
+        "M-11",
+        "E-01",
+        "E-02"
+      ],
+      "expected_flags": 3
+    },
+    {
+      "id": "optics-01",
+      "experiment": "thin_lens_optics",
+      "layout": "lab-notebook",
+      "planted": [
+        "M-02",
+        "M-08"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "calorimetry-01",
+      "experiment": "calorimetry",
+      "layout": "table-first-sheet",
+      "planted": [
+        "D-02",
+        "B-02"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "rc-circuit-01",
+      "experiment": "rc_circuit",
+      "layout": "two-table-analysis",
+      "planted": [
+        "M-04",
+        "M-12"
+      ],
+      "expected_flags": 2
+    },
+    {
+      "id": "clean-varied-01",
+      "experiment": "static_hookes_law",
+      "layout": "narrative-clean",
+      "planted": [],
+      "expected_flags": 0
+    }
+  ]
+}

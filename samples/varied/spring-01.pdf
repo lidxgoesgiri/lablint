@@ -1,0 +1,163 @@
+%PDF-1.3
+%éëñ¿
+1 0 obj
+<<
+/Count 1
+/Kids [3 0 R]
+/MediaBox [0 0 595.28 841.89]
+/Type /Pages
+>>
+endobj
+2 0 obj
+<<
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+/Pages 1 0 R
+/Type /Catalog
+>>
+endobj
+3 0 obj
+<<
+/Contents 4 0 R
+/Parent 1 0 R
+/Resources 7 0 R
+/Type /Page
+>>
+endobj
+4 0 obj
+<<
+/Length 2905
+>>
+stream
+2 J
+0.57 w
+BT /F1 14.00 Tf ET
+BT 31.18 796.59 Td (Determining Spring Stiffness from Vertical Simple Harmonic Motion) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 774.81 Td (SYNTHETIC DATA. This report was generated automatically for testing LabLint, not a real student report.) Tj ET
+BT 31.18 754.97 Td (PHYS 102 Lab Report - Synthetic Author A \(fictional\) - Layout: Academic Summary) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 731.99 Td (Abstract and Key Result) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 709.61 Td (A calibrated brass mass was suspended from a helical steel spring and timed over eight oscillations \(raw timings appear in Appendix A\).) Tj ET
+BT 31.18 689.77 Td (Reported stiffness: k = 19.04 ± 0.13 N/m) Tj ET
+BT 31.18 669.93 Td (Manufacturer specification: k_ref = 20.5 N/m) Tj ET
+BT 31.18 650.09 Td (Conclusion: Our measured value of k agrees with the manufacturer specification within experimental uncertainty.) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 627.11 Td (Method and Calculations) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 604.73 Td (Suspended mass measured on digital balance: m = 0.2500 ± 0.0005 kg) Tj ET
+BT 31.18 584.89 Td (Governing relation: k = 4*pi^2*m/T^2) Tj ET
+BT 31.18 565.05 Td (Average oscillation period: T = 0.720 s) Tj ET
+BT 31.18 545.20 Td (Sample standard deviation of period: s_T = 0.0131 s) Tj ET
+BT 31.18 525.36 Td (Standard error of period: u_T = 0.0046 s) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 502.38 Td (Appendix A: Raw Timing Log) Tj ET
+28.35 476.22 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 31.18 481.42 Td (Trial) Tj ET
+113.39 476.22 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 116.22 481.42 Td (T \(s\)) Tj ET
+28.35 459.21 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 464.42 Td (1) Tj ET
+113.39 459.21 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 464.42 Td (0.71) Tj ET
+28.35 442.20 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 447.41 Td (2) Tj ET
+113.39 442.20 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 447.41 Td (0.73) Tj ET
+28.35 425.20 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 430.40 Td (3) Tj ET
+113.39 425.20 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 430.40 Td (0.70) Tj ET
+28.35 408.19 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 413.39 Td (4) Tj ET
+113.39 408.19 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 413.39 Td (0.74) Tj ET
+28.35 391.18 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 396.39 Td (5) Tj ET
+113.39 391.18 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 396.39 Td (0.72) Tj ET
+28.35 374.17 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 379.38 Td (6) Tj ET
+113.39 374.17 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 379.38 Td (0.71) Tj ET
+28.35 357.17 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 362.37 Td (7) Tj ET
+113.39 357.17 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 362.37 Td (0.73) Tj ET
+28.35 340.16 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 345.36 Td (8) Tj ET
+113.39 340.16 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 345.36 Td (0.72) Tj ET
+
+endstream
+endobj
+5 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/Font <</F1 5 0 R
+/F2 6 0 R>>
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+>>
+endobj
+8 0 obj
+<<
+/Author (LabLint \(synthetic data\))
+/CreationDate (D:20260101000000Z)
+/Title (Determining Spring Stiffness from Vertical Simple Harmonic Motion)
+>>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000102 00000 n 
+0000000205 00000 n 
+0000000285 00000 n 
+0000003242 00000 n 
+0000003344 00000 n 
+0000003441 00000 n 
+0000003538 00000 n 
+trailer
+<<
+/Size 9
+/Root 2 0 R
+/Info 8 0 R
+/ID [<55F9B5E18E1A66C7A640B46454D302DD><55F9B5E18E1A66C7A640B46454D302DD>]
+>>
+startxref
+3705
+%%EOF

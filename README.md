@@ -38,7 +38,7 @@ flowchart LR
   F --> G["Flags with trace & likely cause"]
 ```
 
-1. **Upload the report and optional raw data.** Add one DOCX or text-layer PDF plus up to five XLSX or CSV data files, choose a lab profile (simple pendulum, Ohm's law, or density) and model, and confirm that the upload contains no personal data.
+1. **Upload the report and optional raw data.** Add one DOCX or text-layer PDF plus up to five XLSX or CSV data files, choose a lab profile (simple pendulum, Ohm's law, density, or general physics lab) and model, and confirm that the upload contains no personal data.
 
    ![LabLint upload form with the synthetic pendulum sample report attached and three lab profiles listed](.github/assets/screenshots/02-upload-form.png)
 
@@ -136,9 +136,9 @@ Run started on **2 December 2026** (expanding until **4 December** at 30 request
 
 ### Method
 
-- **Corpus:** 65 synthetic reports (pendulum, Ohm's law, and density: 20 each with planted errors, plus 5 without errors), described in [`samples/README.md`](samples/README.md). All are synthetic data, not real student reports.
-- **Engine baseline:** Checked in CI (`backend/tests/golden/`). On the ground-truth claim graphs, the engine raises the exact expected flags for all 65 reports.
-- **Pipeline measurement (`make bench`):** Runs on a stratified sample in both DOCX and PDF. The LLM extracts the claim graph and the engine checks it directly without human confirmation or edits. A flag counts as correct when the ground truth expects the same check on the same line or table. A fingerprint counts only when reported as `likely`.
+- **Corpus:** 65 synthetic reports (pendulum, Ohm's law, and density: 20 each with planted errors, plus 5 without errors) plus 6 varied-layout out-of-distribution synthetic reports in [`samples/varied/`](samples/varied/) covering six additional physics experiments (spring oscillation, projectile range, thin-lens optics, copper calorimetry, RC capacitor decay, and static Hooke's law) under the `General physics lab` profile, described in [`samples/README.md`](samples/README.md). All are synthetic data, not real student reports.
+- **Engine baseline:** Checked in CI (`backend/tests/golden/`). On the ground-truth claim graphs, the engine raises the exact expected flags for all 65 synthetic reports and all 6 varied-layout reports.
+- **Pipeline measurement (`make bench`):** Runs on a stratified sample in both DOCX and PDF (use `make bench ARGS="--suite varied"` to score the 6 varied-layout reports, or `--suite all` for both). The LLM extracts the claim graph and the engine checks it directly without human confirmation or edits. A flag counts as correct when the ground truth expects the same check on the same line or table. A fingerprint counts only when reported as `likely`.
 - **Splits and budget:** The free tier of OpenRouter allows 50 requests/day for the whole account, so `make bench` requests at most 30 extractions/day and caches them. The benchmark set is reports 01 to 12 of each experiment plus the 5 clean reports (41 of 65); reports 13 to 20 are reserved for prompt development. Within the 41 reports, 25 (reports 05 to 12 of each experiment and 1 clean report) were never read by any model before this run.
 
 ### Per-check results (held-out 13 of 65 reports, 26 documents)
@@ -248,7 +248,7 @@ See [`backend/.env.example`](backend/.env.example), [`frontend/.env.example`](fr
 CI runs on every push to `main` and every pull request via [`.github/workflows/backend.yml`](.github/workflows/backend.yml) and [`.github/workflows/frontend.yml`](.github/workflows/frontend.yml). CI never calls a real LLM.
 
 - **Backend CI (with Postgres 16):** `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy` (strict mode), `uv run lint-imports`, and `uv run pytest`.
-- **Golden suite (`backend/tests/golden/`):** Runs without an LLM to verify that the engine raises exact expected flags across all 65 synthetic reports and 2 showcase reports, every anchor matches source text in DOCX and PDF, sample generation is deterministic, and the seeded demo batch matches `scripts.seed_demo_batch`.
+- **Golden suite (`backend/tests/golden/`):** Runs without an LLM to verify that the engine raises exact expected flags across all 65 synthetic reports, 2 showcase reports, and 6 varied-layout reports, every anchor matches source text in DOCX and PDF, sample generation is deterministic, and the seeded demo batch matches `scripts.seed_demo_batch`.
 - **Frontend CI:** `pnpm lint` (ESLint), `pnpm typecheck` (`next typegen && tsc --noEmit`), and `pnpm test` (Vitest).
 - **Local verification:** Run `make lint`, `make test`, `pnpm test:e2e` (in `frontend/`), or `make bench` (extraction benchmark against a configured LLM provider).
 
@@ -263,8 +263,8 @@ CI runs on every push to `main` and every pull request via [`.github/workflows/b
 ## ⚠️ Limitations
 
 - **Input formats and scope:** No OCR, so scanned PDFs and handwriting are refused. Images, charts, and photos inside reports are ignored; Word equation-editor objects are flattened to plain text. A whole class cannot be uploaded at once—`/batches/demo` shows one pre-checked synthetic batch of 20 reports.
-- **Checking scope:** LabLint recomputes numbers from the report's own raw data and cannot judge whether the physical measurements themselves are valid. Only three lab profiles exist (simple pendulum, Ohm's law, density). Because the engine only checks extracted and confirmed items—and validators drop ungrounded items, listing them on the confirm screen for manual addition—a report with zero flags is not proof that it has no errors.
-- **Language and benchmark scope:** Interface and explanations are English only. The benchmark uses synthetic reports from one generator and says nothing about reports with another layout.
+- **Checking scope:** LabLint recomputes numbers from the report's own raw data and cannot judge whether the physical measurements themselves are valid. Four lab profiles exist (simple pendulum, Ohm's law, density, and a general physics lab profile for any formula-based experiment; instrument-resolution check `H-01` applies only where a profile specifies resolution). Because the engine only checks extracted and confirmed items—and validators drop ungrounded items, listing them on the confirm screen for manual addition—a report with zero flags is not proof that it has no errors.
+- **Language and benchmark scope:** Interface and explanations are English only. The scored LLM benchmark table above uses synthetic reports from one generator (`ernie-5.5` with prompt `v2`); the 6 varied-layout reports in [`samples/varied/`](samples/varied/) are verified deterministically in CI and ready to score live with `make bench ARGS="--suite varied"`.
 - **Free-plan hosting:** Render sleeps after 15 minutes idle and takes roughly a minute to wake if the cron-job.org ping misses (the upload page shows when the API is waking). OpenRouter free models allow 50 requests/day account-wide, and LabLint limits itself to 15 requests/minute by default; when daily quota runs out, claims can still be entered by hand.
 
 | External service | Used for |
@@ -279,7 +279,7 @@ All software dependencies are listed in [`backend/pyproject.toml`](backend/pypro
 
 ## 🗺️ Status
 
-The full pipeline is implemented and running in the live demo: document ingestion (DOCX, PDF, XLSX, CSV), LLM extraction with grounding validators, deterministic check engine, runs API, and web app. Three lab profiles are available: simple pendulum, Ohm's law, and density. The class dashboard shows one seeded batch of 20 synthetic reports; custom batch uploads, login, and courses are not part of this version. See [Benchmark](#-benchmark) for what has been measured so far.
+The full pipeline is implemented and running in the live demo: document ingestion (DOCX, PDF, XLSX, CSV), LLM extraction with grounding validators, deterministic check engine, runs API, and web app. Four lab profiles are available: simple pendulum, Ohm's law, density, and general physics lab. The class dashboard shows one seeded batch of 20 synthetic reports; custom batch uploads, login, and courses are not part of this version. See [Benchmark](#-benchmark) for what has been measured so far.
 
 ## 🙌 Credits
 

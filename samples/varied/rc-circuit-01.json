@@ -1,0 +1,122 @@
+{
+  "id": "rc-circuit-01",
+  "experiment": "rc_circuit",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "M-04",
+    "M-12"
+  ],
+  "files": {
+    "docx": "rc-circuit-01.docx",
+    "pdf": "rc-circuit-01.pdf"
+  },
+  "profile": {
+    "locale": "en"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "V0",
+        "kind": "data_column",
+        "unit": "V",
+        "values": [
+          5.01,
+          4.98,
+          5.03,
+          4.99,
+          5.02,
+          4.97
+        ],
+        "anchor_id": "t-1",
+        "source_text": "V0 (V)"
+      },
+      {
+        "name": "t",
+        "kind": "data_column",
+        "unit": "s",
+        "values": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0
+        ],
+        "anchor_id": "t-2",
+        "source_text": "t (s)"
+      },
+      {
+        "name": "y",
+        "kind": "data_column",
+        "values": [
+          0.24,
+          0.51,
+          0.74,
+          1.02,
+          1.25,
+          1.49
+        ],
+        "anchor_id": "t-2",
+        "source_text": "y"
+      }
+    ],
+    "formulas": [],
+    "claims": [
+      {
+        "quantity": "V0",
+        "stat": "mean",
+        "value": 5.0,
+        "decimals": 3,
+        "unit": "V",
+        "anchor_id": "p-5",
+        "source_text": "Mean supply voltage: V0 = 5.000 V"
+      },
+      {
+        "quantity": "V0",
+        "stat": "sd",
+        "value": 0.0216,
+        "decimals": 4,
+        "unit": "V",
+        "anchor_id": "p-6",
+        "source_text": "Standard deviation of V0: s_V0 = 0.0216 V"
+      },
+      {
+        "quantity": "y",
+        "stat": "slope",
+        "value": 4.0,
+        "decimals": 2,
+        "unit": "1/s",
+        "x": "t",
+        "y": "y",
+        "anchor_id": "p-8",
+        "source_text": "Linear fit slope of y against t: slope = 4.00 1/s"
+      }
+    ],
+    "statements": []
+  },
+  "expected_flags": [
+    {
+      "check": "A-01",
+      "severity": "error",
+      "anchor_id": "p-6",
+      "quantity": "V0",
+      "fingerprint": {
+        "code": "M-04",
+        "confidence": "likely"
+      }
+    },
+    {
+      "check": "F-01",
+      "severity": "error",
+      "anchor_id": "p-8",
+      "quantity": "y",
+      "fingerprint": {
+        "code": "M-12",
+        "confidence": "likely"
+      }
+    }
+  ],
+  "layout": "two-table-analysis"
+}

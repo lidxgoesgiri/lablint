@@ -1,0 +1,140 @@
+%PDF-1.3
+%éëñ¿
+1 0 obj
+<<
+/Count 1
+/Kids [3 0 R]
+/MediaBox [0 0 595.28 841.89]
+/Type /Pages
+>>
+endobj
+2 0 obj
+<<
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+/Pages 1 0 R
+/Type /Catalog
+>>
+endobj
+3 0 obj
+<<
+/Contents 4 0 R
+/Parent 1 0 R
+/Resources 7 0 R
+/Type /Page
+>>
+endobj
+4 0 obj
+<<
+/Length 1992
+>>
+stream
+2 J
+0.57 w
+BT /F1 14.00 Tf ET
+BT 31.18 796.59 Td (Calorimetry Data Sheet: Specific Heat Capacity of Copper) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 774.81 Td (SYNTHETIC DATA. This report was generated automatically for testing LabLint, not a real student report.) Tj ET
+BT 31.18 754.97 Td (Prepared by Synthetic Author D \(fictional\) - Thermodynamics Module) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 731.99 Td (Summary of Measured Inputs) Tj ET
+28.35 705.83 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 31.18 711.03 Td (Symbol) Tj ET
+113.39 705.83 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 116.22 711.03 Td (Reading) Tj ET
+198.43 705.83 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 201.26 711.03 Td (Unit) Tj ET
+28.35 688.82 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 694.02 Td (Q) Tj ET
+113.39 688.82 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 694.02 Td (4.62 ± 0.05) Tj ET
+198.43 688.82 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 694.02 Td (kJ) Tj ET
+28.35 671.81 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 677.02 Td (m) Tj ET
+113.39 671.81 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 677.02 Td (300.0 ± 0.5) Tj ET
+198.43 671.81 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 677.02 Td (g) Tj ET
+28.35 654.80 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 660.01 Td (dT) Tj ET
+113.39 654.80 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 660.01 Td (40.0 ± 0.2) Tj ET
+198.43 654.80 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 201.26 660.01 Td (K) Tj ET
+BT 31.18 633.08 Td (Heat supplied by immersion heater: Q = 4.62 ± 0.05 kJ) Tj ET
+BT 31.18 613.24 Td (Copper block mass: m = 300.0 ± 0.5 g) Tj ET
+BT 31.18 593.39 Td (Temperature rise: dT = 40.0 ± 0.2 K) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 570.42 Td (Specific Heat Calculation) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 548.04 Td (Formula: c = Q/\(m*dT\)) Tj ET
+BT 31.18 528.20 Td (Specific heat of copper: c = 0.000385 J/\(kg*K\)) Tj ET
+BT 31.18 508.35 Td (Heat capacity formula: C_th = Q/dT) Tj ET
+BT 31.18 488.51 Td (Total heat capacity of block: C_th = 115.5 J/K) Tj ET
+
+endstream
+endobj
+5 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/Font <</F1 5 0 R
+/F2 6 0 R>>
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+>>
+endobj
+8 0 obj
+<<
+/Author (LabLint \(synthetic data\))
+/CreationDate (D:20260101000000Z)
+/Title (Calorimetry Data Sheet: Specific Heat Capacity of Copper)
+>>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000102 00000 n 
+0000000205 00000 n 
+0000000285 00000 n 
+0000002329 00000 n 
+0000002431 00000 n 
+0000002528 00000 n 
+0000002625 00000 n 
+trailer
+<<
+/Size 9
+/Root 2 0 R
+/Info 8 0 R
+/ID [<59336AF94824D8F99BF59071AE495892><59336AF94824D8F99BF59071AE495892>]
+>>
+startxref
+2783
+%%EOF
