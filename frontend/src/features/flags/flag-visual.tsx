@@ -62,13 +62,14 @@ export type RegressionData = {
   y: Column;
   /** Least-squares line of the two columns, in column units. */
   fit: Line;
-  /** The line the reported number draws, the other parameter kept at the fit. Null for r². */
+  /** The line the reported number draws: a slope through the centre of the data, an intercept with the fit's slope. Null for r². */
   reported: Line | null;
   reportedLabel: string | null;
 };
 
+const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+
 function leastSquares(xs: number[], ys: number[]): Line | null {
-  const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
   const mx = mean(xs);
   const my = mean(ys);
   let sxx = 0;
@@ -110,7 +111,10 @@ export function regressionData(flag: Flag, graph?: ClaimGraph): RegressionData |
     const factor = result.value / own;
     if (factor > 0) {
       reported =
-        stat === "slope" ? { slope: claimed / factor, intercept: fit.intercept } : { slope: fit.slope, intercept: claimed / factor };
+        stat === "slope"
+          ? // Every least-squares line, the one with swapped axes too, goes through the centre of the data.
+            { slope: claimed / factor, intercept: mean(y.values) - (claimed / factor) * mean(x.values) }
+          : { slope: fit.slope, intercept: claimed / factor };
     }
   }
   return { stat, x, y, fit, reported, reportedLabel: reported ? `Reported ${stat}` : null };
@@ -293,7 +297,7 @@ function RegressionPlot({ flag, data }: { flag: Flag; data: RegressionData }) {
   const caption = reported ? (
     <>
       Solid: the least-squares line through the table&apos;s points. Dashed: the line your {data.stat} draws once its unit is
-      applied, with the fit&apos;s {data.stat === "slope" ? "intercept" : "slope"}.
+      applied, {data.stat === "slope" ? "through the centre of the data" : "with the fit's slope"}.
       {offChart && " It runs outside this view."}
     </>
   ) : (

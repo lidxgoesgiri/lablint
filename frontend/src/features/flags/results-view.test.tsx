@@ -25,13 +25,21 @@ describe("ResultsView feedback export", () => {
   });
 
   it("downloads the feedback as a Markdown file named after the report", () => {
+    vi.useFakeTimers();
     const createObjectURL = vi.fn(() => "blob:feedback");
-    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() });
+    const revokeObjectURL = vi.fn();
+    Object.assign(URL, { createObjectURL, revokeObjectURL });
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
     view();
     fireEvent.click(screen.getByRole("button", { name: "Download .md" }));
     expect(createObjectURL).toHaveBeenCalledTimes(1);
     expect(click.mock.contexts[0]).toMatchObject({ download: "demo-bandul-feedback.md" });
+    // Safari reads the file after the click returns: the URL must outlive the next task.
+    vi.advanceTimersByTime(1000);
+    expect(revokeObjectURL).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(60_000);
+    expect(revokeObjectURL).toHaveBeenCalledWith("blob:feedback");
+    vi.useRealTimers();
   });
 
   it("opens the print dialog", () => {

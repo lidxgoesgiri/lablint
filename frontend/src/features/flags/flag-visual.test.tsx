@@ -55,8 +55,34 @@ describe("regressionData", () => {
     // The trace gives the recomputed slope in ohm, while the columns are volts against milliamps.
     expect((data?.fit.slope ?? 0) * 1000).toBeCloseTo(226.376, 2);
     expect(data?.reported?.slope).toBeCloseTo(0.2264 / 1000, 9);
-    expect(data?.reported?.intercept).toBe(data?.fit.intercept);
     expect(data?.reportedLabel).toBe("Reported slope");
+    // Like every least-squares line, the reported slope's line goes through the centre of the data.
+    const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length;
+    const [mx, my] = [mean(data!.x.values), mean(data!.y.values)];
+    expect(data!.reported!.slope * mx + data!.reported!.intercept).toBeCloseTo(my, 9);
+  });
+
+  it("keeps a swapped-axes slope on the chart, crossing the data at its centre", () => {
+    // y = 0.25·x read with the axes swapped: the reported slope is 1 / 0.25 = 4 (M-12).
+    const x = [1, 2, 3, 4, 5];
+    const swapped: Flag = {
+      ...f01,
+      reported: { value: 4, uncertainty: null, unit: "V/s" },
+      trace: [
+        { step: "fit", method: "linregress", x: "t", y: "V", n: 5 },
+        { step: "result", stat: "slope", value: 0.25, uncertainty: 0, unit: "V/s" },
+      ],
+    };
+    const graph = {
+      ...ohm.graph,
+      quantities: [
+        { name: "t", kind: "data_column" as const, unit: "s", values: x, anchor_id: "t1", source_text: "t (s)" },
+        { name: "V", kind: "data_column" as const, unit: "V", values: x.map((v) => 0.25 * v), anchor_id: "t1", source_text: "V (V)" },
+      ],
+    };
+    expect(regressionData(swapped, graph)?.reported).toEqual({ slope: 4, intercept: 0.75 - 4 * 3 });
+    render(<FlagVisual flag={swapped} graph={graph} />);
+    expect(screen.queryByText(/runs outside this view/)).toBeNull();
   });
 
   it("gives nothing without the claim graph or when a column is missing", () => {
