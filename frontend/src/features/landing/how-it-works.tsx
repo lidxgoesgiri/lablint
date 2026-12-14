@@ -112,7 +112,7 @@ export function HowItWorks() {
               key={n.id}
               data-reveal
               style={{ left: `${n.x}%`, top: `${n.y}%` }}
-              className="absolute w-56 -translate-x-1/2 -translate-y-1/2"
+              className="absolute w-44 -translate-x-1/2 -translate-y-1/2 lg:w-56"
             >
               <button
                 type="button"

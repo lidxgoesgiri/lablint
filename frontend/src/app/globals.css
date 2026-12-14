@@ -148,6 +148,7 @@
   body {
     @apply bg-background text-foreground;
     line-height: 1.6;
+    overflow-x: clip;
   }
   /* Headings: Bricolage Grotesque. Tracking tightens with size and stays neutral on small text. */
   h1,

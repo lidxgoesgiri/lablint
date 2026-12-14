@@ -8,6 +8,7 @@ type Fixture = { id: string; document: DocumentModel; graph: ClaimGraph; flags: 
 
 export const bandul = bandulJson as unknown as Fixture;
 export const ohm = ohmJson as unknown as Fixture;
+export const showcaseFilename = "demo-pendulum.docx";
 export const allFlags: Flag[] = [...bandul.flags, ...ohm.flags];
 
 const byCheck = (fx: Fixture, check: string) => {

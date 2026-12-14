@@ -11,7 +11,7 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { useScrub } from "@/hooks/use-scrub";
 import { duration, ease, spring, stagger } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
-import { bandul, bandulLines, bandulStats } from "./data";
+import { bandul, bandulLines, bandulStats, showcaseFilename } from "./data";
 
 const STEPS = [
   {
@@ -190,7 +190,7 @@ function Canvas({ phase }: { phase: number }) {
             {f}
           </span>
         ))}
-        <span className="ml-auto text-xs text-faint">{bandul.document.source.filename}, synthetic</span>
+        <span className="ml-auto text-xs text-faint">{showcaseFilename}, synthetic</span>
       </div>
       <div className="well overflow-hidden rounded-2xl p-2">
         <ol

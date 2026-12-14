@@ -16,7 +16,7 @@ export default function Home() {
       <ApiWarmup />
       <Navbar />
       <ParticleBackdrop />
-      <main id="main" className="flex-1">
+      <main id="main" className="flex-1 overflow-x-clip">
         <Hero />
         {/* Every section here covers the particle field where it has text; the hero and the
             footer do so themselves. */}
