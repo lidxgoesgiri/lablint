@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { allFlags } from "@/features/landing/data";
+import { allFlags, ohm } from "@/features/landing/data";
 import { FlagList } from "./flag-list";
 import { traceToText } from "./format";
 
@@ -82,5 +82,17 @@ describe("FlagList", () => {
     render(<Harness onShow={onShow} />);
     fireEvent.click(within(card("B-01")).getByRole("button", { name: "Show in report" }));
     expect(onShow).toHaveBeenCalledWith("p-13");
+  });
+
+  it("opens a chart of the agreement check against the reference", async () => {
+    render(<Harness />);
+    fireEvent.click(within(card("G-01")).getByRole("button", { expanded: false }));
+    expect(await within(card("G-01")).findByRole("img", { name: /against g_ref = 9\.81/ })).toBeTruthy();
+  });
+
+  it("charts a regression flag from the claim graph it is given", async () => {
+    const f01 = allFlags.find((f) => f.check === "F-01")!;
+    render(<FlagList flags={[f01]} graph={ohm.graph} selectedId={f01.id} onSelect={() => {}} onShowInReport={() => {}} />);
+    expect(await within(card("F-01")).findByRole("img", { name: /^V against I: 7 data points/ })).toBeTruthy();
   });
 });

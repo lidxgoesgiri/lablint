@@ -3,21 +3,24 @@
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown, Copy, FileSearch, MessageSquareText } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import type { Flag, Severity } from "@/lib/api/types";
+import type { ClaimGraph, Flag, Severity } from "@/lib/api/types";
 import { duration, spring, stagger } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { CHECKS, FINGERPRINTS, SEVERITIES, SEVERITY_LABEL, countBySeverity, formatMeasured, formatStep, traceToText } from "./format";
+import { FlagVisual } from "./flag-visual";
 import { SEVERITY_ICON, SEVERITY_TEXT, SeverityBadge } from "./severity";
 
 type Props = {
   flags: Flag[];
+  /** The claims behind the flags, for the charts that plot the report's own data. */
+  graph?: ClaimGraph;
   selectedId: string | null;
   onSelect: (id: string) => void;
   onShowInReport: (flag: Flag) => void;
 };
 
 /** Flag list with severity filter, inline actions and the detail panel (FR-RS-2). */
-export function FlagList({ flags, selectedId, onSelect, onShowInReport }: Props) {
+export function FlagList({ flags, graph, selectedId, onSelect, onShowInReport }: Props) {
   const counts = countBySeverity(flags);
   const [hidden, setHidden] = useState<Set<Severity>>(new Set());
   const visible = flags.filter((f) => !hidden.has(f.severity));
@@ -75,6 +78,7 @@ export function FlagList({ flags, selectedId, onSelect, onShowInReport }: Props)
               >
                 <FlagCard
                   flag={flag}
+                  graph={graph}
                   selected={selected}
                   onSelect={() => onSelect(flag.id)}
                   onShowInReport={() => onShowInReport(flag)}
@@ -116,11 +120,13 @@ export function FilterPill({
 
 function FlagCard({
   flag,
+  graph,
   selected,
   onSelect,
   onShowInReport,
 }: {
   flag: Flag;
+  graph?: ClaimGraph;
   selected: boolean;
   onSelect: () => void;
   onShowInReport: () => void;
@@ -184,7 +190,7 @@ function FlagCard({
             exit={{ opacity: 0, transition: { duration: duration.instant } }}
             transition={spring.fluid}
           >
-            <FlagDetail flag={flag} explanationRef={explanationRef} />
+            <FlagDetail flag={flag} graph={graph} explanationRef={explanationRef} />
           </motion.div>
         )}
       </AnimatePresence>
@@ -264,9 +270,11 @@ function ActionButton({ onClick, label, children }: { onClick: () => void; label
 
 export function FlagDetail({
   flag,
+  graph,
   explanationRef,
 }: {
   flag: Flag;
+  graph?: ClaimGraph;
   explanationRef?: React.Ref<HTMLParagraphElement>;
 }) {
   const fp = flag.fingerprint;
@@ -283,6 +291,7 @@ export function FlagDetail({
           {flag.explanation}
         </p>
       </section>
+      <FlagVisual flag={flag} graph={graph} />
       <section aria-label="Error fingerprint">
         <p className="mb-1.5 text-xs font-medium text-faint">Error fingerprint</p>
         {fp ? (

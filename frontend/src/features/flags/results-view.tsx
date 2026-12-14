@@ -82,6 +82,7 @@ export function ResultsView({
         ) : (
           <FlagList
             flags={flags}
+            graph={claims?.graph}
             selectedId={selectedId}
             onSelect={(id) => setSelectedId((cur) => (cur === id ? null : id))}
             onShowInReport={(f) => {
