@@ -35,7 +35,7 @@ function form({
     "fetch",
     vi.fn((url: string, init?: RequestInit) => {
       if (url === "/api/v1/labs") return labs();
-      if (url === "/samples/demo-pendulum.docx") return sample();
+      if (url.startsWith("/samples/")) return sample();
       if (url === "/api/v1/models") return json(models);
       if (url === "/api/v1/uploads") return json({ id: "upload-1", upload_url: "/api/v1/uploads/upload-1?token=t" }, 201);
       if (url === "/api/v1/submissions") {
@@ -158,13 +158,24 @@ describe("UploadForm on a server that was asleep", () => {
 });
 
 describe("UploadForm sample report", () => {
-  const useSample = () => fireEvent.click(screen.getByRole("button", { name: "Use the sample report" }));
+  const useSample = (name = "Pendulum") => fireEvent.click(screen.getByRole("button", { name }));
+  const ALL_LABS = [
+    { id: "pendulum", title: "Simple pendulum" },
+    { id: "ohms_law", title: "Ohm's law" },
+    { id: "density", title: "Density" },
+    { id: "general", title: "General physics lab" },
+  ];
 
-  it("fills in the sample report and the lab it is for with one click", async () => {
-    form();
-    useSample();
-    expect(await screen.findByText("demo-pendulum.docx")).toBeTruthy();
-    expect((await radio("Simple pendulum")).checked).toBe(true);
+  it.each([
+    ["Pendulum", "demo-pendulum.docx", "Simple pendulum"],
+    ["Projectile · General lab", "demo-projectile.docx", "General physics lab"],
+    ["Ohm's law · Clean", "demo-ohms-clean.docx", "Ohm's law"],
+  ])("fills in the %s sample and the lab it is for with one click", async (button, file, lab) => {
+    form({ labs: () => json(ALL_LABS) });
+    await radio(lab);
+    useSample(button);
+    expect(await screen.findByText(file)).toBeTruthy();
+    expect((await radio(lab)).checked).toBe(true);
   });
 
   it("sends the sample like a report the visitor chose, once the visitor has ticked the consent", async () => {
