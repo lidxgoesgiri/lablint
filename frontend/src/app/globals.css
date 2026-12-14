@@ -380,3 +380,26 @@ html.lenis body {
 .rough-annotation path {
   stroke: var(--primary);
 }
+
+/* Print / PDF on the results page puts its feedback report on paper alone, black on white, with
+   every flag open (features/flags/feedback-report.tsx). Other pages print as they are. */
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+  body:has(.print-report) {
+    background: #fff;
+    color: #000;
+  }
+  body:has(.print-report) *:not(:has(.print-report), .print-report, .print-report *) {
+    display: none !important;
+  }
+  /* The page's own spacing around the report would push it onto a second sheet. */
+  body:has(.print-report),
+  body:has(.print-report) *:has(.print-report) {
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}
