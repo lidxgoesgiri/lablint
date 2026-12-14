@@ -24,7 +24,8 @@ export function FeedbackActions({ feedback, filename }: { feedback: Feedback; fi
     a.href = url;
     a.download = feedbackFilename(filename);
     a.click();
-    setTimeout(() => URL.revokeObjectURL(url));
+    // Safari reads the file after the click returns; a URL revoked on the next task fails the download.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
   return (
