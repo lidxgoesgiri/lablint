@@ -11,7 +11,7 @@ import { runsApi } from "@/lib/api/runs";
 import { spring } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { labsQuery, modelsQuery } from "./queries";
-import { SAMPLE } from "./sample";
+import { SAMPLES, type Sample } from "./sample";
 import { validateFiles } from "./validate";
 
 /**
@@ -72,14 +72,14 @@ export function UploadForm() {
 
   // The sample goes through the same slot, checks and consent as a report the visitor chose.
   const sample = useMutation({
-    mutationFn: async () => {
-      const res = await fetch(SAMPLE.url);
+    mutationFn: async (s: Sample) => {
+      const res = await fetch(s.url);
       if (!res.ok) throw new Error(`sample: HTTP ${res.status}`);
-      return new File([await res.arrayBuffer()], SAMPLE.name);
+      return new File([await res.arrayBuffer()], s.name);
     },
-    onSuccess: (file) => {
+    onSuccess: (file, s) => {
       setReport(file);
-      setLab(SAMPLE.lab);
+      setLab(s.lab);
     },
   });
 
@@ -125,10 +125,24 @@ export function UploadForm() {
           onRemove={(i) => setData((prev) => prev.filter((_, j) => j !== i))}
         />
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pt-2 pb-2 text-[0.8125rem] text-muted-foreground">
-          <p>No report at hand? Try a synthetic pendulum report with three planted mistakes.</p>
-          <Button type="button" variant="outline" size="sm" disabled={sample.isPending} onClick={() => sample.mutate()}>
-            Use the sample report
-          </Button>
+          <p>
+            No report at hand? Try a synthetic one: a pendulum report with three planted mistakes, a projectile worksheet
+            for the general lab, or an Ohm&apos;s law report without mistakes.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {SAMPLES.map((s) => (
+              <Button
+                key={s.url}
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={sample.isPending}
+                onClick={() => sample.mutate(s)}
+              >
+                {s.label}
+              </Button>
+            ))}
+          </div>
           {sample.isError && (
             <p role="alert" className="text-sev-error">
               The sample report could not be loaded.
