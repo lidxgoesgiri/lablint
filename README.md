@@ -13,15 +13,19 @@ Checks student physics lab reports against their own raw data, flags calculation
 [![SLAY HACKS 2026](https://img.shields.io/badge/Built%20for-SLAY%20HACKS%202026-262320?style=flat-square&labelColor=0C0B0A)](https://slayy-hacks.devpost.com/)
 [![Backend CI](https://github.com/lidxgoesgiri/lablint/actions/workflows/backend.yml/badge.svg)](https://github.com/lidxgoesgiri/lablint/actions/workflows/backend.yml)
 [![Frontend CI](https://github.com/lidxgoesgiri/lablint/actions/workflows/frontend.yml/badge.svg)](https://github.com/lidxgoesgiri/lablint/actions/workflows/frontend.yml)
+[![Reads reports with Adaption deepseek-v4-flash](https://img.shields.io/badge/Reads_reports_with-Adaption%20deepseek--v4--flash-84C3EF?style=flat-square&labelColor=0C0B0A)](#-benchmark)
+
+**Try it:** [check a report](https://lablint.vercel.app/check) (three one-click samples) · [a finished example](https://lablint.vercel.app/runs/example-pendulum) · [the class dashboard](https://lablint.vercel.app/batches/demo)
 
 </div>
 
 ## ✨ Why LabLint
 
 - 🧮 **Lab reports fail silently on small math slips.** Swapping population and sample standard deviation, dropping an exponent during uncertainty propagation, mixing unit prefixes, or rounding finer than uncertainty can flip a conclusion, and verifying every step by hand takes lecturers hours.
-- 📐 **Every reported number is recomputed from the report's own raw data.** LabLint checks descriptive statistics, derived formulas, uncertainty propagation, units, rounding, linear fits, percent error, and conclusions, attaching a step-by-step calculation trace to every flag.
+- 📐 **Every reported number is recomputed from the report's own raw data.** LabLint checks descriptive statistics, derived formulas, uncertainty propagation, units, rounding, linear fits, percent error, and conclusions, attaching a step-by-step calculation trace to every flag. Profiles for the simple pendulum, Ohm's law, and density sit beside a general physics lab profile for any other formula-based experiment; the test corpus covers nine experiments.
 - 🛡️ **The AI reads structure; a deterministic engine issues every verdict.** The LLM extracts measurements, formulas, claims, and conclusion statements. Validators reject any number not written at the cited anchor, the student confirms or edits what was read before math runs, and the same input always yields the same answer.
 - 🔎 **Flags identify the likely mistake, with safe fallbacks.** Each mismatch is tested against 12 error fingerprints (such as population vs. sample SD). If extraction fails or daily quota runs out, the student can type values in by hand and still run the checks; when everything matches, LabLint says so.
+- 🧾 **Feedback ready to hand back.** Agreement and regression flags come with a chart of the numbers behind them, and the results copy as Markdown for an LMS comment box, download as `.md`, or print as an A4 report with every trace open.
 - 👩‍🏫 **Class-wide mistake overview for lecturers.** `/batches/demo` summarizes common checks and error fingerprints with CSV export across one pre-checked batch of 20 synthetic reports (uploading a whole class at once is not part of this version).
 
 ![LabLint landing page showing the tagline and an interactive check of the synthetic pendulum report](.github/assets/screenshots/01-landing-hero.png)
@@ -38,9 +42,9 @@ flowchart LR
   F --> G["Flags with trace & likely cause"]
 ```
 
-1. **Upload the report and optional raw data.** Add one DOCX or text-layer PDF plus up to five XLSX or CSV data files, choose a lab profile (simple pendulum, Ohm's law, density, or general physics lab) and model, and confirm that the upload contains no personal data.
+1. **Upload the report and optional raw data.** Add one DOCX or text-layer PDF plus up to five XLSX or CSV data files, choose a lab profile (simple pendulum, Ohm's law, density, or general physics lab) and model, and confirm that the upload contains no personal data. Without a report at hand, one click loads a synthetic sample: a pendulum report with three planted mistakes, a projectile worksheet for the general lab, or an Ohm's law report without mistakes.
 
-   ![LabLint upload form with the synthetic pendulum sample report attached and three lab profiles listed](.github/assets/screenshots/02-upload-form.png)
+   ![LabLint upload form with the synthetic pendulum sample attached, three one-click sample buttons, and four lab profiles with simple pendulum selected](.github/assets/screenshots/02-upload-form.png)
 
 2. **Review and confirm what was read.** Every extracted quantity, formula, claim, and statement links back to its exact paragraph or table cell. Items rejected by validators are listed separately so the student can edit, restore, or enter values by hand before checking.
 
@@ -49,6 +53,10 @@ flowchart LR
 3. **Inspect flags, calculation traces, and likely causes.** The engine recomputes every claim without calling an LLM. Expanding a flag reveals the reported vs. expected values, the plain-English explanation, the matched error fingerprint, and the full calculation trace.
 
    ![LabLint results view with flag B-01 expanded to show reported versus expected uncertainty, fingerprint M-01 for a dropped power factor, and the seven-step calculation trace](.github/assets/screenshots/04-results-trace.png)
+
+   Agreement flags (`G-01`, `G-02`) plot the reported and recomputed values with their uncertainties against the reference value, each with its `z`. Regression flags (`F-01`) plot the table's points, the refit line, and the line the reported slope or intercept draws once its unit is applied. **Copy feedback**, **Download .md**, and **Print / PDF** turn the whole result into Markdown for an LMS comment box or an A4 report with every flag open.
+
+   ![LabLint results view with flag G-01 expanded: a chart of the reported 9.35 ± 0.03 and recomputed 9.35 ± 0.05 m/s² against the dashed reference line at 9.81, z = 15.3 and 9.71, and the Copy feedback, Download .md, and Print / PDF actions above the flags](.github/assets/screenshots/04b-agreement-chart.png)
 
 4. **Confirm clean reports explicitly.** When every recomputed claim matches the report and validators left nothing out, LabLint reports that all numbers check out.
 
@@ -118,18 +126,32 @@ When a reported number disagrees with the recomputed value, the engine tests whe
 
 </details>
 
+## ⚖️ Pure LLM vs. LabLint
+
+| | Asking a chat model to check the report | LabLint |
+|---|---|---|
+| **Arithmetic** | Recomputes in generated text and can state a wrong number with confidence | A deterministic engine recomputes every claim in code, with unit conversion; the same input always gives the same flags |
+| **Uncertainty** | Rarely propagates it, and shows no way to audit the result | Propagates step by step and shows each step in the trace; the propagation is tested against a Monte Carlo oracle (JCGM 101:2008) |
+| **Grounding** | Can quote numbers that are not in the report | Validators drop any extracted number not written at its cited place, and the student confirms what was read before any math runs |
+| **Diagnosis** | General advice such as "check your calculation" | 12 error fingerprints test which known mistake reproduces the student's own number, such as `M-01` power factor dropped |
+
 ## 📊 Benchmark
 
-Run started on **2 December 2026** (expanding until **4 December** at 30 requests/day) with `baidu/ernie-5.5-flash-preview:free` on OpenRouter and prompt `v2`, scored without human confirmation on **held-out synthetic reports no model had read before** (reports 05 to 08 of pendulum, Ohm's law, and density plus 1 clean report: 13 of 65 reports, 26 documents across DOCX and PDF).
+Latest run: **14 December 2026**, `deepseek-v4-flash` on Adaption (the live demo's default model) with prompt `v4`. Each report is read by the model and checked by the engine without human confirmation, then the flags are compared with the ground truth.
 
-| Metric | DOCX | PDF |
-|---|---|---|
-| Reports scored | 13 of 65 | 13 of 65 |
-| Precision, all checks | 100% (21/21) | 100% (21/21) |
-| Recall, all checks | 100% (21/21) | 100% (21/21) |
-| Claim F1 | 94% | 95% |
-| Extraction failed | 0 | 0 |
-| Reports without planted errors that got no flag | 1 of 1 | 1 of 1 |
+| Metric | Held-out, DOCX | Held-out, PDF | Varied layouts, DOCX | Varied layouts, PDF |
+|---|---|---|---|---|
+| Reports scored | 13 of 65 | 13 of 65 | 6 of 6 | 6 of 6 |
+| Precision, all checks | 100% (21/21) | 100% (21/21) | 100% (10/10) | 100% (11/11) |
+| Recall, all checks | 100% (21/21) | 100% (21/21) | 91% (10/11) | 100% (11/11) |
+| Claim F1 | 94% | 94% | 74% | 88% |
+| Extraction failed | 0 | 0 | 0 | 0 |
+| Reports without planted errors that got no flag | 1 of 1 | 1 of 1 | 1 of 1 | 1 of 1 |
+
+- **Held-out:** reports 05 to 08 of pendulum, Ohm's law, and density plus 1 clean report (13 of 65 synthetic reports, 26 documents). No model read them while a prompt was written.
+- **Varied layouts:** the 6 reports in [`samples/varied/`](samples/varied/), six other experiments (spring oscillation, projectile range, thin lens, calorimetry, RC decay, Hooke's law) written by a second generator in six layouts (results first with an appendix, compact worksheet, lab notebook, table-first sheet, two-table analysis, narrative), checked with the general physics lab profile. They were written after prompt `v4`, so no prompt was tuned on them.
+- **The one miss:** in the DOCX of `optics-01`, the model tied the percent-error claim to a quantity named `percent_error` instead of `f`, so `G-04` and its fingerprint `M-08` could not run. The PDF of the same report was read correctly.
+- **Earlier baseline:** on the same held-out set, `baidu/ernie-5.5-flash-preview:free` on OpenRouter with prompt `v2` (2 to 4 December) also scored 100% precision and 100% recall, with claim F1 of 94% (DOCX) and 95% (PDF).
 
 <details>
 <summary>Full per-check and per-fingerprint tables, method, and prompt history</summary>
@@ -141,7 +163,7 @@ Run started on **2 December 2026** (expanding until **4 December** at 30 request
 - **Pipeline measurement (`make bench`):** Runs on a stratified sample in both DOCX and PDF (use `make bench ARGS="--suite varied"` to score the 6 varied-layout reports, or `--suite all` for both). The LLM extracts the claim graph and the engine checks it directly without human confirmation or edits. A flag counts as correct when the ground truth expects the same check on the same line or table. A fingerprint counts only when reported as `likely`.
 - **Splits and budget:** The free tier of OpenRouter allows 50 requests/day for the whole account, so `make bench` requests at most 30 extractions/day and caches them. The benchmark set is reports 01 to 12 of each experiment plus the 5 clean reports (41 of 65); reports 13 to 20 are reserved for prompt development. Within the 41 reports, 25 (reports 05 to 12 of each experiment and 1 clean report) were never read by any model before this run.
 
-### Per-check results (held-out 13 of 65 reports, 26 documents)
+### Per-check results (held-out 13 of 65 reports, 26 documents, `deepseek-v4-flash`, prompt `v4`)
 
 | Check | DOCX precision | DOCX recall | PDF precision | PDF recall |
 |---|---|---|---|---|
@@ -156,7 +178,7 @@ Run started on **2 December 2026** (expanding until **4 December** at 30 request
 | H-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
 | All | 100% (21/21) | 100% (21/21) | 100% (21/21) | 100% (21/21) |
 
-### Per-fingerprint results (held-out 13 of 65 reports, 26 documents)
+### Per-fingerprint results (held-out 13 of 65 reports, 26 documents, `deepseek-v4-flash`, prompt `v4`)
 
 | Fingerprint | DOCX precision | DOCX recall | PDF precision | PDF recall |
 |---|---|---|---|---|
@@ -166,6 +188,37 @@ Run started on **2 December 2026** (expanding until **4 December** at 30 request
 | M-08 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
 | M-10 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
 | All | 100% (9/9) | 100% (9/9) | 100% (9/9) | 100% (9/9) |
+
+The `ernie-5.5-flash-preview` run with prompt `v2` gave the same per-check and per-fingerprint rows on this set.
+
+### Per-check results (varied layouts, 6 reports, 12 documents, `deepseek-v4-flash`, prompt `v4`)
+
+| Check | DOCX precision | DOCX recall | PDF precision | PDF recall |
+|---|---|---|---|---|
+| A-01 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| A-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| B-01 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
+| B-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| D-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| E-01 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| E-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| F-01 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| G-01 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| G-04 | n/a | 0% (0/1) | 100% (1/1) | 100% (1/1) |
+| All | 100% (10/10) | 91% (10/11) | 100% (11/11) | 100% (11/11) |
+
+### Per-fingerprint results (varied layouts, 6 reports, 12 documents, `deepseek-v4-flash`, prompt `v4`)
+
+| Fingerprint | DOCX precision | DOCX recall | PDF precision | PDF recall |
+|---|---|---|---|---|
+| M-01 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| M-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| M-04 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| M-05 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| M-08 | n/a | 0% (0/1) | 100% (1/1) | 100% (1/1) |
+| M-11 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| M-12 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| All | 100% (6/6) | 86% (6/7) | 100% (7/7) | 100% (7/7) |
 
 In each cell the fraction is correct flags over raised flags (precision) or over expected flags (recall). Checks and fingerprints absent from the scored sample have no row.
 
@@ -178,9 +231,10 @@ Not measured yet. It adds reports 01 to 04 of each experiment and 4 clean report
 - **Prompt `v1`** was measured first on reports 01 to 03 of each experiment plus 3 clean reports: **65% precision and 59% recall** across all checks in both formats. It left measured columns without uncertainty, gave SD and SE claims separate names, and read the percent-error line as a conclusion. Prompt `v2` and one validator rule addressed those three issues.
 - **Prompt `v2`** was tuned only on reports 13 to 20, which are excluded from all benchmark tables.
 - **Prompt `v3`** added explicit handling for data-file decimal points (`d1:`, `d2:` cells) and scientific notation validation; **prompt `v4`** clarifies that linear regression (`slope`, `intercept`, `r2`) belongs only in `claims`, not as prose in `formulas`.
+- **Prompt `v4` measured** on 14 December with `deepseek-v4-flash` on Adaption: the same held-out result as `v2`, and the first numbers on reports with other layouts (the varied set above).
 - **Live demo default:** The hosted demo defaults to `deepseek-v4-flash` on Adaption with automatic fallback to a configured secondary provider (OpenRouter) when the default model is left selected.
 - **Validator check:** The validator rule accepting column uncertainty was checked against the ground-truth claim graphs of all 65 reports without an LLM.
-- **Layout caveat:** All reports come from one generator. Even unseen reports share the layout the prompt was tuned on, so these numbers say nothing about reports with another layout.
+- **Layout caveat:** The 65 synthetic reports come from one generator, so even unseen ones share the layout the prompt was tuned on. The 6 varied-layout reports are the only measurement on other layouts, and they are synthetic too.
 
 </details>
 
@@ -264,7 +318,7 @@ CI runs on every push to `main` and every pull request via [`.github/workflows/b
 
 - **Input formats and scope:** No OCR, so scanned PDFs and handwriting are refused. Images, charts, and photos inside reports are ignored; Word equation-editor objects are flattened to plain text. A whole class cannot be uploaded at once—`/batches/demo` shows one pre-checked synthetic batch of 20 reports.
 - **Checking scope:** LabLint recomputes numbers from the report's own raw data and cannot judge whether the physical measurements themselves are valid. Four lab profiles exist (simple pendulum, Ohm's law, density, and a general physics lab profile for any formula-based experiment; instrument-resolution check `H-01` applies only where a profile specifies resolution). Because the engine only checks extracted and confirmed items—and validators drop ungrounded items, listing them on the confirm screen for manual addition—a report with zero flags is not proof that it has no errors.
-- **Language and benchmark scope:** Interface and explanations are English only. The scored LLM benchmark table above uses synthetic reports from one generator (`ernie-5.5` with prompt `v2`); the 6 varied-layout reports in [`samples/varied/`](samples/varied/) are verified deterministically in CI and ready to score live with `make bench ARGS="--suite varied"`.
+- **Language and benchmark scope:** Interface and explanations are English only. The LLM benchmark uses synthetic reports only: 65 from one generator and 6 varied-layout reports from a second one. It says nothing yet about real student reports.
 - **Free-plan hosting:** Render sleeps after 15 minutes idle and takes roughly a minute to wake if the cron-job.org ping misses (the upload page shows when the API is waking). OpenRouter free models allow 50 requests/day account-wide, and LabLint limits itself to 15 requests/minute by default; when daily quota runs out, claims can still be entered by hand.
 
 | External service | Used for |
@@ -279,7 +333,7 @@ All software dependencies are listed in [`backend/pyproject.toml`](backend/pypro
 
 ## 🗺️ Status
 
-The full pipeline is implemented and running in the live demo: document ingestion (DOCX, PDF, XLSX, CSV), LLM extraction with grounding validators, deterministic check engine, runs API, and web app. Four lab profiles are available: simple pendulum, Ohm's law, density, and general physics lab. The class dashboard shows one seeded batch of 20 synthetic reports; custom batch uploads, login, and courses are not part of this version. See [Benchmark](#-benchmark) for what has been measured so far.
+The full pipeline is implemented and running in the live demo: document ingestion (DOCX, PDF, XLSX, CSV), LLM extraction with grounding validators, deterministic check engine, runs API, and web app. Four lab profiles are available: simple pendulum, Ohm's law, density, and general physics lab. Agreement and regression flags show a chart, results export as Markdown feedback or a printable A4 report, and the upload page offers three one-click synthetic samples. The class dashboard shows one seeded batch of 20 synthetic reports; custom batch uploads, login, and courses are not part of this version. See [Benchmark](#-benchmark) for what has been measured so far.
 
 ## 🙌 Credits
 
