@@ -84,6 +84,9 @@ def dimensional(unit_text: str | None) -> bool:
     return unit is not None and not unit.dimensionless
 
 
+_TRIG = (sympy.sin, sympy.cos, sympy.tan)
+
+
 def _is_angle_unit(unit_text: str | None) -> bool:
     unit = unit_or_none(unit_text)
     return unit is not None and unit in (ureg.degree, ureg.radian)
@@ -123,14 +126,16 @@ class Derivation:
     def naive(self) -> float | None:
         """Result when written numbers are used without unit conversion (D-02, M-05).
 
-        Angle units keep their degree/radian conversion so a calculator angle-mode slip is
-        classified as A-02 / M-11 rather than a unit-prefix error (D-02 / M-05).
+        Angles inside sin, cos and tan keep their degree/radian conversion, so a calculator
+        angle-mode slip is classified as A-02 / M-11 rather than a unit-prefix error (D-02 / M-05).
+        An angle used outside them, as in an arc length s = r·θ, is a unit like any other.
         """
         if not self.si:
             return None
+        in_trig = {str(s) for f in self.expr.atoms(*_TRIG) for s in f.free_symbols}
         try:
             values = {
-                k: (v * self.factor[k] if _is_angle_unit(self.units[k]) else v)
+                k: (v * self.factor[k] if k in in_trig and _is_angle_unit(self.units[k]) else v)
                 for k, v in self.raw.items()
             }
             return float(evaluate(self.expr, values))

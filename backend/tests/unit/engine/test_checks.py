@@ -362,6 +362,31 @@ def test_angle_mode_slip_classifies_as_m11_not_d02() -> None:
     assert summary(flags_of(g)) == [("A-02", "M-11")]
 
 
+def test_degrees_left_unconverted_outside_trig_are_a_unit_slip() -> None:
+    # Arc length s = r·θ needs θ in radians. 2.0 m × 60 = 120 is the written degrees used as a
+    # number: a unit left unconverted (D-02 / M-05), not an angle-mode slip.
+    g = graph(
+        const("r", 2.0, "m", 0.01),
+        const("theta", 60.0, "deg", 1.0),
+        formula("s", "r*theta"),
+        claim("s", "value", 120, 0, u=2, unit="m", text="s = 120 ± 2 m"),
+    )
+    assert summary(flags_of(g)) == [("D-02", "M-05")]
+
+
+def test_angle_inside_trig_keeps_its_conversion_while_other_units_do_not() -> None:
+    # v0 written in km/h and used as m/s, θ in degrees handled correctly inside sin: the slip is
+    # the speed's unit (D-02 / M-05). 45² · sin(70°) / 9.81 = 193.97.
+    g = graph(
+        const("v0", 45.0, "km/h", 0.5),
+        const("theta", 35.0, "deg", 0.5),
+        const("g", 9.81, "m/s^2"),
+        formula("R", "v0^2*sin(2*theta)/g"),
+        claim("R", "value", 194.0, 1, u=4.6, unit="m", text="R = 194.0 ± 4.6 m"),
+    )
+    assert ("D-02", "M-05") in summary(flags_of(g))
+
+
 # --- E: significant figures and rounding ------------------------------------------------------
 
 
