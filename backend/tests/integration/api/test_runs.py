@@ -506,7 +506,12 @@ def test_upload_and_submission_rules(client: TestClient, monkeypatch: pytest.Mon
     missing = only_data | {"upload_ids": [str(uuid.uuid4())]}
     assert client.post("/api/v1/submissions", json=missing).json()["code"] == "upload_not_ready"
     assert client.get(f"/api/v1/runs/{uuid.uuid4()}").json()["code"] == "run_not_found"
-    assert {lab["id"] for lab in client.get("/api/v1/labs").json()} >= {"pendulum", "ohms_law"}
+    assert {lab["id"] for lab in client.get("/api/v1/labs").json()} >= {
+        "pendulum",
+        "ohms_law",
+        "density",
+        "general",
+    }
 
 
 def test_submissions_are_rate_limited_per_ip(

@@ -14,6 +14,7 @@ Real reports, if any, go in `private/`. That folder is ignored by git, never com
 | `synthetic/bersih/` | 5 reports without any error, to measure false positives |
 | `synthetic/demo/` | 2 showcase reports for the landing page and demo video (see below) |
 | `synthetic/manifest.json` | Every report with its planted errors, plus the 20-report demo batch |
+| `varied/` | 6 varied-layout synthetic reports across 6 additional physics experiments (spring oscillation, projectile range, thin-lens optics, copper calorimetry, RC capacitor decay, static Hooke's law) under the `General physics lab` profile |
 
 Each report comes as `<id>.docx`, `<id>.pdf` (same text), `<id>.xlsx` and `<id>.csv` (the data table), and `<id>.json` with the ground truth:
 

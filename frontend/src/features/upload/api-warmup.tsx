@@ -11,8 +11,17 @@ import { labsQuery, modelsQuery } from "./queries";
 export function ApiWarmup() {
   const client = useQueryClient();
   useEffect(() => {
-    // prefetchQuery never rejects; a failure here is retried by the upload page itself.
-    void client.prefetchQuery(labsQuery).then(() => client.prefetchQuery(modelsQuery));
+    const start = () => {
+      // prefetchQuery never rejects; a failure here is retried by the upload page itself.
+      void client.prefetchQuery(labsQuery).then(() => client.prefetchQuery(modelsQuery));
+    };
+    // Defer the wake-up call until after first paint so a sleeping backend never competes with landing hydration.
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(start, { timeout: 500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(start, 0);
+    return () => window.clearTimeout(id);
   }, [client]);
   return null;
 }

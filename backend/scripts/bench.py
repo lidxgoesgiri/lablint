@@ -43,6 +43,7 @@ from lablint.ingestion import read_document
 from lablint.ingestion.document_model import DocumentModel, FileKind, Table
 
 SYNTHETIC = Path(__file__).resolve().parents[2] / "samples" / "synthetic"
+VARIED = Path(__file__).resolve().parents[2] / "samples" / "varied"
 FOLDERS = ("bandul", "ohm", "massa_jenis", "bersih")  # demo/ holds the showcase reports
 KINDS: tuple[FileKind, ...] = ("docx", "pdf")
 CACHE = Path.home() / ".cache" / "lablint" / "extraction"  # same as lablint.extraction.benchmark
@@ -75,6 +76,11 @@ def samples(per_folder: int | None = None, skip: int = 0) -> list[Path]:
         (path for path in paths if _number(path) > skip),
         key=lambda path: (_number(path), path.stem),
     )
+
+
+def varied_samples() -> list[Path]:
+    """Ground truth of the varied-layout out-of-distribution reports in ``samples/varied/``."""
+    return sorted(p for p in VARIED.glob("*.json") if p.name != "manifest.json")
 
 
 def spent_today(truths: list[Path], models: list[str], cache: Path) -> int:
@@ -279,16 +285,30 @@ def main() -> None:
     parser.add_argument(
         "--skip", type=int, default=0, help="leave out the first reports of each folder"
     )
+    parser.add_argument(
+        "--suite",
+        choices=("synthetic", "varied", "all"),
+        default="synthetic",
+        help="which corpus to score (synthetic, varied, or all)",
+    )
     args = parser.parse_args()
     try:
         client = default_client()
     except ExtractionError as exc:  # LLM_API_KEY or LLM_MODELS is missing
         sys.exit(str(exc))
-    truths = samples(args.reports, args.skip)
+    if args.suite == "varied":
+        truths = varied_samples()
+        total = len(truths)
+    elif args.suite == "all":
+        truths = [*samples(args.reports, args.skip), *varied_samples()]
+        total = len(samples()) + len(varied_samples())
+    else:
+        truths = samples(args.reports, args.skip)
+        total = len(samples())
     spent = spent_today(truths, client.models, CACHE)
     client.quota.limit = min(client.quota.limit, max(0, DAILY_BUDGET - spent))
     print(f"{client.quota.limit} requests left for this run", file=sys.stderr)
-    print(report(run(truths, client, FileCache(CACHE)), len(samples())))
+    print(report(run(truths, client, FileCache(CACHE)), total))
 
 
 if __name__ == "__main__":

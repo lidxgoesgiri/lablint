@@ -1,0 +1,128 @@
+{
+  "id": "clean-varied-01",
+  "experiment": "static_hookes_law",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [],
+  "files": {
+    "docx": "clean-varied-01.docx",
+    "pdf": "clean-varied-01.pdf"
+  },
+  "profile": {
+    "locale": "en"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "x",
+        "kind": "data_column",
+        "unit": "m",
+        "values": [
+          0.02,
+          0.041,
+          0.06,
+          0.081,
+          0.1,
+          0.121
+        ],
+        "anchor_id": "t-1",
+        "source_text": "x (m)"
+      },
+      {
+        "name": "F",
+        "kind": "data_column",
+        "unit": "N",
+        "values": [
+          0.5,
+          1.0,
+          1.5,
+          2.0,
+          2.5,
+          3.0
+        ],
+        "anchor_id": "t-1",
+        "source_text": "F (N)"
+      },
+      {
+        "name": "x_max",
+        "kind": "constant",
+        "unit": "m",
+        "value": 0.121,
+        "uncertainty": 0.001,
+        "anchor_id": "p-9",
+        "source_text": "Maximum measured extension: x_max = 0.121 ± 0.001 m"
+      },
+      {
+        "name": "k",
+        "kind": "constant",
+        "unit": "N/m",
+        "value": 24.89,
+        "uncertainty": 0.17,
+        "anchor_id": "p-7",
+        "source_text": "Fitted spring constant: k = 24.89 ± 0.17 N/m"
+      },
+      {
+        "name": "k_ref",
+        "kind": "constant",
+        "unit": "N/m",
+        "value": 25.0,
+        "anchor_id": "p-13",
+        "source_text": "Rated spring stiffness: k_ref = 25.0 N/m"
+      }
+    ],
+    "formulas": [
+      {
+        "target": "E",
+        "expr": "0.5*k*x_max^2",
+        "anchor_id": "p-10",
+        "source_text": "Stored elastic energy formula: E = 0.5*k*x_max^2"
+      }
+    ],
+    "claims": [
+      {
+        "quantity": "k",
+        "stat": "slope",
+        "value": 24.89,
+        "decimals": 2,
+        "uncertainty": 0.17,
+        "unit": "N/m",
+        "x": "x",
+        "y": "F",
+        "anchor_id": "p-7",
+        "source_text": "Fitted spring constant: k = 24.89 ± 0.17 N/m"
+      },
+      {
+        "quantity": "k",
+        "stat": "r2",
+        "value": 0.9998,
+        "decimals": 4,
+        "x": "x",
+        "y": "F",
+        "anchor_id": "p-8",
+        "source_text": "Coefficient of determination: R^2 = 0.9998"
+      },
+      {
+        "quantity": "E",
+        "stat": "value",
+        "value": 0.182,
+        "decimals": 3,
+        "uncertainty": 0.003,
+        "unit": "J",
+        "anchor_id": "p-11",
+        "source_text": "Elastic potential energy at full load: E = 0.182 ± 0.003 J"
+      }
+    ],
+    "statements": [
+      {
+        "kind": "agrees",
+        "quantity": "k",
+        "reference": "k_ref",
+        "anchor_id": "p-14",
+        "source_text": "The experimental value of k agrees with the rated stiffness within uncertainty."
+      }
+    ]
+  },
+  "expected_flags": [],
+  "layout": "narrative-clean"
+}

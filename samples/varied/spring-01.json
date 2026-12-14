@@ -1,0 +1,133 @@
+{
+  "id": "spring-01",
+  "experiment": "spring_oscillation",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "M-01",
+    "G-01"
+  ],
+  "files": {
+    "docx": "spring-01.docx",
+    "pdf": "spring-01.pdf"
+  },
+  "profile": {
+    "locale": "en"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "k_ref",
+        "kind": "constant",
+        "unit": "N/m",
+        "value": 20.5,
+        "anchor_id": "p-7",
+        "source_text": "Manufacturer specification: k_ref = 20.5 N/m"
+      },
+      {
+        "name": "m",
+        "kind": "constant",
+        "unit": "kg",
+        "value": 0.25,
+        "uncertainty": 0.0005,
+        "anchor_id": "p-10",
+        "source_text": "Suspended mass measured on digital balance: m = 0.2500 ± 0.0005 kg"
+      },
+      {
+        "name": "T",
+        "kind": "data_column",
+        "unit": "s",
+        "values": [
+          0.71,
+          0.73,
+          0.7,
+          0.74,
+          0.72,
+          0.71,
+          0.73,
+          0.72
+        ],
+        "uncertainty": 0.0046,
+        "anchor_id": "t-1",
+        "source_text": "T (s)"
+      }
+    ],
+    "formulas": [
+      {
+        "target": "k",
+        "expr": "4*pi^2*m/T^2",
+        "anchor_id": "p-11",
+        "source_text": "Governing relation: k = 4*pi^2*m/T^2"
+      }
+    ],
+    "claims": [
+      {
+        "quantity": "k",
+        "stat": "value",
+        "value": 19.04,
+        "decimals": 2,
+        "uncertainty": 0.13,
+        "unit": "N/m",
+        "anchor_id": "p-6",
+        "source_text": "Reported stiffness: k = 19.04 ± 0.13 N/m"
+      },
+      {
+        "quantity": "T",
+        "stat": "mean",
+        "value": 0.72,
+        "decimals": 3,
+        "unit": "s",
+        "anchor_id": "p-12",
+        "source_text": "Average oscillation period: T = 0.720 s"
+      },
+      {
+        "quantity": "T",
+        "stat": "sd",
+        "value": 0.0131,
+        "decimals": 4,
+        "unit": "s",
+        "anchor_id": "p-13",
+        "source_text": "Sample standard deviation of period: s_T = 0.0131 s"
+      },
+      {
+        "quantity": "T",
+        "stat": "se",
+        "value": 0.0046,
+        "decimals": 4,
+        "unit": "s",
+        "anchor_id": "p-14",
+        "source_text": "Standard error of period: u_T = 0.0046 s"
+      }
+    ],
+    "statements": [
+      {
+        "kind": "agrees",
+        "quantity": "k",
+        "reference": "k_ref",
+        "anchor_id": "p-8",
+        "source_text": "Conclusion: Our measured value of k agrees with the manufacturer specification within experimental uncertainty."
+      }
+    ]
+  },
+  "expected_flags": [
+    {
+      "check": "B-01",
+      "severity": "error",
+      "anchor_id": "p-6",
+      "quantity": "k",
+      "fingerprint": {
+        "code": "M-01",
+        "confidence": "likely"
+      }
+    },
+    {
+      "check": "G-01",
+      "severity": "error",
+      "anchor_id": "p-8",
+      "quantity": "k",
+      "fingerprint": null
+    }
+  ],
+  "layout": "results-first-appendix"
+}

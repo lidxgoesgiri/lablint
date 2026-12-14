@@ -10,5 +10,9 @@
   "density": {
     "title": "Density",
     "profile": { "locale": "en" }
+  },
+  "general": {
+    "title": "General physics lab",
+    "profile": { "locale": "en" }
   }
 }

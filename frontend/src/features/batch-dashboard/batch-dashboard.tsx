@@ -57,8 +57,8 @@ export function BatchDashboard({ batch }: { batch: Batch }) {
             Sample data, not a real class
           </h2>
           <p className="mt-1.5 max-w-3xl">
-            These {summary.reports} reports are synthetic. A generator wrote them and planted known mistakes in them, so
-            no student wrote any of them.
+            These {summary.reports} reports are synthetic (IDs bandul-01 to bandul-20, from the Indonesian word for
+            pendulum). A generator wrote them and planted known mistakes in them, so no student wrote any of them.
           </p>
           <p className="mt-2 max-w-3xl">
             <strong className="font-medium text-foreground">How this batch was made.</strong> LabLint read each DOCX

@@ -1,0 +1,151 @@
+%PDF-1.3
+%éëñ¿
+1 0 obj
+<<
+/Count 1
+/Kids [3 0 R]
+/MediaBox [0 0 595.28 841.89]
+/Type /Pages
+>>
+endobj
+2 0 obj
+<<
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+/Pages 1 0 R
+/Type /Catalog
+>>
+endobj
+3 0 obj
+<<
+/Contents 4 0 R
+/Parent 1 0 R
+/Resources 7 0 R
+/Type /Page
+>>
+endobj
+4 0 obj
+<<
+/Length 2523
+>>
+stream
+2 J
+0.57 w
+BT /F1 14.00 Tf ET
+BT 31.18 796.59 Td (Static Calibration of a Helical Extension Spring) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 774.81 Td (SYNTHETIC DATA. This report was generated automatically for testing LabLint, not a real student report.) Tj ET
+BT 31.18 754.97 Td (Independent Lab Verification - Synthetic Author F \(fictional\)) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 731.99 Td (1. Experimental Procedure and Data) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 709.61 Td (Six slotted weights were hung in succession and the equilibrium spring extension x was recorded against applied force F.) Tj ET
+28.35 685.98 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 31.18 691.19 Td (x \(m\)) Tj ET
+113.39 685.98 85.04 17.01 re S
+BT /F1 11.00 Tf ET
+BT 116.22 691.19 Td (F \(N\)) Tj ET
+28.35 668.98 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 674.18 Td (0.020) Tj ET
+113.39 668.98 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 674.18 Td (0.50) Tj ET
+28.35 651.97 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 657.17 Td (0.041) Tj ET
+113.39 651.97 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 657.17 Td (1.00) Tj ET
+28.35 634.96 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 640.16 Td (0.060) Tj ET
+113.39 634.96 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 640.16 Td (1.50) Tj ET
+28.35 617.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 623.16 Td (0.081) Tj ET
+113.39 617.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 623.16 Td (2.00) Tj ET
+28.35 600.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 606.15 Td (0.100) Tj ET
+113.39 600.95 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 606.15 Td (2.50) Tj ET
+28.35 583.94 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 31.18 589.14 Td (0.121) Tj ET
+113.39 583.94 85.04 17.01 re S
+BT /F2 11.00 Tf ET
+BT 116.22 589.14 Td (3.00) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 559.08 Td (2. Regression and Stored Elastic Energy) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 536.70 Td (Fitted spring constant: k = 24.89 ± 0.17 N/m) Tj ET
+BT 31.18 516.86 Td (Coefficient of determination: R^2 = 0.9998) Tj ET
+BT 31.18 497.02 Td (Maximum measured extension: x_max = 0.121 ± 0.001 m) Tj ET
+BT 31.18 477.17 Td (Stored elastic energy formula: E = 0.5*k*x_max^2) Tj ET
+BT 31.18 457.33 Td (Elastic potential energy at full load: E = 0.182 ± 0.003 J) Tj ET
+BT /F1 12.00 Tf ET
+BT 31.18 434.35 Td (3. Verification Against Rated Stiffness) Tj ET
+BT /F2 11.00 Tf ET
+BT 31.18 411.98 Td (Rated spring stiffness: k_ref = 25.0 N/m) Tj ET
+BT 31.18 392.13 Td (The experimental value of k agrees with the rated stiffness within uncertainty.) Tj ET
+
+endstream
+endobj
+5 0 obj
+<<
+/BaseFont /Helvetica-Bold
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+6 0 obj
+<<
+/BaseFont /Helvetica
+/Encoding /WinAnsiEncoding
+/Subtype /Type1
+/Type /Font
+>>
+endobj
+7 0 obj
+<<
+/Font <</F1 5 0 R
+/F2 6 0 R>>
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+>>
+endobj
+8 0 obj
+<<
+/Author (LabLint \(synthetic data\))
+/CreationDate (D:20260101000000Z)
+/Title (Static Calibration of a Helical Extension Spring)
+>>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000015 00000 n 
+0000000102 00000 n 
+0000000205 00000 n 
+0000000285 00000 n 
+0000002860 00000 n 
+0000002962 00000 n 
+0000003059 00000 n 
+0000003156 00000 n 
+trailer
+<<
+/Size 9
+/Root 2 0 R
+/Info 8 0 R
+/ID [<CAD38193B99738830A8477D6F9D582A2><CAD38193B99738830A8477D6F9D582A2>]
+>>
+startxref
+3306
+%%EOF

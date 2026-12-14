@@ -20,7 +20,9 @@ describe("runsApi on the real API", () => {
 
     expect((await runsApi.getRun("example-pendulum")).status).toBe("completed");
     expect(await runsApi.getFlags("example-pendulum")).toHaveLength(3);
-    expect((await runsApi.getDocument("example-pendulum")).elements.length).toBeGreaterThan(0);
+    const exampleDoc = await runsApi.getDocument("example-pendulum");
+    expect(exampleDoc.elements.length).toBeGreaterThan(0);
+    expect(exampleDoc.source.filename).toBe("demo-pendulum.docx");
     expect(fetch).not.toHaveBeenCalled();
   });
 
@@ -66,5 +68,11 @@ describe("runsApi on the typed fake", () => {
     for (const id of ["demo-batch-bandul-21", "demo-batch-", "demo-batch-../demo-batch"]) {
       expect(await runsApi.getRun(id).catch((e: unknown) => e)).toBeInstanceOf(ApiError);
     }
+  });
+
+  it("lists all four lab profiles including General physics lab", async () => {
+    const { runsApi } = await load("true");
+    const labs = await runsApi.listLabs();
+    expect(labs.map((l) => l.id)).toEqual(["pendulum", "ohms_law", "density", "general"]);
   });
 });

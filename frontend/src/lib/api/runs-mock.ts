@@ -14,6 +14,8 @@ const FIXTURES: Record<string, Fixture> = { pendulum: bandul, ohms_law: ohm };
 const LABS: Lab[] = [
   { id: "pendulum", title: "Simple pendulum" },
   { id: "ohms_law", title: "Ohm's law" },
+  { id: "density", title: "Density" },
+  { id: "general", title: "General physics lab" },
 ];
 
 /** Seeded completed run behind "See an example". */
@@ -126,7 +128,9 @@ export const mockRunsApi: RunsApi = {
     return toRun(find(id));
   },
   async getDocument(id) {
-    return clone<DocumentModel>((await fixture(find(id))).document);
+    const doc = clone<DocumentModel>((await fixture(find(id))).document);
+    if (id === EXAMPLE_RUN_ID) doc.source.filename = "demo-pendulum.docx";
+    return doc;
   },
   async getClaims(id) {
     const r = find(id);

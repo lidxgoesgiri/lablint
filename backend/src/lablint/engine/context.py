@@ -84,6 +84,11 @@ def dimensional(unit_text: str | None) -> bool:
     return unit is not None and not unit.dimensionless
 
 
+def _is_angle_unit(unit_text: str | None) -> bool:
+    unit = unit_or_none(unit_text)
+    return unit is not None and unit in (ureg.degree, ureg.radian)
+
+
 @dataclass
 class Derivation:
     """A derived quantity: its formula expanded down to measured inputs, ready to evaluate."""
@@ -116,11 +121,19 @@ class Derivation:
 
     @cached_property
     def naive(self) -> float | None:
-        """Result when written numbers are used without unit conversion (D-02, M-05)."""
+        """Result when written numbers are used without unit conversion (D-02, M-05).
+
+        Angle units keep their degree/radian conversion so a calculator angle-mode slip is
+        classified as A-02 / M-11 rather than a unit-prefix error (D-02 / M-05).
+        """
         if not self.si:
             return None
         try:
-            return float(evaluate(self.expr, self.raw))
+            values = {
+                k: (v * self.factor[k] if _is_angle_unit(self.units[k]) else v)
+                for k, v in self.raw.items()
+            }
+            return float(evaluate(self.expr, values))
         except ExprError:
             return None
 

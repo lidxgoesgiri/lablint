@@ -1,0 +1,97 @@
+{
+  "id": "projectile-01",
+  "experiment": "projectile_range",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "M-11",
+    "E-01",
+    "E-02"
+  ],
+  "files": {
+    "docx": "projectile-01.docx",
+    "pdf": "projectile-01.pdf"
+  },
+  "profile": {
+    "locale": "en"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "v0",
+        "kind": "constant",
+        "unit": "m/s",
+        "value": 12.4,
+        "uncertainty": 0.1,
+        "anchor_id": "p-5",
+        "source_text": "- Initial launch speed: v0 = 12.40 ± 0.10 m/s"
+      },
+      {
+        "name": "theta",
+        "kind": "constant",
+        "unit": "deg",
+        "value": 35.0,
+        "uncertainty": 0.5,
+        "anchor_id": "p-6",
+        "source_text": "- Elevation angle: theta = 35.0 ± 0.5 deg"
+      },
+      {
+        "name": "g",
+        "kind": "constant",
+        "unit": "m/s^2",
+        "value": 9.81,
+        "anchor_id": "p-7",
+        "source_text": "- Gravitational acceleration: g = 9.81 m/s^2"
+      }
+    ],
+    "formulas": [
+      {
+        "target": "R",
+        "expr": "v0^2*sin(2*theta)/g",
+        "anchor_id": "p-9",
+        "source_text": "- Formula used: R = v0^2*sin(2*theta)/g"
+      }
+    ],
+    "claims": [
+      {
+        "quantity": "R",
+        "stat": "value",
+        "value": 12.13,
+        "decimals": 3,
+        "uncertainty": 0.255,
+        "unit": "m",
+        "anchor_id": "p-10",
+        "source_text": "- Computed range: R = 12.130 ± 0.255 m"
+      }
+    ],
+    "statements": []
+  },
+  "expected_flags": [
+    {
+      "check": "A-02",
+      "severity": "error",
+      "anchor_id": "p-10",
+      "quantity": "R",
+      "fingerprint": {
+        "code": "M-11",
+        "confidence": "likely"
+      }
+    },
+    {
+      "check": "E-01",
+      "severity": "warning",
+      "anchor_id": "p-10",
+      "quantity": "R",
+      "fingerprint": null
+    },
+    {
+      "check": "E-02",
+      "severity": "warning",
+      "anchor_id": "p-10",
+      "quantity": "R",
+      "fingerprint": null
+    }
+  ],
+  "layout": "compact-worksheet"
+}

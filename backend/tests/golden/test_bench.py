@@ -146,3 +146,19 @@ def test_the_run_stops_asking_when_the_provider_keeps_failing() -> None:
     assert results["docx"].failed == [paths[0].stem, paths[1].stem]
     assert results["pdf"].failed == [paths[0].stem]
     assert results["pdf"].pending == [paths[1].stem, paths[2].stem]
+
+
+def test_varied_suite_perfect_extraction_scores_100_percent() -> None:
+    paths = bench.varied_samples()
+    assert len(paths) == 6
+    client, provider = make_client([], models=("truth",), quota=0)
+
+    results = bench.run(paths, client, _perfect(paths, "truth"))
+
+    assert provider.calls == []
+    for result in results.values():
+        assert result.models == Counter({"truth": 6})
+        assert not result.failed and not result.pending
+        assert {outcome for _, outcome in result.checks + result.fingerprints} == {"tp"}
+        assert result.claims["tp"] > 0 and result.claims["fp"] == result.claims["fn"] == 0
+        assert result.clean == [True]

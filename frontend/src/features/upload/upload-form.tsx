@@ -140,7 +140,7 @@ export function UploadForm() {
       <Step
         n={2}
         title="Choose the lab"
-        hint="The lab profile sets details such as instrument resolution."
+        hint="The lab profile sets details such as instrument resolution. Pick General physics lab for any other experiment."
         problems={touched ? labProblems : []}
       >
         <div role="radiogroup" aria-label="Lab" className="grid gap-2 sm:grid-cols-2">

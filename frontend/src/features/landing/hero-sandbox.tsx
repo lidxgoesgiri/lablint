@@ -10,7 +10,7 @@ import { StatusPill, issuesLabel, type PillState } from "@/features/run-status/s
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { duration, ease, spring, stagger } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
-import { bandul, bandulLines, showcaseFlag, splitNumbers } from "./data";
+import { bandul, bandulLines, showcaseFilename, showcaseFlag, splitNumbers } from "./data";
 
 type Preset = "scan" | "inspect" | "math";
 const PRESETS: SegmentedOption<Preset>[] = [
@@ -59,7 +59,7 @@ export function HeroSandbox() {
     <div className="surface-raised min-w-0 rounded-3xl p-2">
       <div className="flex items-center justify-between gap-3 px-3 pt-2 pb-3">
         <div className="min-w-0">
-          <p className="tabular truncate text-[0.8125rem] font-medium">{bandul.document.source.filename}</p>
+          <p className="tabular truncate text-[0.8125rem] font-medium">{showcaseFilename}</p>
           <p className="text-xs text-faint">Example report, synthetic data</p>
         </div>
         <StatusPill state={pill} />

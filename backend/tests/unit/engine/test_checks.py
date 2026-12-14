@@ -349,6 +349,19 @@ def test_units_are_converted_before_comparing() -> None:
     )
 
 
+def test_angle_mode_slip_classifies_as_m11_not_d02() -> None:
+    # SI inputs with an angle in degrees: evaluating sin(2*35 rad) instead of sin(2*35 deg)
+    # must raise A-02 / M-11 (degrees and radians swapped), not D-02 / M-05 (unit prefix).
+    g = graph(
+        const("v0", 12.40, "m/s", 0.10),
+        const("theta", 35.0, "deg", 0.5),
+        const("g", 9.81, "m/s^2"),
+        formula("R", "v0^2*sin(2*theta)/g"),
+        claim("R", "value", 12.1, 1, u=0.3, unit="m", text="R = 12.1 ± 0.3 m"),
+    )
+    assert summary(flags_of(g)) == [("A-02", "M-11")]
+
+
 # --- E: significant figures and rounding ------------------------------------------------------
 
 

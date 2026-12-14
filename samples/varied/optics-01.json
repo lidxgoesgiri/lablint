@@ -1,0 +1,116 @@
+{
+  "id": "optics-01",
+  "experiment": "thin_lens_optics",
+  "synthetic": true,
+  "seed": 2026,
+  "planted": [
+    "M-02",
+    "M-08"
+  ],
+  "files": {
+    "docx": "optics-01.docx",
+    "pdf": "optics-01.pdf"
+  },
+  "profile": {
+    "locale": "en"
+  },
+  "graph": {
+    "version": 1,
+    "quantities": [
+      {
+        "name": "d_o",
+        "kind": "constant",
+        "unit": "cm",
+        "value": 18.0,
+        "uncertainty": 0.2,
+        "anchor_id": "p-5",
+        "source_text": "Object distance from lens center: d_o = 18.0 ± 0.2 cm"
+      },
+      {
+        "name": "d_i",
+        "kind": "constant",
+        "unit": "cm",
+        "value": 36.0,
+        "uncertainty": 0.4,
+        "anchor_id": "p-6",
+        "source_text": "Sharp image distance on screen: d_i = 36.0 ± 0.4 cm"
+      },
+      {
+        "name": "f_ref",
+        "kind": "constant",
+        "unit": "cm",
+        "value": 12.2,
+        "anchor_id": "p-13",
+        "source_text": "Lens stamp nominal value: f_ref = 12.20 cm"
+      }
+    ],
+    "formulas": [
+      {
+        "target": "M",
+        "expr": "d_i/d_o",
+        "anchor_id": "p-8",
+        "source_text": "Magnification equation: M = d_i/d_o"
+      },
+      {
+        "target": "f",
+        "expr": "d_o*d_i/(d_o + d_i)",
+        "anchor_id": "p-11",
+        "source_text": "Thin-lens focal length: f = d_o*d_i/(d_o + d_i)"
+      }
+    ],
+    "claims": [
+      {
+        "quantity": "M",
+        "stat": "value",
+        "value": 2.0,
+        "decimals": 1,
+        "uncertainty": 0.6,
+        "anchor_id": "p-9",
+        "source_text": "Calculated magnification: M = 2.0 ± 0.6"
+      },
+      {
+        "quantity": "f",
+        "stat": "value",
+        "value": 12.0,
+        "decimals": 2,
+        "uncertainty": 0.1,
+        "unit": "cm",
+        "anchor_id": "p-12",
+        "source_text": "Focal length result: f = 12.00 ± 0.10 cm"
+      },
+      {
+        "quantity": "f",
+        "stat": "percent_error",
+        "value": 0.016,
+        "decimals": 3,
+        "unit": "percent",
+        "anchor_id": "p-14",
+        "source_text": "Percent error against lens stamp: 0.016 %"
+      }
+    ],
+    "statements": []
+  },
+  "expected_flags": [
+    {
+      "check": "B-01",
+      "severity": "error",
+      "anchor_id": "p-9",
+      "quantity": "M",
+      "fingerprint": {
+        "code": "M-02",
+        "confidence": "likely"
+      }
+    },
+    {
+      "check": "G-04",
+      "severity": "error",
+      "anchor_id": "p-14",
+      "quantity": "f",
+      "fingerprint": {
+        "code": "M-08",
+        "confidence": "likely"
+      }
+    }
+  ],
+  "layout": "lab-notebook"
+}

@@ -224,3 +224,18 @@ test("no page scrolls sideways on a phone", async ({ browser }) => {
   }
   await context.close();
 });
+
+test("no page scrolls sideways on desktop and tablet viewports", async ({ page }) => {
+  for (const viewport of [
+    { width: 1280, height: 800 },
+    { width: 768, height: 1024 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const path of ["/", "/check", "/runs/example-pendulum", "/batches/demo"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `${path} @ ${viewport.width}x${viewport.height}`).toBeLessThanOrEqual(0);
+    }
+  }
+});
