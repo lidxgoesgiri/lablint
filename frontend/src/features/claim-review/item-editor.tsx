@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { DocumentModel } from "@/lib/api/types";
 import { anchorOptions, anchorText, decimalsOf, parseNumber, writtenValue, type Item, type ItemKind } from "./items";
@@ -119,6 +119,16 @@ export function ItemEditor({ item, document, columns, onSave, onCancel }: Props)
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const formId = useId();
+  // A data file can add thousands of cells to this list: built once, not on every keystroke in the form.
+  const anchorChoices = useMemo(
+    () =>
+      anchorOptions(document, String(data.anchor_id ?? "")).map((o) => (
+        <option key={o.id} value={o.id}>
+          {o.text.slice(0, 70) || o.id}
+        </option>
+      )),
+    [document, data.anchor_id],
+  );
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -225,11 +235,7 @@ export function ItemEditor({ item, document, columns, onSave, onCancel }: Props)
             onChange={(e) => setValues({ ...values, anchor_id: e.target.value })}
             className="h-9 w-full rounded-lg border border-input bg-well px-2.5 text-sm text-foreground"
           >
-            {anchorOptions(document, String(data.anchor_id ?? "")).map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.text.slice(0, 70) || o.id}
-              </option>
-            ))}
+            {anchorChoices}
           </select>
         </div>
       </div>
