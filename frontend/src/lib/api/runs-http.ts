@@ -38,6 +38,12 @@ function unworded(status: number): Problem {
   return { type: "about:blank", title, status };
 }
 
+/** The API's own problem (RFC 9457) with the status it came with, or `fallback` when the body is none. */
+function problemOf(body: unknown, status: number, fallback: Problem): Problem {
+  const p = body as Partial<Problem> | null;
+  return typeof p?.detail === "string" || typeof p?.title === "string" ? ({ ...p, status } as Problem) : fallback;
+}
+
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     credentials: "include",
@@ -46,11 +52,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   }).catch(() => {
     throw new ApiError(unworded(0));
   });
-  if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as Partial<Problem> | null;
-    const worded = typeof body?.detail === "string" || typeof body?.title === "string";
-    throw new ApiError(worded ? ({ ...body, status: res.status } as Problem) : unworded(res.status));
-  }
+  if (!res.ok) throw new ApiError(problemOf(await res.json().catch(() => null), res.status, unworded(res.status)));
   return (await res.json()) as T;
 }
 
@@ -63,10 +65,17 @@ function put(url: string, file: File, type: string, onProgress?: (f: number) => 
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress?.(e.loaded / e.total);
     };
-    xhr.onload = () =>
-      xhr.status < 300
-        ? resolve()
-        : reject(new ApiError({ type: "about:blank", title: "Upload failed", status: xhr.status }));
+    xhr.onload = () => {
+      if (xhr.status < 300) return resolve();
+      // The API refuses a file body in its own words, as any other request (a size or an expired link).
+      let body: unknown = null;
+      try {
+        body = JSON.parse(xhr.responseText);
+      } catch {
+        // Not JSON: a page from a proxy, or no body at all.
+      }
+      reject(new ApiError(problemOf(body, xhr.status, { type: "about:blank", title: "Upload failed", status: xhr.status })));
+    };
     xhr.onerror = () => reject(new ApiError({ type: "about:blank", title: "Upload failed", status: 0 }));
     xhr.send(file);
   });
