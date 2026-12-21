@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     # Reserved for login in the auth-courses feature, postponed by ADR-14; nothing reads it yet.
     session_secret: SecretStr | None = None
     upload_token_secret: SecretStr | None = None
+    # Sent by the Vercel rewrite as x-origin-secret (frontend/vercel.json), the same value on both
+    # sides. A request carrying it came through Vercel, which rate limiting relies on.
+    origin_secret: SecretStr | None = None
 
     @field_validator("database_url")
     @classmethod
