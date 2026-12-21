@@ -241,6 +241,24 @@ describe("ConfirmScreen claim decimals", () => {
   });
 });
 
+describe("ConfirmScreen anchors", () => {
+  const foundIn = () => screen.getByLabelText<HTMLSelectElement>("Found in");
+
+  it("offers the cells of a table as the place an item was found", () => {
+    const { saved } = claimEditor({ ...g, anchor_id: "t-1:r1:c1", source_text: "1.82" });
+    expect(foundIn().value).toBe("t-1:r1:c1");
+    expect(foundIn().selectedOptions[0].textContent).toBe("Table · T (s) — 1.82");
+    fireEvent.change(foundIn(), { target: { value: "t-1:r2:c1" } });
+    expect(saved()).toMatchObject({ anchor_id: "t-1:r2:c1", source_text: "1.84" });
+  });
+
+  it("keeps a place the report has no element for, instead of showing another one", () => {
+    const { saved } = claimEditor({ ...g, anchor_id: "d1:t1:r4:c2", source_text: "9.35" });
+    expect(foundIn().value).toBe("d1:t1:r4:c2");
+    expect(saved()).toMatchObject({ anchor_id: "d1:t1:r4:c2", source_text: "9.35" });
+  });
+});
+
 // A fit is recomputed from the two data columns it names, and only when it names both (contracts 2, F-01).
 describe("ConfirmScreen regression axes", () => {
   /** Opens the editor of R (slope) in the Ohm's law report. `sent` saves it and returns the claim confirming sends. */

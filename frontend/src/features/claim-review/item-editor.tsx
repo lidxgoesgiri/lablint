@@ -225,7 +225,7 @@ export function ItemEditor({ item, document, columns, onSave, onCancel }: Props)
             onChange={(e) => setValues({ ...values, anchor_id: e.target.value })}
             className="h-9 w-full rounded-lg border border-input bg-well px-2.5 text-sm text-foreground"
           >
-            {anchorOptions(document).map((o) => (
+            {anchorOptions(document, String(data.anchor_id ?? "")).map((o) => (
               <option key={o.id} value={o.id}>
                 {o.text.slice(0, 70) || o.id}
               </option>
