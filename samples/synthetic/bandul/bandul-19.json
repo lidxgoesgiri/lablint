@@ -159,7 +159,7 @@
     },
     {
       "check": "B-01",
-      "severity": "error",
+      "severity": "info",
       "anchor_id": "p-13",
       "quantity": "g",
       "fingerprint": {

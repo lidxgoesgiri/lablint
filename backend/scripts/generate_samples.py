@@ -425,7 +425,7 @@ def pendulum(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> 
         if kind in kinds:
             r.expect(check, severity, claim_g, "g", fp)
     if u_kind != "ok":
-        r.expect("B-01", "error", claim_g, "g", likely(u_kind))
+        r.expect("B-01", "info" if u_kind == "M-09" else "error", claim_g, "g", likely(u_kind))
 
     f = r.add("Initial bob height formula: h = L·(1 - cos theta)")
     r.formulas.append(
@@ -803,7 +803,8 @@ def density(rid: str, n_student: int, rng: random.Random, kinds: list[str]) -> R
         if kind in kinds:
             r.expect(check, severity, claim_rho, "rho", fp)
     if u_kind != "ok":
-        r.expect("B-01", "error", claim_rho, "rho", likely(u_kind))
+        severity = "info" if u_kind == "M-09" else "error"
+        r.expect("B-01", severity, claim_rho, "rho", likely(u_kind))
 
     ref_text = "Aluminium reference value: rho_ref = 2.70 g/cm³"
     a = r.add(ref_text)

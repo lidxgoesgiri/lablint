@@ -24,7 +24,9 @@ def make_flag(
     trace: Iterable[dict[str, Any]] = (),
     decision: Decision | None = None,
     key: Iterable[object] = (),
+    variant: str | None = None,
 ) -> Flag:
+    """``variant`` picks another explanation of the same check, as in ``A-02.row``."""
     fingerprint = decision.fingerprint if decision else None
     if decision and decision.severity:
         severity = decision.severity
@@ -43,7 +45,11 @@ def make_flag(
         trace=[*trace, *(decision.steps if decision else [])],
         fingerprint=fingerprint,
         alternatives=decision.alternatives if decision else [],
-        explanation_key=f"{check}.{fingerprint.code}" if fingerprint and likely else check,
+        explanation_key=f"{check}.{fingerprint.code}"
+        if fingerprint and likely
+        else f"{check}.{variant}"
+        if variant
+        else check,
     )
 
 
@@ -80,6 +86,7 @@ def formula_steps(ctx: Context, der: Derivation) -> list[dict[str, Any]]:
         # every derivation has its text; printing der.expr instead would sort its terms in SymPy
         {"step": "formula", "target": der.target, "expr": ctx.formula_text[der.target]},
         {"step": "inputs", **{n: [der.raw[n], der.raw_u[n], der.units[n]] for n in der.raw}},
+        *([{"step": "rows", "n": len(der.rows), "use": "average"}] if der.varied else []),
     ]
 
 
@@ -94,9 +101,16 @@ def compare_step(reported_value: float, computed: float, decimals: int) -> dict[
 
 
 def derived_claims(ctx: Context) -> Iterator[tuple[Claim, Derivation]]:
-    """Claims of a value for a quantity that has a formula, with its derivation."""
+    """Claims of a value for a quantity that has a formula, with its derivation.
+
+    A computed column is left out: its claims are statistics of its own cells (A-01).
+    """
     for claim in ctx.graph.claims:
-        if claim.stat in ("value", "mean") and claim.quantity in ctx.formulas:
+        if (
+            claim.stat in ("value", "mean")
+            and claim.quantity in ctx.formulas
+            and not ctx.computed_column(claim.quantity)
+        ):
             der = ctx.derivation(claim.quantity, claim.unit)
             if der is not None:
                 yield claim, der

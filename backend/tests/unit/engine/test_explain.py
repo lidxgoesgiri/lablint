@@ -126,6 +126,23 @@ def _scenarios() -> list[tuple[ClaimGraph, Profile | None]]:
             None,
         ),
         (graph(column("N", [3, 4, 4]), claim("N", "mean", 3.65, 2)), None),
+        (
+            graph(
+                column("x", [1.0, 2.0, 3.0], "m", anchor="tbl"),
+                column("A", [1.0, 4.0, 6.0], "m^2", anchor="tbl"),
+                formula("A", "x^2"),
+            ),
+            None,
+        ),
+        (
+            graph(
+                column("V", [1.0, 2.0, 4.0], "V", anchor="tbl"),
+                column("I", [0.1, 0.2, 0.5], "A", anchor="tbl"),
+                formula("R", "V/I"),
+                claim("R", "value", 5.0, 1, unit="ohm"),
+            ),
+            None,
+        ),
     ]
 
 
@@ -163,12 +180,14 @@ def test_profile_locale_selects_template() -> None:
 
 def test_locales_have_the_same_keys() -> None:
     assert TEMPLATES["en"].keys() == TEMPLATES["id"].keys()
-    assert TEMPLATES["en"]["mistakes"].keys() == TEMPLATES["id"]["mistakes"].keys()
+    for group in ("mistakes", "labels"):
+        assert TEMPLATES["en"][group].keys() == TEMPLATES["id"][group].keys()
 
 
 def test_scenarios_cover_every_check_template() -> None:
     keys = {f.explanation_key for f in FLAGS}
-    template_keys = {k for k in TEMPLATES["en"] if not k.startswith("_") and k != "mistakes"}
+    groups = {"mistakes", "labels"}
+    template_keys = {k for k in TEMPLATES["en"] if not k.startswith("_")} - groups
     missing = template_keys - keys
     # Templates kept for fingerprints that the scenarios above do not trigger directly.
     assert missing <= {
@@ -190,6 +209,13 @@ def test_every_flag_renders_completely(locale: str) -> None:
     for flag in FLAGS:
         text = render(flag, locale)
         assert text and "{" not in text and "}" not in text, (flag.explanation_key, text)
+
+
+@pytest.mark.parametrize("locale", ["en", "id"])
+def test_no_explanation_shows_an_internal_name(locale: str) -> None:
+    for flag in FLAGS:
+        text = render(flag, locale)
+        assert not re.search(r"\b[a-z]+_[a-z]", text.replace("_ref", "")), text
 
 
 def _numbers(text: str) -> set[str]:

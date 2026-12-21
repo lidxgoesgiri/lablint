@@ -471,7 +471,7 @@
       "fingerprint": null,
       "explanation_key": "H-01",
       "alternatives": [],
-      "explanation": "T has values with more decimals than the instrument resolution (0.01 s) can give: 1.685, 1.698."
+      "explanation": "T has values with more decimals than the instrument resolution (0.01 s) can give: 1.685, 1.698. That is fine if you measured several at once and divided."
     }
   ]
 }

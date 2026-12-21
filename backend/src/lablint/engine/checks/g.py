@@ -91,7 +91,7 @@ def run(ctx: Context) -> list[Flag]:
                     "value": fp.sig(value[0]),
                     "uncertainty": fp.sig(value[1]),
                     "rule": v.rule,
-                    "statistic": fp.sig(v.statistic),
+                    "statistic": float(f"{v.statistic:.3g}"),
                     "result": v.result,
                 }
             )
@@ -128,9 +128,10 @@ def _percent_errors(ctx: Context) -> list[Flag]:
             continue
         correct = abs(value_claim.value - ref[1]) / abs(ref[1]) * 100
         exact = _unrounded(ctx, value_claim)  # the percent error may come from the calculator
-        if consistent(claim.value, correct, claim.place) or (
+        stated = abs(claim.value)  # some courses keep the sign: -1.9 % is below the reference
+        if consistent(stated, correct, claim.place) or (
             exact is not None
-            and consistent(claim.value, abs(exact - ref[1]) / abs(ref[1]) * 100, claim.place)
+            and consistent(stated, abs(exact - ref[1]) / abs(ref[1]) * 100, claim.place)
         ):
             continue
         trace = [

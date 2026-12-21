@@ -292,3 +292,184 @@ def test_an_impossible_mean_in_the_unit_of_its_column_is_still_found() -> None:
     # three whole numbers average to x.00, x.33 or x.67
     report = graph(column("t", [3.0, 4.0, 4.0], "s"), claim("t", "mean", 3.65, 2, unit="s"))
     assert "H-03" in [flag.check for flag in run_checks(report)]
+
+
+# --- tables where every row is another setting ---------------------------------------------------
+#
+# Pendulum at six lengths, ten swings timed and divided by ten: g = 4π²L/T² per row is
+# 9.760, 9.803, 9.758, 9.803, 9.759, 9.791, mean 9.779. The means of L and T together would give
+# 9.957, a number that belongs to no pendulum.
+# Lens: f = 1/(1/u + 1/v) per row is 10.01, 10.00, 10.00, 10.04, mean 10.01; from the means 10.16.
+
+LENGTHS = [0.40, 0.50, 0.60, 0.70, 0.80, 0.90]
+PERIODS = [1.272, 1.419, 1.558, 1.679, 1.799, 1.905]
+G_ROWS = [9.76, 9.80, 9.76, 9.80, 9.76, 9.79]
+
+
+def _six_lengths(*items: Claim | Quantity | Statement, stated: bool = False) -> ClaimGraph:
+    """``stated``: the report gives an uncertainty for L and for T."""
+    return graph(
+        column("L", LENGTHS, "m", 0.001 if stated else None, anchor="t-1"),
+        column("T", PERIODS, "s", 0.003 if stated else None, anchor="t-1"),
+        formula("g", "4*pi^2*L/T^2"),
+        *items,
+    )
+
+
+def test_an_average_over_different_settings_is_taken_row_by_row() -> None:
+    assert run_checks(_six_lengths(claim("g", "value", 9.78, 2, unit="m/s^2"))) == []
+
+
+def test_the_average_of_a_computed_column_is_not_flagged() -> None:
+    report = graph(
+        column("u", [25.0, 30.0, 35.0, 40.0], "cm", anchor="t-1"),
+        column("v", [16.7, 15.0, 14.0, 13.4], "cm", anchor="t-1"),
+        column("f", [10.0, 10.0, 10.0, 10.0], "cm", anchor="t-1"),
+        formula("f", "1/(1/u + 1/v)"),
+        claim("f", "mean", 10.0, 1, unit="cm"),
+    )
+    assert run_checks(report) == []
+
+
+def test_a_result_quoted_from_one_row_is_not_flagged() -> None:
+    # the second row gives 9.803, which rounds to neither the average nor the value at the means
+    assert run_checks(_six_lengths(claim("g", "value", 9.80, 2, unit="m/s^2"))) == []
+
+
+def test_the_scatter_of_the_rows_is_accepted_as_uncertainty() -> None:
+    result = claim("g", "value", 9.78, 2, u=0.01, unit="m/s^2", text="g = 9.78 ± 0.01 m/s^2")
+    assert run_checks(_six_lengths(result, stated=True)) == []
+
+
+def test_agreement_uses_the_report_when_rows_are_different_settings() -> None:
+    report = _six_lengths(
+        const("g_ref", 9.81, "m/s^2"),
+        claim("g", "value", 9.78, 2, u=0.02, unit="m/s^2", text="g = 9.78 ± 0.02 m/s^2"),
+        statement("agrees", "g", "g_ref"),
+        stated=True,
+    )
+    assert run_checks(report) == []
+
+
+def test_a_wrong_average_over_different_settings_is_still_found() -> None:
+    flags = run_checks(_six_lengths(claim("g", "value", 9.31, 2, unit="m/s^2")))
+    assert summary(flags) == [("A-02", None)]
+    assert flags[0].expected is not None and flags[0].expected.value == 9.78
+    assert flags[0].explanation is not None and "each of the 6 rows" in flags[0].explanation
+
+
+def test_settings_centred_on_zero_do_not_stop_the_run() -> None:
+    # the mean of x is 0, where 1/x has no value; the last row gives 0.5
+    report = graph(
+        column("x", [-2.0, -1.0, 1.0, 2.0], "m", anchor="t-1"),
+        formula("y", "1/x"),
+        claim("y", "value", 0.5, 1, unit="1/m"),
+    )
+    assert run_checks(report) == []
+
+
+# --- cells of a computed column ------------------------------------------------------------------
+
+
+def test_a_wrong_cell_in_a_computed_column_is_found() -> None:
+    # 1.905² = 3.629, written 3.269
+    squares = [1.618, 2.014, 2.427, 2.819, 3.236, 3.269]
+    report = graph(
+        column("T", PERIODS, "s", anchor="t-1"),
+        column("T2", squares, "s^2", anchor="t-1"),
+        formula("T2", "T^2"),
+    )
+    flags = run_checks(report)
+    assert [(f.check, f.anchor.id, f.explanation_key) for f in flags] == [
+        ("A-02", "t-1", "A-02.row")
+    ]
+    assert flags[0].reported is not None and flags[0].reported.value == 3.269
+    assert flags[0].expected is not None and flags[0].expected.value == 3.629
+    assert flags[0].explanation is not None and "row 6" in flags[0].explanation
+
+
+def test_a_correct_computed_column_is_not_flagged() -> None:
+    assert run_checks(_six_lengths(column("g", G_ROWS, "m/s^2", anchor="t-1"))) == []
+
+
+def test_cells_computed_from_unrounded_inputs_are_not_flagged() -> None:
+    # x was measured as 1.64, 3.16 and 4.86 cm and printed with one decimal: k = F/x differs by
+    # up to 3 % from what the printed numbers give.
+    report = graph(
+        column("F", [0.49, 0.98, 1.47], "N", anchor="t-1"),
+        column("x", [1.6, 3.2, 4.9], "cm", anchor="t-1"),
+        column("k", [29.9, 31.0, 30.2], "N/m", anchor="t-1"),
+        formula("k", "F/x"),
+    )
+    assert run_checks(report) == []
+
+
+def test_a_formula_that_fits_no_row_accuses_no_cell() -> None:
+    # The formula was read wrong: it says nothing about the student's numbers.
+    report = graph(
+        column("T", PERIODS, "s", anchor="t-1"),
+        column("T2", [1.618, 2.014, 2.427, 2.819, 3.236, 3.629], "s^2", anchor="t-1"),
+        formula("T2", "2*T^2"),
+    )
+    assert run_checks(report) == []
+
+
+# --- accepted ways of writing a result -----------------------------------------------------------
+
+
+def test_a_percent_error_may_carry_its_sign() -> None:
+    # (9.62 − 9.81)/9.81 = −1.94 %
+    report = graph(
+        const("g", 9.62, "m/s^2"),
+        const("g_ref", 9.81, "m/s^2"),
+        claim("g", "value", 9.62, 2, unit="m/s^2"),
+        claim("g", "percent_error", -1.9, 1, unit="%"),
+    )
+    assert run_checks(report) == []
+
+
+def test_a_wrong_percent_error_with_a_sign_is_still_found() -> None:
+    report = graph(
+        const("g", 9.62, "m/s^2"),
+        const("g_ref", 9.81, "m/s^2"),
+        claim("g", "value", 9.62, 2, unit="m/s^2"),
+        claim("g", "percent_error", -3.9, 1, unit="%"),
+    )
+    assert summary(run_checks(report)) == [("G-04", None)]
+
+
+def test_a_line_through_the_origin_is_an_accepted_fit() -> None:
+    # Σxy/Σx² = 7.58/0.30 = 25.27; with an intercept the slope is 25.1
+    report = graph(
+        column("x", [0.1, 0.2, 0.3, 0.4], "m", anchor="t-1"),
+        column("F", [2.6, 5.0, 7.6, 10.1], "N", anchor="t-1"),
+        claim("k", "slope", 25.3, 1, unit="N/m", x="x", y="F"),
+    )
+    assert run_checks(report) == []
+
+
+def test_pi_taken_as_3_14_is_not_flagged() -> None:
+    # 4·3.14²·1.000/2.026² = 9.608; with π it is 9.618
+    report = graph(
+        const("L", 1.000, "m"),
+        const("T", 2.026, "s"),
+        formula("g", "4*pi^2*L/T^2"),
+        claim("g", "value", 9.61, 2, unit="m/s^2"),
+    )
+    assert run_checks(report) == []
+
+
+def test_a_period_from_ten_swings_may_have_one_more_decimal() -> None:
+    lab = Profile.model_validate({"lab": {"resolution": {"T": 0.01}}})
+    swings = column("t10", [12.72, 14.19, 15.58, 16.79, 17.99, 19.05], "s", anchor="t-1")
+    period = column("T", PERIODS, "s", anchor="t-1")
+    assert run_checks(graph(swings, period), lab) == []
+    assert summary(run_checks(graph(period), lab)) == [("H-01", None)]
+
+
+def test_another_propagation_convention_is_a_note_not_an_error() -> None:
+    # Uncertainties added instead of combined in quadrature: 0.1237 (test_checks.py)
+    flags = run_checks(
+        pendulum(claim("g", "value", 9.62, 2, u=0.12, unit="m/s^2", text="g = 9,62 ± 0,12 m/s²"))
+    )
+    assert [(f.check, f.severity) for f in flags] == [("B-01", "info")]

@@ -459,7 +459,7 @@
       "fingerprint": null,
       "explanation_key": "E-01",
       "alternatives": [],
-      "explanation": "The uncertainty 0.0478 is written with 3 significant figures. Under this course's rule (one_or_two_if_leading_one) write it as 0.05."
+      "explanation": "The uncertainty 0.0478 is written with 3 significant figures. Under this course's rule (one significant figure, or two when the first digit is 1) write it as 0.05."
     }
   ]
 }
