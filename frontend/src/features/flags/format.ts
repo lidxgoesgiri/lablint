@@ -1,4 +1,4 @@
-import type { Flag, Measured, Severity, TraceStep } from "@/lib/api/types";
+import type { Fingerprint, Flag, Measured, Severity, TraceStep } from "@/lib/api/types";
 
 /** Check names from PRD 10.2. */
 export const CHECKS: Record<string, string> = {
@@ -79,6 +79,11 @@ export function formatStep(step: TraceStep): { name: string; detail: string } {
   return { name: step.step.replaceAll("_", " "), detail };
 }
 
+/** The known mistakes that reproduce the reported number, most likely first. Often there is none. */
+export function namedMistakes(flag: Flag): (Fingerprint & { code: string })[] {
+  return [flag.fingerprint, ...flag.alternatives].filter((f): f is Fingerprint & { code: string } => !!f?.code);
+}
+
 /** Plain-text calculation trace that a student can paste anywhere (FR-RS-2). */
 export function traceToText(flag: Flag): string {
   const title = [flag.check, CHECKS[flag.check], flag.quantity].filter(Boolean).join(" · ");
@@ -90,10 +95,8 @@ export function traceToText(flag: Flag): string {
     const { name, detail } = formatStep(step);
     lines.push(`  ${i + 1}. ${name}${detail ? `: ${detail}` : ""}`);
   });
-  if (flag.fingerprint) {
-    const name = FINGERPRINTS[flag.fingerprint.code];
-    lines.push(`Fingerprint: ${flag.fingerprint.code}${name ? ` ${name}` : ""} (${flag.fingerprint.confidence})`);
-  }
+  const [mistake] = namedMistakes(flag);
+  if (mistake) lines.push(`Fingerprint: ${mistake.code} ${FINGERPRINTS[mistake.code]} (${mistake.confidence})`);
   lines.push(`Explanation: ${flag.explanation}`);
   return lines.join("\n");
 }

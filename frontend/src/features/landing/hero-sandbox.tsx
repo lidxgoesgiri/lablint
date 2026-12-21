@@ -191,7 +191,7 @@ function Detail({ preset, scanning }: { preset: Preset | null; scanning: boolean
           <Value label="Reported" value={formatMeasured(flag.reported)} />
           <Value label="Expected" value={formatMeasured(flag.expected)} />
         </div>
-        {flag.fingerprint && (
+        {flag.fingerprint?.code && (
           <p className="flex flex-wrap items-baseline gap-2">
             <span className="tabular rounded-md border border-sev-warning/40 px-1.5 py-0.5 text-xs text-sev-warning">{flag.fingerprint.code}</span>
             {FINGERPRINTS[flag.fingerprint.code]}

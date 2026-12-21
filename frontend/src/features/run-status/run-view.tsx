@@ -79,6 +79,8 @@ export function RunView() {
   // Nothing flagged is not an all-clear while part of the report was never read.
   if (status === "completed" && flags.data?.length === 0 && claims.data?.rejected.length) {
     pill = { kind: "review", label: "No issues in what was read" };
+  } else if (status === "completed" && flags.data?.length === 0 && claims.data && !claims.data.graph.claims.length) {
+    pill = { kind: "review", label: "Nothing to check" };
   }
   // A poll that fails keeps the last state on screen: the next one may well succeed.
   if (run.isError && run.data && pill.kind === "busy") pill = { kind: "busy", label: "Reconnecting" };

@@ -26,13 +26,13 @@ describe("compatibilityData", () => {
     expect(compatibilityData(g01)).toEqual({
       reference: { name: "g_ref", value: 9.81, uncertainty: 0 },
       rows: [
-        { label: "Reported", value: 9.35, uncertainty: 0.03, rule: "z_score", statistic: 15.3333, result: "incompatible" },
+        { label: "Reported", value: 9.35, uncertainty: 0.03, rule: "z_score", statistic: 15.3, result: "incompatible" },
         {
           label: "Recomputed",
           value: 9.35395,
           uncertainty: 0.0469612,
           rule: "z_score",
-          statistic: 9.71122,
+          statistic: 9.71,
           result: "incompatible",
         },
       ],

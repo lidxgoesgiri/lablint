@@ -84,7 +84,7 @@ test("when extraction fails, the claims can be entered by hand and checked", asy
   await addQuantity(page, "R_ref", "220");
   await page.getByRole("button", { name: "Looks right, check the numbers" }).click();
   // A constant on its own gives the engine nothing to disagree with.
-  await expect(page.getByRole("status")).toHaveText("All numbers check out", { timeout: 30_000 });
+  await expect(page.getByRole("status")).toHaveText("No mistakes found", { timeout: 30_000 });
 });
 
 test("a report is read by the model that was picked", async ({ page, request }) => {
@@ -170,7 +170,7 @@ test("when the day's quota is spent, the page says so calmly and stays useful", 
   await test.step("numbers entered by hand are still checked", async () => {
     await addQuantity(page, "R_ref", "220");
     await page.getByRole("button", { name: "Looks right, check the numbers" }).click();
-    await expect(page.getByRole("status")).toHaveText("All numbers check out", { timeout: 30_000 });
+    await expect(page.getByRole("status")).toHaveText("No mistakes found", { timeout: 30_000 });
   });
 
   await test.step("a report read before still opens, from the cache", async () => {

@@ -103,8 +103,8 @@ describe("RunView when the report was read but not extracted", () => {
 const ALL_CLEAR = "Every claim LabLint could recompute matches what you wrote.";
 
 describe("RunView when the check found nothing", () => {
-  it("calls it an all-clear when everything in the report was read", async () => {
-    const graph = { version: 1, quantities: [], formulas: [], claims: [], statements: [] };
+  it("says no mistakes were found when everything in the report was read", async () => {
+    const graph = { ...bandul.graph, statements: [] };
     show({
       "/api/v1/runs/run-1": [200, { id: "run-1", status: "completed", created_at: "2026-12-02T03:00:00Z", error: null, editable: false }],
       "/api/v1/runs/run-1/document": [200, bandul.document],
@@ -113,7 +113,21 @@ describe("RunView when the check found nothing", () => {
     });
 
     expect(await screen.findByText(ALL_CLEAR, {}, SOON)).toBeTruthy();
-    await waitFor(() => expect(pill()).toBe("All numbers check out"), SOON);
+    await waitFor(() => expect(pill()).toBe("No mistakes found"), SOON);
+  });
+
+  it("does not call a report clean when it states no result to check", async () => {
+    const graph = { version: 1, quantities: [], formulas: [], claims: [], statements: [] };
+    show({
+      "/api/v1/runs/run-1": [200, { id: "run-1", status: "completed", created_at: "2026-12-02T03:00:00Z", error: null, editable: false }],
+      "/api/v1/runs/run-1/document": [200, bandul.document],
+      "/api/v1/runs/run-1/flags": [200, []],
+      "/api/v1/runs/run-1/claims": [200, { version: 1, source: "extracted", confirmed: true, graph, rejected_items: [] }],
+    });
+
+    expect(await screen.findByText(/LabLint found no result to check/, {}, SOON)).toBeTruthy();
+    expect(screen.queryByText(ALL_CLEAR)).toBeNull();
+    await waitFor(() => expect(pill()).toBe("Nothing to check"), SOON);
   });
 
   it("does not call it an all-clear while items of the report were left out", async () => {
