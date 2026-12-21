@@ -8,8 +8,11 @@ afterEach(() => {
 
 type Sent = { method: string; url: string; headers: Record<string, string> };
 
-/** Stubs the two network calls of an upload and records them: the slot (fetch) and the file body (XHR). */
-function network() {
+/**
+ * Stubs the two network calls of an upload and records them: the slot (fetch) and the file body (XHR).
+ * `answer` is what the API says to the file body.
+ */
+function network(answer = { status: 200, responseText: "" }) {
   const slotRequests: { url: string; body: Record<string, unknown> }[] = [];
   const puts: Sent[] = [];
   vi.stubGlobal(
@@ -23,7 +26,8 @@ function network() {
   vi.stubGlobal(
     "XMLHttpRequest",
     class {
-      status = 200;
+      status = answer.status;
+      responseText = answer.responseText;
       upload = {};
       onload: () => void = () => {};
       private sent: Sent = { method: "", url: "", headers: {} };
@@ -81,6 +85,30 @@ describe("upload", () => {
     await httpRunsApi.upload(new File(["x"], "report.docx"));
 
     expect(puts[0].url).toBe("https://api.example.com/api/v1/uploads/upload-1?token=t");
+  });
+
+  it("keeps the API's own words when it refuses the file", async () => {
+    const problem = {
+      type: "about:blank",
+      title: "Payload Too Large",
+      status: 413,
+      detail: "The file is larger than declared.",
+      code: "file_rejected.too_large",
+    };
+    network({ status: 413, responseText: JSON.stringify(problem) });
+    const { httpRunsApi, ApiError } = await import("./runs-http");
+
+    const error: unknown = await httpRunsApi.upload(new File(["x"], "report.docx")).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as InstanceType<typeof ApiError>).message).toBe("The file is larger than declared.");
+    expect((error as InstanceType<typeof ApiError>).problem).toMatchObject({ status: 413, code: "file_rejected.too_large" });
+  });
+
+  it("says the upload failed when a refusal of the file carries no words", async () => {
+    network({ status: 502, responseText: "<html><title>Bad Gateway</title></html>" });
+    const { httpRunsApi } = await import("./runs-http");
+
+    await expect(httpRunsApi.upload(new File(["x"], "report.docx"))).rejects.toThrow("Upload failed");
   });
 });
 

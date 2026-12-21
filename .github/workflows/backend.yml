@@ -1,7 +1,8 @@
 name: backend
 
 # The seeded demo batch lives in the frontend, and a backend test compares it with what the seed
-# step writes, so a change to those files runs this workflow too.
+# step writes, so a change to those files runs this workflow too. So does a change to the sample
+# reports, which the golden tests read.
 on:
   push:
     branches: [main]
@@ -10,12 +11,14 @@ on:
       - ".github/workflows/backend.yml"
       - "frontend/src/features/batch-dashboard/fixtures/**"
       - "frontend/public/batches/**"
+      - "samples/**"
   pull_request:
     paths:
       - "backend/**"
       - ".github/workflows/backend.yml"
       - "frontend/src/features/batch-dashboard/fixtures/**"
       - "frontend/public/batches/**"
+      - "samples/**"
 
 jobs:
   check:

@@ -68,6 +68,17 @@ describe("FlagList", () => {
     expect(await within(card("B-01")).findByRole("button", { name: "Copied" })).toBeTruthy();
   });
 
+  it("says so for a moment when the browser refuses to copy the trace", async () => {
+    vi.mocked(navigator.clipboard.writeText).mockRejectedValueOnce(new DOMException("Write permission denied.", "NotAllowedError"));
+    render(<Harness />);
+    const b01 = card("B-01");
+    fireEvent.click(within(b01).getByRole("button", { name: "Copy trace" }));
+    expect(await within(b01).findByRole("button", { name: "Copy failed" })).toBeTruthy();
+    expect(within(b01).getByText("Copy failed", { selector: "[aria-live]" })).toBeTruthy();
+    // Then the button is back for another try.
+    expect(await within(b01).findByRole("button", { name: "Copy trace" }, { timeout: 3000 })).toBeTruthy();
+  });
+
   it("Explain opens the detail with fingerprint, explanation and trace", async () => {
     render(<Harness />);
     fireEvent.click(within(card("B-01")).getByRole("button", { name: "Explain" }));

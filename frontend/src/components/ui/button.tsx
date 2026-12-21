@@ -9,9 +9,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.5),0_1px_2px_rgb(0_0_0/0.4)]",
+          "bg-primary text-primary-foreground shadow-(--shadow-btn-primary)",
         outline:
-          "border-border-strong bg-surface text-foreground shadow-[inset_0_1px_0_rgb(255_244_230/0.05)] aria-expanded:bg-muted",
+          "border-border-strong bg-surface text-foreground shadow-(--shadow-btn-outline) aria-expanded:bg-muted",
         secondary: "bg-secondary text-secondary-foreground",
         ghost: "text-muted-foreground hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         destructive: "bg-destructive/15 text-destructive focus-visible:border-destructive/40 focus-visible:ring-destructive/30",

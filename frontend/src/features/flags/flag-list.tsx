@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronDown, Copy, FileSearch, MessageSquareText } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, Copy, FileSearch, MessageSquareText } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ClaimGraph, Flag, Severity } from "@/lib/api/types";
 import { duration, spring, stagger } from "@/lib/motion-tokens";
@@ -211,16 +211,21 @@ function Value({ label, value }: { label: string; value: string }) {
 
 /** Copy trace, Explain, Show in report. Always reachable, brighter on hover or focus; no Auto-Fix. */
 function ActionBar({ flag, onExplain, onShowInReport }: { flag: Flag; onExplain: () => void; onShowInReport: () => void }) {
-  const [copied, setCopied] = useState(false);
+  const [result, setResult] = useState<"copied" | "failed" | null>(null);
   useEffect(() => {
-    if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 1500);
+    if (!result) return;
+    const t = setTimeout(() => setResult(null), result === "copied" ? 1500 : 2000);
     return () => clearTimeout(t);
-  }, [copied]);
+  }, [result]);
 
   const copy = async () => {
-    await navigator.clipboard.writeText(traceToText(flag));
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(traceToText(flag));
+      setResult("copied");
+    } catch {
+      // The browser may refuse: no permission, a page without focus, or no clipboard at all over plain http.
+      setResult("failed");
+    }
   };
 
   return (
@@ -229,16 +234,22 @@ function ActionBar({ flag, onExplain, onShowInReport }: { flag: Flag; onExplain:
       aria-label={`Actions for ${flag.check}`}
       className="flex flex-wrap gap-0.5 px-1 pb-1 opacity-80 transition-opacity duration-(--dur-instant) group-focus-within:opacity-100 group-hover:opacity-100"
     >
-      <ActionButton onClick={copy} label={copied ? "Copied" : "Copy trace"}>
+      <ActionButton onClick={copy} label={result === "copied" ? "Copied" : result === "failed" ? "Copy failed" : "Copy trace"}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
-            key={copied ? "ok" : "copy"}
+            key={result ?? "copy"}
             initial={{ scale: 0.6, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.6, opacity: 0 }}
             transition={spring.snappy}
           >
-            {copied ? <Check aria-hidden className="size-3.5 text-ok" /> : <Copy aria-hidden className="size-3.5" />}
+            {result === "copied" ? (
+              <Check aria-hidden className="size-3.5 text-ok" />
+            ) : result === "failed" ? (
+              <CircleAlert aria-hidden className="size-3.5 text-sev-error" />
+            ) : (
+              <Copy aria-hidden className="size-3.5" />
+            )}
           </motion.span>
         </AnimatePresence>
       </ActionButton>
@@ -249,7 +260,7 @@ function ActionBar({ flag, onExplain, onShowInReport }: { flag: Flag; onExplain:
         <FileSearch aria-hidden className="size-3.5" />
       </ActionButton>
       <span className="sr-only" aria-live="polite">
-        {copied ? "Trace copied to clipboard" : ""}
+        {result === "copied" ? "Trace copied to clipboard" : result === "failed" ? "Copy failed" : ""}
       </span>
     </div>
   );

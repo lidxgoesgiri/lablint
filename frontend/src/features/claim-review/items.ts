@@ -70,8 +70,18 @@ export function anchorText(doc: DocumentModel, id: string): string {
   return "";
 }
 
-export function anchorOptions(doc: DocumentModel): { id: string; text: string }[] {
-  return doc.elements.map((el: DocElement) => ({ id: el.id, text: anchorText(doc, el.id) }));
+export function anchorOptions(doc: DocumentModel, current: string): { id: string; text: string }[] {
+  // shortcut: one option per table cell, so a long data file makes a long list; group them per table if that gets in the way.
+  const options = doc.elements.flatMap((el: DocElement) => [
+    { id: el.id, text: anchorText(doc, el.id) },
+    ...(el.type === "table"
+      ? el.rows.flatMap((row, r) =>
+          row.map((cell, c) => ({ id: cell.id, text: `Table · ${el.rows[0][c]?.text ?? ""}${r > 0 ? ` — ${cell.text}` : ""}` })),
+        )
+      : []),
+  ]);
+  // A select whose value has no option shows the first one instead, as if the item were found there.
+  return options.some((o) => o.id === current) ? options : [{ id: current, text: anchorText(doc, current) }, ...options];
 }
 
 export function blankItem(kind: ItemKind, anchorId: string, sourceText: string): Item["data"] {

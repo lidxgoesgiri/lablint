@@ -2,14 +2,16 @@
 
 import { Fragment } from "react";
 import { useScrub } from "@/hooks/use-scrub";
+import { useTheme, type ResolvedTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { RoughHighlight } from "./rough-highlight";
 
 type Run = { words: string[]; marked: boolean };
 
-// Where a word starts before the scroll reaches it. 40% of the title ink over the page background
-// is 3.4:1, above the 3:1 large text needs (WCAG 1.4.3), so a title can be read before it lights up.
-const START = 0.4;
+// Where a word starts before the scroll reaches it: dim, yet above the 3:1 large text needs over the
+// page and its particle field (WCAG 1.4.3), so a title can be read before it lights up. 40% of the
+// title ink is 3.4:1 in the dark theme; the light theme needs 50% for 3.2:1.
+const START: Record<ResolvedTheme, number> = { dark: 0.4, light: 0.5 };
 
 /** The words of a title in reading order. The phrase to highlight, if any, stays one run. */
 export function titleRuns(text: string, highlight?: string): Run[] {
@@ -43,10 +45,11 @@ type Props = {
  * `aria-label` and skips the spans.
  */
 export function ReadAlong({ text, highlight, id, className }: Props) {
+  const { resolved } = useTheme();
   const ref = useScrub<HTMLHeadingElement>(({ gsap, root, scrub }) => {
     gsap.fromTo(
       "[data-word]",
-      { opacity: START },
+      { opacity: START[resolved] },
       {
         opacity: 1,
         ease: "none",
@@ -55,7 +58,7 @@ export function ReadAlong({ text, highlight, id, className }: Props) {
         scrollTrigger: { trigger: root, start: "clamp(top 88%)", end: "clamp(top 52%)", scrub },
       },
     );
-  });
+  }, resolved);
 
   return (
     <h2 ref={ref} id={id} aria-label={text} className={cn("type-title", className)}>

@@ -25,7 +25,7 @@ type Answers = Record<string, Answer | Answer[]>;
  * Renders the run page with the API answering each address as given: one answer for every request,
  * or a list taken in order whose last answer repeats. Returns how often each address was asked.
  */
-function show(answers: Answers) {
+function show(answers: Answers, client = new QueryClient()) {
   const asked: Record<string, number> = {};
   vi.stubGlobal(
     "fetch",
@@ -39,7 +39,7 @@ function show(answers: Answers) {
     }),
   );
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <RunView />
     </QueryClientProvider>,
   );
@@ -216,6 +216,37 @@ describe("RunView when the run cannot be loaded", () => {
     // Polling goes on, and the third answer puts the run's own state back.
     await waitFor(() => expect(pill()).toBe("Extracting"), { timeout: 4000 });
   }, 12_000);
+
+  const PARTS: Record<string, Answer> = {
+    document: [200, bandul.document],
+    claims: [200, { version: 1, source: "extracted", confirmed: false, graph: bandul.graph, rejected_items: [] }],
+    flags: [200, []],
+  };
+
+  it.each([
+    ["awaiting_confirmation", "document", "Check what was read"],
+    ["awaiting_confirmation", "claims", "Check what was read"],
+    ["completed", "document", "Results"],
+    ["completed", "flags", "Results"],
+  ])("offers to try again when the %s run's %s does not load, and asks only for that again", async (status, part, next) => {
+    const problem = { type: "about:blank", title: "Internal Server Error", status: 500, detail: `The ${part} could not be read.` };
+    const answers: Answers = {
+      [RUN]: [200, { id: "run-1", status, created_at: "2026-12-02T03:00:00Z", error: null, editable: status !== "completed" }],
+    };
+    for (const [p, ok] of Object.entries(PARTS)) answers[`${RUN}/${p}`] = p === part ? [[500, problem], ok] : ok;
+    // No retries: this is what the page shows once its own retries have run out.
+    const asked = show(answers, new QueryClient({ defaultOptions: { queries: { retry: false } } }));
+
+    expect(await screen.findByRole("heading", { level: 1, name: "This run could not be loaded" }, SOON)).toBeTruthy();
+    expect(screen.getByText(`The ${part} could not be read.`)).toBeTruthy();
+    await waitFor(() => expect(pill()).toBe("Load failed"), SOON);
+
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByRole("heading", { level: 1, name: next }, SOON)).toBeTruthy();
+    // What came through the first time is not asked for again.
+    expect(asked[`${RUN}/${part}`]).toBe(2);
+    expect(asked[`${RUN}/document`]).toBe(part === "document" ? 2 : 1);
+  });
 });
 
 describe("RunView when saving edited claims is rejected", () => {

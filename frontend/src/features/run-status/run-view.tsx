@@ -82,32 +82,34 @@ export function RunView() {
   }
   // A poll that fails keeps the last state on screen: the next one may well succeed.
   if (run.isError && run.data && pill.kind === "busy") pill = { kind: "busy", label: "Reconnecting" };
+  // The API answers 404 for a run it does not know and 422 for an address that is no run ID at all.
+  const http = run.error instanceof ApiError ? run.error.problem.status : undefined;
+  // The run, or a part its screen needs, that did not load. A missing part would otherwise read as "Checking" for good.
+  const unloaded = [run, ...(reviewing ? [document, claims] : status === "completed" ? [document, flags] : [])].filter(
+    (q) => q.isError && !q.data,
+  );
   let view: { key: string; title: string; text: string; body: React.ReactNode };
-  if (run.isError && !run.data) {
-    // The API answers 404 for a run it does not know and 422 for an address that is no run ID at all.
-    const http = run.error instanceof ApiError ? run.error.problem.status : undefined;
-    if (http === 404 || http === 422) {
-      pill = { kind: "failed", label: "Not found" };
-      view = {
-        key: "missing",
-        title: "This run does not exist",
-        text: http === 404 ? run.error.message : "No run has this address. The link may be cut short or mistyped.",
-        body: <Retry label="Check a report" />,
-      };
-    } else {
-      // Anything else says nothing about the run itself, so the same address is worth another try.
-      pill = { kind: "failed", label: "Load failed" };
-      view = {
-        key: "unloaded",
-        title: "This run could not be loaded",
-        text: run.error.message,
-        body: (
-          <Button size="lg" onClick={() => void run.refetch()}>
-            Try again
-          </Button>
-        ),
-      };
-    }
+  if (run.isError && !run.data && (http === 404 || http === 422)) {
+    pill = { kind: "failed", label: "Not found" };
+    view = {
+      key: "missing",
+      title: "This run does not exist",
+      text: http === 404 ? run.error.message : "No run has this address. The link may be cut short or mistyped.",
+      body: <Retry label="Check a report" />,
+    };
+  } else if (unloaded.length > 0) {
+    // Anything else says nothing about the run itself, so the same address is worth another try.
+    pill = { kind: "failed", label: "Load failed" };
+    view = {
+      key: "unloaded",
+      title: "This run could not be loaded",
+      text: unloaded[0].error?.message ?? "",
+      body: (
+        <Button size="lg" onClick={() => unloaded.forEach((q) => void q.refetch())}>
+          Try again
+        </Button>
+      ),
+    };
   } else if (reviewing && document.data && claims.data) {
     view = {
       key: "confirm",
