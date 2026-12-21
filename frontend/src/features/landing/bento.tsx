@@ -15,8 +15,7 @@ import { duration, spring } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { allFlags, showcaseFlag } from "./data";
 import { FingerprintCard } from "./fingerprint-card";
-import { readReport, recompute, trace } from "./lottie/animations";
-import type { LottieAnimation } from "./lottie/build";
+import type { FigureName } from "./lottie/animations";
 import { LottieFigure } from "./lottie/lottie-figure";
 
 /** Section 4 (docs/ui-ux.md 4.4): bento cards 1, 2, 3 and 5. Card 4 waits for benchmark numbers. */
@@ -30,7 +29,7 @@ export function Bento() {
           Flags from the two synthetic example reports, exactly as the engine raised them.
         </p>
         <div className="mt-12 grid gap-4 lg:grid-cols-6">
-          <Card className="lg:col-span-4" index={0} title="Filter flags" text="By severity and by check." figure={readReport}>
+          <Card className="lg:col-span-4" index={0} title="Filter flags" text="By severity and by check." figure="readReport">
             <FilterCard />
           </Card>
           <Card
@@ -38,7 +37,7 @@ export function Bento() {
             index={1}
             title="Calculation trace"
             text="Every step can be checked by hand, and copied."
-            figure={trace}
+            figure="trace"
           >
             <TraceCard />
           </Card>
@@ -47,7 +46,7 @@ export function Bento() {
             index={2}
             title="Error fingerprints"
             text="When a number is wrong, the engine tries known mistakes to reproduce it."
-            figure={recompute}
+            figure="recompute"
           >
             <FingerprintCard />
           </Card>
@@ -84,7 +83,7 @@ function Card({
   index: number;
   title: string;
   text: string;
-  figure?: LottieAnimation;
+  figure?: FigureName;
   children: React.ReactNode;
 }) {
   const ref = useScrub<HTMLDivElement>(({ gsap, root, scrub, travel }) => {
@@ -111,7 +110,7 @@ function Card({
               <h3 className="text-xl">{title}</h3>
               <p className="mt-1 text-[0.9375rem] text-muted-foreground">{text}</p>
             </div>
-            {figure && <LottieFigure animation={figure} className="-mt-1 w-28" />}
+            {figure && <LottieFigure name={figure} className="-mt-1 w-28" />}
           </div>
           {children}
         </SpotlightCard>
@@ -335,7 +334,7 @@ function TraceDialog({ onClose }: { onClose: () => void }) {
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
       <motion.div
         aria-hidden
-        className="absolute inset-0 bg-black/70"
+        className="absolute inset-0 bg-(--scrim)"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
