@@ -11,7 +11,7 @@ class RunSettings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     storage_dir: Path = Path(tempfile.gettempdir()) / "lablint-uploads"
-    frontend_origin: str = "http://localhost:3000"  # the only origin allowed to PUT uploads
+    frontend_origin: str = "http://localhost:3000"  # origins that may PUT uploads, comma-separated
     file_retention_hours: float = 24.0
     # Days a submission is kept with its runs, and an extraction cache entry after its last read.
     # 0 or less keeps them.

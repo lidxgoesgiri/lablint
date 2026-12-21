@@ -24,6 +24,11 @@ _VALID_REQUEST_ID = re.compile(r"[A-Za-z0-9._-]{1,64}")
 # JSON endpoints stay well under 1 MB; file uploads stream up to MAX_FILE_BYTES (10 MB).
 MAX_BODY_BYTES = 1024 * 1024
 _UPLOAD_PREFIX = "/api/v1/uploads/"
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+}
 
 log = structlog.get_logger("lablint.request")
 
@@ -111,7 +116,9 @@ def create_app() -> FastAPI:
     # Browsers PUT files straight to the API (ADR-11); everything else goes through the rewrite.
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=[get_run_settings().frontend_origin],
+        allow_origins=[
+            o.strip() for o in get_run_settings().frontend_origin.split(",") if o.strip()
+        ],
         allow_methods=["PUT"],
         allow_headers=["Content-Type"],
     )
@@ -131,6 +138,9 @@ def create_app() -> FastAPI:
             log.exception("unhandled_error")
             response = problem_response(500, "internal_error")
         response.headers[REQUEST_ID_HEADER] = request_id
+        response.headers.update(SECURITY_HEADERS)
+        # Keeps run data out of browser caches and Vercel's CDN, unless a route says otherwise.
+        response.headers.setdefault("Cache-Control", "no-store")
         log.info(
             "request",
             method=request.method,
