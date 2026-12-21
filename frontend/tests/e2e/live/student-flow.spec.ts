@@ -19,13 +19,21 @@ async function submit(page: Page, file: string, lab: string, model?: string) {
   await expect(page).toHaveURL(/\/runs\/[0-9a-f-]{36}$/);
 }
 
-/** Enters one constant by hand: the least the engine can be asked to check. */
-async function addQuantity(page: Page, name: string, value: string) {
+/** Enters readings and their mean by hand: the least the engine can compare. */
+async function addReadings(page: Page) {
+  const editor = page.getByRole("form", { name: "Edit item" });
   await page.getByLabel("Missing something?").selectOption({ label: "Quantity" });
   await page.getByRole("button", { name: "Add item" }).click();
-  const editor = page.getByRole("form", { name: "Edit item" });
-  await editor.getByLabel("Name", { exact: true }).fill(name);
-  await editor.getByLabel("Value", { exact: true }).fill(value);
+  await editor.getByLabel("Name", { exact: true }).fill("R");
+  await editor.getByLabel("Kind").selectOption({ label: "data column" });
+  await editor.getByLabel("Values", { exact: true }).fill("219; 220; 221");
+  await editor.getByRole("button", { name: "Save" }).click();
+
+  await page.getByLabel("Missing something?").selectOption({ label: "Claim" });
+  await page.getByRole("button", { name: "Add item" }).click();
+  await editor.getByLabel("Quantity", { exact: true }).fill("R");
+  await editor.getByLabel("Statistic").selectOption({ label: "mean" });
+  await editor.getByLabel("Value", { exact: true }).fill("220");
   await editor.getByRole("button", { name: "Save" }).click();
 }
 
@@ -81,9 +89,8 @@ test("when extraction fails, the claims can be entered by hand and checked", asy
   // The report was still read: its text is on the page.
   await expect(page.getByRole("article", { name: /^Report/ })).toContainText("ohm");
 
-  await addQuantity(page, "R_ref", "220");
+  await addReadings(page);
   await page.getByRole("button", { name: "Looks right, check the numbers" }).click();
-  // A constant on its own gives the engine nothing to disagree with.
   await expect(page.getByRole("status")).toHaveText("No mistakes found", { timeout: 30_000 });
 });
 
@@ -154,7 +161,7 @@ test("when the day's quota is spent, the page says so calmly and stays useful", 
 
   await test.step("the quota runs out", async () => {
     // A failed extraction is never cached, so each upload of this report spends one of the three
-    // calls a day the API under test may make (playwright.live.config.ts).
+    // calls a day the API under test may make to each provider (playwright.live.config.ts).
     for (let upload = 0; upload < 4; upload++) {
       await submit(page, "demo-ohm.docx", "Ohm's law");
       await expect(title).toHaveText(/quota is used up|by hand/, { timeout: 30_000 });
@@ -168,7 +175,7 @@ test("when the day's quota is spent, the page says so calmly and stays useful", 
   });
 
   await test.step("numbers entered by hand are still checked", async () => {
-    await addQuantity(page, "R_ref", "220");
+    await addReadings(page);
     await page.getByRole("button", { name: "Looks right, check the numbers" }).click();
     await expect(page.getByRole("status")).toHaveText("No mistakes found", { timeout: 30_000 });
   });
