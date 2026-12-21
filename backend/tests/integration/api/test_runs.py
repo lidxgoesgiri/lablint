@@ -19,6 +19,7 @@ from lablint import extraction
 from lablint.api.v1.routes import submissions
 from lablint.core.config import get_settings
 from lablint.db.session import get_engine
+from lablint.engine import ClaimGraph, Flag, Profile, run_checks
 from lablint.extraction import Offered
 from lablint.extraction.client import LLMClient, ModelError, TransientError
 from lablint.ingestion import DocumentModel, FileKind, RejectedFile, read_document
@@ -406,6 +407,105 @@ def test_a_graph_edited_by_hand_is_saved_when_the_engine_can_use_its_formulas(
     assert response.json()["graph"] == graph
 
 
+def stored_files(submission_id: str) -> list[Path]:
+    with get_engine().connect() as conn:
+        keys = conn.execute(
+            text("SELECT storage_key FROM files WHERE submission_id = :id"),
+            {"id": uuid.UUID(submission_id)},
+        ).scalars()
+        return [path_for(key) for key in keys]
+
+
+def rows_of(created: dict[str, Any]) -> list[int]:
+    """Rows left of the run, its document, claims and flags, its submission and its files."""
+    with get_engine().connect() as conn:
+        counts = conn.execute(
+            text(
+                "SELECT (SELECT count(*) FROM check_runs WHERE id = :run),"
+                " (SELECT count(*) FROM run_documents WHERE run_id = :run),"
+                " (SELECT count(*) FROM claim_graphs WHERE run_id = :run),"
+                " (SELECT count(*) FROM flags WHERE run_id = :run),"
+                " (SELECT count(*) FROM submissions WHERE id = :submission),"
+                " (SELECT count(*) FROM files WHERE submission_id = :submission)"
+            ),
+            {
+                "run": uuid.UUID(created["run_id"]),
+                "submission": uuid.UUID(created["submission_id"]),
+            },
+        ).one()
+        return list(counts)
+
+
+def test_deleting_a_run_deletes_its_submission_and_files_too(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_llm(monkeypatch, [ok(sample_reply())])
+    report = upload(client, SAMPLE.with_suffix(".docx"), DOCX)
+    data = upload(client, SAMPLE.with_suffix(".csv"), "text/csv")
+    created = submit(client, [report, data])
+    run_url = f"/api/v1/runs/{created['run_id']}"
+    graph = client.get(f"{run_url}/claims").json()["graph"]
+    assert client.put(f"{run_url}/claims", json={"graph": graph}).status_code == 200
+    assert client.post(f"{run_url}/confirm").status_code == 202
+    files = stored_files(created["submission_id"])
+    assert all(rows_of(created)) and len(files) == 2 and all(f.exists() for f in files)
+
+    response = client.delete(run_url)
+
+    assert response.status_code == 204 and response.content == b""
+    assert rows_of(created) == [0] * 6
+    assert not any(f.exists() for f in files)
+    assert client.get(run_url).json()["code"] == "run_not_found"
+    assert client.get(f"/api/v1/submissions/{created['submission_id']}").status_code == 404
+    assert client.delete(run_url).json()["code"] == "run_not_found"
+
+
+def test_a_submission_stays_while_another_of_its_runs_is_left(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_llm(monkeypatch, [ok(sample_reply())])
+    created = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])
+    submission_url = f"/api/v1/submissions/{created['submission_id']}"
+    again = str(run_pipeline.submit_run(uuid.UUID(created["submission_id"])))
+    files = stored_files(created["submission_id"])
+
+    assert client.delete(f"/api/v1/runs/{created['run_id']}").status_code == 204
+
+    assert [run["id"] for run in client.get(submission_url).json()["runs"]] == [again]
+    assert all(f.exists() for f in files)
+    assert client.delete(f"/api/v1/runs/{again}").status_code == 204
+    assert client.get(submission_url).status_code == 404
+    assert not any(f.exists() for f in files)
+
+
+def test_deleting_an_unknown_run_is_refused_like_reading_it(client: TestClient) -> None:
+    unknown = client.delete(f"/api/v1/runs/{uuid.uuid4()}")
+    assert unknown.status_code == 404 and unknown.json()["code"] == "run_not_found"
+    # An address that is no run ID at all gets the same answer as on the other run routes.
+    malformed = client.delete("/api/v1/runs/not-a-run")
+    assert malformed.status_code == client.get("/api/v1/runs/not-a-run").status_code == 422
+
+
+def test_a_worker_drops_a_run_deleted_while_it_computes(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level("INFO")  # whatever LOG_LEVEL a local .env sets
+    url, _ = extracted(client, monkeypatch)
+    run_url = url.removesuffix("/claims")
+
+    def deleted_meanwhile(graph: ClaimGraph, profile: Profile) -> list[Flag]:
+        assert client.delete(run_url).status_code == 204
+        return run_checks(graph, profile)
+
+    monkeypatch.setattr(run_pipeline, "run_checks", deleted_meanwhile)
+
+    assert client.post(f"{run_url}/confirm").status_code == 202  # computed inline
+
+    events = [r.msg["event"] for r in caplog.records if isinstance(r.msg, dict)]
+    assert "run_claim_lost" in events and "job_failed" not in events
+    assert client.get(run_url).status_code == 404
+
+
 def test_rejected_file_fails_run_with_reason(
     client: TestClient, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -554,7 +654,7 @@ def test_submissions_are_rate_limited_per_ip(
     assert other_ip.status_code == 409
 
 
-def test_claim_saves_and_confirmations_share_a_rate_limit(
+def test_claim_saves_confirmations_and_deletions_share_a_rate_limit(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("RUN_EDITS_PER_HOUR", "2")
@@ -565,7 +665,7 @@ def test_claim_saves_and_confirmations_share_a_rate_limit(
     codes = [
         client.put(f"{run_url}/claims", json={"graph": graph}).status_code,
         client.post(f"{run_url}/confirm").status_code,
-        client.put(f"{run_url}/claims", json={"graph": graph}).status_code,
+        client.delete(run_url).status_code,
     ]
 
     assert codes == [404, 404, 429]

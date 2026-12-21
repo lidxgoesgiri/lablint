@@ -16,7 +16,7 @@ class RunSettings(BaseSettings):
     upload_token_ttl_s: int = 300
     submissions_per_hour: int = 20  # per client IP
     uploads_per_hour: int = 60  # per client IP
-    run_edits_per_hour: int = 120  # per client IP: claim saves and confirmations
+    run_edits_per_hour: int = 120  # per client IP: claim saves, confirmations and deletions
     run_workers: int = 2
     cleanup_interval_s: float = 600.0
 

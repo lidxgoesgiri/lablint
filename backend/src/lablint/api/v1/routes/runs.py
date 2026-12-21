@@ -6,17 +6,18 @@ from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from lablint import storage
 from lablint.core.errors import ProblemError
 from lablint.engine import ClaimGraph, Flag
 from lablint.engine.expr import ExprError, parse
 from lablint.extraction import RejectedItem
 from lablint.ingestion import DocumentModel
 from lablint.jobs.executor import enqueue
-from lablint.models.runs import CheckRun, ClaimGraphVersion, FlagRow, RunDocument
+from lablint.models.runs import CheckRun, ClaimGraphVersion, File, FlagRow, RunDocument, Submission
 from lablint.services.rate_limit import rate_limit
 from lablint.services.run_pipeline import MANUAL_ENTRY_CODES, latest_graph, now, process, session
 from lablint.services.settings import get_run_settings
@@ -197,6 +198,31 @@ def get_flags(run_id: uuid.UUID) -> list[Flag]:
             raise ProblemError(409, "not_ready", "The run has not finished computing.")
         rows = s.scalars(select(FlagRow).where(FlagRow.run_id == run_id).order_by(FlagRow.position))
         return [Flag.model_validate(r.payload) for r in rows]
+
+
+@router.delete("/runs/{run_id}", status_code=204, dependencies=[Depends(_limit_edits)])
+def delete_run(run_id: uuid.UUID) -> None:
+    """Delete the run with its document, claims and flags. With the last run of a submission,
+    the submission and its uploaded files go too (PRD 15). A worker still busy with the run
+    finds it gone and drops its work."""
+    with session() as s:
+        submission_id = _run(s, run_id).submission_id
+        # Locked, so two deletes of the last runs of a submission cannot both leave it behind.
+        s.get(Submission, submission_id, with_for_update=True)
+        other = s.scalar(
+            select(CheckRun.id)
+            .where(CheckRun.submission_id == submission_id, CheckRun.id != run_id)
+            .limit(1)
+        )
+        if other:
+            s.execute(delete(CheckRun).where(CheckRun.id == run_id))
+        else:
+            keys = s.scalars(select(File.storage_key).where(File.submission_id == submission_id))
+            # Before the commit: a file that cannot be deleted keeps the rows for a retry.
+            for key in keys:
+                storage.delete(key)
+            s.execute(delete(Submission).where(Submission.id == submission_id))
+        s.commit()  # ON DELETE CASCADE removes the rows that belong to what was deleted
 
 
 def _run(s: Session, run_id: uuid.UUID) -> CheckRun:
