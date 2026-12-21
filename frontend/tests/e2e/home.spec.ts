@@ -1,4 +1,4 @@
-import { devices, expect, test } from "@playwright/test";
+import { devices, expect, test, type Page } from "@playwright/test";
 
 test("landing page leads to the upload page", async ({ page }) => {
   await page.goto("/");
@@ -144,13 +144,14 @@ test("scroll-linked sections follow the scroll in both directions", async ({ pag
   // A title: the words come up in reading order and dim again on the way back.
   const title = page.getByRole("heading", { name: "Every flag can be traced" });
   const words = () => title.evaluate((h) => [...h.querySelectorAll("[data-word]")].map((w) => Number(getComputedStyle(w).opacity)));
+  // The browser prefers the light theme here, where a word starts at 50%.
   await place("#features-title", 0.7);
-  await expect.poll(async () => (await words()).at(-1)).toBe(0.4);
+  await expect.poll(async () => (await words()).at(-1)).toBe(0.5);
   expect((await words())[0]).toBe(1);
   await place("#features-title", 0.3);
   await expect.poll(async () => Math.min(...(await words()))).toBe(1);
   await place("#features-title", 1.05);
-  await expect.poll(async () => Math.max(...(await words()))).toBe(0.4);
+  await expect.poll(async () => Math.max(...(await words()))).toBe(0.5);
 
   // The pipeline: nodes light one after another going down and go out again going up.
   const pipeline = "#features div:has(> ol.grid)";
@@ -165,6 +166,95 @@ test("scroll-linked sections follow the scroll in both directions", async ({ pag
   await expect.poll(lit).toBe(5);
   await place(pipeline, 0.95);
   await expect.poll(lit).toBe(0);
+});
+
+test("in the dark theme a title starts dimmer, as far as its contrast allows", async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: "dark" });
+  const page = await context.newPage();
+  await page.goto("/");
+  const title = page.getByRole("heading", { name: "Every flag can be traced" });
+  await title.evaluate((h) => window.scrollTo(0, h.getBoundingClientRect().top + window.scrollY - window.innerHeight * 1.05));
+  const brightest = () => title.evaluate((h) => Math.max(...[...h.querySelectorAll("[data-word]")].map((w) => Number(getComputedStyle(w).opacity))));
+  await expect.poll(brightest).toBe(0.4);
+  await context.close();
+});
+
+// Records the theme <html> has when <body> starts, which is before anything is painted.
+function recordThemeAtBody() {
+  new MutationObserver((_, observer) => {
+    if (!document.body) return;
+    observer.disconnect();
+    (window as unknown as { themeAtBody: string }).themeAtBody = document.documentElement.classList.contains("dark") ? "dark" : "light";
+  }).observe(document, { childList: true, subtree: true });
+}
+const themeAtBody = (page: Page) => page.evaluate(() => (window as unknown as { themeAtBody?: string }).themeAtBody);
+
+for (const scheme of ["light", "dark"] as const) {
+  test(`a first visit follows the OS's ${scheme} preference from the first paint`, async ({ browser }) => {
+    const context = await browser.newContext({ colorScheme: scheme });
+    const page = await context.newPage();
+    await page.addInitScript(recordThemeAtBody);
+    await page.goto("/");
+    expect(await themeAtBody(page)).toBe(scheme);
+    await expect(page.locator("html")).toHaveAttribute("data-theme-pref", "system");
+    const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    expect(background).toBe(scheme === "dark" ? "rgb(12, 11, 10)" : "rgb(250, 248, 245)");
+    await context.close();
+  });
+}
+
+test("the theme menu switches at once, keeps the choice across a reload, and hydrates cleanly", async ({ page }) => {
+  // The script that sets the theme comes before <body>, so no page is painted in the other theme.
+  const markup = await (await page.request.get("/check")).text();
+  expect(markup.indexOf("lablint.theme")).toBeGreaterThan(0);
+  expect(markup.indexOf("lablint.theme")).toBeLessThan(markup.indexOf("<body"));
+
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text());
+  });
+  await page.addInitScript(recordThemeAtBody);
+  await page.goto("/check");
+  const html = page.locator("html");
+  const menu = page.getByRole("button", { name: "Color theme" });
+  await expect(html).not.toHaveClass(/\bdark\b/);
+  await expect(menu.locator('[data-theme-icon="system"]')).toBeVisible();
+
+  await menu.click();
+  await expect(page.getByRole("menuitemradio", { name: "System (light)" })).toHaveAttribute("aria-checked", "true");
+  await page.getByRole("menuitemradio", { name: "Dark" }).click();
+  await expect(html).toHaveClass(/\bdark\b/);
+  await expect(page.getByRole("menuitemradio")).toHaveCount(0);
+
+  await page.reload();
+  expect(await themeAtBody(page)).toBe("dark");
+  await expect(html).toHaveAttribute("data-theme-pref", "dark");
+  await expect(menu.locator('[data-theme-icon="dark"]')).toBeVisible();
+  await expect(menu.locator('[data-theme-icon="system"]')).toBeHidden();
+
+  // From the keyboard: arrows move through the choices, Escape closes and gives focus back.
+  await menu.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toBeHidden();
+  await expect(menu).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitemradio", { name: /^System/ })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitemradio", { name: "Light" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(html).toHaveAttribute("data-theme-pref", "light");
+  await expect(html).not.toHaveClass(/\bdark\b/);
+
+  // System follows the OS, also when it changes while the page is open.
+  await menu.click();
+  await page.getByRole("menuitemradio", { name: /^System/ }).click();
+  await expect(html).toHaveAttribute("data-theme-pref", "system");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(html).toHaveClass(/\bdark\b/);
+  expect(errors).toEqual([]);
 });
 
 test("the hero stays usable while it scrolls away, and comes back", async ({ page }) => {
@@ -221,6 +311,9 @@ test("no page scrolls sideways on a phone", async ({ browser }) => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
+    // The header still has room for the theme menu.
+    const menu = await page.getByRole("button", { name: "Color theme" }).boundingBox();
+    expect(menu && menu.x >= 0 && menu.x + menu.width <= page.viewportSize()!.width, path).toBe(true);
   }
   await context.close();
 });
