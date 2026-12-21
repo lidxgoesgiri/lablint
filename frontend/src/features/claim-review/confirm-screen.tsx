@@ -81,6 +81,7 @@ export function ConfirmScreen({ document, graph: initial, rejected = [], onConfi
   }, [dirty, confirming]);
 
   const items = useMemo(() => KINDS.flatMap((k) => itemsOf(graph, k)), [graph]);
+  const columns = graph.quantities.filter((q) => q.kind === "data_column").map((q) => q.name);
   const byKey = new Map(items.map((it) => [rowId(it.data), it]));
   const selectedItem = selected ? byKey.get(selected) : undefined;
 
@@ -261,7 +262,13 @@ export function ConfirmScreen({ document, graph: initial, rejected = [], onConfi
                             animate={{ opacity: 1, y: 0 }}
                             transition={spring.fluid}
                           >
-                            <ItemEditor item={it} document={document} onCancel={() => edit(null)} onSave={(next) => save(it, next)} />
+                            <ItemEditor
+                              item={it}
+                              document={document}
+                              columns={columns}
+                              onCancel={() => edit(null)}
+                              onSave={(next) => save(it, next)}
+                            />
                           </motion.div>
                         )}
                       </motion.li>

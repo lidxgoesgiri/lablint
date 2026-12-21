@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { bandul } from "@/features/landing/data";
+import { bandul, ohm } from "@/features/landing/data";
 import type { Claim, ClaimGraph } from "@/lib/api/types";
 import { ConfirmScreen } from "./confirm-screen";
 
@@ -238,6 +238,52 @@ describe("ConfirmScreen claim decimals", () => {
     expect(field("Value").value).toBe("0.006");
     fireEvent.change(field("Quantity"), { target: { value: "I" } });
     expect(saved()).toMatchObject({ quantity: "I", value: 0.006, decimals: 0 });
+  });
+});
+
+// A fit is recomputed from the two data columns it names, and only when it names both (contracts 2, F-01).
+describe("ConfirmScreen regression axes", () => {
+  /** Opens the editor of R (slope) in the Ohm's law report. `sent` saves it and returns the claim confirming sends. */
+  const slope = (graph: ClaimGraph = ohm.graph) => {
+    const onConfirm = vi.fn();
+    render(<ConfirmScreen document={ohm.document} graph={graph} onConfirm={onConfirm} />);
+    fireEvent.click(screen.getByRole("button", { name: /^Edit R \(slope\)/ }));
+    const form = within(screen.getByRole("form", { name: "Edit item" }));
+    const sent = () => {
+      fireEvent.click(form.getByRole("button", { name: "Save" }));
+      fireEvent.click(screen.getByRole("button", { name: "Looks right, check the numbers" }));
+      return (onConfirm.mock.calls[0][0] as ClaimGraph).claims[0];
+    };
+    return { form, sent };
+  };
+
+  it("picks the columns of a fit from the data columns", () => {
+    const { form, sent } = slope();
+    const x = form.getByLabelText<HTMLSelectElement>("x column (optional)");
+    expect(x.value).toBe("I");
+    expect([...x.options].map((o) => o.textContent)).toEqual(["Not set", "I", "V"]);
+    fireEvent.change(x, { target: { value: "V" } });
+    fireEvent.change(form.getByLabelText("y column (optional)"), { target: { value: "I" } });
+    expect(sent()).toMatchObject({ stat: "slope", x: "V", y: "I" });
+  });
+
+  it("drops the columns of a claim that is no fit any more", () => {
+    const { form, sent } = slope();
+    fireEvent.change(form.getByLabelText("Statistic"), { target: { value: "value" } });
+    expect(form.queryByLabelText(/column/)).toBeNull();
+    expect(sent()).toMatchObject({ stat: "value", x: null, y: null });
+  });
+
+  it("takes the columns as typed names when the graph has no data columns", () => {
+    const { form, sent } = slope({ ...ohm.graph, quantities: [] });
+    const x = form.getByLabelText<HTMLInputElement>("x column (optional)");
+    expect(x.tagName).toBe("INPUT");
+    expect(x.value).toBe("I");
+    fireEvent.change(x, { target: { value: "I mA" } });
+    fireEvent.click(form.getByRole("button", { name: "Save" }));
+    expect(form.getByText(/letters, digits and _ only/)).toBeTruthy();
+    fireEvent.change(x, { target: { value: "I_mA" } });
+    expect(sent()).toMatchObject({ x: "I_mA", y: "V" });
   });
 });
 
