@@ -407,6 +407,37 @@ def test_a_graph_edited_by_hand_is_saved_when_the_engine_can_use_its_formulas(
     assert response.json()["graph"] == graph
 
 
+def test_an_edited_number_is_not_held_against_the_reading_it_corrects(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A recomputation is not on the review screen, so nobody could correct its numbers there.
+    def check(value: float, expr: str, anchor: str, source: str) -> dict[str, Any]:
+        item = {"label": source, "value": value, "unit": None, "expr": expr}
+        return item | {"anchor_id": anchor, "source_text": source}
+
+    period = "mean([1.71, 1.7, 1.685, 1.7, 1.7, 1.72, 1.698])"
+    checks = [
+        check(1.702, period, "p-9", "Mean period: T = 1.702 s"),
+        check(9.54, "4*pi^2*0.700/1.702^2", "p-13", "Result: g = 9.54"),
+        check(2.8, "abs(9.54 - 9.81)/9.81*100", "p-17", "Percent error relative to g_ref: 2.8 %"),
+    ]
+    fake_llm(monkeypatch, [ok(sample_reply() | {"recomputations": checks})])
+    run_id = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])["run_id"]
+    url = f"/api/v1/runs/{run_id}/claims"
+    graph = client.get(url).json()["graph"]
+
+    def saved() -> list[float]:
+        response = client.put(url, json={"graph": graph})
+        assert response.status_code == 200, response.text
+        return [r["value"] for r in response.json()["graph"]["recomputations"]]
+
+    assert saved() == [1.702, 9.54, 2.8]
+    next(q for q in graph["quantities"] if q["name"] == "L")["value"] = 0.705
+    assert saved() == [1.702, 2.8]
+    graph["claims"] = [c for c in graph["claims"] if c["value"] != 9.54]
+    assert saved() == [1.702]  # the client still sends all three
+
+
 def stored_files(submission_id: str) -> list[Path]:
     with get_engine().connect() as conn:
         keys = conn.execute(

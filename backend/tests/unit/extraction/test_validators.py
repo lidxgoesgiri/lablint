@@ -116,9 +116,9 @@ def test_column_uncertainty_needs_a_validated_se_claim_of_that_column(
 
 @pytest.mark.parametrize(
     "anchor_id, source_text",
-    [("p-404", "g = 9,62 ± 0,06 m/s²"), ("p-2", "g = 9,62 ± 0,06 m/s²"), ("p-3", "")],
+    [("p-404", "g = 9,63 ± 0,06 m/s²"), ("p-3", "g = 9,63 ± 0,06 m/s²"), ("p-3", "")],
 )
-def test_anchor_must_exist_and_hold_the_source_text(
+def test_the_source_text_must_be_written_in_the_report(
     doc: DocumentModel, reply: dict[str, Any], anchor_id: str, source_text: str
 ) -> None:
     reply["claims"][0].update(anchor_id=anchor_id, source_text=source_text)
@@ -213,7 +213,7 @@ def test_unit_outside_whitelist_is_dropped(doc: DocumentModel, reply: dict[str, 
 
 def test_engine_rules_and_duplicates(doc: DocumentModel, reply: dict[str, Any]) -> None:
     reply["quantities"].append(dict(reply["quantities"][1]))  # T again
-    reply["quantities"][2]["name"] = "g ref"  # not an identifier
+    reply["quantities"][2]["value"] = None  # a constant needs a value
     graph, rejected = run(doc, reply)
     assert rejected == [("quantity", "schema"), ("quantity", "duplicate")]
     assert [q.name for q in graph.quantities] == ["L", "T", "g"]
@@ -458,3 +458,318 @@ def test_grouped_scientific_claim_and_tiny_values_are_validated(doc: DocumentMod
         ],
     }
     assert run(with_line(doc, text, locale="en"), wrong_tiny)[1] == [("claim", "number")]
+
+
+# --- results recomputed from the numbers of the report -------------------------------------------
+
+
+def report(*lines: str, rows: list[list[str]] | None = None) -> DocumentModel:
+    """An English report: lines p-1, p-2, … and one table t-1."""
+    elements: list[dict[str, Any]] = [
+        {"id": f"p-{i}", "type": "paragraph", "text": text} for i, text in enumerate(lines, 1)
+    ]
+    if rows:
+        cells = [
+            [{"id": f"t-1:r{r}:c{c}", "text": text} for c, text in enumerate(row)]
+            for r, row in enumerate(rows)
+        ]
+        elements.append({"id": "t-1", "type": "table", "rows": cells})
+    source = {"kind": "docx", "sha256": "0" * 64, "filename": "x.docx"}
+    return DocumentModel.model_validate({"source": source, "locale": "en", "elements": elements})
+
+
+def recomputed(doc: DocumentModel, **changes: Any) -> list[Any]:
+    item = {
+        "label": "Moles",
+        "value": 0.0235,
+        "unit": "mol",
+        "expr": "0.100 * 23.47 / 1000",
+        "anchor_id": "p-2",
+        "source_text": "= 2.35 × 10⁻² mol",
+        **changes,
+    }
+    graph, rejected = validate(
+        doc, LLMOutput.model_validate({**NO_ITEMS, "recomputations": [item]})
+    )
+    assert rejected == []  # it is no part of the report, so nothing is "left out" of it
+    return graph.recomputations
+
+
+TITRATION = report(
+    "The titre was 23.47 mL of 0.100 mol/L NaOH at 23.0 °C.",
+    "Moles of NaOH = 0.100 mol/L × 0.02347 L = 2.35 × 10⁻² mol",
+    "c = 0.0939 ± 0.0004 mol/L",
+)
+
+
+def test_a_recomputation_from_written_numbers_is_kept() -> None:
+    [r] = recomputed(TITRATION)
+    assert (r.label, r.value, r.expr) == ("Moles", 0.0235, "0.100 * 23.47 / 1000")
+    assert (r.decimals, r.anchor_id) == (4, "p-2")  # read from the text, 2.35 × 10^-2
+
+
+@pytest.mark.parametrize("expr", ["0.100 * 0.02347", "0.100 * 2.347e-2", "100 * 0.02347 / 1000"])
+def test_a_number_may_be_written_in_another_power_of_ten(expr: str) -> None:
+    assert recomputed(TITRATION, expr=expr)
+
+
+def test_celsius_may_become_kelvin() -> None:
+    assert recomputed(TITRATION, expr="0.100 * 23.47 / 1000 * (23.0 + 273.15)")
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"expr": "0.100 * 23.74 / 1000"},  # 23.74 is written nowhere
+        {"expr": "c * V"},
+        {"expr": "0.0235"},  # the result itself proves nothing
+        {"value": 0.0999},
+        {"source_text": "The moles are 2.35 × 10⁻²"},
+        {"value": 0.0004, "anchor_id": "p-3", "source_text": "c = 0.0939 ± 0.0004 mol/L"},
+        {"label": ""},
+    ],
+)
+def test_a_recomputation_that_is_not_in_the_report_is_dropped(changes: dict[str, Any]) -> None:
+    assert recomputed(TITRATION, **changes) == []
+
+
+def test_a_recomputation_with_the_wrong_anchor_finds_its_line() -> None:
+    [r] = recomputed(TITRATION, anchor_id="p-1")
+    assert r.anchor_id == "p-2"
+
+
+def test_a_repeated_recomputation_is_kept_once() -> None:
+    [item] = recomputed(TITRATION)
+    raw = item.model_dump(exclude={"decimals"})
+    again = {**raw, "expr": "0.100 * 0.02347"}
+    output = LLMOutput.model_validate({**NO_ITEMS, "recomputations": [raw, again]})
+    graph, _ = validate(TITRATION, output)
+    assert len(graph.recomputations) == 1
+
+
+# --- the shapes of ordinary tables ---------------------------------------------------------------
+
+
+def column_of(doc: DocumentModel, name: str, header: str, values: list[float]) -> list[Any]:
+    item = {
+        "name": name,
+        "kind": "data_column",
+        "unit": "s",
+        "values": values,
+        "value": None,
+        "uncertainty": None,
+        "anchor_id": "t-1",
+        "source_text": header,
+    }
+    _, rejected = run(doc, {**NO_ITEMS, "quantities": [item]})
+    return rejected
+
+
+SWINGS = report(
+    rows=[["L (cm)", "10T (s)", "T (s)"], ["40", "12.72", "1.272"], ["50", "14.19", "1.419"]]
+)
+FALL = report(
+    rows=[
+        ["Trial", "1", "2", "3"],
+        ["t (s)", "0.553", "0.551", "0.555"],
+        ["h (m)", "1.50", "1.50", "1.50"],
+    ]
+)
+
+
+def test_a_header_inside_another_header_finds_its_own_column() -> None:
+    assert column_of(SWINGS, "T", "T (s)", [1.272, 1.419]) == []
+    assert column_of(SWINGS, "t10", "10T (s)", [12.72, 14.19]) == []
+
+
+def test_measurements_along_a_row_are_read() -> None:
+    assert column_of(FALL, "t", "t (s)", [0.553, 0.551, 0.555]) == []
+
+
+def test_a_value_from_another_row_or_column_is_still_dropped() -> None:
+    assert column_of(FALL, "t", "t (s)", [0.553, 1.50, 0.555]) == [("quantity", "number")]
+    assert column_of(SWINGS, "T", "T (s)", [1.272, 14.19]) == [("quantity", "number")]
+
+
+def test_a_name_the_engine_cannot_use_is_rewritten_everywhere() -> None:
+    column = {
+        "kind": "data_column", "unit": "s", "value": None, "uncertainty": None, "anchor_id": "t-1",
+    }  # fmt: skip
+    reply = {
+        **NO_ITEMS,
+        "quantities": [
+            {**column, "name": "10T", "values": [12.72, 14.19], "source_text": "10T (s)"},
+            {**column, "name": "T", "values": [1.272, 1.419], "source_text": "T (s)"},
+        ],
+        "formulas": [
+            {"target": "T", "expr": "10T/10", "anchor_id": "t-1", "source_text": "T (s)"},
+        ],
+    }
+    graph, rejected = run(SWINGS, reply)
+    assert rejected == []
+    assert [q.name for q in graph.quantities] == ["x10T", "T"]
+    assert graph.formulas[0].expr == "x10T/10"
+
+
+def test_an_item_quoted_from_another_line_is_kept_with_its_own_line() -> None:
+    item = {**claim("23.47 mL", 23.47, 2, anchor="p-2"), "unit": "mL"}
+    graph, rejected = run(TITRATION, {**NO_ITEMS, "claims": [item]})
+    assert rejected == []
+    assert graph.claims[0].anchor_id == "p-1"
+
+
+def test_text_that_is_written_nowhere_is_still_dropped() -> None:
+    item = claim("23.47 litres", 23.47, 2, anchor="p-2")
+    assert run(TITRATION, {**NO_ITEMS, "claims": [item]})[1] == [("claim", "anchor")]
+
+
+def test_a_column_without_its_values_is_read_from_the_table() -> None:
+    item = {
+        "name": "T", "kind": "data_column", "unit": "s", "values": None, "value": None,
+        "uncertainty": None, "anchor_id": "t-1", "source_text": "T (s)",
+    }  # fmt: skip
+    graph, rejected = run(SWINGS, {**NO_ITEMS, "quantities": [item]})
+    assert rejected == []
+    assert graph.quantities[0].values == [1.272, 1.419]
+    along = {**item, "name": "t", "source_text": "t (s)"}
+    graph, rejected = run(FALL, {**NO_ITEMS, "quantities": [along]})
+    assert (rejected, graph.quantities[0].values) == ([], [0.553, 0.551, 0.555])
+
+
+def test_a_recovered_column_holds_every_run_and_no_summary_row() -> None:
+    item = {
+        "name": "T", "kind": "data_column", "unit": "s", "values": None, "value": None,
+        "uncertainty": None, "anchor_id": "t-1", "source_text": "T (s)",
+    }  # fmt: skip
+
+    def runs(*labels: str) -> int:
+        rows = [["Run", "T (s)"], *([label, f"1.{i}0"] for i, label in enumerate(labels, 1))]
+        graph, _ = run(report(rows=rows), {**NO_ITEMS, "quantities": [item]})
+        return len(graph.quantities[0].values or [])
+
+    assert runs("Set 1", "Seri 2", "Sumbu 3") == 3
+    assert runs("Run 1", "Run 2", "Nilai rata-rata", "STDEV", "Simpangan baku") == 2
+    assert runs("1", "2", "3", "Best", "Rerata") == 3
+
+
+def test_a_function_written_without_parentheses_is_read() -> None:
+    doc = report("Bob height: h = L·(1 - cos theta) with L = 0.800 m and theta = 5°")
+    at = {"anchor_id": "p-1"}
+    constant = {"kind": "constant", "values": None, "uncertainty": None, **at}
+    angle = {"name": "theta", "unit": "degree", "value": 5, "source_text": "theta = 5°"}
+    reply = {
+        **NO_ITEMS,
+        "quantities": [
+            {**constant, "name": "L", "unit": "m", "value": 0.8, "source_text": "L = 0.800 m"},
+            {**constant, **angle},
+        ],
+        "formulas": [{"target": "h", "expr": "L*(1 - cos theta)", "source_text": "h = L", **at}],
+    }
+    graph, rejected = run(doc, reply)
+    assert rejected == []
+    assert graph.formulas[0].expr == "L*(1 - cos(theta))"
+
+
+def test_a_percent_error_with_a_name_of_its_own_goes_to_the_measured_result() -> None:
+    doc = report("g = 9.62 m/s² against 9.81 m/s²", "The percent error is 47 %.")
+    constant = {"values": None, "uncertainty": None, "unit": "m/s^2", "anchor_id": "p-1"}
+    measured = {**claim("g = 9.62 m/s²", 9.62, 2, anchor="p-1"), "quantity": "g", "unit": "m/s^2"}
+    percent = {
+        **claim("percent error is 47 %", 47, 0, anchor="p-2"),
+        "quantity": "percent_error", "stat": "percent_error", "unit": "percent",
+    }  # fmt: skip
+    reply = {
+        **NO_ITEMS,
+        "quantities": [
+            {**constant, "name": "g", "kind": "derived", "value": None, "source_text": "g = 9.62"},
+            {**constant, "name": "g_ref", "kind": "constant", "value": 9.81, "source_text": "9.81"},
+        ],
+        "claims": [measured, percent],
+    }
+    graph, _ = run(doc, reply)
+    assert [c.quantity for c in graph.claims] == ["g", "g"]
+    assert [f.check for f in run_checks(graph)] == ["G-04"]
+
+
+def test_a_percent_error_of_another_result_is_not_moved() -> None:
+    doc = report("g = 9.62 m/s² against 9.81 m/s²", "k = 24.1 N/m", "Errors: 3.6 % and 47 %.")
+    constant = {"values": None, "uncertainty": None, "unit": "m/s^2", "anchor_id": "p-1"}
+    results = [
+        {**claim("g = 9.62 m/s²", 9.62, 2, anchor="p-1"), "quantity": "g", "unit": "m/s^2"},
+        {**claim("k = 24.1 N/m", 24.1, 1, anchor="p-2"), "quantity": "k", "unit": "N/m"},
+    ]
+
+    def percent(quantity: str, text: str, value: float, decimals: int) -> dict[str, Any]:
+        item = claim(text, value, decimals, anchor="p-3")
+        return {**item, "quantity": quantity, "stat": "percent_error", "unit": "percent"}
+
+    given = {
+        **NO_ITEMS,
+        "quantities": [
+            {**constant, "name": "g", "kind": "derived", "value": None, "source_text": "g = 9.62"},
+            {**constant, "name": "g_ref", "kind": "constant", "value": 9.81, "source_text": "9.81"},
+        ],
+    }
+    for errors in (
+        [percent("k", "3.6 %", 3.6, 1)],
+        [percent("error_g", "47 %", 47, 0), percent("error_k", "3.6 %", 3.6, 1)],
+    ):
+        graph, _ = run(doc, {**given, "claims": [*results, *errors]})
+        assert [c.quantity for c in graph.claims[2:]] == [e["quantity"] for e in errors]
+
+
+def test_a_quote_with_plain_characters_is_the_text_of_the_report() -> None:
+    doc = report("The density is 7.87 g/cm³ against 7.8 × 10⁰ g/cm³.", "Δm = 1.20 − 0.50 g")
+    item = {**claim("7.87 g/cm^3", 7.87, 2, anchor="p-1"), "unit": "g/cm^3"}
+    minus = claim("1.20 - 0.50 g", 1.2, 2, anchor="p-2")
+    graph, rejected = run(doc, {**NO_ITEMS, "claims": [item, minus]})
+    assert rejected == []
+    # Kept as the report writes it, so the page can still highlight it.
+    assert [c.source_text for c in graph.claims] == ["7.87 g/cm³", "1.20 − 0.50 g"]
+
+
+def test_a_quote_that_cuts_a_number_short_is_dropped() -> None:
+    doc = report("We found g = 9.81 m/s² in run 12.")
+    for text, value, decimals in (("g = 9.8", 9.8, 1), ("g = 9", 9, 0), ("run 1", 1, 0)):
+        _, rejected = run(doc, {**NO_ITEMS, "claims": [claim(text, value, decimals, anchor="p-1")]})
+        assert rejected == [("claim", "anchor")], text
+    graph, _ = run(doc, {**NO_ITEMS, "claims": [claim("g = 9.81", 9.81, 2, anchor="p-1")]})
+    assert len(graph.claims) == 1
+
+
+def test_what_a_recomputation_checks_is_not_listed_as_left_out() -> None:
+    doc = report(
+        "Moles of NaOH = 0.100 mol/L × 0.02347 L = 2.35 × 10⁻² mol at 23.0 °C",
+        "The room was at 21.5 °C.",
+    )
+    given = {"kind": "constant", "unit": "°C", "values": None, "uncertainty": None}
+    moles = claim("2.35 × 10⁻² mol", 0.0235, 2, anchor="p-1")
+    formula = {"target": "n", "expr": "C*V", "anchor_id": "p-1", "source_text": "0.100 mol/L"}
+    items = {
+        "quantities": [
+            {**given, "name": "c", "value": 0.1, "anchor_id": "p-1", "source_text": "0.100 mol/L"},
+            {**given, "name": "room", "value": 21.5, "anchor_id": "p-2", "source_text": "21.5 °C"},
+        ],
+        "formulas": [formula],
+        "claims": [{**moles, "unit": "°C"}],
+    }
+    left_out = [("quantity", "unit"), ("quantity", "unit"), ("formula", "formula")]
+    assert run(doc, {**NO_ITEMS, **items})[1] == [*left_out, ("claim", "unit")]
+    check = {
+        "label": "Moles", "value": 0.0235, "unit": "mol", "expr": "0.100 * 0.02347",
+        "anchor_id": "p-1", "source_text": "2.35 × 10⁻² mol",
+    }  # fmt: skip
+    graph, rejected = validate(
+        doc, LLMOutput.model_validate({**NO_ITEMS, **items, "recomputations": [check]})
+    )
+    assert len(graph.recomputations) == 1
+    assert [r.item["name"] for r in rejected] == ["room"]
+
+
+def test_a_line_that_only_gives_the_percent_error_is_no_conclusion() -> None:
+    doc = report("Percent error against the lens: 1.6 %", "It worked: the error is only 1.6 %.")
+    said = {"kind": "percent_error_only", "quantity": "f", "reference": None}
+    line = {**said, "anchor_id": "p-1", "source_text": "Percent error against the lens: 1.6 %"}
+    judged = {**said, "anchor_id": "p-2", "source_text": "the error is only 1.6 %"}
+    graph, rejected = run(doc, {**NO_ITEMS, "statements": [line, judged]})
+    assert (rejected, [s.anchor_id for s in graph.statements]) == ([], ["p-2"])

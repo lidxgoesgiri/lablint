@@ -1,6 +1,7 @@
 """Validators run after extraction, in order: schema, anchor, numbers, formula, unit (PRD 11.3).
 
-An item that fails any step is moved to ``rejected_items`` and never reaches the engine. The
+An item that fails any step is moved to ``rejected_items`` and never reaches the engine. It is
+not listed there when a recomputation checks the same number: nothing is left out then. The
 anchor and number checks are the main defence against hallucination and prompt injection: the
 LLM cannot add a number that is not written in the document at the anchor it points to.
 
@@ -8,6 +9,7 @@ One fault costs a number and not the item: a data column whose uncertainty fails
 ``rejected_items`` and stays in the graph without it.
 """
 
+import contextlib
 import math
 import re
 from collections.abc import Iterable
@@ -16,15 +18,35 @@ from typing import Any, get_args
 
 from pydantic import BaseModel, ValidationError
 
+from lablint.engine.arithmetic import compute
 from lablint.engine.expr import ExprError, parse
-from lablint.engine.graph import Claim, ClaimGraph, Formula, Quantity, Statement
+from lablint.engine.graph import (
+    MAX_RECOMPUTATIONS,
+    Claim,
+    ClaimGraph,
+    Formula,
+    Quantity,
+    Recomputation,
+    Statement,
+)
 from lablint.engine.units import UnitError, parse_unit
-from lablint.extraction.schema import ItemKind, LLMOutput, RejectedItem, RejectReason
-from lablint.ingestion.document_model import DocumentModel, Locale, Table
+from lablint.extraction.schema import (
+    ItemKind,
+    LLMOutput,
+    LLMQuantity,
+    LLMRecomputation,
+    RejectedItem,
+    RejectReason,
+)
+from lablint.ingestion.document_model import Cell, DocumentModel, Locale, Table
 from lablint.ingestion.locale_detect import number_style
 
 _SUPERSCRIPT = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789-+")
 _SUPERSCRIPT_RUN = re.compile("[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+")
+# A model copies a line with plain characters: cm^3 for cm³, - for −, * for ×.
+_COPIED = _SUPERSCRIPT | str.maketrans("−–×·⋅", "--***")
+# What may not follow a quote that ends in a digit: 9.8 is not 9.81, 2.01 is not 2.01 × 10^8.
+_REST_OF_NUMBER = re.compile(r"[.,]?\d|\^|\s*[*x]\s*10\s*\^")
 # (1,52 ± 0,03) × 10^-3 -> 1,52 × 10^-3 ± 0,03 × 10^-3 so both value and uncertainty keep the scale.
 _GROUPED_SCI = re.compile(
     r"\(\s*(?P<a>[-−]?\d+(?:[.,]\d+)*)\s*(?P<pm>±|\+/-|\+-)\s*(?P<b>\d+(?:[.,]\d+)*)\s*\)"
@@ -37,6 +59,18 @@ _NUMBER = re.compile(
 )
 # The run pipeline gives the tables of the data files the IDs d1:t-1, d2:t-1 and so on.
 _DATA_FILE = re.compile(r"d\d+:")
+_MIN_QUOTE = 5
+# The label of a row that sums up the ones above it.
+_SUMMARY = re.compile(
+    r"\b(?:mean|average|avg|rata|rataan|rerata|sd|se|sem|std\w*|dev|deviation|deviasi|simpangan"
+    r"|uncertainty|ketidakpastian|total|jumlah|sum)\b|x̄",
+    re.I,
+)
+_STARTS_WITH_NUMBER = re.compile(r"[-−+]?\d")
+# A line such as "Percent error: 2.8 %" states a number and judges nothing.
+_ONLY_A_PERCENT = re.compile(r"[^:=]*[:=]\s*[-−]?\d+(?:[.,]\d+)?\s*(?:%|percent|persen)\s*\.?")
+# cos theta, as it is written by hand.
+_BARE_CALL = re.compile(r"\b(sin|cos|tan|ln)\s+([A-Za-z]\w*)\b(?!\s*[(^])")
 
 
 @dataclass(frozen=True)
@@ -56,6 +90,22 @@ class Rejected(Exception):
 
 def _collapse(text: str) -> str:
     return " ".join(text.split())
+
+
+def _folded(text: str) -> tuple[str, list[int]]:
+    """``text`` in plain characters, and where in ``text`` each of them stands."""
+    out: list[str] = []
+    at: list[int] = []
+    raised = False
+    for i, char in enumerate(text):
+        was_raised, raised = raised, _SUPERSCRIPT_RUN.match(char) is not None
+        plain = " " if char.isspace() else char.translate(_COPIED)
+        if plain == " " and out and out[-1] == " ":
+            continue
+        for c in f"^{plain}" if raised and not was_raised else plain:
+            out.append(c)
+            at.append(i)
+    return "".join(out), at
 
 
 def _prep(text: str) -> str:
@@ -158,6 +208,7 @@ class _Anchors:
                         self.texts[cell.id] = [cell.text]
             else:
                 self.texts[el.id] = [el.text]
+        self.folded = {i: [_folded(t) for t in texts] for i, texts in self.texts.items()}
         # In an Indonesian report 1.250 is 1250. In an English report it is 1.25 only when the
         # report shows decimal points and never a decimal comma; otherwise it stays ambiguous.
         # shortcut: a list such as "runs 1,2" counts as a decimal comma and keeps that report
@@ -165,13 +216,51 @@ class _Anchors:
         styles = _styles(t for texts in self.texts.values() for t in texts)
         self.unsettled = doc.locale == "en" and styles != {"en"}
 
-    def check(self, anchor_id: str, source_text: str) -> None:
-        texts = self.texts.get(anchor_id)
-        if texts is None:
+    def quoted(self, anchor_id: str, source_text: str) -> str | None:
+        """``source_text`` as the report writes it at ``anchor_id``. None when it is not there."""
+        needle = _folded(source_text)[0].strip()
+        if not needle:
+            return None
+        texts = zip(self.texts[anchor_id], self.folded[anchor_id], strict=True)
+        for text, (plain, at) in texts:
+            start = plain.find(needle)
+            while start >= 0:
+                end = start + len(needle)
+                cut = (plain[start].isdigit() and re.search(r"\d[.,]?$", plain[:start])) or (
+                    plain[end - 1].isdigit() and _REST_OF_NUMBER.match(plain, end)
+                )
+                if not cut:
+                    return text[at[start] : at[end - 1] + 1]
+                start = plain.find(needle, start + 1)
+        return None
+
+    def check(self, anchor_id: str, source_text: str) -> str:
+        if anchor_id not in self.texts:
             raise Rejected("anchor", f"unknown anchor_id {anchor_id!r}")
-        needle = _collapse(source_text)
-        if not needle or not any(needle in _collapse(t) for t in texts):
+        text = self.quoted(anchor_id, source_text)
+        if text is None:
             raise Rejected("anchor", f"source_text not found at {anchor_id!r}")
+        return text
+
+    def placed[M: (Quantity, Claim, Formula, Statement)](self, item: M) -> M:
+        """``item`` at the element that holds its quote.
+
+        An exact quote with the address of another line is still written in the report. A quote
+        of a few characters is not looked up: it could be found anywhere.
+        """
+        place = item.anchor_id
+        try:
+            text = self.check(place, item.source_text)
+        except Rejected:
+            column = isinstance(item, Quantity) and item.values
+            places = self.places_of(item.anchor_id, item.source_text)
+            if column:  # a header names a column of its own table only
+                places = [i for i in self.tables if any(p.startswith(f"{i}:") for p in places)]
+            if len(_collapse(item.source_text)) < _MIN_QUOTE or not places:
+                raise
+            place = places[0]
+            text = self.check(place, item.source_text)
+        return item.model_copy(update={"anchor_id": place, "source_text": text})
 
     def read(self, anchor_id: str, text: str, mixed: bool) -> list[Number]:
         """Numbers of ``text``, which is written at ``anchor_id``."""
@@ -188,19 +277,217 @@ class _Anchors:
         mixed = self.unsettled or _mixed(texts)
         return [n for t in texts for n in self.read(anchor_id, t, mixed)]
 
-    def column_numbers(self, anchor_id: str, source_text: str) -> list[Number]:
-        """Numbers of the table column whose header holds ``source_text``."""
+    def lines(self, anchor_id: str, source_text: str) -> list[list[Number]]:
+        """Numbers of each column and each row that ``source_text`` may head, likeliest first.
+
+        A header can sit inside another one (``T (s)`` in ``10T (s)``), so a cell that holds
+        nothing else comes first. A table can also list its measurements along a row.
+        """
         table = self.tables.get(anchor_id)
         if table is None:
-            return self.numbers(anchor_id)
+            return [self.numbers(anchor_id)]
         needle = _collapse(source_text)
         mixed = self.unsettled or _mixed(self.texts[anchor_id])
-        for row in table.rows:
+        heads = [
+            (_collapse(cell.text) != needle, r, col)
+            for r, row in enumerate(table.rows)
+            for col, cell in enumerate(row)
+            if needle in _collapse(cell.text)
+        ]
+        found = []
+        for _, r, col in sorted(heads):
+            column = [row[col].text for row in table.rows if col < len(row)]
+            for cells in (column, [cell.text for cell in table.rows[r]]):
+                found.append([n for t in cells for n in self.read(anchor_id, t, mixed)])
+        return found or [[]]
+
+    @staticmethod
+    def _runs(lines: list[list[Cell]], col: int) -> list[str]:
+        """Cells of column ``col``, without the rows of its mean, its spread and the like."""
+        labels = [line[0].text.strip() if col and line else "" for line in lines]
+        numbered = any(map(_STARTS_WITH_NUMBER.match, labels))
+        return [
+            line[col].text
+            for line, label in zip(lines, labels, strict=True)
+            if col < len(line)
+            and not _SUMMARY.search(label)
+            and (not numbered or not label or _STARTS_WITH_NUMBER.match(label))
+        ]
+
+    def column(self, anchor_id: str, header: str) -> list[float] | None:
+        """The measurements below the cell ``header``, or beside it when they run along a row."""
+        table = self.tables.get(anchor_id)
+        if table is None:
+            return None
+        mixed = self.unsettled or _mixed(self.texts[anchor_id])
+        for r, row in enumerate(table.rows):
             for col, cell in enumerate(row):
-                if needle in _collapse(cell.text):
-                    cells = [r[col].text for r in table.rows if col < len(r)]
-                    return [n for t in cells for n in self.read(anchor_id, t, mixed)]
-        return []
+                if _folded(cell.text)[0].strip() != _folded(header)[0].strip():
+                    continue
+                for cells in (
+                    self._runs(table.rows[r + 1 :], col),
+                    [c.text for c in row[col + 1 :]],
+                ):
+                    found = [self.read(anchor_id, text, mixed) for text in cells if text.strip()]
+                    if len(found) > 1 and all(len(n) == 1 for n in found):
+                        return [n[0].value for n in found]
+        return None
+
+    def written(self) -> set[float]:
+        """Every number of the document without its power of ten: 23.47 mL and 0.02347 L agree."""
+        ids = {i for i in self.texts if i not in self.tables}  # a table repeats its cells
+        numbers = [n for i in ids for t in self.texts[i] for n in self.read(i, t, True)]
+        return {_mantissa(n.value) for n in numbers if n.value}
+
+    def places_of(self, anchor_id: str, source_text: str) -> list[str]:
+        """Elements and cells that hold ``source_text``, the one the model named first."""
+        ids = [i for i in self.texts if i not in self.tables]
+        near = [i for i in ids if i == anchor_id or i.startswith(f"{anchor_id}:")]
+        rest = [i for i in ids if i not in set(near)]
+        return [i for i in [*near, *rest] if self.quoted(i, source_text) is not None]
+
+
+# Factors an expression may use although the report does not write them: counts, powers and unit
+# conversions as they are, and constants of nature in any power of ten.
+_PLAIN = {0.5, *range(13), 60, 90, 180, 360, 3600}
+_CONSTANTS = (273.15, 273.0, 9.8, 9.81, 8.314, 8.31, 6.022, 6.626, 1.381, 1.602, 2.998, 4.186)
+_AFTER_PLUS_MINUS = re.compile(r"±|\+/-|\+-")
+
+
+def _mantissa(x: float) -> float:
+    return float(f"{abs(x):.9e}".partition("e")[0])
+
+
+_KNOWN = {_mantissa(c) for c in (1.0, *_CONSTANTS)}  # 1.0 stands for every power of ten
+
+
+def _recomputation(
+    raw: LLMRecomputation, anchors: _Anchors, written: set[float], taken: set[tuple[float, str]]
+) -> Recomputation | None:
+    """``raw`` when its result and every number behind it are written in the report, else None.
+
+    A dropped one is not listed as left out: it is the model's way to check a result, not a part
+    of the report.
+    """
+    try:
+        numbers = compute(raw.expr).numbers
+    except ExprError:
+        return None
+    data = [n for n in numbers if abs(n) not in _PLAIN and _mantissa(n) not in _KNOWN]
+    if not all(_mantissa(n) in written for n in data):
+        return None
+    if all(_mantissa(n) == _mantissa(raw.value) for n in data):
+        return None  # the result restated: it would confirm itself
+    for place in anchors.places_of(raw.anchor_id, raw.source_text):
+        text = anchors.check(place, raw.source_text)
+        # The number right after a ± is an uncertainty, which the claim graph propagates.
+        first, *rest = _AFTER_PLUS_MINUS.split(text)
+        results = [
+            n
+            for i, part in enumerate([first, *rest])
+            for n in anchors.read(place, part, anchors.unsettled)[1 if i else 0 :]
+            if _close(n.value, raw.value) and not n.ambiguous
+        ]
+        if not results or (raw.value, place) in taken:
+            continue
+        with contextlib.suppress(ValidationError):
+            return Recomputation(
+                label=raw.label.strip()[:120],
+                value=raw.value,
+                decimals=min(max(results[0].decimals, 0), 15),
+                unit=raw.unit if raw.unit and len(raw.unit) <= 40 else None,
+                expr=raw.expr,
+                anchor_id=place,
+                source_text=text,
+            )
+        return None
+    return None
+
+
+def _not_recomputed(
+    rejected: list[RejectedItem], recomputations: list[Recomputation]
+) -> list[RejectedItem]:
+    """``rejected`` without the items that a recomputation checks or computes with."""
+    used = {_mantissa(n) for r in recomputations for n in compute(r.expr).numbers}
+    results = {(r.anchor_id, r.value) for r in recomputations}
+    lines = {r.anchor_id for r in recomputations}
+
+    def covered(r: RejectedItem) -> bool:
+        item = r.item
+        if r.kind == "claim":
+            return (item["anchor_id"], item["value"]) in results
+        if r.kind == "quantity" and item["kind"] != "derived":
+            return bool(item["value"]) and _mantissa(item["value"]) in used
+        return r.kind != "statement" and item["anchor_id"] in lines
+
+    return [r for r in rejected if not covered(r)]
+
+
+def _numbers(graph: ClaimGraph) -> set[float]:
+    columns = [v for q in graph.quantities for v in q.values or []]
+    single = [q.value for q in graph.quantities] + [c.value for c in graph.claims]
+    return {_mantissa(v) for v in [*columns, *single] if v is not None}
+
+
+def still_valid(before: ClaimGraph, edited: ClaimGraph) -> list[Recomputation]:
+    """The recomputations of ``before`` that use no number which the user's edit took away.
+
+    They are not on the review screen, so there nobody could correct them as well.
+    """
+    gone = _numbers(before) - _numbers(edited)
+    return [
+        r
+        for r in before.recomputations
+        if gone.isdisjoint(map(_mantissa, (r.value, *compute(r.expr).numbers)))
+    ]
+
+
+_NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]*")
+
+
+def _usable_names(output: LLMOutput) -> LLMOutput:
+    """``output`` with names such as ``10T`` or ``R-mean`` rewritten to ones the engine takes."""
+    names = [q.name for q in output.quantities]
+    names += [f.target for f in output.formulas] + [c.quantity for c in output.claims]
+    names += [n for c in output.claims for n in (c.x, c.y) if n]
+    names += [n for s in output.statements for n in (s.quantity, s.reference) if n]
+    new: dict[str, str] = {}
+    for name in dict.fromkeys(names):
+        if _NAME.fullmatch(name):
+            continue
+        plain = re.sub(r"[^A-Za-z0-9_]+", "_", name).strip("_")[:50]
+        clean = plain if _NAME.fullmatch(plain) else f"x{plain}"
+        while clean in names or clean in new.values():
+            clean += "_"
+        new[name] = clean
+    if not new:
+        return output
+
+    def expr(text: str) -> str:
+        for old in sorted(new, key=len, reverse=True):
+            text = re.sub(rf"(?<![A-Za-z0-9_]){re.escape(old)}(?![A-Za-z0-9_])", new[old], text)
+        return text
+
+    def use(name: str | None) -> str | None:
+        return new.get(name, name) if name else name
+
+    return output.model_copy(
+        update={
+            "quantities": [q.model_copy(update={"name": use(q.name)}) for q in output.quantities],
+            "formulas": [
+                f.model_copy(update={"target": use(f.target), "expr": expr(f.expr)})
+                for f in output.formulas
+            ],
+            "claims": [
+                c.model_copy(update={"quantity": use(c.quantity), "x": use(c.x), "y": use(c.y)})
+                for c in output.claims
+            ],
+            "statements": [
+                s.model_copy(update={"quantity": use(s.quantity), "reference": use(s.reference)})
+                for s in output.statements
+            ],
+        }
+    )
 
 
 def _model[M: BaseModel](cls: type[M], item: BaseModel) -> M:
@@ -242,11 +529,19 @@ def _stated_se(q: Quantity, claims: list[Claim]) -> list[float]:
 
 def _quantity(q: Quantity, anchors: _Anchors, claims: list[Claim]) -> Rejected | None:
     """Check ``q``. Returns, and does not raise, what is wrong with the uncertainty of a column."""
-    anchors.check(q.anchor_id, q.source_text)
     if q.values:
-        numbers = anchors.column_numbers(q.anchor_id, q.source_text)
-        for v in q.values:
-            _check_number(v, numbers, f"{q.name} value")
+        failed: Rejected | None = None
+        for numbers in anchors.lines(q.anchor_id, q.source_text):
+            try:
+                for v in q.values:
+                    _check_number(v, numbers, f"{q.name} value")
+            except Rejected as exc:
+                failed = failed or exc
+            else:
+                break
+        else:
+            assert failed is not None  # lines() gives at least one
+            raise failed
     if q.value is not None:
         _check_number(q.value, anchors.numbers(q.anchor_id), q.name)
     unvouched = None
@@ -261,8 +556,37 @@ def _quantity(q: Quantity, anchors: _Anchors, claims: list[Claim]) -> Rejected |
     return unvouched
 
 
+def _with_values(q: LLMQuantity, anchors: _Anchors) -> LLMQuantity:
+    """``q`` with the numbers of its table when the model named the column and left them out."""
+    if q.kind != "data_column" or q.values:
+        return q
+    return q.model_copy(update={"values": anchors.column(q.anchor_id, q.source_text)})
+
+
+def _compared(claims: list[Claim], output: LLMOutput) -> list[Claim]:
+    """``claims`` with a percent error given to the result it belongs to.
+
+    The model may call it ``percent_error``, a quantity of its own that nothing compares. Two of
+    them, or one that carries the name of another result, stay as they are.
+    """
+    references = {q.name for q in output.quantities}
+    known = {c.quantity for c in output.claims if c.stat != "percent_error"}
+    known |= {q.name for q in output.quantities if q.kind != "derived"}
+    lone = [c for c in claims if c.stat == "percent_error" and c.quantity not in known]
+    compared = {s.quantity for s in output.statements if s.reference}
+    measured = {
+        c.quantity
+        for c in claims
+        if c.stat in ("value", "mean")
+        and (f"{c.quantity}_ref" in references or c.quantity in compared)
+    }
+    if len(measured) != 1 or len({c.value for c in lone}) != 1:
+        return claims
+    return [c.model_copy(update={"quantity": min(measured)}) if c in lone else c for c in claims]
+
+
 def _claim(c: Claim, anchors: _Anchors) -> Claim:
-    anchors.check(c.anchor_id, c.source_text)
+    c = anchors.placed(c)
     numbers = anchors.read(c.anchor_id, c.source_text, anchors.unsettled)
     found = _check_number(c.value, numbers, f"{c.quantity} {c.stat}")
     if not any(n.decimals == c.decimals for n in found):
@@ -291,6 +615,7 @@ def _claim(c: Claim, anchors: _Anchors) -> Claim:
 
 def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[RejectedItem]]:
     """Split the LLM output into a claim graph and the items that failed a validator."""
+    output = _usable_names(output)
     anchors = _Anchors(doc)
     rejected: list[RejectedItem] = []
 
@@ -306,13 +631,15 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
             claims.append(_claim(_model(Claim, raw_c), anchors))
         except Rejected as exc:
             reject("claim", raw_c, exc)
+    claims = _compared(claims, output)
 
     quantities: list[Quantity] = []
     for raw_q in output.quantities:
         try:
-            q = _model(Quantity, raw_q)
+            q = _model(Quantity, _with_values(raw_q, anchors))
             if any(q.name == other.name for other in quantities):
                 raise Rejected("duplicate", f"quantity {q.name!r} defined twice")
+            q = anchors.placed(q)
             unvouched = _quantity(q, anchors, claims)
             if unvouched:
                 # The values are written in the table, so the column stays for the formulas that
@@ -326,9 +653,9 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
 
     parsed: list[tuple[Formula, set[str]]] = []
     for raw_f in output.formulas:
+        raw_f = raw_f.model_copy(update={"expr": _BARE_CALL.sub(r"\1(\2)", raw_f.expr)})
         try:
-            f = _model(Formula, raw_f)
-            anchors.check(f.anchor_id, f.source_text)
+            f = anchors.placed(_model(Formula, raw_f))
             try:
                 names = {s.name for s in parse(f.expr).free_symbols}
             except ExprError as exc:
@@ -348,15 +675,31 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
     statements = []
     for raw_s in output.statements:
         try:
-            s = _model(Statement, raw_s)
-            anchors.check(s.anchor_id, s.source_text)
+            s = anchors.placed(_model(Statement, raw_s))
+            line = " ".join(anchors.texts[s.anchor_id]).strip()
+            if s.kind == "percent_error_only" and _ONLY_A_PERCENT.fullmatch(line):
+                continue
             statements.append(s)
         except Rejected as exc:
             reject("statement", raw_s, exc)
 
+    recomputations: list[Recomputation] = []
+    if output.recomputations:
+        written, taken = anchors.written(), set[tuple[float, str]]()
+        for raw_r in output.recomputations[:MAX_RECOMPUTATIONS]:
+            r = _recomputation(raw_r, anchors, written, taken)
+            if r:
+                recomputations.append(r)
+                taken.add((r.value, r.anchor_id))
+
     graph = ClaimGraph(
-        quantities=quantities, formulas=formulas, claims=claims, statements=statements
+        quantities=quantities,
+        formulas=formulas,
+        claims=claims,
+        statements=statements,
+        recomputations=recomputations,
     )
+    rejected = _not_recomputed(rejected, recomputations)
     kinds = get_args(ItemKind)
     rejected.sort(key=lambda r: kinds.index(r.kind))  # stable: listed in the order of the graph
     return graph, rejected

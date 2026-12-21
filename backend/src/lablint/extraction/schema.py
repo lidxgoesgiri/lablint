@@ -55,15 +55,29 @@ class LLMStatement(_Strict):
     source_text: str
 
 
+class LLMRecomputation(_Strict):
+    label: str
+    value: float
+    unit: str | None
+    expr: str
+    anchor_id: str
+    source_text: str
+
+
 class LLMOutput(_Strict):
     quantities: list[LLMQuantity]
     formulas: list[LLMFormula]
     claims: list[LLMClaim]
     statements: list[LLMStatement]
+    recomputations: list[LLMRecomputation] = []  # none in a reading of prompt v4 or older
 
 
 def output_schema() -> dict[str, Any]:
-    return LLMOutput.model_json_schema()
+    schema = LLMOutput.model_json_schema()
+    # Strict structured outputs want every field listed as required, and no defaults.
+    schema["properties"]["recomputations"].pop("default")
+    schema["required"] = list(schema["properties"])
+    return schema
 
 
 ItemKind = Literal["quantity", "formula", "claim", "statement"]
