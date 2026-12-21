@@ -13,6 +13,6 @@
   },
   "general": {
     "title": "General physics lab",
-    "profile": { "locale": "en" }
+    "profile": { "locale": "en", "uncertainty_sig_figs": "one_or_two" }
   }
 }

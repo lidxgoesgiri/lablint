@@ -21,6 +21,7 @@ from lablint.engine.expr import ExprError
 from lablint.engine.flag import Flag, Reading
 from lablint.engine.graph import Recomputation
 from lablint.engine.rounding import (
+    MARGIN,
     consistent,
     decimals_of,
     round_decimals,
@@ -28,9 +29,6 @@ from lablint.engine.rounding import (
     written,
 )
 
-# Reports round on the way, and take 9.8 for 9.81. A difference this small accuses nobody. It does
-# not hold for a statistic of a whole column, which is computed from the table in one step.
-MARGIN = 0.005
 # Checks that say a stated number is wrong. The others judge uncertainties and conclusions.
 VALUE_CHECKS = {"A-01", "A-02", "D-02", "F-01", "G-04"}
 # Powers of ten between the prefixes a lab uses, as in cm³ and m³.
@@ -151,12 +149,14 @@ def _carried(r: _Result, wrong: list[_Result]) -> _Result:
 
 
 def _power_of_ten(x: float) -> bool:
-    return x > 0 and math.isclose(math.log10(x), round(math.log10(x)), abs_tol=1e-9)
+    if not 0 < x < math.inf:
+        return False
+    return math.isclose(math.log10(x), round(math.log10(x)), abs_tol=1e-9)
 
 
 def _decades(a: float, b: float) -> float:
     """How many powers of ten lie between two numbers."""
-    return abs(math.log10(abs(a / b)))
+    return abs(math.log10(abs(a)) - math.log10(abs(b)))
 
 
 def _distance(flag: Flag) -> float:
@@ -241,11 +241,15 @@ def _nearer(r: _Result) -> float:
 
 def _left_out(r: _Result) -> float | None:
     """The one reading without which the average is what the student wrote."""
-    readings = r.computed.average_of
+    readings, stated = r.computed.average_of, r.stated
     if len(readings) < 3:
         return None
+    if min(readings) < 0:
+        unsigned = math.fsum(map(abs, readings)) / len(readings)
+        if consistent(stated.value, unsigned, stated.place):
+            return None  # the student left out the minus signs
     for v in readings:
-        if consistent(r.stated.value, (sum(readings) - v) / (len(readings) - 1), r.stated.place):
+        if consistent(stated.value, (sum(readings) - v) / (len(readings) - 1), stated.place):
             return v
     return None
 

@@ -160,6 +160,29 @@ def test_an_average_that_leaves_one_reading_out_is_a_note() -> None:
     assert flag.explanation is not None and "without 24.1" in flag.explanation
 
 
+def test_an_average_without_its_minus_signs_is_an_error() -> None:
+    # (2.1 − 1.4 + 1.0)/3 = 0.57. Without the sign it is 1.5, which 2.1 and 1.0 alone give as well.
+    [flag] = check(result("Mean change", 1.5, "mean([2.1, -1.4, 1.0])", decimals=1, unit="%"))
+    assert flag.severity == "error"
+    assert flag.expected is not None and flag.expected.value == 0.57
+
+
+def test_a_negative_reading_that_is_left_out_keeps_its_sign() -> None:
+    # (2.0 + 2.2)/2 = 2.1
+    [flag] = check(result("Mean change", 2.1, "mean([2.0, -7.0, 2.2])", decimals=1, unit="%"))
+    assert flag.severity == "info"
+    assert flag.explanation is not None and "without -7" in flag.explanation
+
+
+def test_numbers_at_the_ends_of_the_float_range_do_not_stop_the_run() -> None:
+    far = [
+        result("a", 1e300, "2.5e-300*3"),
+        result("b", 1e-300, "2.5e300*3", anchor="p-2"),
+        result("c", 3.0, "1e300/7", anchor="p-3"),
+    ]
+    assert check(*far) == []
+
+
 def test_an_expression_the_engine_cannot_compute_is_skipped() -> None:
     assert check(result("x", 3.0, "m/V")) == []
 

@@ -73,7 +73,8 @@ def test_pendulum_correct_claim_has_no_flags() -> None:
     "stat, value, decimals, expected",
     [
         ("mean", 2.031, 3, ("A-01", None)),
-        ("value", 2.031, 3, ("A-01", None)),  # a plain value on a data column means its mean
+        # a plain value on a data column means its mean, unless it is one of the readings
+        ("value", 2.029, 3, ("A-01", None)),
         ("sd", 0.0025, 4, ("A-01", "M-03")),  # wrote the standard error as SD
         ("se", 0.0044, 4, ("A-01", "M-03")),  # wrote the SD as standard error
         ("sd", 0.0036, 4, ("A-01", "M-04")),  # population SD (ddof = 0)

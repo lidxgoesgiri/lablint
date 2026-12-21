@@ -39,7 +39,11 @@ def run(ctx: Context) -> list[Flag]:
         if prop is None or not prop.uncertainty:
             continue  # an input, or every input, has no stated uncertainty: δ cannot be verified
         place = written(claim.uncertainty, claim.source_text).place
-        if consistent(claim.uncertainty, prop.uncertainty, place):
+        # Some courses round an uncertainty up: 0.053 becomes 0.06.
+        if (
+            consistent(claim.uncertainty, prop.uncertainty, place)
+            or 0 <= claim.uncertainty - prop.uncertainty < 10.0**-place
+        ):
             continue
         relative = prop.uncertainty / abs(prop.value) if prop.value else None
         trace = [

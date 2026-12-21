@@ -202,9 +202,11 @@ class Computed:
 
     @property
     def average_of(self) -> tuple[float, ...]:
-        """The readings, when the expression is one plain average."""
-        plain = self._tree.data == "stat" and self._tree.children[0] == "mean"
-        return self.numbers if plain else ()
+        """The readings with their signs, when the expression is one plain average."""
+        if self.statistic is None or self._tree.data != "stat" or self.statistic[0] != "mean":
+            return ()
+        [readings] = self.statistic[1]
+        return tuple(readings)
 
     @property
     def statistic(self) -> tuple[str, list[list[float]]] | None:

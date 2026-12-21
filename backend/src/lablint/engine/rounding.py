@@ -20,6 +20,11 @@ _GROUPED_SCI = re.compile(
 )
 
 
+# Reports round on the way, and take 9.8 for 9.81. A difference this small accuses nobody. It does
+# not hold for a statistic of a whole column, which is computed from the table in one step.
+MARGIN = 0.005
+
+
 def consistent(reported: float, computed: float, decimals: int, slack: float = 0.0) -> bool:
     """|r − c| ≤ 0.5 × 10^(−d) + slack + ε, with ε scaled to |c| and the rounding half-step."""
     half_step = 0.5 * 10.0**-decimals
@@ -71,7 +76,7 @@ def round_sig(x: float, rule: str) -> Decimal:
     d = _decimal(x)
     if d == 0:
         return Decimal(0)
-    sig = 2 if rule == "two" or (rule == "one_or_two_if_leading_one" and _leading(d) == 1) else 1
+    sig = 2 if rule == "two" or (rule != "one" and _leading(d) == 1) else 1
     rounded = d.quantize(Decimal(1).scaleb(d.adjusted() - sig + 1), rounding=ROUND_HALF_UP)
     if rounded.adjusted() > d.adjusted():  # 0.096 → 0.10 → write it as 0.1
         rounded = rounded.quantize(Decimal(1).scaleb(rounded.adjusted() - sig + 1))
@@ -96,6 +101,8 @@ def sig_figs_ok(rule: str, w: Written) -> bool:
         return w.sig_figs == 1
     if rule == "two":
         return w.sig_figs == 2
+    if rule == "one_or_two":
+        return w.sig_figs <= 2
     # Two figures are kept when the leading digit is 1; 0,195…0,199 rounds to 0,20.
     return w.sig_figs == 1 or (w.sig_figs == 2 and (w.leading == 1 or w.digits == "20"))
 
