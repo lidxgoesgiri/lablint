@@ -38,7 +38,7 @@ export function FooterCta() {
     <footer className="field-cover relative isolate overflow-hidden border-t border-border">
       <div
         aria-hidden
-        className="absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(ellipse_at_top,rgb(255_244_230/0.06),transparent_70%)]"
+        className="absolute inset-x-0 top-0 -z-10 h-96 bg-[radial-gradient(ellipse_at_top,var(--footer-glow),transparent_70%)]"
       />
       <div className="mx-auto max-w-7xl px-4 py-28 text-center sm:px-6 md:py-40">
         <ReadAlong className="mx-auto max-w-3xl" text="Find the wrong number before your grader does" highlight="wrong number" />
@@ -119,7 +119,7 @@ function MagneticCta() {
       <Link href="/check" className={cn(buttonVariants({ size: "lg" }), "group relative h-13 overflow-hidden px-8 text-base")}>
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 left-0 w-1/4 -translate-x-[120%] bg-white/60 blur-md group-hover:[animation:sheen_900ms_var(--ease-editorial)]"
+          className="pointer-events-none absolute inset-y-0 left-0 w-1/4 -translate-x-[120%] bg-(--btn-sheen) blur-md group-hover:[animation:sheen_900ms_var(--ease-editorial)]"
         />
         <span className="relative">Check a report</span>
       </Link>

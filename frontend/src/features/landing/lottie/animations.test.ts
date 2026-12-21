@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { STILL_FRAME, readReport, recompute, trace } from "./animations";
+import { ANIMATIONS, STILL_FRAME, readReport, recompute, trace, type FigureName } from "./animations";
 import { fixed, keyed, type LottieAnimation } from "./build";
 
 /** Every `{ a: 1, k: [...] }` property anywhere in the animation. */
@@ -9,6 +9,20 @@ function keyframeLists(node: unknown, found: { t: number }[][] = []): { t: numbe
     const record = node as Record<string, unknown>;
     if (record.a === 1 && Array.isArray(record.k)) found.push(record.k as { t: number }[]);
     Object.values(record).forEach((child) => keyframeLists(child, found));
+  }
+  return found;
+}
+
+/** The color of every stroke and fill, as #rrggbb. */
+function paints(node: unknown, found = new Set<string>()): Set<string> {
+  if (Array.isArray(node)) node.forEach((child) => paints(child, found));
+  else if (node && typeof node === "object") {
+    const record = node as Record<string, unknown>;
+    if (record.ty === "st" || record.ty === "fl") {
+      const [r, g, b] = (record.c as { k: number[] }).k;
+      found.add(`#${[r, g, b].map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("")}`);
+    }
+    Object.values(record).forEach((child) => paints(child, found));
   }
   return found;
 }
@@ -32,11 +46,27 @@ describe("lottie builder", () => {
   });
 });
 
-describe.each<[string, LottieAnimation]>([
-  ["reading a report", readReport],
-  ["recomputing a number", recompute],
-  ["a calculation trace", trace],
-])("illustration: %s", (_name, animation) => {
+describe("illustration colors", () => {
+  it("draws each theme in its own ink", () => {
+    for (const name of Object.keys(ANIMATIONS.dark) as FigureName[]) {
+      expect(paints(ANIMATIONS.dark[name])).toContain("#e8dcc7");
+      expect(paints(ANIMATIONS.light[name])).toContain("#241f1a");
+      // Nothing of the dark palette is left in the light one.
+      const light = paints(ANIMATIONS.light[name]);
+      for (const color of paints(ANIMATIONS.dark[name])) expect(light).not.toContain(color);
+    }
+  });
+
+  it("keeps the old names for the dark set", () => {
+    expect([readReport, recompute, trace]).toEqual([ANIMATIONS.dark.readReport, ANIMATIONS.dark.recompute, ANIMATIONS.dark.trace]);
+  });
+});
+
+describe.each<[string, LottieAnimation]>(
+  (["dark", "light"] as const).flatMap((theme) =>
+    (Object.keys(ANIMATIONS[theme]) as FigureName[]).map((name): [string, LottieAnimation] => [`${name} (${theme})`, ANIMATIONS[theme][name]]),
+  ),
+)("illustration: %s", (_name, animation) => {
   it("is a 5 s shape-layer animation the light player can draw", () => {
     expect(animation).toMatchObject({ fr: 30, ip: 0, op: 150, w: 160, h: 120, assets: [] });
     expect(animation.layers.length).toBeGreaterThan(0);

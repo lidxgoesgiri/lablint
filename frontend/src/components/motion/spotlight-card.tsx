@@ -48,13 +48,13 @@ export function SpotlightCard({
             aria-hidden
             className="pointer-events-none absolute -inset-px overflow-hidden rounded-[inherit] p-px opacity-0 transition-opacity duration-(--dur-fast) [mask:linear-gradient(#000_0_0)_content-box_exclude,linear-gradient(#000_0_0)] group-hover/spot:opacity-100"
           >
-            <span className={cn(LIGHT, "size-80 bg-[radial-gradient(closest-side,rgb(255_244_230/0.55),transparent)]")} />
+            <span className={cn(LIGHT, "size-80 bg-[radial-gradient(closest-side,var(--spotlight-ring),transparent)]")} />
           </span>
           <span
             aria-hidden
             className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit] opacity-0 transition-opacity duration-(--dur-fast) group-hover/spot:opacity-100"
           >
-            <span className={cn(LIGHT, "size-[36rem] bg-[radial-gradient(closest-side,rgb(255_244_230/0.04),transparent)]")} />
+            <span className={cn(LIGHT, "size-[36rem] bg-[radial-gradient(closest-side,var(--spotlight-fill),transparent)]")} />
           </span>
         </>
       )}

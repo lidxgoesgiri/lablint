@@ -94,8 +94,10 @@ export function refreshScroll() {
  *
  * Until GSAP has loaded, and always under reduced motion, the element is simply as the markup
  * left it. Start states therefore come from the tween (`fromTo`), never from a class that hides.
+ *
+ * A new `rebuild` value builds the tweens again, for a setup that reads something that changed.
  */
-export function useScrub<T extends HTMLElement>(setup: (scrub: Scrub) => void): RefObject<T | null> {
+export function useScrub<T extends HTMLElement>(setup: (scrub: Scrub) => void, rebuild?: unknown): RefObject<T | null> {
   const ref = useRef<T>(null);
   const reduced = useReducedMotion();
   const { coarse, low } = useDeviceTier();
@@ -140,7 +142,7 @@ export function useScrub<T extends HTMLElement>(setup: (scrub: Scrub) => void): 
       cancelled = true;
       revert();
     };
-  }, [reduced, coarse, low]);
+  }, [reduced, coarse, low, rebuild]);
 
   return ref;
 }

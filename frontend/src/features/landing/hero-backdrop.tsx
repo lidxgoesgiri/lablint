@@ -12,8 +12,8 @@ export function HeroBackdrop() {
           stay where the copy is. */}
       <div aria-hidden className="hero-veil pointer-events-none absolute inset-0 -z-10" />
       <div aria-hidden data-hero="backdrop" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(60rem_circle_at_72%_28%,rgb(255_244_230/0.075),transparent_65%)]" />
-        <div className="absolute inset-0 [background-image:linear-gradient(rgb(255_244_230/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(255_244_230/0.04)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(60rem_circle_at_72%_28%,var(--hero-glow),transparent_65%)]" />
+        <div className="absolute inset-0 [background-image:linear-gradient(var(--hero-grid)_1px,transparent_1px),linear-gradient(90deg,var(--hero-grid)_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
       </div>
     </>
   );

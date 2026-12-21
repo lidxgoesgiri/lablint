@@ -4,6 +4,7 @@ import Link from "next/link";
 import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { useState } from "react";
 import { LogoMark } from "@/components/layout/logo-mark";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { useDeviceTier } from "@/hooks/use-device-tier";
 import { spring } from "@/lib/motion-tokens";
@@ -49,7 +50,7 @@ export function Navbar() {
           transition={spring.fluid}
           style={{ borderRadius: 999 }}
           className={cn(
-            "absolute inset-0 -z-10 border border-border shadow-[inset_0_1px_0_rgb(255_244_230/0.06),0_16px_32px_-16px_rgb(0_0_0/0.8)]",
+            "absolute inset-0 -z-10 border border-border shadow-(--shadow-navbar)",
             tier.low ? "bg-surface" : "bg-surface/85 backdrop-blur-[16px]",
           )}
         />
@@ -72,7 +73,8 @@ export function Navbar() {
             </li>
           ))}
         </motion.ul>
-        <motion.div layout="position" transition={spring.fluid}>
+        <motion.div layout="position" transition={spring.fluid} className="flex items-center gap-1">
+          <ThemeToggle />
           <Link href="/check" className={buttonVariants({ size: "sm" })}>
             Check a report
           </Link>
