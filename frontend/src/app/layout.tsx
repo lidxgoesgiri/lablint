@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { Providers } from "@/components/layout/providers";
+import { THEME_COLOR, THEME_INIT_SCRIPT } from "@/lib/theme-script";
 import "./globals.css";
 
 // Type (docs/ui-ux.md 2): Bricolage Grotesque for headings, Geist for body, Geist Mono for numbers.
@@ -27,12 +28,29 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 
-// Matches --background, so the browser chrome blends with the page.
-export const viewport: Viewport = { themeColor: "#0c0b0a", colorScheme: "dark" };
+// Matches --background of each theme, so the browser chrome blends with the page. A theme picked in
+// the menu, not by the OS, rewrites these from lib/theme.ts.
+export const viewport: Viewport = {
+  colorScheme: "dark light",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
+  ],
+};
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`dark ${GeistSans.variable} ${bricolage.variable} ${GeistMono.variable} h-full antialiased`}>
+    // The script below sets the theme on <html> before React hydrates it.
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${GeistSans.variable} ${bricolage.variable} ${GeistMono.variable} h-full antialiased`}
+    >
+      <head>
+        {/* Before the first paint, so no page shows the other theme first. A plain string child:
+            React 19 writes it out unescaped, with no dangerouslySetInnerHTML. */}
+        <script>{THEME_INIT_SCRIPT}</script>
+      </head>
       <body className="flex min-h-full flex-col font-sans">
         {/* First tab stop on every page (WCAG 2.4.1). It slides in with a transform when focused. */}
         <a

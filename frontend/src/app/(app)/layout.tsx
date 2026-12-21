@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/layout/logo-mark";
+import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { DemoBanner } from "@/features/run-status/demo-banner";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
                 <span className="max-sm:hidden">Class </span>dashboard
               </span>
             </Link>
+            <ThemeToggle />
             <Link href="/check" className={buttonVariants({ variant: "outline", size: "sm" })}>
               Check a report
             </Link>
