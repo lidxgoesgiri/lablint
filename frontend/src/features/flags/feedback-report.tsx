@@ -1,22 +1,27 @@
 "use client";
 
-import { Check, Copy, Download, Printer } from "lucide-react";
+import { Check, CircleAlert, Copy, Download, Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { type Feedback, feedbackFilename, feedbackMarkdown } from "./feedback-export";
 
 /** Copy, download or print what the results page says: for an LMS comment box, a repo or a binder. */
 export function FeedbackActions({ feedback, filename }: { feedback: Feedback; filename: string }) {
-  const [copied, setCopied] = useState(false);
+  const [result, setResult] = useState<"copied" | "failed" | null>(null);
   useEffect(() => {
-    if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 1500);
+    if (!result) return;
+    const t = setTimeout(() => setResult(null), result === "copied" ? 1500 : 2000);
     return () => clearTimeout(t);
-  }, [copied]);
+  }, [result]);
 
   const copy = async () => {
-    await navigator.clipboard.writeText(feedbackMarkdown(feedback));
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(feedbackMarkdown(feedback));
+      setResult("copied");
+    } catch {
+      // The browser may refuse: no permission, a page without focus, or no clipboard at all over plain http.
+      setResult("failed");
+    }
   };
   const download = () => {
     const url = URL.createObjectURL(new Blob([feedbackMarkdown(feedback)], { type: "text/markdown;charset=utf-8" }));
@@ -30,8 +35,14 @@ export function FeedbackActions({ feedback, filename }: { feedback: Feedback; fi
 
   return (
     <div role="toolbar" aria-label="Export feedback" className="flex flex-wrap gap-0.5">
-      <Action onClick={copy} label={copied ? "Copied" : "Copy feedback"}>
-        {copied ? <Check aria-hidden className="size-3.5 text-ok" /> : <Copy aria-hidden className="size-3.5" />}
+      <Action onClick={copy} label={result === "copied" ? "Copied" : result === "failed" ? "Copy failed" : "Copy feedback"}>
+        {result === "copied" ? (
+          <Check aria-hidden className="size-3.5 text-ok" />
+        ) : result === "failed" ? (
+          <CircleAlert aria-hidden className="size-3.5 text-sev-error" />
+        ) : (
+          <Copy aria-hidden className="size-3.5" />
+        )}
       </Action>
       <Action onClick={download} label="Download .md">
         <Download aria-hidden className="size-3.5" />
@@ -40,7 +51,7 @@ export function FeedbackActions({ feedback, filename }: { feedback: Feedback; fi
         <Printer aria-hidden className="size-3.5" />
       </Action>
       <span className="sr-only" aria-live="polite">
-        {copied ? "Feedback copied to clipboard as Markdown" : ""}
+        {result === "copied" ? "Feedback copied to clipboard as Markdown" : result === "failed" ? "Copy failed" : ""}
       </span>
     </div>
   );

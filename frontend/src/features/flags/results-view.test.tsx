@@ -24,6 +24,15 @@ describe("ResultsView feedback export", () => {
     expect(await screen.findByRole("button", { name: "Copied" })).toBeTruthy();
   });
 
+  it("says so when there is no clipboard to copy the feedback to", async () => {
+    // A page served over plain http has none.
+    Object.assign(navigator, { clipboard: undefined });
+    view();
+    fireEvent.click(screen.getByRole("button", { name: "Copy feedback" }));
+    expect(await screen.findByRole("button", { name: "Copy failed" })).toBeTruthy();
+    expect(screen.getByText("Copy failed", { selector: "[aria-live]" })).toBeTruthy();
+  });
+
   it("downloads the feedback as a Markdown file named after the report", () => {
     vi.useFakeTimers();
     const createObjectURL = vi.fn(() => "blob:feedback");

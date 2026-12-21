@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { DocumentModel } from "@/lib/api/types";
 import { anchorOptions, anchorText, decimalsOf, parseNumber, writtenValue, type Item, type ItemKind } from "./items";
@@ -16,6 +16,10 @@ type Field = {
   /** What the text has to match, and what to say when it does not. */
   must?: [RegExp, string];
   hint?: string;
+  /** Names a data column: picked from the graph's, or typed when it has none. */
+  column?: boolean;
+  /** Asked only as the form stands. When it is not asked, the item keeps no value for it. */
+  shown?: (values: Values) => boolean;
 };
 
 // The rules in this file are the API's for a claim graph (backend engine/graph.py). A save that
@@ -25,6 +29,8 @@ const NAME: Field["must"] = [/^[A-Za-z][A-Za-z0-9_]{0,63}$/, "Use letters, digit
 // The signs of the engine's formula grammar (backend engine/expr/parser.py). It reads nothing else,
 // not "²", "π", "×" or a decimal comma, and a formula it cannot read is skipped without a word.
 const EXPR: Field["must"] = [/^[A-Za-z0-9_+\-*/^(). \t]+$/, "Use + - * / ^, brackets and a decimal point, as in 4*pi^2*L/T^2"];
+// A fit is recomputed from the two data columns it names, y = slope · x + intercept (contracts 2).
+const isFit = (v: Values) => ["slope", "intercept", "r2"].includes(v.stat);
 
 const FIELDS: Record<ItemKind, Field[]> = {
   quantities: [
@@ -52,6 +58,17 @@ const FIELDS: Record<ItemKind, Field[]> = {
       label: "Statistic",
       type: "select",
       options: ["value", "mean", "sd", "se", "n", "slope", "intercept", "r2", "percent_error"],
+    },
+    { key: "x", label: "x column", type: "text", must: NAME, optional: true, column: true, shown: isFit },
+    {
+      key: "y",
+      label: "y column",
+      type: "text",
+      must: NAME,
+      optional: true,
+      column: true,
+      shown: isFit,
+      hint: "Both are needed to check the fit",
     },
     { key: "value", label: "Value", type: "number", hint: "As written in the report" },
     { key: "uncertainty", label: "Uncertainty", type: "number", optional: true },
@@ -83,12 +100,14 @@ function toText(value: unknown): string {
 type Props = {
   item: Item;
   document: DocumentModel;
+  /** Names of the graph's data columns. */
+  columns: string[];
   onSave: (item: Item) => void;
   onCancel: () => void;
 };
 
 /** Inline form to correct one extracted item (FR-CF-2). */
-export function ItemEditor({ item, document, onSave, onCancel }: Props) {
+export function ItemEditor({ item, document, columns, onSave, onCancel }: Props) {
   const fields = FIELDS[item.kind];
   const data = item.data as Record<string, unknown>;
   const written = item.kind === "claims" ? writtenValue(item.data.value, item.data.decimals) : null;
@@ -100,12 +119,26 @@ export function ItemEditor({ item, document, onSave, onCancel }: Props) {
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const formId = useId();
+  // A data file can add thousands of cells to this list: built once, not on every keystroke in the form.
+  const anchorChoices = useMemo(
+    () =>
+      anchorOptions(document, String(data.anchor_id ?? "")).map((o) => (
+        <option key={o.id} value={o.id}>
+          {o.text.slice(0, 70) || o.id}
+        </option>
+      )),
+    [document, data.anchor_id],
+  );
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const next: Record<string, unknown> = { ...data };
     const errs: Record<string, string> = {};
     for (const f of fields) {
+      if (f.shown && !f.shown(values)) {
+        next[f.key] = null;
+        continue;
+      }
       const raw = values[f.key] ?? "";
       if (!raw.trim()) {
         if (!isOptional(f, values)) errs[f.key] = "Required";
@@ -139,9 +172,11 @@ export function ItemEditor({ item, document, onSave, onCancel }: Props) {
   return (
     <form onSubmit={submit} aria-label="Edit item" className="space-y-4 px-3 pt-2 pb-3" noValidate>
       <div className="grid grid-cols-2 gap-x-2 gap-y-3">
-        {fields.map((f) => {
+        {fields.filter((f) => !f.shown || f.shown(values)).map((f) => {
           const id = `${formId}-${f.key}`;
           const err = errors[f.key];
+          // The column the item names stays on the list, even one the graph no longer has.
+          const options = f.column && columns.length > 0 ? [...new Set(["", ...columns, values[f.key] ?? ""])] : f.options;
           const describedBy = [f.hint && `${id}-hint`, err && `${id}-err`].filter(Boolean).join(" ") || undefined;
           const common = {
             id,
@@ -158,11 +193,11 @@ export function ItemEditor({ item, document, onSave, onCancel }: Props) {
                 {f.label}
                 {isOptional(f, values) && " (optional)"}
               </label>
-              {f.type === "select" ? (
+              {options ? (
                 <select {...common} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })}>
-                  {f.options?.map((o) => (
+                  {options.map((o) => (
                     <option key={o} value={o}>
-                      {o.replaceAll("_", " ")}
+                      {f.column ? o || "Not set" : o.replaceAll("_", " ")}
                     </option>
                   ))}
                 </select>
@@ -200,11 +235,7 @@ export function ItemEditor({ item, document, onSave, onCancel }: Props) {
             onChange={(e) => setValues({ ...values, anchor_id: e.target.value })}
             className="h-9 w-full rounded-lg border border-input bg-well px-2.5 text-sm text-foreground"
           >
-            {anchorOptions(document).map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.text.slice(0, 70) || o.id}
-              </option>
-            ))}
+            {anchorChoices}
           </select>
         </div>
       </div>
