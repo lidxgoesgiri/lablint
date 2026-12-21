@@ -703,3 +703,72 @@ def test_cleanup_deletes_old_files_and_unused_uploads(
     submission = client.get(f"/api/v1/submissions/{created['submission_id']}").json()
     assert all(f["deleted"] for f in submission["files"])
     assert list(get_run_settings().storage_dir.iterdir()) == []
+
+
+def count(table: str) -> int:
+    with get_engine().connect() as conn:
+        rows: int = conn.execute(text(f"SELECT count(*) FROM {table}")).scalar_one()
+        return rows
+
+
+def test_cleanup_deletes_submissions_and_unread_extractions_past_their_retention(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from lablint.jobs.cleanup import cleanup
+
+    fake_llm(monkeypatch, [ok(sample_reply())])
+    old = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])
+    month_ago = datetime.now(UTC) - timedelta(days=31)
+    with get_engine().begin() as conn:
+        conn.execute(text("UPDATE extraction_cache SET created_at = :at"), {"at": month_ago})
+    # The same report again: its extraction is read from the cache, which counts as a use.
+    new = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])
+    old_files, new_files = stored_files(old["submission_id"]), stored_files(new["submission_id"])
+    with get_engine().begin() as conn:
+        conn.execute(
+            text("UPDATE submissions SET created_at = :at WHERE id = :id"),
+            {"at": month_ago, "id": uuid.UUID(old["submission_id"])},
+        )
+        conn.execute(
+            text(
+                "UPDATE uploads SET created_at = :at WHERE storage_key IN"
+                " (SELECT storage_key FROM files WHERE submission_id = :id)"
+            ),
+            {"at": month_ago, "id": uuid.UUID(old["submission_id"])},
+        )
+        conn.execute(
+            text("INSERT INTO extraction_cache (key, graph, created_at) VALUES ('x', '{}', :at)"),
+            {"at": month_ago},
+        )
+
+    cleanup()
+
+    assert rows_of(old) == [0] * 6
+    assert not any(f.exists() for f in old_files)
+    assert client.get(f"/api/v1/runs/{new['run_id']}").status_code == 200
+    assert all(f.exists() for f in new_files)
+    assert count("uploads") == 1
+    assert count("extraction_cache") == 1  # the one read again; nobody read "x" for a month
+
+
+def test_cleanup_keeps_old_submissions_and_extractions_when_retention_is_off(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from lablint.jobs.cleanup import cleanup
+
+    monkeypatch.setenv("RUN_RETENTION_DAYS", "0")
+    monkeypatch.setenv("CACHE_RETENTION_DAYS", "0")
+    get_run_settings.cache_clear()
+    fake_llm(monkeypatch, [ok(sample_reply())])
+    created = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])
+    files = stored_files(created["submission_id"])
+    year_ago = datetime.now(UTC) - timedelta(days=365)
+    with get_engine().begin() as conn:
+        for table in ("submissions", "uploads", "extraction_cache"):
+            conn.execute(text(f"UPDATE {table} SET created_at = :at"), {"at": year_ago})
+
+    cleanup()
+
+    assert client.get(f"/api/v1/runs/{created['run_id']}").status_code == 200
+    assert all(f.exists() for f in files)
+    assert count("uploads") == count("extraction_cache") == 1

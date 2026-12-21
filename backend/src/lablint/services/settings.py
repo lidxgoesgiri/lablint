@@ -13,6 +13,10 @@ class RunSettings(BaseSettings):
     storage_dir: Path = Path(tempfile.gettempdir()) / "lablint-uploads"
     frontend_origin: str = "http://localhost:3000"  # the only origin allowed to PUT uploads
     file_retention_hours: float = 24.0
+    # Days a submission is kept with its runs, and an extraction cache entry after its last read.
+    # 0 or less keeps them.
+    run_retention_days: int = 30
+    cache_retention_days: int = 30
     upload_token_ttl_s: int = 300
     submissions_per_hour: int = 20  # per client IP
     uploads_per_hour: int = 60  # per client IP
