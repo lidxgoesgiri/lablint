@@ -1,0 +1,366 @@
+{
+ "lab": "general",
+ "mistakes": [
+  "E is 2.01e+11 N/m^2, written 1000 times smaller"
+ ],
+ "wrong": [
+  {
+   "written": 201000000.0,
+   "right": 201000000000.0
+  }
+ ],
+ "follows": [],
+ "readings": [
+  {
+   "quantities": [
+    {
+     "name": "L",
+     "kind": "constant",
+     "unit": "m",
+     "values": null,
+     "value": 2.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "A steel wire of length 2.00 m and diameter 0.50 mm was hung from the ceiling and loaded with slotted masses. The extension was read with a vernier scale."
+    },
+    {
+     "name": "d",
+     "kind": "constant",
+     "unit": "mm",
+     "values": null,
+     "value": 0.5,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "A steel wire of length 2.00 m and diameter 0.50 mm was hung from the ceiling and loaded with slotted masses. The extension was read with a vernier scale."
+    },
+    {
+     "name": "A",
+     "kind": "derived",
+     "unit": "m^2",
+     "values": null,
+     "value": 1.96e-07,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "The cross-sectional area of the wire is A = π(d/2)² = 1.96 × 10⁻⁷ m²."
+    },
+    {
+     "name": "E",
+     "kind": "derived",
+     "unit": "N/m^2",
+     "values": null,
+     "value": 201000000.0,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "Using the last reading, E = F L / (A x) = 2.01 × 10⁸ N/m²."
+    },
+    {
+     "name": "g_ref",
+     "kind": "constant",
+     "unit": "N/m^2",
+     "values": null,
+     "value": 200000000000.0,
+     "uncertainty": null,
+     "anchor_id": "p-5",
+     "source_text": "Textbooks give about 2.0 × 10¹¹ N/m² for steel."
+    }
+   ],
+   "formulas": [
+    {
+     "target": "A",
+     "expr": "pi*(d/2)^2",
+     "anchor_id": "p-3",
+     "source_text": "A = π(d/2)²"
+    },
+    {
+     "target": "E",
+     "expr": "F*L/(A*x)",
+     "anchor_id": "p-4",
+     "source_text": "E = F L / (A x)"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "E",
+     "stat": "value",
+     "value": 201000000.0,
+     "uncertainty": null,
+     "unit": "N/m^2",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "E = F L / (A x) = 2.01 × 10⁸ N/m²."
+    }
+   ],
+   "statements": [
+    {
+     "kind": "disagrees",
+     "quantity": "E",
+     "reference": "g_ref",
+     "anchor_id": "p-5",
+     "source_text": "Textbooks give about 2.0 × 10¹¹ N/m² for steel."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Cross-sectional area A",
+     "value": 1.96e-07,
+     "unit": "m^2",
+     "expr": "pi*(0.50/1000/2)^2",
+     "anchor_id": "p-3",
+     "source_text": "A = π(d/2)² = 1.96 × 10⁻⁷ m²."
+    },
+    {
+     "label": "Young's modulus E",
+     "value": 201000000.0,
+     "unit": "N/m^2",
+     "expr": "49.05*2.00/(1.96e-7*(2.49/1000))",
+     "anchor_id": "p-4",
+     "source_text": "E = F L / (A x) = 2.01 × 10⁸ N/m²."
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "L",
+     "kind": "constant",
+     "unit": "m",
+     "values": null,
+     "value": 2.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "A steel wire of length 2.00 m and diameter 0.50 mm was hung from the ceiling and loaded with slotted masses. The extension was read with a vernier scale."
+    },
+    {
+     "name": "d",
+     "kind": "constant",
+     "unit": "mm",
+     "values": null,
+     "value": 0.5,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "A steel wire of length 2.00 m and diameter 0.50 mm was hung from the ceiling and loaded with slotted masses. The extension was read with a vernier scale."
+    },
+    {
+     "name": "A",
+     "kind": "derived",
+     "unit": "m^2",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "The cross-sectional area of the wire is A = π(d/2)² = 1.96 × 10⁻⁷ m²."
+    },
+    {
+     "name": "E",
+     "kind": "derived",
+     "unit": "N/m^2",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "Using the last reading, E = F L / (A x) = 2.01 × 10⁸ N/m²."
+    },
+    {
+     "name": "g_ref",
+     "kind": "constant",
+     "unit": "N/m^2",
+     "values": null,
+     "value": 200000000000.0,
+     "uncertainty": null,
+     "anchor_id": "p-5",
+     "source_text": "Textbooks give about 2.0 × 10¹¹ N/m² for steel."
+    }
+   ],
+   "formulas": [
+    {
+     "target": "A",
+     "expr": "pi*(d/2)^2",
+     "anchor_id": "p-3",
+     "source_text": "The cross-sectional area of the wire is A = π(d/2)² = 1.96 × 10⁻⁷ m²."
+    },
+    {
+     "target": "E",
+     "expr": "F*L/(A*x)",
+     "anchor_id": "p-4",
+     "source_text": "Using the last reading, E = F L / (A x) = 2.01 × 10⁸ N/m²."
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "A",
+     "stat": "value",
+     "value": 1.96e-07,
+     "uncertainty": null,
+     "unit": "m^2",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "The cross-sectional area of the wire is A = π(d/2)² = 1.96 × 10⁻⁷ m²."
+    },
+    {
+     "quantity": "E",
+     "stat": "value",
+     "value": 201000000.0,
+     "uncertainty": null,
+     "unit": "N/m^2",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "Using the last reading, E = F L / (A x) = 2.01 × 10⁸ N/m²."
+    }
+   ],
+   "statements": [
+    {
+     "kind": "percent_error_only",
+     "quantity": "E",
+     "reference": "g_ref",
+     "anchor_id": "p-5",
+     "source_text": "Textbooks give about 2.0 × 10¹¹ N/m² for steel."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Cross-sectional area A",
+     "value": 1.96e-07,
+     "unit": "m^2",
+     "expr": "pi*((0.50/1000)/2)^2",
+     "anchor_id": "p-3",
+     "source_text": "The cross-sectional area of the wire is A = π(d/2)² = 1.96 × 10⁻⁷ m²."
+    },
+    {
+     "label": "Young's modulus E",
+     "value": 201000000.0,
+     "unit": "N/m^2",
+     "expr": "49.05*2.00/(1.96e-7*(2.49/1000))",
+     "anchor_id": "p-4",
+     "source_text": "Using the last reading, E = F L / (A x) = 2.01 × 10⁸ N/m²."
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "L",
+     "kind": "constant",
+     "unit": "m",
+     "values": null,
+     "value": 2.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "A steel wire of length 2.00 m and diameter 0.50 mm was hung from the ceiling and loaded with slotted masses. The extension was read with a vernier scale."
+    },
+    {
+     "name": "d",
+     "kind": "constant",
+     "unit": "mm",
+     "values": null,
+     "value": 0.5,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "A steel wire of length 2.00 m and diameter 0.50 mm was hung from the ceiling and loaded with slotted masses. The extension was read with a vernier scale."
+    },
+    {
+     "name": "A",
+     "kind": "derived",
+     "unit": "m^2",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "The cross-sectional area of the wire is A = π(d/2)² = 1.96 × 10⁻⁷ m²."
+    },
+    {
+     "name": "E",
+     "kind": "derived",
+     "unit": "N/m^2",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "Using the last reading, E = F L / (A x) = 2.01 × 10⁸ N/m²."
+    },
+    {
+     "name": "g_ref",
+     "kind": "constant",
+     "unit": "N/m^2",
+     "values": null,
+     "value": 200000000000.0,
+     "uncertainty": null,
+     "anchor_id": "p-5",
+     "source_text": "Textbooks give about 2.0 × 10¹¹ N/m² for steel."
+    }
+   ],
+   "formulas": [
+    {
+     "target": "A",
+     "expr": "pi*(d/2)^2",
+     "anchor_id": "p-3",
+     "source_text": "The cross-sectional area of the wire is A = π(d/2)² = 1.96 × 10⁻⁷ m²."
+    },
+    {
+     "target": "E",
+     "expr": "F*L/(A*x)",
+     "anchor_id": "p-4",
+     "source_text": "Using the last reading, E = F L / (A x) = 2.01 × 10⁸ N/m²."
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "A",
+     "stat": "value",
+     "value": 1.96e-07,
+     "uncertainty": null,
+     "unit": "m^2",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "The cross-sectional area of the wire is A = π(d/2)² = 1.96 × 10⁻⁷ m²."
+    },
+    {
+     "quantity": "E",
+     "stat": "value",
+     "value": 201000000.0,
+     "uncertainty": null,
+     "unit": "N/m^2",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "Using the last reading, E = F L / (A x) = 2.01 × 10⁸ N/m²."
+    }
+   ],
+   "statements": [
+    {
+     "kind": "percent_error_only",
+     "quantity": "E",
+     "reference": "g_ref",
+     "anchor_id": "p-5",
+     "source_text": "Textbooks give about 2.0 × 10¹¹ N/m² for steel."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Cross-sectional area A",
+     "value": 1.96e-07,
+     "unit": "m^2",
+     "expr": "pi*(0.50/1000/2)^2",
+     "anchor_id": "p-3",
+     "source_text": "The cross-sectional area of the wire is A = π(d/2)² = 1.96 × 10⁻⁷ m²."
+    },
+    {
+     "label": "Young's modulus E",
+     "value": 201000000.0,
+     "unit": "N/m^2",
+     "expr": "49.05*2.00/(1.96e-7*2.49/1000)",
+     "anchor_id": "p-4",
+     "source_text": "Using the last reading, E = F L / (A x) = 2.01 × 10⁸ N/m²."
+    }
+   ]
+  }
+ ]
+}

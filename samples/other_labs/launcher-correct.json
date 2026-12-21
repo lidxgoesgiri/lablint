@@ -1,0 +1,437 @@
+{
+ "lab": "general",
+ "mistakes": [],
+ "wrong": [],
+ "follows": [],
+ "readings": [
+  {
+   "quantities": [
+    {
+     "name": "Range",
+     "kind": "data_column",
+     "unit": "m",
+     "values": [
+      1.482,
+      1.475,
+      1.49,
+      1.479,
+      1.484
+     ],
+     "value": null,
+     "uncertainty": 0.003,
+     "anchor_id": "t-1",
+     "source_text": "Range (m)"
+    },
+    {
+     "name": "h",
+     "kind": "constant",
+     "unit": "m",
+     "values": null,
+     "value": 1.2,
+     "uncertainty": 0.01,
+     "anchor_id": "p-2",
+     "source_text": "1.20 ± 0.01 m"
+    },
+    {
+     "name": "g",
+     "kind": "constant",
+     "unit": "m/s^2",
+     "values": null,
+     "value": 9.81,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "g = 9.81 m/s²"
+    },
+    {
+     "name": "t",
+     "kind": "derived",
+     "unit": "s",
+     "values": null,
+     "value": 0.495,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "t = √(2h/g) = 0.495 s"
+    },
+    {
+     "name": "v",
+     "kind": "derived",
+     "unit": "m/s",
+     "values": null,
+     "value": 3.0,
+     "uncertainty": 0.01,
+     "anchor_id": "p-5",
+     "source_text": "v = x/t = 3.00 ± 0.01 m/s"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "t",
+     "expr": "sqrt(2*h/g)",
+     "anchor_id": "p-4",
+     "source_text": "t = √(2h/g)"
+    },
+    {
+     "target": "v",
+     "expr": "x/t",
+     "anchor_id": "p-5",
+     "source_text": "v = x/t"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "Range",
+     "stat": "mean",
+     "value": 1.482,
+     "uncertainty": null,
+     "unit": "m",
+     "decimals": 3,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "Mean range = 1.482 m"
+    },
+    {
+     "quantity": "Range",
+     "stat": "se",
+     "value": 0.003,
+     "uncertainty": null,
+     "unit": "m",
+     "decimals": 3,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "standard error = 0.003 m"
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "Mean of Range",
+     "value": 1.482,
+     "unit": "m",
+     "expr": "mean([1.482, 1.475, 1.490, 1.479, 1.484])",
+     "anchor_id": "p-3",
+     "source_text": "Mean range = 1.482 m"
+    },
+    {
+     "label": "SE of Range",
+     "value": 0.003,
+     "unit": "m",
+     "expr": "se([1.482, 1.475, 1.490, 1.479, 1.484])",
+     "anchor_id": "p-3",
+     "source_text": "standard error = 0.003 m"
+    },
+    {
+     "label": "Time of flight",
+     "value": 0.495,
+     "unit": "s",
+     "expr": "sqrt(2*1.20/9.81)",
+     "anchor_id": "p-4",
+     "source_text": "t = √(2h/g) = 0.495 s"
+    },
+    {
+     "label": "Launch speed",
+     "value": 3.0,
+     "unit": "m/s",
+     "expr": "1.482/0.495",
+     "anchor_id": "p-5",
+     "source_text": "v = x/t = 3.00 ± 0.01 m/s"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "h",
+     "kind": "constant",
+     "unit": "m",
+     "values": null,
+     "value": 1.2,
+     "uncertainty": 0.01,
+     "anchor_id": "p-2",
+     "source_text": "1.20 ± 0.01 m"
+    },
+    {
+     "name": "g",
+     "kind": "constant",
+     "unit": "m/s^2",
+     "values": null,
+     "value": 9.81,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "g = 9.81 m/s²"
+    },
+    {
+     "name": "Range",
+     "kind": "data_column",
+     "unit": "m",
+     "values": [
+      1.482,
+      1.475,
+      1.49,
+      1.479,
+      1.484
+     ],
+     "value": null,
+     "uncertainty": 0.003,
+     "anchor_id": "t-1",
+     "source_text": "Range (m)"
+    },
+    {
+     "name": "t",
+     "kind": "derived",
+     "unit": "s",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "t = √(2h/g) = 0.495 s"
+    },
+    {
+     "name": "v",
+     "kind": "derived",
+     "unit": "m/s",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-5",
+     "source_text": "v = x/t = 3.00 ± 0.01 m/s"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "t",
+     "expr": "sqrt(2*h/g)",
+     "anchor_id": "p-4",
+     "source_text": "t = √(2h/g)"
+    },
+    {
+     "target": "v",
+     "expr": "x/t",
+     "anchor_id": "p-5",
+     "source_text": "v = x/t"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "Range",
+     "stat": "mean",
+     "value": 1.482,
+     "uncertainty": null,
+     "unit": "m",
+     "decimals": 3,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "Mean range = 1.482 m"
+    },
+    {
+     "quantity": "Range",
+     "stat": "se",
+     "value": 0.003,
+     "uncertainty": null,
+     "unit": "m",
+     "decimals": 3,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "standard error = 0.003 m"
+    },
+    {
+     "quantity": "t",
+     "stat": "value",
+     "value": 0.495,
+     "uncertainty": null,
+     "unit": "s",
+     "decimals": 3,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "t = √(2h/g) = 0.495 s"
+    },
+    {
+     "quantity": "v",
+     "stat": "value",
+     "value": 3.0,
+     "uncertainty": 0.01,
+     "unit": "m/s",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-5",
+     "source_text": "v = x/t = 3.00 ± 0.01 m/s"
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "Mean of Range",
+     "value": 1.482,
+     "unit": "m",
+     "expr": "mean([1.482, 1.475, 1.490, 1.479, 1.484])",
+     "anchor_id": "p-3",
+     "source_text": "Mean range = 1.482 m"
+    },
+    {
+     "label": "SE of Range",
+     "value": 0.003,
+     "unit": "m",
+     "expr": "se([1.482, 1.475, 1.490, 1.479, 1.484])",
+     "anchor_id": "p-3",
+     "source_text": "standard error = 0.003 m"
+    },
+    {
+     "label": "Time of flight",
+     "value": 0.495,
+     "unit": "s",
+     "expr": "sqrt(2*1.20/9.81)",
+     "anchor_id": "p-4",
+     "source_text": "t = √(2h/g) = 0.495 s"
+    },
+    {
+     "label": "Launch speed",
+     "value": 3.0,
+     "unit": "m/s",
+     "expr": "1.482/0.495",
+     "anchor_id": "p-5",
+     "source_text": "v = x/t = 3.00 ± 0.01 m/s"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "h",
+     "kind": "constant",
+     "unit": "m",
+     "values": null,
+     "value": 1.2,
+     "uncertainty": 0.01,
+     "anchor_id": "p-2",
+     "source_text": "1.20 ± 0.01 m"
+    },
+    {
+     "name": "g",
+     "kind": "constant",
+     "unit": "m/s^2",
+     "values": null,
+     "value": 9.81,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "g = 9.81 m/s²"
+    },
+    {
+     "name": "Range",
+     "kind": "data_column",
+     "unit": "m",
+     "values": [
+      1.482,
+      1.475,
+      1.49,
+      1.479,
+      1.484
+     ],
+     "value": null,
+     "uncertainty": 0.003,
+     "anchor_id": "t-1",
+     "source_text": "Range (m)"
+    },
+    {
+     "name": "t",
+     "kind": "derived",
+     "unit": "s",
+     "values": null,
+     "value": 0.495,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "t = √(2h/g) = 0.495 s"
+    },
+    {
+     "name": "v",
+     "kind": "derived",
+     "unit": "m/s",
+     "values": null,
+     "value": 3.0,
+     "uncertainty": 0.01,
+     "anchor_id": "p-5",
+     "source_text": "v = x/t = 3.00 ± 0.01 m/s"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "t",
+     "expr": "sqrt(2*h/g)",
+     "anchor_id": "p-4",
+     "source_text": "t = √(2h/g)"
+    },
+    {
+     "target": "v",
+     "expr": "x/t",
+     "anchor_id": "p-5",
+     "source_text": "v = x/t"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "Range",
+     "stat": "mean",
+     "value": 1.482,
+     "uncertainty": null,
+     "unit": "m",
+     "decimals": 3,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "Mean range = 1.482 m"
+    },
+    {
+     "quantity": "Range",
+     "stat": "se",
+     "value": 0.003,
+     "uncertainty": null,
+     "unit": "m",
+     "decimals": 3,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "standard error = 0.003 m"
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "Mean of Range",
+     "value": 1.482,
+     "unit": "m",
+     "expr": "mean([1.482, 1.475, 1.490, 1.479, 1.484])",
+     "anchor_id": "p-3",
+     "source_text": "Mean range = 1.482 m"
+    },
+    {
+     "label": "SE of Range",
+     "value": 0.003,
+     "unit": "m",
+     "expr": "se([1.482, 1.475, 1.490, 1.479, 1.484])",
+     "anchor_id": "p-3",
+     "source_text": "standard error = 0.003 m"
+    },
+    {
+     "label": "Time of flight",
+     "value": 0.495,
+     "unit": "s",
+     "expr": "sqrt(2*1.20/9.81)",
+     "anchor_id": "p-4",
+     "source_text": "t = √(2h/g) = 0.495 s"
+    },
+    {
+     "label": "Launch speed",
+     "value": 3.0,
+     "unit": "m/s",
+     "expr": "1.482/0.495",
+     "anchor_id": "p-5",
+     "source_text": "v = x/t = 3.00 ± 0.01 m/s"
+    }
+   ]
+  }
+ ]
+}

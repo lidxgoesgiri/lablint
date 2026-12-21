@@ -1,0 +1,308 @@
+{
+ "lab": "general",
+ "mistakes": [
+  "density is 7.87 g/cm³, written 0.95 (final volume used)"
+ ],
+ "wrong": [
+  {
+   "written": 0.95,
+   "right": 7.87
+  }
+ ],
+ "follows": [],
+ "readings": [
+  {
+   "quantities": [
+    {
+     "name": "m",
+     "kind": "constant",
+     "unit": "g",
+     "values": null,
+     "value": 54.3,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "54.3 g"
+    },
+    {
+     "name": "V_initial",
+     "kind": "constant",
+     "unit": "mL",
+     "values": null,
+     "value": 50.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "50.0 mL"
+    },
+    {
+     "name": "V_final",
+     "kind": "constant",
+     "unit": "mL",
+     "values": null,
+     "value": 56.9,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "56.9 mL"
+    },
+    {
+     "name": "rho",
+     "kind": "derived",
+     "unit": "g/cm^3",
+     "values": null,
+     "value": 0.95,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "0.95 g/cm³"
+    },
+    {
+     "name": "rho_steel",
+     "kind": "constant",
+     "unit": "g/cm^3",
+     "values": null,
+     "value": 7.8,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "7.8 g/cm^3"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "rho",
+     "expr": "m/(V_final - V_initial)",
+     "anchor_id": "p-3",
+     "source_text": "Density is mass over volume"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "rho",
+     "stat": "value",
+     "value": 0.95,
+     "uncertainty": null,
+     "unit": "g/cm^3",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "0.95 g/cm^3"
+    }
+   ],
+   "statements": [
+    {
+     "kind": "disagrees",
+     "quantity": "rho",
+     "reference": "rho_steel",
+     "anchor_id": "p-4",
+     "source_text": "Steel should be about 7.8 g/cm³. So I think the bolt is not steel, or maybe it is hollow."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Volume of bolt",
+     "value": 6.9,
+     "unit": "mL",
+     "expr": "56.9 - 50.0",
+     "anchor_id": "p-2",
+     "source_text": "the water went up to 56.9 mL"
+    },
+    {
+     "label": "Density of bolt",
+     "value": 0.95,
+     "unit": "g/cm^3",
+     "expr": "54.3/(56.9 - 50.0)",
+     "anchor_id": "p-3",
+     "source_text": "the density of the bolt is 0.95 g/cm^3"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "m",
+     "kind": "constant",
+     "unit": "g",
+     "values": null,
+     "value": 54.3,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "54.3 g"
+    },
+    {
+     "name": "V_initial",
+     "kind": "constant",
+     "unit": "mL",
+     "values": null,
+     "value": 50.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "50.0 mL"
+    },
+    {
+     "name": "V_final",
+     "kind": "constant",
+     "unit": "mL",
+     "values": null,
+     "value": 56.9,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "56.9 mL"
+    },
+    {
+     "name": "rho",
+     "kind": "derived",
+     "unit": "g/cm^3",
+     "values": null,
+     "value": 0.95,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "0.95 g/cm³"
+    },
+    {
+     "name": "rho_steel",
+     "kind": "constant",
+     "unit": "g/cm^3",
+     "values": null,
+     "value": 7.8,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "7.8 g/cm^3"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "rho",
+     "expr": "m/(V_final - V_initial)",
+     "anchor_id": "p-3",
+     "source_text": "Density is mass over volume"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "rho",
+     "stat": "value",
+     "value": 0.95,
+     "uncertainty": null,
+     "unit": "g/cm^3",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "0.95 g/cm^3"
+    }
+   ],
+   "statements": [
+    {
+     "kind": "disagrees",
+     "quantity": "rho",
+     "reference": "rho_steel",
+     "anchor_id": "p-4",
+     "source_text": "Steel should be about 7.8 g/cm^3. So I think the bolt is not steel, or maybe it is hollow."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Density of bolt",
+     "value": 0.95,
+     "unit": "g/cm^3",
+     "expr": "54.3/(56.9 - 50.0)",
+     "anchor_id": "p-3",
+     "source_text": "the density of the bolt is 0.95 g/cm^3"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "m",
+     "kind": "constant",
+     "unit": "g",
+     "values": null,
+     "value": 54.3,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "54.3 g"
+    },
+    {
+     "name": "V_initial",
+     "kind": "constant",
+     "unit": "mL",
+     "values": null,
+     "value": 50.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "50.0 mL"
+    },
+    {
+     "name": "V_final",
+     "kind": "constant",
+     "unit": "mL",
+     "values": null,
+     "value": 56.9,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "56.9 mL"
+    },
+    {
+     "name": "rho",
+     "kind": "derived",
+     "unit": "g/cm^3",
+     "values": null,
+     "value": 0.95,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "0.95 g/cm³"
+    },
+    {
+     "name": "rho_steel",
+     "kind": "constant",
+     "unit": "g/cm^3",
+     "values": null,
+     "value": 7.8,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "7.8 g/cm³"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "rho",
+     "expr": "m/(V_final - V_initial)",
+     "anchor_id": "p-3",
+     "source_text": "Density is mass over volume"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "rho",
+     "stat": "value",
+     "value": 0.95,
+     "uncertainty": null,
+     "unit": "g/cm^3",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "0.95 g/cm³"
+    }
+   ],
+   "statements": [
+    {
+     "kind": "disagrees",
+     "quantity": "rho",
+     "reference": "rho_steel",
+     "anchor_id": "p-4",
+     "source_text": "Steel should be about 7.8 g/cm³. So I think the bolt is not steel, or maybe it is hollow."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Density of bolt",
+     "value": 0.95,
+     "unit": "g/cm^3",
+     "expr": "54.3/(56.9 - 50.0)",
+     "anchor_id": "p-3",
+     "source_text": "the density of the bolt is 0.95 g/cm³"
+    }
+   ]
+  }
+ ]
+}

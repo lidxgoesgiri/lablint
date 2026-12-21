@@ -1,0 +1,692 @@
+{
+ "lab": "general",
+ "mistakes": [
+  "both SDs divide by n: 0.35 and 0.36 expected",
+  "Q10 is 1.57, written 1.75"
+ ],
+ "wrong": [
+  {
+   "written": 0.29,
+   "right": 0.35
+  },
+  {
+   "written": 1.75,
+   "right": 1.57
+  }
+ ],
+ "follows": [],
+ "readings": [
+  {
+   "quantities": [
+    {
+     "name": "Temperature",
+     "kind": "data_column",
+     "unit": "°C",
+     "values": [
+      20.0,
+      30.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Temperature (°C)"
+    },
+    {
+     "name": "Trial1",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      12.4,
+      19.6
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Trial 1 (mL)"
+    },
+    {
+     "name": "Trial2",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      13.1,
+      20.3
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Trial 2 (mL)"
+    },
+    {
+     "name": "Trial3",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      12.8,
+      20.1
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Trial 3 (mL)"
+    },
+    {
+     "name": "Mean",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      12.77,
+      20.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Mean (mL)"
+    },
+    {
+     "name": "SD",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      0.29,
+      0.29
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "SD (mL)"
+    },
+    {
+     "name": "rate_20",
+     "kind": "derived",
+     "unit": "mL/s",
+     "values": null,
+     "value": 0.213,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "name": "rate_30",
+     "kind": "derived",
+     "unit": "mL/s",
+     "values": null,
+     "value": 0.333,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "name": "Q10",
+     "kind": "derived",
+     "unit": null,
+     "values": null,
+     "value": 1.75,
+     "uncertainty": null,
+     "anchor_id": "p-5",
+     "source_text": "The temperature coefficient Q10 is the rate at 30 °C divided by the rate at 20 °C, which is 1.75."
+    }
+   ],
+   "formulas": [
+    {
+     "target": "rate_20",
+     "expr": "Mean/60",
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "target": "rate_30",
+     "expr": "Mean/60",
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "target": "Q10",
+     "expr": "rate_30/rate_20",
+     "anchor_id": "p-5",
+     "source_text": "The temperature coefficient Q10 is the rate at 30 °C divided by the rate at 20 °C, which is 1.75."
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "Mean",
+     "stat": "mean",
+     "value": 12.77,
+     "uncertainty": null,
+     "unit": "mL",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "t-1",
+     "source_text": "12.77"
+    },
+    {
+     "quantity": "Mean",
+     "stat": "mean",
+     "value": 20.0,
+     "uncertainty": null,
+     "unit": "mL",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "t-1",
+     "source_text": "20.00"
+    },
+    {
+     "quantity": "SD",
+     "stat": "sd",
+     "value": 0.29,
+     "uncertainty": null,
+     "unit": "mL",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "t-1",
+     "source_text": "0.29"
+    },
+    {
+     "quantity": "SD",
+     "stat": "sd",
+     "value": 0.29,
+     "uncertainty": null,
+     "unit": "mL",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "t-1",
+     "source_text": "0.29"
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "Mean of Trial1 at 20°C",
+     "value": 12.77,
+     "unit": "mL",
+     "expr": "mean([12.4, 13.1, 12.8])",
+     "anchor_id": "t-1",
+     "source_text": "12.77"
+    },
+    {
+     "label": "Mean of Trial1 at 30°C",
+     "value": 20.0,
+     "unit": "mL",
+     "expr": "mean([19.6, 20.3, 20.1])",
+     "anchor_id": "t-1",
+     "source_text": "20.00"
+    },
+    {
+     "label": "SD of Trial1 at 20°C",
+     "value": 0.29,
+     "unit": "mL",
+     "expr": "sd([12.4, 13.1, 12.8])",
+     "anchor_id": "t-1",
+     "source_text": "0.29"
+    },
+    {
+     "label": "SD of Trial1 at 30°C",
+     "value": 0.29,
+     "unit": "mL",
+     "expr": "sd([19.6, 20.3, 20.1])",
+     "anchor_id": "t-1",
+     "source_text": "0.29"
+    },
+    {
+     "label": "Rate at 20°C",
+     "value": 0.213,
+     "unit": "mL/s",
+     "expr": "12.77/60",
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "label": "Rate at 30°C",
+     "value": 0.333,
+     "unit": "mL/s",
+     "expr": "20.00/60",
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "label": "Q10",
+     "value": 1.75,
+     "unit": null,
+     "expr": "0.333/0.213",
+     "anchor_id": "p-5",
+     "source_text": "The temperature coefficient Q10 is the rate at 30 °C divided by the rate at 20 °C, which is 1.75."
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "Temperature",
+     "kind": "data_column",
+     "unit": "°C",
+     "values": [
+      20.0,
+      30.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Temperature (°C)"
+    },
+    {
+     "name": "Trial1",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      12.4,
+      19.6
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Trial 1 (mL)"
+    },
+    {
+     "name": "Trial2",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      13.1,
+      20.3
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Trial 2 (mL)"
+    },
+    {
+     "name": "Trial3",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      12.8,
+      20.1
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Trial 3 (mL)"
+    },
+    {
+     "name": "Mean",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      12.77,
+      20.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Mean (mL)"
+    },
+    {
+     "name": "SD",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      0.29,
+      0.29
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "SD (mL)"
+    },
+    {
+     "name": "time",
+     "kind": "constant",
+     "unit": "s",
+     "values": null,
+     "value": 60.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "We measured the volume of oxygen released in 60 s when potato catalase was mixed with hydrogen peroxide at two temperatures."
+    },
+    {
+     "name": "rate_20C",
+     "kind": "derived",
+     "unit": "mL/s",
+     "values": null,
+     "value": 0.213,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "name": "rate_30C",
+     "kind": "derived",
+     "unit": "mL/s",
+     "values": null,
+     "value": 0.333,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "name": "Q10",
+     "kind": "derived",
+     "unit": null,
+     "values": null,
+     "value": 1.75,
+     "uncertainty": null,
+     "anchor_id": "p-5",
+     "source_text": "The temperature coefficient Q10 is the rate at 30 °C divided by the rate at 20 °C, which is 1.75."
+    }
+   ],
+   "formulas": [
+    {
+     "target": "rate_20C",
+     "expr": "Mean_20C / time",
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "target": "rate_30C",
+     "expr": "Mean_30C / time",
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "target": "Q10",
+     "expr": "rate_30C / rate_20C",
+     "anchor_id": "p-5",
+     "source_text": "The temperature coefficient Q10 is the rate at 30 °C divided by the rate at 20 °C, which is 1.75."
+    }
+   ],
+   "claims": [],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "Mean volume at 20 °C",
+     "value": 12.77,
+     "unit": "mL",
+     "expr": "mean([12.4, 13.1, 12.8])",
+     "anchor_id": "t-1:r1:c4",
+     "source_text": "12.77"
+    },
+    {
+     "label": "Mean volume at 30 °C",
+     "value": 20.0,
+     "unit": "mL",
+     "expr": "mean([19.6, 20.3, 20.1])",
+     "anchor_id": "t-1:r2:c4",
+     "source_text": "20.00"
+    },
+    {
+     "label": "SD at 20 °C",
+     "value": 0.29,
+     "unit": "mL",
+     "expr": "sd([12.4, 13.1, 12.8])",
+     "anchor_id": "t-1:r1:c5",
+     "source_text": "0.29"
+    },
+    {
+     "label": "SD at 30 °C",
+     "value": 0.29,
+     "unit": "mL",
+     "expr": "sd([19.6, 20.3, 20.1])",
+     "anchor_id": "t-1:r2:c5",
+     "source_text": "0.29"
+    },
+    {
+     "label": "Rate at 20 °C",
+     "value": 0.213,
+     "unit": "mL/s",
+     "expr": "12.77 / 60",
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "label": "Rate at 30 °C",
+     "value": 0.333,
+     "unit": "mL/s",
+     "expr": "20.00 / 60",
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "label": "Q10",
+     "value": 1.75,
+     "unit": null,
+     "expr": "0.333 / 0.213",
+     "anchor_id": "p-5",
+     "source_text": "The temperature coefficient Q10 is the rate at 30 °C divided by the rate at 20 °C, which is 1.75."
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "Temperature",
+     "kind": "data_column",
+     "unit": "°C",
+     "values": [
+      20.0,
+      30.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Temperature (°C)"
+    },
+    {
+     "name": "Trial1",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      12.4,
+      19.6
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Trial 1 (mL)"
+    },
+    {
+     "name": "Trial2",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      13.1,
+      20.3
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Trial 2 (mL)"
+    },
+    {
+     "name": "Trial3",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      12.8,
+      20.1
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Trial 3 (mL)"
+    },
+    {
+     "name": "Mean",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      12.77,
+      20.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Mean (mL)"
+    },
+    {
+     "name": "SD",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      0.29,
+      0.29
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "SD (mL)"
+    },
+    {
+     "name": "rate_20C",
+     "kind": "derived",
+     "unit": "mL/s",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "name": "rate_30C",
+     "kind": "derived",
+     "unit": "mL/s",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "name": "Q10",
+     "kind": "derived",
+     "unit": null,
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-5",
+     "source_text": "The temperature coefficient Q10 is the rate at 30 °C divided by the rate at 20 °C, which is 1.75."
+    }
+   ],
+   "formulas": [
+    {
+     "target": "rate_20C",
+     "expr": "Mean_20C / 60",
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "target": "rate_30C",
+     "expr": "Mean_30C / 60",
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "target": "Q10",
+     "expr": "rate_30C / rate_20C",
+     "anchor_id": "p-5",
+     "source_text": "The temperature coefficient Q10 is the rate at 30 °C divided by the rate at 20 °C, which is 1.75."
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "rate_20C",
+     "stat": "value",
+     "value": 0.213,
+     "uncertainty": null,
+     "unit": "mL/s",
+     "decimals": 3,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "quantity": "rate_30C",
+     "stat": "value",
+     "value": 0.333,
+     "uncertainty": null,
+     "unit": "mL/s",
+     "decimals": 3,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "quantity": "Q10",
+     "stat": "value",
+     "value": 1.75,
+     "uncertainty": null,
+     "unit": null,
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-5",
+     "source_text": "The temperature coefficient Q10 is the rate at 30 °C divided by the rate at 20 °C, which is 1.75."
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "Mean volume at 20 °C",
+     "value": 12.77,
+     "unit": "mL",
+     "expr": "mean([12.4, 13.1, 12.8])",
+     "anchor_id": "t-1:r1:c4",
+     "source_text": "12.77"
+    },
+    {
+     "label": "SD volume at 20 °C",
+     "value": 0.29,
+     "unit": "mL",
+     "expr": "sd([12.4, 13.1, 12.8])",
+     "anchor_id": "t-1:r1:c5",
+     "source_text": "0.29"
+    },
+    {
+     "label": "Mean volume at 30 °C",
+     "value": 20.0,
+     "unit": "mL",
+     "expr": "mean([19.6, 20.3, 20.1])",
+     "anchor_id": "t-1:r2:c4",
+     "source_text": "20.00"
+    },
+    {
+     "label": "SD volume at 30 °C",
+     "value": 0.29,
+     "unit": "mL",
+     "expr": "sd([19.6, 20.3, 20.1])",
+     "anchor_id": "t-1:r2:c5",
+     "source_text": "0.29"
+    },
+    {
+     "label": "Rate at 20 °C",
+     "value": 0.213,
+     "unit": "mL/s",
+     "expr": "12.77 / 60",
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "label": "Rate at 30 °C",
+     "value": 0.333,
+     "unit": "mL/s",
+     "expr": "20.00 / 60",
+     "anchor_id": "p-4",
+     "source_text": "The rate of reaction was 0.213 mL/s at 20 °C and 0.333 mL/s at 30 °C (mean volume divided by 60 s)."
+    },
+    {
+     "label": "Q10",
+     "value": 1.75,
+     "unit": null,
+     "expr": "0.333 / 0.213",
+     "anchor_id": "p-5",
+     "source_text": "The temperature coefficient Q10 is the rate at 30 °C divided by the rate at 20 °C, which is 1.75."
+    }
+   ]
+  }
+ ]
+}

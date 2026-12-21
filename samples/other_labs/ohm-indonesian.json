@@ -1,0 +1,440 @@
+{
+ "lab": "general",
+ "mistakes": [
+  "percent error is 0.6%, written ten times larger"
+ ],
+ "wrong": [
+  {
+   "written": 6.4,
+   "right": 0.64
+  }
+ ],
+ "follows": [],
+ "readings": [
+  {
+   "quantities": [
+    {
+     "name": "R_nominal",
+     "kind": "constant",
+     "unit": "ohm",
+     "values": null,
+     "value": 47.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "Resistor yang digunakan memiliki nilai 47 Ω menurut kode warna. Tegangan dan arus diukur dengan multimeter digital."
+    },
+    {
+     "name": "V",
+     "kind": "data_column",
+     "unit": "V",
+     "values": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Tegangan (V)"
+    },
+    {
+     "name": "I",
+     "kind": "data_column",
+     "unit": "mA",
+     "values": [
+      21.0,
+      42.0,
+      64.0,
+      85.0,
+      106.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Arus (mA)"
+    },
+    {
+     "name": "R",
+     "kind": "data_column",
+     "unit": "ohm",
+     "values": [
+      47.6,
+      47.6,
+      46.9,
+      47.1,
+      47.2
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Hambatan (Ω)"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "R",
+     "expr": "V / (I / 1000)",
+     "anchor_id": "t-1",
+     "source_text": "Hambatan (Ω)"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "R",
+     "stat": "mean",
+     "value": 47.3,
+     "uncertainty": null,
+     "unit": "ohm",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "Hambatan rata-rata yang diperoleh adalah 47,3 Ω."
+    },
+    {
+     "quantity": "R",
+     "stat": "percent_error",
+     "value": 6.4,
+     "uncertainty": null,
+     "unit": "percent",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "Persentase kesalahan terhadap nilai kode warna adalah 6,4%."
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "Mean of R",
+     "value": 47.3,
+     "unit": "ohm",
+     "expr": "mean([47.6, 47.6, 46.9, 47.1, 47.2])",
+     "anchor_id": "p-3",
+     "source_text": "Hambatan rata-rata yang diperoleh adalah 47,3 Ω."
+    },
+    {
+     "label": "Percent error of R",
+     "value": 6.4,
+     "unit": "percent",
+     "expr": "abs(47.3 - 47) / 47 * 100",
+     "anchor_id": "p-4",
+     "source_text": "Persentase kesalahan terhadap nilai kode warna adalah 6,4%."
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "R_nominal",
+     "kind": "constant",
+     "unit": "ohm",
+     "values": null,
+     "value": 47.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "47 Ω"
+    },
+    {
+     "name": "V",
+     "kind": "data_column",
+     "unit": "V",
+     "values": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Tegangan (V)"
+    },
+    {
+     "name": "I",
+     "kind": "data_column",
+     "unit": "mA",
+     "values": [
+      21.0,
+      42.0,
+      64.0,
+      85.0,
+      106.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Arus (mA)"
+    },
+    {
+     "name": "R",
+     "kind": "data_column",
+     "unit": "ohm",
+     "values": [
+      47.6,
+      47.6,
+      46.9,
+      47.1,
+      47.2
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Hambatan (Ω)"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "R",
+     "expr": "V / (I / 1000)",
+     "anchor_id": "t-1",
+     "source_text": "Hambatan (Ω)"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "R",
+     "stat": "mean",
+     "value": 47.3,
+     "uncertainty": null,
+     "unit": "ohm",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "Hambatan rata-rata yang diperoleh adalah 47,3 Ω."
+    },
+    {
+     "quantity": "R",
+     "stat": "percent_error",
+     "value": 6.4,
+     "uncertainty": null,
+     "unit": "percent",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "Persentase kesalahan terhadap nilai kode warna adalah 6,4%."
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "R row 1",
+     "value": 47.6,
+     "unit": "ohm",
+     "expr": "1.0 / (21 / 1000)",
+     "anchor_id": "t-1:r1:c2",
+     "source_text": "47,6"
+    },
+    {
+     "label": "R row 2",
+     "value": 47.6,
+     "unit": "ohm",
+     "expr": "2.0 / (42 / 1000)",
+     "anchor_id": "t-1:r2:c2",
+     "source_text": "47,6"
+    },
+    {
+     "label": "R row 3",
+     "value": 46.9,
+     "unit": "ohm",
+     "expr": "3.0 / (64 / 1000)",
+     "anchor_id": "t-1:r3:c2",
+     "source_text": "46,9"
+    },
+    {
+     "label": "R row 4",
+     "value": 47.1,
+     "unit": "ohm",
+     "expr": "4.0 / (85 / 1000)",
+     "anchor_id": "t-1:r4:c2",
+     "source_text": "47,1"
+    },
+    {
+     "label": "R row 5",
+     "value": 47.2,
+     "unit": "ohm",
+     "expr": "5.0 / (106 / 1000)",
+     "anchor_id": "t-1:r5:c2",
+     "source_text": "47,2"
+    },
+    {
+     "label": "Mean of R",
+     "value": 47.3,
+     "unit": "ohm",
+     "expr": "mean([47.6, 47.6, 46.9, 47.1, 47.2])",
+     "anchor_id": "p-3",
+     "source_text": "Hambatan rata-rata yang diperoleh adalah 47,3 Ω."
+    },
+    {
+     "label": "Percent error of R",
+     "value": 6.4,
+     "unit": "percent",
+     "expr": "abs(47.3 - 47) / 47 * 100",
+     "anchor_id": "p-4",
+     "source_text": "Persentase kesalahan terhadap nilai kode warna adalah 6,4%."
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "R_nominal",
+     "kind": "constant",
+     "unit": "ohm",
+     "values": null,
+     "value": 47.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "47 Ω"
+    },
+    {
+     "name": "V",
+     "kind": "data_column",
+     "unit": "V",
+     "values": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Tegangan (V)"
+    },
+    {
+     "name": "I",
+     "kind": "data_column",
+     "unit": "mA",
+     "values": [
+      21.0,
+      42.0,
+      64.0,
+      85.0,
+      106.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Arus (mA)"
+    },
+    {
+     "name": "R",
+     "kind": "data_column",
+     "unit": "ohm",
+     "values": [
+      47.6,
+      47.6,
+      46.9,
+      47.1,
+      47.2
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Hambatan (Ω)"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "R",
+     "expr": "V / (I / 1000)",
+     "anchor_id": "t-1",
+     "source_text": "Hambatan (Ω)"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "R",
+     "stat": "mean",
+     "value": 47.3,
+     "uncertainty": null,
+     "unit": "ohm",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "47,3 Ω"
+    },
+    {
+     "quantity": "R",
+     "stat": "percent_error",
+     "value": 6.4,
+     "uncertainty": null,
+     "unit": "percent",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "6,4%"
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "R row 1",
+     "value": 47.6,
+     "unit": "ohm",
+     "expr": "1.0 / (21 / 1000)",
+     "anchor_id": "t-1:r1:c2",
+     "source_text": "47,6"
+    },
+    {
+     "label": "R row 2",
+     "value": 47.6,
+     "unit": "ohm",
+     "expr": "2.0 / (42 / 1000)",
+     "anchor_id": "t-1:r2:c2",
+     "source_text": "47,6"
+    },
+    {
+     "label": "R row 3",
+     "value": 46.9,
+     "unit": "ohm",
+     "expr": "3.0 / (64 / 1000)",
+     "anchor_id": "t-1:r3:c2",
+     "source_text": "46,9"
+    },
+    {
+     "label": "R row 4",
+     "value": 47.1,
+     "unit": "ohm",
+     "expr": "4.0 / (85 / 1000)",
+     "anchor_id": "t-1:r4:c2",
+     "source_text": "47,1"
+    },
+    {
+     "label": "R row 5",
+     "value": 47.2,
+     "unit": "ohm",
+     "expr": "5.0 / (106 / 1000)",
+     "anchor_id": "t-1:r5:c2",
+     "source_text": "47,2"
+    },
+    {
+     "label": "Mean of R",
+     "value": 47.3,
+     "unit": "ohm",
+     "expr": "mean([47.6, 47.6, 46.9, 47.1, 47.2])",
+     "anchor_id": "p-3",
+     "source_text": "47,3 Ω"
+    },
+    {
+     "label": "Percent error of R",
+     "value": 6.4,
+     "unit": "percent",
+     "expr": "abs(47.3 - 47) / 47 * 100",
+     "anchor_id": "p-4",
+     "source_text": "6,4%"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,454 @@
+{
+ "lab": "general",
+ "mistakes": [],
+ "wrong": [],
+ "follows": [],
+ "readings": [
+  {
+   "quantities": [
+    {
+     "name": "h",
+     "kind": "constant",
+     "unit": "m",
+     "values": null,
+     "value": 1.5,
+     "uncertainty": 0.002,
+     "anchor_id": "p-3",
+     "source_text": "Drop height: h = (1.500 ± 0.002) m"
+    },
+    {
+     "name": "t",
+     "kind": "data_column",
+     "unit": "s",
+     "values": [
+      0.553,
+      0.551,
+      0.555,
+      0.552,
+      0.554,
+      0.553
+     ],
+     "value": null,
+     "uncertainty": 0.0006,
+     "anchor_id": "t-1",
+     "source_text": "t (s)"
+    },
+    {
+     "name": "g",
+     "kind": "derived",
+     "unit": "m/s^2",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-6",
+     "source_text": "This gives g = (9.81 ± 0.02) m/s²."
+    },
+    {
+     "name": "g_ref",
+     "kind": "constant",
+     "unit": "m/s^2",
+     "values": null,
+     "value": 9.81,
+     "uncertainty": null,
+     "anchor_id": "p-7",
+     "source_text": "The accepted value of 9.81 m/s² lies within the uncertainty of our measurement, so the two values agree."
+    }
+   ],
+   "formulas": [
+    {
+     "target": "g",
+     "expr": "2*h/t^2",
+     "anchor_id": "p-5",
+     "source_text": "Since h = ½gt², the acceleration is g = 2h/t²."
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "t",
+     "stat": "mean",
+     "value": 0.553,
+     "uncertainty": null,
+     "unit": "s",
+     "decimals": 4,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "quantity": "t",
+     "stat": "sd",
+     "value": 0.0014,
+     "uncertainty": null,
+     "unit": "s",
+     "decimals": 4,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "quantity": "t",
+     "stat": "se",
+     "value": 0.0006,
+     "uncertainty": null,
+     "unit": "s",
+     "decimals": 4,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "quantity": "g",
+     "stat": "value",
+     "value": 9.81,
+     "uncertainty": 0.02,
+     "unit": "m/s^2",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-6",
+     "source_text": "This gives g = (9.81 ± 0.02) m/s²."
+    }
+   ],
+   "statements": [
+    {
+     "kind": "agrees",
+     "quantity": "g",
+     "reference": "g_ref",
+     "anchor_id": "p-7",
+     "source_text": "The accepted value of 9.81 m/s² lies within the uncertainty of our measurement, so the two values agree."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Mean of t",
+     "value": 0.553,
+     "unit": "s",
+     "expr": "mean([0.553, 0.551, 0.555, 0.552, 0.554, 0.553])",
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "label": "SD of t",
+     "value": 0.0014,
+     "unit": "s",
+     "expr": "sd([0.553, 0.551, 0.555, 0.552, 0.554, 0.553])",
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "label": "SE of t",
+     "value": 0.0006,
+     "unit": "s",
+     "expr": "sd([0.553, 0.551, 0.555, 0.552, 0.554, 0.553])/sqrt(6)",
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "label": "g",
+     "value": 9.81,
+     "unit": "m/s^2",
+     "expr": "2*1.500/0.5530^2",
+     "anchor_id": "p-6",
+     "source_text": "This gives g = (9.81 ± 0.02) m/s²."
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "h",
+     "kind": "constant",
+     "unit": "m",
+     "values": null,
+     "value": 1.5,
+     "uncertainty": 0.002,
+     "anchor_id": "p-3",
+     "source_text": "Drop height: h = (1.500 ± 0.002) m"
+    },
+    {
+     "name": "t",
+     "kind": "data_column",
+     "unit": "s",
+     "values": [
+      0.553,
+      0.551,
+      0.555,
+      0.552,
+      0.554,
+      0.553
+     ],
+     "value": null,
+     "uncertainty": 0.0006,
+     "anchor_id": "t-1",
+     "source_text": "t (s)"
+    },
+    {
+     "name": "g",
+     "kind": "derived",
+     "unit": "m/s^2",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-6",
+     "source_text": "This gives g = (9.81 ± 0.02) m/s²."
+    }
+   ],
+   "formulas": [
+    {
+     "target": "g",
+     "expr": "2*h/t^2",
+     "anchor_id": "p-5",
+     "source_text": "Since h = ½gt², the acceleration is g = 2h/t²."
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "t",
+     "stat": "mean",
+     "value": 0.553,
+     "uncertainty": null,
+     "unit": "s",
+     "decimals": 4,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "quantity": "t",
+     "stat": "sd",
+     "value": 0.0014,
+     "uncertainty": null,
+     "unit": "s",
+     "decimals": 4,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "quantity": "t",
+     "stat": "se",
+     "value": 0.0006,
+     "uncertainty": null,
+     "unit": "s",
+     "decimals": 4,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "quantity": "g",
+     "stat": "value",
+     "value": 9.81,
+     "uncertainty": 0.02,
+     "unit": "m/s^2",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-6",
+     "source_text": "This gives g = (9.81 ± 0.02) m/s²."
+    }
+   ],
+   "statements": [
+    {
+     "kind": "agrees",
+     "quantity": "g",
+     "reference": "g_ref",
+     "anchor_id": "p-7",
+     "source_text": "The accepted value of 9.81 m/s² lies within the uncertainty of our measurement, so the two values agree."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Mean of t",
+     "value": 0.553,
+     "unit": "s",
+     "expr": "mean([0.553, 0.551, 0.555, 0.552, 0.554, 0.553])",
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "label": "SD of t",
+     "value": 0.0014,
+     "unit": "s",
+     "expr": "sd([0.553, 0.551, 0.555, 0.552, 0.554, 0.553])",
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "label": "SE of t",
+     "value": 0.0006,
+     "unit": "s",
+     "expr": "se([0.553, 0.551, 0.555, 0.552, 0.554, 0.553])",
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "label": "g",
+     "value": 9.81,
+     "unit": "m/s^2",
+     "expr": "2*1.500/0.5530^2",
+     "anchor_id": "p-6",
+     "source_text": "This gives g = (9.81 ± 0.02) m/s²."
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "h",
+     "kind": "constant",
+     "unit": "m",
+     "values": null,
+     "value": 1.5,
+     "uncertainty": 0.002,
+     "anchor_id": "p-3",
+     "source_text": "Drop height: h = (1.500 ± 0.002) m"
+    },
+    {
+     "name": "t",
+     "kind": "data_column",
+     "unit": "s",
+     "values": [
+      0.553,
+      0.551,
+      0.555,
+      0.552,
+      0.554,
+      0.553
+     ],
+     "value": null,
+     "uncertainty": 0.0006,
+     "anchor_id": "t-1",
+     "source_text": "t (s)"
+    },
+    {
+     "name": "g",
+     "kind": "derived",
+     "unit": "m/s^2",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-6",
+     "source_text": "This gives g = (9.81 ± 0.02) m/s²."
+    },
+    {
+     "name": "g_ref",
+     "kind": "constant",
+     "unit": "m/s^2",
+     "values": null,
+     "value": 9.81,
+     "uncertainty": null,
+     "anchor_id": "p-7",
+     "source_text": "The accepted value of 9.81 m/s² lies within the uncertainty of our measurement, so the two values agree."
+    }
+   ],
+   "formulas": [
+    {
+     "target": "g",
+     "expr": "2*h/t^2",
+     "anchor_id": "p-5",
+     "source_text": "Since h = ½gt², the acceleration is g = 2h/t²."
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "t",
+     "stat": "mean",
+     "value": 0.553,
+     "uncertainty": null,
+     "unit": "s",
+     "decimals": 4,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "quantity": "t",
+     "stat": "sd",
+     "value": 0.0014,
+     "uncertainty": null,
+     "unit": "s",
+     "decimals": 4,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "quantity": "t",
+     "stat": "se",
+     "value": 0.0006,
+     "uncertainty": null,
+     "unit": "s",
+     "decimals": 4,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "quantity": "g",
+     "stat": "value",
+     "value": 9.81,
+     "uncertainty": 0.02,
+     "unit": "m/s^2",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-6",
+     "source_text": "This gives g = (9.81 ± 0.02) m/s²."
+    }
+   ],
+   "statements": [
+    {
+     "kind": "agrees",
+     "quantity": "g",
+     "reference": "g_ref",
+     "anchor_id": "p-7",
+     "source_text": "The accepted value of 9.81 m/s² lies within the uncertainty of our measurement, so the two values agree."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Mean of t",
+     "value": 0.553,
+     "unit": "s",
+     "expr": "mean([0.553, 0.551, 0.555, 0.552, 0.554, 0.553])",
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "label": "SD of t",
+     "value": 0.0014,
+     "unit": "s",
+     "expr": "sd([0.553, 0.551, 0.555, 0.552, 0.554, 0.553])",
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "label": "SE of t",
+     "value": 0.0006,
+     "unit": "s",
+     "expr": "sd([0.553, 0.551, 0.555, 0.552, 0.554, 0.553])/sqrt(6)",
+     "anchor_id": "p-4",
+     "source_text": "The mean fall time was 0.5530 s with a standard deviation of 0.0014 s, so the standard error of the mean is 0.0006 s."
+    },
+    {
+     "label": "g",
+     "value": 9.81,
+     "unit": "m/s^2",
+     "expr": "2*1.500/0.5530^2",
+     "anchor_id": "p-6",
+     "source_text": "This gives g = (9.81 ± 0.02) m/s²."
+    }
+   ]
+  }
+ ]
+}
