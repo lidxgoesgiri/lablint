@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     llm2_api_key: SecretStr | None = None
     llm2_models: str = ""
 
+    # Reserved for login in the auth-courses feature, postponed by ADR-14; nothing reads it yet.
     session_secret: SecretStr | None = None
     upload_token_secret: SecretStr | None = None
 
