@@ -2,37 +2,63 @@
 
 import threading
 import time
-from collections import defaultdict, deque
+from collections import OrderedDict, deque
 
 from fastapi import Request
 
 from lablint.core.errors import ProblemError
 
 WINDOW_S = 3600.0
+MAX_KEYS = 10_000  # forged addresses cannot grow the memory past this many
+# Through the Vercel rewrite the edge address is Vercel's, shared by many visitors.
+EDGE_FACTOR = 5
+MAX_ADDRESS = 64  # characters kept of an address; an IP address has at most 45
 
 # shortcut: in-process memory, so limits reset on restart and are per instance. Fine for one
 # Render instance; move to Postgres or Redis if the API ever runs more than one.
-_hits: dict[tuple[str, str], deque[float]] = defaultdict(deque)
+# Least recently used first. Every deque in it holds at least one hit.
+_hits: OrderedDict[tuple[str, str, str], deque[float]] = OrderedDict()
 _lock = threading.Lock()
 
 
-def client_ip(request: Request) -> str:
-    # Vercel and Render put the client first in X-Forwarded-For.
-    # shortcut: a client calling Render directly can spoof it; acceptable for the demo.
-    forwarded = request.headers.get("x-forwarded-for", "")
-    first = forwarded.split(",")[0].strip()
-    return first or (request.client.host if request.client else "unknown")
+def rate_limit(request: Request, bucket: str, per_hour: int) -> None:
+    """Count the request for its visitor and for its edge address; 429 once either is used up.
 
-
-def rate_limit(bucket: str, ip: str, per_hour: int) -> None:
+    The visitor is the first X-Forwarded-For entry: honest clients are first there, through the
+    Vercel rewrite and directly, but a client calling Render directly can forge it. The edge
+    address is CF-Connecting-IP, which Cloudflare sets in front of Render and refuses to take
+    from a client. Without either header, the peer address stands in.
+    """
+    peer = request.client.host if request.client else "unknown"
+    visitor = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or peer
+    edge = request.headers.get("cf-connecting-ip", "").strip() or peer
+    limits = {
+        (bucket, "visitor", visitor[:MAX_ADDRESS]): per_hour,
+        (bucket, "edge", edge[:MAX_ADDRESS]): per_hour * EDGE_FACTOR,
+    }
     at = time.monotonic()
     with _lock:
-        hits = _hits[(bucket, ip)]
-        while hits and hits[0] <= at - WINDOW_S:
-            hits.popleft()
-        if len(hits) >= per_hour:
+        recent = {key: _recent(key, at) for key in limits}
+        if any(len(recent[key]) >= limit for key, limit in limits.items()):
             raise ProblemError(429, "rate_limited", "Too many requests. Try again later.")
-        hits.append(at)
+        for key, hits in recent.items():
+            hits.append(at)
+            _hits[key] = hits
+        # Least recently used first: keys whose hits all expired, then any past MAX_KEYS.
+        while _hits and (len(_hits) > MAX_KEYS or next(iter(_hits.values()))[-1] <= at - WINDOW_S):
+            _hits.popitem(last=False)
+
+
+def _recent(key: tuple[str, str, str], at: float) -> deque[float]:
+    """The hits of ``key`` within the window. A key left without any is dropped."""
+    hits = _hits.get(key, deque())
+    while hits and hits[0] <= at - WINDOW_S:
+        hits.popleft()
+    if hits:
+        _hits.move_to_end(key)
+    else:
+        _hits.pop(key, None)
+    return hits
 
 
 def reset() -> None:

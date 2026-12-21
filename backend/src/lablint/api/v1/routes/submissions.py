@@ -13,7 +13,7 @@ from lablint.core.errors import ProblemError
 from lablint.extraction import offered
 from lablint.models.runs import CheckRun, File, Submission, Upload
 from lablint.services.labs import labs
-from lablint.services.rate_limit import client_ip, rate_limit
+from lablint.services.rate_limit import rate_limit
 from lablint.services.run_pipeline import session, submit_run
 from lablint.services.settings import get_run_settings
 
@@ -68,7 +68,7 @@ class SubmissionOut(BaseModel):
 
 
 def _limit_submissions(request: Request) -> None:
-    rate_limit("submissions", client_ip(request), get_run_settings().submissions_per_hour)
+    rate_limit(request, "submissions", get_run_settings().submissions_per_hour)
 
 
 @router.get("/labs")

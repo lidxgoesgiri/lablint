@@ -20,7 +20,7 @@ from lablint.core.config import get_settings
 from lablint.core.errors import ProblemError
 from lablint.ingestion.limits import MAX_FILE_BYTES
 from lablint.models.runs import Upload
-from lablint.services.rate_limit import client_ip, rate_limit
+from lablint.services.rate_limit import rate_limit
 from lablint.services.run_pipeline import session
 from lablint.services.settings import get_run_settings
 from lablint.storage import TooLarge, write_limited
@@ -52,7 +52,7 @@ class Received(BaseModel):
 
 
 def _limit_uploads(request: Request) -> None:
-    rate_limit("uploads", client_ip(request), get_run_settings().uploads_per_hour)
+    rate_limit(request, "uploads", get_run_settings().uploads_per_hour)
 
 
 @router.post("/uploads", status_code=201, dependencies=[Depends(_limit_uploads)])
