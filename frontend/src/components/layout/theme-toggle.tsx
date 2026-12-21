@@ -49,7 +49,7 @@ export function ThemeToggle({ className }: { className?: string }) {
                     key={value}
                     value={value}
                     closeOnClick
-                    className="flex h-9 cursor-default items-center gap-2.5 rounded-xl px-2.5 outline-none select-none data-highlighted:bg-muted"
+                    className="flex h-9 cursor-default items-center gap-2.5 rounded-xl px-2.5 select-none data-highlighted:bg-muted"
                   >
                     <Icon aria-hidden className="size-4 text-muted-foreground" />
                     <span className="flex-1">

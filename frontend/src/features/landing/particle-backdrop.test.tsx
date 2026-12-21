@@ -90,6 +90,27 @@ describe("ParticleBackdrop", () => {
     expect(cancel).not.toHaveBeenCalled();
   });
 
+  it("fades in when a tab opened in the background comes to the front", () => {
+    device();
+    const ctx = {
+      createLinearGradient: () => ({ addColorStop: vi.fn() }),
+      ...Object.fromEntries(["clearRect", "scale", "beginPath", "moveTo", "lineTo", "stroke", "fillText"].map((name) => [name, vi.fn()])),
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx as never);
+    // A background tab holds its animation frames until it is shown.
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => frames.push(callback));
+    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+    const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+    const { container } = render(<ParticleBackdrop />);
+
+    hidden.mockReturnValue(false);
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+    // The frame held while hidden was cancelled; the one asked for on return runs.
+    act(() => frames.at(-1)!(16));
+    expect(container.querySelector("canvas")!.className).toContain("opacity-40");
+  });
+
   it("draws no frames while the tab is hidden, and goes on when it is back", () => {
     device();
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({} as never);

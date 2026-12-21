@@ -16,11 +16,11 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </Link>
           <nav aria-label="App" className="flex items-center gap-1">
             {/* On a phone both links only fit beside the logo when this one reads "Dashboard", and
-                below 360px not even then: there the landing page is the way in. */}
+                below 380px (the theme menu sits there too) not even then: there the landing page is the way in. */}
             <Link
               href="/batches/demo"
               aria-label="Class dashboard"
-              className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "max-sm:capitalize max-[359px]:hidden")}
+              className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "max-sm:capitalize max-[379px]:hidden")}
             >
               <span>
                 <span className="max-sm:hidden">Class </span>dashboard

@@ -130,14 +130,19 @@ export function ParticleBackdrop() {
       last = now;
       if (colors.current) paint(ctx, field, pointer, colors.current);
     };
-    // No frames while the tab is hidden; back from where it was, not with one long step.
-    const visibility = () => {
-      cancelAnimationFrame(frame);
-      if (document.hidden) return;
+    // The canvas fades in with its first frame, not while it is still empty. A tab opened in the
+    // background holds that frame until it is shown, and `visibility` asks for it again then.
+    const start = () => {
       frame = requestAnimationFrame((now) => {
+        setLive(true);
         last = now;
         draw(now);
       });
+    };
+    // No frames while the tab is hidden; back from where it was, not with one long step.
+    const visibility = () => {
+      cancelAnimationFrame(frame);
+      if (!document.hidden) start();
     };
     const follow = (event: PointerEvent) => {
       pointer = { x: event.clientX, y: event.clientY };
@@ -148,11 +153,7 @@ export function ParticleBackdrop() {
 
     const sizes = new ResizeObserver(resize);
     sizes.observe(el);
-    // The canvas fades in with its first frame, not while it is still empty.
-    frame = requestAnimationFrame((now) => {
-      setLive(true);
-      draw(now);
-    });
+    start();
     document.addEventListener("visibilitychange", visibility);
     if (!coarse) {
       window.addEventListener("pointermove", follow, { passive: true });
