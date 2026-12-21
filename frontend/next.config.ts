@@ -1,5 +1,13 @@
 import type { NextConfig } from "next";
-import { apiMock, apiOrigin } from "./src/config/env";
+import { apiMock, apiOrigin, contentSecurityPolicy } from "./src/config/env";
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: contentSecurityPolicy() },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+];
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -16,6 +24,10 @@ const nextConfig: NextConfig = {
   // The browser only talks to this origin; Next proxies /api/* to the backend (ADR-10).
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${apiOrigin()}/api/:path*` }];
+  },
+  // Pages only: the API answers /api/* with headers of its own.
+  async headers() {
+    return [{ source: "/((?!api/).*)", headers: securityHeaders }];
   },
 };
 
