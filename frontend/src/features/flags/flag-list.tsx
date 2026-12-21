@@ -133,6 +133,7 @@ function FlagCard({
 }) {
   const explanationRef = useRef<HTMLParagraphElement>(null);
   const explainPending = useRef(false);
+  const [mistake] = namedMistakes(flag);
 
   useEffect(() => {
     if (selected && explainPending.current) {
@@ -166,6 +167,13 @@ function FlagCard({
             <span className="grid grid-cols-2 gap-3">
               <Value label="Reported" value={formatMeasured(flag.reported)} />
               <Value label="Expected" value={formatMeasured(flag.expected)} />
+            </span>
+          )}
+          {/* Open, the detail names it with its confidence and the other candidates. */}
+          {mistake && !selected && (
+            <span className="block text-sm text-sev-warning">
+              {mistake.confidence === "likely" ? "" : "Possibly: "}
+              {FINGERPRINTS[mistake.code]}
             </span>
           )}
         </button>

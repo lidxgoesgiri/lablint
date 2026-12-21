@@ -194,6 +194,22 @@ describe("RunView when the check found nothing", () => {
   });
 });
 
+describe("RunView with results", () => {
+  it("leads from the status to the flags, which sit below the whole report on a phone", async () => {
+    show({
+      "/api/v1/runs/run-1": [200, { id: "run-1", status: "completed", created_at: "2026-12-02T03:00:00Z", error: null, editable: false }],
+      "/api/v1/runs/run-1/document": [200, bandul.document],
+      "/api/v1/runs/run-1/flags": [200, bandul.flags],
+      "/api/v1/runs/run-1/claims": [200, { version: 1, source: "extracted", confirmed: true, graph: bandul.graph, rejected_items: [] }],
+    });
+
+    const link = await screen.findByRole("link", { name: `${bandul.flags.length} issues found` }, SOON);
+    const heading = await screen.findByRole("heading", { level: 2, name: "Flags" }, SOON);
+    expect(link.getAttribute("href")).toBe(`#${heading.id}`);
+    expect(screen.getByRole("status").contains(link)).toBe(true);
+  });
+});
+
 describe("RunView when the run cannot be loaded", () => {
   const RUN = "/api/v1/runs/run-1";
   const extracting: [number, unknown] = [

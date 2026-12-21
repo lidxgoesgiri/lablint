@@ -190,7 +190,7 @@ export function RunView() {
           <h1 className="text-3xl sm:text-4xl">{view.title}</h1>
           <p className="mt-2 max-w-xl text-muted-foreground">{view.text}</p>
         </motion.div>
-        <StatusPill state={pill} className="justify-self-start" />
+        <StatusPill state={pill} href={view.key === "results" ? "#flags-heading" : undefined} className="justify-self-start" />
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div

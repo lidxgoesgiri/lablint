@@ -53,6 +53,21 @@ describe("FlagList", () => {
     expect(within(card("H-03")).getByText("–")).toBeTruthy();
   });
 
+  it("names the likely mistake on the card before it is opened", async () => {
+    render(<Harness />);
+    expect(within(card("B-01")).getByText("Power factor dropped")).toBeTruthy();
+    // Once open, the detail names it with its confidence, and it is not said twice.
+    fireEvent.click(within(card("B-01")).getByRole("button", { expanded: false }));
+    await within(card("B-01")).findByRole("region", { name: "Error fingerprint" });
+    expect(within(card("B-01")).getAllByText("Power factor dropped")).toHaveLength(1);
+  });
+
+  it("does not present a mistake that is only possible as the cause", () => {
+    const possible = { ...allFlags[0], fingerprint: { code: "M-03", confidence: "possible" as const } };
+    render(<FlagList flags={[possible]} selectedId={null} onSelect={() => {}} onShowInReport={() => {}} />);
+    expect(screen.getByText("Possibly: SD and SE swapped")).toBeTruthy();
+  });
+
   it("filters by severity", async () => {
     render(<Harness />);
     fireEvent.click(screen.getByRole("button", { name: /Error/, pressed: true }));
