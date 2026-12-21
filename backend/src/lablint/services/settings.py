@@ -22,7 +22,8 @@ class RunSettings(BaseSettings):
     uploads_per_hour: int = 60  # per client IP
     run_edits_per_hour: int = 120  # per client IP: claim saves, confirmations and deletions
     # Each limit above also applies, times this factor, per address that reaches Cloudflare in
-    # front of Render (services/rate_limit.py). 0 or less turns that second limit off.
+    # front of Render (services/rate_limit.py), except to requests carrying ORIGIN_SECRET. 0 or
+    # less turns that second limit off.
     edge_limit_factor: int = 50
     run_workers: int = 2
     cleanup_interval_s: float = 600.0

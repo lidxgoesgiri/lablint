@@ -263,8 +263,9 @@ Not measured yet. It adds reports 01 to 04 of each experiment and 4 clean report
 1. **Neon.** Create a Postgres project in AWS Singapore (`ap-southeast-1`) and copy its direct connection string.
 2. **Render.** Create a Blueprint from [`render.yaml`](render.yaml) and configure `DATABASE_URL`, `LLM_API_KEY`, `LLM_MODELS`, `LLM_BASE_URL`, and `LLM_REASONING_EFFORT` (plus optional secondary provider variables `LLM2_BASE_URL`, `LLM2_API_KEY`, `LLM2_MODELS`, and `LLM2_REASONING_EFFORT`). The upload page lists models from both providers by name, marking the first entry of `LLM_MODELS` as recommended. On an existing service, update these in the Render Environment tab. The container runs Alembic migrations before starting the API.
 3. **Vercel.** Import this repository with root directory `frontend` and set `API_ORIGIN` (for `/api/*` rewrites) and `NEXT_PUBLIC_API_ORIGIN` (for direct browser file uploads).
-4. **CORS.** Set `FRONTEND_ORIGIN` in [`render.yaml`](render.yaml) to the Vercel URL so only that origin may upload files to the API.
-5. **cron-job.org.** Ping `/api/v1/health` on the Render URL every 10 minutes. Because `/api/v1/health` never touches Postgres, Neon can still sleep between visits.
+4. **Origin secret.** Set `ORIGIN_SECRET` to the same random value (`openssl rand -hex 32`) on Render and on Vercel, then redeploy both. Vercel sends it with every `/api/*` request it proxies ([`frontend/vercel.json`](frontend/vercel.json)), so the API rate limits those per visitor.
+5. **CORS.** Set `FRONTEND_ORIGIN` in [`render.yaml`](render.yaml) to the Vercel URL so only that origin may upload files to the API.
+6. **cron-job.org.** Ping `/api/v1/health` on the Render URL every 10 minutes. Because `/api/v1/health` never touches Postgres, Neon can still sleep between visits.
 
 Verify a deployment by opening `/api/v1/health` and `/api/v1/ready` on both the Render URL and the Vercel URL.
 
@@ -292,8 +293,8 @@ Playwright browser tests run with `pnpm test:e2e` in `frontend/` (after `pnpm ex
 See [`backend/.env.example`](backend/.env.example), [`frontend/.env.example`](frontend/.env.example), and [`infra/.env.example`](infra/.env.example) for templates. Never commit `.env` files.
 
 - **Backend & LLM:** `DATABASE_URL`, `LOG_LEVEL`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODELS`, `LLM_REASONING_EFFORT`, `LLM_DAILY_QUOTA`, `LLM2_BASE_URL`, `LLM2_API_KEY`, `LLM2_MODELS`, `LLM2_REASONING_EFFORT`, `LLM2_DAILY_QUOTA`
-- **Backend security & retention:** `SESSION_SECRET`, `UPLOAD_TOKEN_SECRET`, `FRONTEND_ORIGIN`, `STORAGE_DIR`, `FILE_RETENTION_HOURS`, `RUN_RETENTION_DAYS`, `CACHE_RETENTION_DAYS`, `CLEANUP_INTERVAL_S`, `SUBMISSIONS_PER_HOUR`, `UPLOADS_PER_HOUR`, `RUN_EDITS_PER_HOUR`, `EDGE_LIMIT_FACTOR`
-- **Frontend:** `API_ORIGIN`, `NEXT_PUBLIC_API_ORIGIN`, `NEXT_PUBLIC_API_MOCK`
+- **Backend security & retention:** `SESSION_SECRET`, `UPLOAD_TOKEN_SECRET`, `FRONTEND_ORIGIN`, `STORAGE_DIR`, `FILE_RETENTION_HOURS`, `RUN_RETENTION_DAYS`, `CACHE_RETENTION_DAYS`, `CLEANUP_INTERVAL_S`, `SUBMISSIONS_PER_HOUR`, `UPLOADS_PER_HOUR`, `RUN_EDITS_PER_HOUR`, `EDGE_LIMIT_FACTOR`, `ORIGIN_SECRET`
+- **Frontend:** `API_ORIGIN`, `NEXT_PUBLIC_API_ORIGIN`, `NEXT_PUBLIC_API_MOCK`, and `ORIGIN_SECRET` (read by Vercel's edge, not by the app)
 
 </details>
 
@@ -312,7 +313,7 @@ CI runs on every push to `main` and every pull request via [`.github/workflows/b
 - **Synthetic samples only:** Every report in [`samples/`](samples/) and every example or demo-batch report on the site is synthetic.
 - **Access and retention:** There are no user accounts. Each run receives a random 128-bit ID in its URL, so anyone with the link can open it. Uploaded files are deleted within 24 hours. A run's extracted text, claims, and flags are deleted after 90 days, or at once with `DELETE /api/v1/runs/{id}` (the web app has no button for it yet); the model's cached reading of a report goes 90 days after its last use.
 - **File limits and refused inputs:** One report per run (DOCX or text-layer PDF, max 30 pages) plus up to five XLSX or CSV data files; 10 MB per file, 25 MB total per run, 10,000 parsed items per file, and a 30-second parse timeout. Scanned PDFs (no OCR), encrypted PDFs, password-protected Office files, macro-enabled files (`.docm`, `.xlsm`, `vbaProject.bin`), zip bombs, and XML with DTDs or entities (`defusedxml`) are refused before parsing.
-- **Rate limits:** By default, one IP address can start 20 runs per hour (60 file uploads per hour), and two runs are processed concurrently inside the API process. As a flood cap, every address that reaches the API's edge, the Vercel proxy included, gets 50 times those limits in total.
+- **Rate limits:** By default, one IP address can start 20 runs per hour (60 file uploads per hour), and two runs are processed concurrently inside the API process. Requests that the Vercel proxy forwards with the shared `ORIGIN_SECRET` count only against the visitor's own address. Every other request also counts against the address that reaches the API's edge, at 50 times those limits, which caps forged addresses.
 
 ## ⚠️ Limitations
 
