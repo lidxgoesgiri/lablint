@@ -31,3 +31,37 @@ export function apiMock(env: NodeJS.ProcessEnv = process.env): "true" | "false" 
   if (forced === "true" || forced === "false") return forced;
   return env.API_ORIGIN || env.VERCEL ? "false" : "true";
 }
+
+/** Where the browser sends upload files (NEXT_PUBLIC_API_ORIGIN, see lib/api/runs-http.ts), as an origin. */
+function uploadOrigin(env: NodeJS.ProcessEnv): string {
+  try {
+    return new URL(env.NEXT_PUBLIC_API_ORIGIN ?? "").origin;
+  } catch {
+    return "";
+  }
+}
+
+/**
+ * The Content-Security-Policy of every page (next.config.ts). Scripts may run inline: Next streams
+ * its own inline scripts into each page (the page's data, Suspense), which only 'unsafe-inline' or a
+ * per-request nonce allows, and a nonce would render every page per request instead of from the
+ * prerendered shell. A hash for the theme script would switch 'unsafe-inline' off and block them.
+ */
+export function contentSecurityPolicy(env: NodeJS.ProcessEnv = process.env): string {
+  const dev = env.NODE_ENV === "development";
+  const upload = uploadOrigin(env);
+  return [
+    "default-src 'self'",
+    // The dev server evaluates code for hot reload; a production build never does.
+    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+    // Motion and GSAP animate through style attributes.
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self'",
+    `connect-src 'self'${upload ? ` ${upload}` : ""}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { apiMock, apiOrigin } from "./env";
+import { apiMock, apiOrigin, contentSecurityPolicy } from "./env";
 
 const env = (vars: Record<string, string>) => vars as unknown as NodeJS.ProcessEnv;
 
@@ -38,5 +38,35 @@ describe("apiMock", () => {
 
   it("ignores a value that is neither true nor false", () => {
     expect(apiMock(env({ NEXT_PUBLIC_API_MOCK: "yes" }))).toBe("true");
+  });
+});
+
+describe("contentSecurityPolicy", () => {
+  const directives = (policy: string) => Object.fromEntries(policy.split("; ").map((d) => [d.split(" ")[0], d]));
+
+  it("lets a page load from its own origin only, and send files to the API", () => {
+    const csp = directives(contentSecurityPolicy(env({ NODE_ENV: "production", NEXT_PUBLIC_API_ORIGIN: "https://api.example.com/" })));
+    expect(csp["default-src"]).toBe("default-src 'self'");
+    expect(csp["connect-src"]).toBe("connect-src 'self' https://api.example.com");
+    expect(csp["script-src"]).toBe("script-src 'self' 'unsafe-inline'");
+    expect(csp["object-src"]).toBe("object-src 'none'");
+    expect(csp["frame-ancestors"]).toBe("frame-ancestors 'none'");
+    expect(csp["base-uri"]).toBe("base-uri 'self'");
+  });
+
+  it("names no script hash or nonce, which would turn off 'unsafe-inline' for Next's own inline scripts", () => {
+    for (const NODE_ENV of ["production", "development"]) {
+      expect(directives(contentSecurityPolicy(env({ NODE_ENV })))["script-src"]).not.toMatch(/'(sha\d+|nonce)-/);
+    }
+  });
+
+  it("allows eval only in development, where the dev server needs it", () => {
+    expect(directives(contentSecurityPolicy(env({ NODE_ENV: "development" })))["script-src"]).toContain("'unsafe-eval'");
+    expect(directives(contentSecurityPolicy(env({ NODE_ENV: "production" })))["script-src"]).not.toContain("'unsafe-eval'");
+  });
+
+  it("leaves uploads on the page's origin when the API origin is unset or no URL", () => {
+    expect(directives(contentSecurityPolicy(env({})))["connect-src"]).toBe("connect-src 'self'");
+    expect(directives(contentSecurityPolicy(env({ NEXT_PUBLIC_API_ORIGIN: "not a url" })))["connect-src"]).toBe("connect-src 'self'");
   });
 });
