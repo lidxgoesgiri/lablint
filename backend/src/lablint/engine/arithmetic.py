@@ -207,6 +207,28 @@ class Computed:
         return self.numbers if plain else ()
 
     @property
+    def statistic(self) -> tuple[str, list[list[float]]] | None:
+        """Name and columns, when the expression is one statistic of written numbers.
+
+        At most a conversion of units comes after it, so nothing was rounded on the way.
+        """
+        node: Tree[Token] | Token = self._tree
+        while isinstance(node, Tree) and node.data in ("mul", "div"):
+            left, right = node.children
+            if _is_conversion(right):
+                node = left
+            elif node.data == "mul" and _is_conversion(left):
+                node = right
+            else:
+                return None
+        if not (isinstance(node, Tree) and node.data == "stat"):
+            return None
+        name, *lists = node.children
+        columns = [[_written(x) for x in each.children] for each in lists if isinstance(each, Tree)]
+        plain = [[x for x in each if x is not None] for each in columns]
+        return (str(name), plain) if plain == columns else None
+
+    @property
     def has_angles(self) -> bool:
         called = {node.children[0] for node in self._tree.find_data("call")}
         return bool(called & {*_TRIG, *_INVERSE})
@@ -214,6 +236,23 @@ class Computed:
 
 def _is_number(token: object) -> bool:
     return isinstance(token, Token) and token.type == "NUMBER"
+
+
+def _written(node: object) -> float | None:
+    """The number, when ``node`` is one as written, with its sign."""
+    if not isinstance(node, Tree) or node.data not in ("number", "neg"):
+        return None
+    [inner] = node.children
+    if node.data == "neg":
+        x = _written(inner)
+        return None if x is None else -x
+    return float(str(inner))
+
+
+def _is_conversion(node: object) -> bool:
+    if not isinstance(node, Tree) or node.data != "number":
+        return False
+    return _FACTOR.fullmatch(str(node.children[0])) is not None
 
 
 def compute(text: str) -> Computed:

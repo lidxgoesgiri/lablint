@@ -57,7 +57,9 @@ def run(ctx: Context) -> list[Flag]:
             "r2": (result.r2, None, None),
         }[claim.stat]
         value, u = value * factor, (u * factor if u is not None else None)
-        value_ok = consistent(claim.value, value, claim.place)
+        slack = ctx.hidden(claim.stat, claim.x, claim.y) * factor
+        slack_u = ctx.hidden(f"{claim.stat}_u", claim.x, claim.y) * factor if u else 0.0
+        value_ok = consistent(claim.value, value, claim.place, slack)
         if value_ok:
             ctx.confirmed.add((claim.value, claim.anchor_id))
         elif claim.stat == "slope":
@@ -73,7 +75,10 @@ def run(ctx: Context) -> list[Flag]:
             or u_scatter is None
             or any(
                 consistent(
-                    claim.uncertainty, each, written(claim.uncertainty, claim.source_text).place
+                    claim.uncertainty,
+                    each,
+                    written(claim.uncertainty, claim.source_text).place,
+                    slack_u,
                 )
                 for each in (u, u_scatter * factor)
             )

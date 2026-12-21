@@ -529,3 +529,60 @@ def test_a_value_before_a_result_of_unknown_origin_may_be_a_step_to_it() -> None
     assert [f.check for f in run_checks(graph(h, g, fall, t))] == ["B-02"]
     v = claim("v", "value", 3.00, 2, 0.01, unit="m/s")
     assert run_checks(graph(h, g, fall, t, v)) == []
+
+
+# --- columns of results hold more digits than they show ------------------------------------------
+#
+# A spreadsheet goes on with every digit. The six rows above give g = 9.7599, 9.8031, 9.7583,
+# 9.8029, 9.7586, 9.7907: mean 9.7789, sd 0.0224, se 0.0091. The cells alone, with two decimals,
+# would give 9.7783, 0.0204 and 0.0083. T² against L has slope 4.0330 ± 0.0156 and R² 0.99994,
+# and 4.0371 ± 0.0210 and 0.99989 from cells with two decimals.
+
+SQUARES = [1.62, 2.01, 2.43, 2.82, 3.24, 3.63]
+
+
+@pytest.mark.parametrize(
+    "stat, value, decimals", [("mean", 9.779, 3), ("sd", 0.022, 3), ("se", 0.0091, 4)]
+)
+def test_a_statistic_of_results_may_use_digits_the_table_hides(
+    stat: str, value: float, decimals: int
+) -> None:
+    report = _six_lengths(
+        column("g", G_ROWS, "m/s^2", anchor="t-1"), claim("g", stat, value, decimals, unit="m/s^2")
+    )
+    assert run_checks(report) == []
+
+
+def _squares(*items: Claim) -> ClaimGraph:
+    """The column T² has no formula in the graph: the report only heads it T²."""
+    return graph(
+        column("L", LENGTHS, "m", anchor="t-1"),
+        column("T", PERIODS, "s", anchor="t-1"),
+        column("T2", SQUARES, "s^2", anchor="t-1"),
+        *items,
+    )
+
+
+def test_a_fit_of_results_may_use_digits_the_table_hides() -> None:
+    report = _squares(
+        claim("k", "slope", 4.033, 3, u=0.016, unit="s^2/m", x="L", y="T2"),
+        claim("k0", "intercept", 0.002, 3, u=0.010, unit="s^2", x="L", y="T2",
+              text="0.002 ± 0.010 s^2"),
+        claim("r2", "r2", 0.99994, 5, x="L", y="T2"),
+    )  # fmt: skip
+    assert run_checks(report) == []
+
+
+def test_a_statistic_of_results_that_is_really_off_is_still_found() -> None:
+    sd = claim("g", "sd", 0.035, 3, unit="m/s^2")
+    mean = claim("g", "mean", 9.79, 2, unit="m/s^2")
+    report = _six_lengths(column("g", G_ROWS, "m/s^2", anchor="t-1"), sd, mean)
+    assert [f.anchor.id for f in run_checks(report)] == [sd.anchor_id, mean.anchor_id]
+    slope = claim("k", "slope", 4.13, 2, unit="s^2/m", x="L", y="T2")
+    assert [f.check for f in run_checks(_squares(slope))] == ["F-01"]
+
+
+def test_readings_have_no_hidden_digits() -> None:
+    # 1.272, 1.419, 1.558, 1.679, 1.799 and 1.905 average to 1.6053
+    report = _squares(claim("T", "mean", 1.609, 3, unit="s"))
+    assert [f.check for f in run_checks(report)] == ["A-01"]

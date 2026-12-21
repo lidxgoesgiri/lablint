@@ -10,19 +10,26 @@ not blamed because the other was misread.
 
 import contextlib
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from lablint.engine import fingerprints as fp
-from lablint.engine.arithmetic import HALF_RANGE, POPULATION, SWAPPED, Computed, compute
+from lablint.engine.arithmetic import HALF_RANGE, POPULATION, STATS, SWAPPED, Computed, compute
 from lablint.engine.checks import compare_step, make_flag
 from lablint.engine.context import Context
 from lablint.engine.expr import ExprError
 from lablint.engine.flag import Flag, Reading
 from lablint.engine.graph import Recomputation
-from lablint.engine.rounding import consistent, round_decimals, written
+from lablint.engine.rounding import (
+    consistent,
+    decimals_of,
+    round_decimals,
+    trailing_zeros,
+    written,
+)
 
-# Reports round on the way, and take 9.8 for 9.81. A difference this small accuses nobody.
+# Reports round on the way, and take 9.8 for 9.81. A difference this small accuses nobody. It does
+# not hold for a statistic of a whole column, which is computed from the table in one step.
 MARGIN = 0.005
 # Checks that say a stated number is wrong. The others judge uncertainties and conclusions.
 VALUE_CHECKS = {"A-01", "A-02", "D-02", "F-01", "G-04"}
@@ -37,11 +44,12 @@ class _Result:
     stated: Recomputation
     computed: Computed
     value: float
+    margin: float  # the share of the value that rounding on the way may explain
 
     @property
     def right(self) -> bool:
-        allowed = 0.5 * 10.0**-self.stated.place + self.computed.slack + MARGIN * abs(self.value)
-        return abs(self.stated.value - self.value) <= allowed * (1 + 1e-9)
+        slack = self.computed.slack + self.margin * abs(self.value)
+        return consistent(self.stated.value, self.value, self.stated.place, slack)
 
     def is_at(self, value: float | None, anchor: str) -> bool:
         """The same number at the same place, or in a table and one of its cells."""
@@ -59,6 +67,7 @@ def merge(ctx: Context, found: list[Flag]) -> list[Flag]:
         for f in found
         if not (
             f.check in VALUE_CHECKS
+            and not _on_uncertainty(ctx, f)
             # A named mistake reproduces the number, which no misread column does by chance.
             and not _named(f)
             and any(r.is_at(f.reported.value if f.reported else None, f.anchor.id) for r in right)
@@ -80,9 +89,23 @@ def merge(ctx: Context, found: list[Flag]) -> list[Flag]:
         )
         if same is None:
             kept.append(flag)
-        elif not _named(same) and _distance(flag) < _distance(same):
+        elif not (_named(same) or _gives(same, r.value)) and _distance(flag) < _distance(same):
             kept[kept.index(same)] = flag
     return kept
+
+
+def _on_uncertainty(ctx: Context, flag: Flag) -> bool:
+    """A fit whose value the graph confirms is flagged for its uncertainty."""
+    value = flag.reported.value if flag.reported else None
+    return flag.check == "F-01" and (value, flag.anchor.id) in ctx.confirmed
+
+
+def _gives(flag: Flag, value: float) -> bool:
+    """The flag already shows ``value`` as the correction, rounded in its own way."""
+    shown = flag.expected.value if flag.expected else None
+    if not shown:  # none, or 0, which does not say to how many decimals
+        return False
+    return consistent(shown, value, decimals_of(shown) or -trailing_zeros(shown))
 
 
 def _named(flag: Flag) -> bool:
@@ -94,9 +117,20 @@ def _results(ctx: Context) -> list[_Result]:
     for stated in ctx.graph.recomputations:
         with contextlib.suppress(ExprError):
             computed = compute(stated.expr)
-            results.append(_Result(stated, computed, computed.value))
+            results.append(_Result(stated, computed, computed.value, _margin(ctx, computed)))
     wrong = [r for r in results if not r.right]
     return [_carried(r, wrong) if r in wrong else r for r in results]
+
+
+def _margin(ctx: Context, computed: Computed) -> float:
+    if computed.statistic is None:
+        return MARGIN
+    stat, columns = computed.statistic
+    names = [name for cells in columns if (name := ctx.column_of(cells))]
+    if len(names) < len(columns):
+        return MARGIN  # numbers the graph does not know: they may be results that were rounded
+    value = STATS[stat](*columns)
+    return ctx.hidden(stat, *names) / abs(value) if value else 0.0
 
 
 def _carried(r: _Result, wrong: list[_Result]) -> _Result:
@@ -110,7 +144,7 @@ def _carried(r: _Result, wrong: list[_Result]) -> _Result:
             if w is not r and w.stated.value and x and _power_of_ten(x / w.stated.value):
                 numbers[i] = x * w.value / w.stated.value
     try:
-        other = _Result(r.stated, r.computed, r.computed.again(numbers))
+        other = replace(r, value=r.computed.again(numbers))
     except ExprError:
         return r
     return other if other.right else r
@@ -131,8 +165,10 @@ def _distance(flag: Flag) -> float:
     return _decades(a, b) if a and b else math.inf
 
 
-def _check(stated: Recomputation) -> str:
-    expr = stated.expr.replace(" ", "")
+def _check(r: _Result) -> str:
+    stated, expr = r.stated, r.stated.expr.replace(" ", "")
+    if r.computed.statistic and r.computed.statistic[0] in ("slope", "intercept"):
+        return "F-01"
     if expr.startswith(("mean([", "sd([", "se([")):
         return "A-01"
     if stated.unit in ("%", "percent") and "abs(" in expr and "100" in expr:
@@ -167,7 +203,7 @@ def _flag(r: _Result) -> Flag | None:
         # The units of the numbers are not known here, so the slip may be in the expression.
         severity = "warning"
     flag = make_flag(
-        _check(stated),
+        _check(r),
         severity,
         stated,
         quantity=stated.label,

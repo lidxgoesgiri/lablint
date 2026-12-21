@@ -290,3 +290,73 @@ def test_a_unit_slip_the_graph_names_is_not_repeated() -> None:
     again = result("c", 0.000385, "4.62*1000/(300.0/1000*40.0)", decimals=6, unit="J/(kg*K)",
                    anchor=value.anchor_id)  # fmt: skip
     assert [f.check for f in check(again, base=base)] == ["D-02"]
+
+
+# --- how close is close enough -------------------------------------------------------------------
+#
+# Heights 3.942, 3.941, 3.949, 3.939, 3.934 average to 3.941.
+# T² of the periods in test_correct_reports is 1.617984 … 3.629025: its slope against L is 4.0330,
+# and 4.0371 from the cells, which show two decimals.
+
+HEIGHTS = [3.942, 3.941, 3.949, 3.939, 3.934]
+LENGTHS = [0.40, 0.50, 0.60, 0.70, 0.80, 0.90]
+SQUARES = [1.62, 2.01, 2.43, 2.82, 3.24, 3.63]
+
+
+def test_a_small_slip_in_the_mean_of_readings_is_found() -> None:
+    mean = claim("h", "mean", 3.934, 3, unit="cm")
+    base = graph(column("h", HEIGHTS, "cm", anchor="t-1"), mean)
+    again = result("Mean of h", 3.934, f"mean({HEIGHTS})", decimals=3, anchor=mean.anchor_id)
+    [flag] = check(again, base=base)
+    assert (flag.check, flag.severity) == ("A-01", "error")
+    assert flag.expected is not None and flag.expected.value == 3.941
+
+
+def test_a_fit_of_rounded_results_may_differ_in_its_last_digits() -> None:
+    # The spreadsheet went on with all the digits of T², and the table shows two decimals.
+    slope = claim("k", "slope", 4.033, 3, unit="s^2/m", x="L", y="T2")
+    base = graph(
+        column("L", LENGTHS, "m", anchor="t-1"),
+        column("T", [1.272, 1.419, 1.558, 1.679, 1.799, 1.905], "s", anchor="t-1"),
+        column("T2", SQUARES, "s^2", anchor="t-1"),
+        slope,
+    )
+    again = result("Slope", 4.033, f"slope({LENGTHS}, {SQUARES})", decimals=3, unit="s^2/m",
+                   anchor=slope.anchor_id)  # fmt: skip
+    assert run_checks(base) == []
+    assert check(again, base=base) == []
+
+
+def test_a_wrong_uncertainty_of_a_confirmed_slope_is_kept() -> None:
+    current, voltage = [9.9, 19.9, 30.0, 40.1], [0.47, 0.96, 1.44, 1.93]
+    # the scatter of the points gives 48.26 ± 0.19 ohm
+    slope = claim("R", "slope", 48.3, 1, u=1.7, unit="ohm", x="I", y="V")
+    base = graph(
+        column("I", current, "mA", anchor="t-1"), column("V", voltage, "V", anchor="t-1"), slope
+    )
+    again = result("Slope R", 48.3, f"slope({current}, {voltage})*1000", decimals=1, unit="ohm",
+                   anchor=slope.anchor_id)  # fmt: skip
+    [flag] = check(again, base=base)
+    assert flag.check == "F-01"
+    assert flag.expected is not None and flag.expected.uncertainty == 0.19
+
+
+def test_a_wrong_fit_is_reported_once_with_its_uncertainty() -> None:
+    current = [9.9, 9.9, 15.0, 20.0, 25.0, 30.0, 34.8]
+    voltage = [0.70, 0.70, 1.02, 1.38, 1.71, 2.06, 2.38]
+    b = claim("b", "intercept", -0.023, 3, u=0.010, unit="V", x="I", y="V",
+              text="b = -0.023 ± 0.010 V")  # fmt: skip
+    base = graph(
+        column("I", current, "mA", anchor="t-1"), column("V", voltage, "V", anchor="t-1"), b
+    )
+    again = result("Intercept b", -0.023, f"intercept({current}, {voltage})", decimals=3, unit="V",
+                   anchor=b.anchor_id)  # fmt: skip
+    flags = [f for f in check(again, base=base) if f.check != "H-02"]
+    assert [f.check for f in flags] == ["F-01"]
+    assert flags[0].expected is not None and flags[0].expected.uncertainty is not None
+
+
+def test_a_fit_only_the_recomputation_shows_is_a_regression_flag() -> None:
+    [flag] = check(result("Slope", 2.5, "slope([1, 2, 3], [3, 5, 7])", decimals=1))
+    assert flag.check == "F-01"
+    assert flag.expected is not None and flag.expected.value == 2.0

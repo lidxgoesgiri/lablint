@@ -18,7 +18,7 @@ from lablint.engine.context import Context, Derivation, conversion, dimensional,
 from lablint.engine.expr import ExprError
 from lablint.engine.flag import Flag, Reading
 from lablint.engine.graph import Claim, Quantity
-from lablint.engine.rounding import consistent, decimals_of, round_decimals
+from lablint.engine.rounding import consistent, decimals_of, is_round, round_decimals
 
 DESCRIPTIVE = {"mean", "value", "sd", "se", "n"}
 
@@ -68,7 +68,7 @@ def _descriptive(ctx: Context, claim: Claim, q: Quantity) -> list[Flag]:
         sd = float(np.std(values, ddof=1)) if n > 1 else 0.0
         factor = (conversion(q.unit, claim.unit) if claim.unit and q.unit else None) or 1.0
         correct = {"mean": float(np.mean(values)), "sd": sd, "se": sd / np.sqrt(n)}[stat] * factor
-        if consistent(claim.value, correct, claim.place):
+        if consistent(claim.value, correct, claim.place, ctx.hidden(stat, q.name) * factor):
             ctx.confirmed.add((claim.value, claim.anchor_id))
             return []
         candidates = fp.scaled(correct, dimensional(unit)) + fp.descriptive(stat, values, factor)
@@ -129,8 +129,8 @@ def _rounding(der: Derivation, row: dict[str, float], value: float, place: int) 
     slack = 0.5 * 10.0**-place + 0.01 * abs(value)
     for name, column in der.columns.items():
         x = row[name]
-        if len(f"{abs(x):.12g}".replace(".", "").strip("0")) < 2:
-            continue  # a round setting such as 0.4 m: its missing zeros are not a rounding
+        if is_round(x):
+            continue
         half = 0.5 * 10.0 ** -max(map(decimals_of, column))
         slack += abs(der.at({**row, name: x + half}) - value)
     return slack

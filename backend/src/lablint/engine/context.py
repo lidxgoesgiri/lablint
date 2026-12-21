@@ -11,6 +11,7 @@ import sympy
 
 from lablint.engine.expr import ExprError, evaluate, parse, substitute, symbol
 from lablint.engine.graph import Claim, ClaimGraph, Quantity
+from lablint.engine.hidden_digits import follows, reach
 from lablint.engine.profile import Profile
 from lablint.engine.propagation import Method, Propagation, PropagationError, propagate
 from lablint.engine.rounding import consistent
@@ -28,6 +29,9 @@ _HUNDRED = re.compile(r"(?<![\w.])100(?:\.0*)?(?![\w.])")
 # stay under 50 nodes and 10 levels. A chain that uses each result twice doubles at every link,
 # and differentiating 500 nodes or 20 nested functions already takes 0.1 to 0.2 s.
 MAX_NODES, MAX_LEVELS = 500, 20
+
+# How many other columns are tried as the source of a column. Real tables stay under 10.
+MAX_SOURCES = 20
 
 # A column that spreads by more than this share of its mean holds another setting in every row,
 # such as the masses hung on a spring. Repeats of one measurement stay within a few percent.
@@ -268,11 +272,35 @@ class Context:
         self._derivations: dict[tuple[str, str | None], Derivation | None] = {}
         # (value, anchor) of every number the graph confirms: no other reading may accuse it.
         self.confirmed: set[tuple[float, str]] = set()
+        self._results: dict[str, bool] = {}
 
     def computed_column(self, name: str) -> bool:
         """The table holds the results of a formula, one per row."""
         q = self.quantities.get(name)
         return name in self.formulas and q is not None and bool(q.values)
+
+    def _holds_results(self, name: str) -> bool:
+        """The cells were computed, by a formula of the report or from another column (T² of T)."""
+        if name not in self._results:
+            cells = self.quantities[name].values or []
+            others = [
+                q.values
+                for q in self.graph.quantities
+                if q.values and q.name != name and len(q.values) == len(cells)
+            ]
+            self._results[name] = self.computed_column(name) or any(
+                follows(cells, other) for other in others[:MAX_SOURCES]
+            )
+        return self._results[name]
+
+    def hidden(self, stat: str, *names: str) -> float:
+        """How far digits that the table does not show may move a statistic of these columns."""
+        columns = [self.quantities[n].values or [] for n in names]
+        return reach(stat, columns, [self._holds_results(n) for n in names])
+
+    def column_of(self, cells: list[float]) -> str | None:
+        """The column of the table that holds exactly these numbers."""
+        return next((q.name for q in self.graph.quantities if q.values == cells), None)
 
     def is_step(self, name: str) -> bool:
         """A result with an uncertainty is, or may be, computed from this one."""

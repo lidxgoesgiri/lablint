@@ -20,10 +20,10 @@ _GROUPED_SCI = re.compile(
 )
 
 
-def consistent(reported: float, computed: float, decimals: int) -> bool:
-    """|r − c| ≤ 0.5 × 10^(−d) + ε, with ε scaled to |c| and the rounding half-step."""
+def consistent(reported: float, computed: float, decimals: int, slack: float = 0.0) -> bool:
+    """|r − c| ≤ 0.5 × 10^(−d) + slack + ε, with ε scaled to |c| and the rounding half-step."""
     half_step = 0.5 * 10.0**-decimals
-    return abs(reported - computed) <= half_step + 1e-9 * max(half_step, abs(computed))
+    return abs(reported - computed) <= half_step + slack + 1e-9 * max(half_step, abs(computed))
 
 
 def _decimal(x: float) -> Decimal:
@@ -35,6 +35,11 @@ def _decimal(x: float) -> Decimal:
 def decimals_of(x: float) -> int:
     # exponent is an int for finite numbers; NaN/inf were never valid input here
     return max(0, -cast(int, _decimal(x).normalize().as_tuple().exponent))
+
+
+def is_round(x: float) -> bool:
+    """A setting such as 0.4 m or 20 mA. Its missing zeros do not say how it was rounded."""
+    return len(f"{abs(x):.12g}".replace(".", "").strip("0")) < 2
 
 
 def trailing_zeros(x: float) -> int:
