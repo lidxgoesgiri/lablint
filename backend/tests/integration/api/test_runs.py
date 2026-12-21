@@ -718,27 +718,32 @@ def test_cleanup_deletes_submissions_and_unread_extractions_past_their_retention
 
     fake_llm(monkeypatch, [ok(sample_reply())])
     old = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])
+    # Past the default retention of 90 days, which lasts beyond the hackathon's judging.
+    long_ago = datetime.now(UTC) - timedelta(days=91)
     month_ago = datetime.now(UTC) - timedelta(days=31)
     with get_engine().begin() as conn:
-        conn.execute(text("UPDATE extraction_cache SET created_at = :at"), {"at": month_ago})
+        conn.execute(text("UPDATE extraction_cache SET created_at = :at"), {"at": long_ago})
     # The same report again: its extraction is read from the cache, which counts as a use.
     new = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])
     old_files, new_files = stored_files(old["submission_id"]), stored_files(new["submission_id"])
     with get_engine().begin() as conn:
         conn.execute(
             text("UPDATE submissions SET created_at = :at WHERE id = :id"),
-            {"at": month_ago, "id": uuid.UUID(old["submission_id"])},
+            {"at": long_ago, "id": uuid.UUID(old["submission_id"])},
         )
         conn.execute(
             text(
                 "UPDATE uploads SET created_at = :at WHERE storage_key IN"
                 " (SELECT storage_key FROM files WHERE submission_id = :id)"
             ),
-            {"at": month_ago, "id": uuid.UUID(old["submission_id"])},
+            {"at": long_ago, "id": uuid.UUID(old["submission_id"])},
         )
         conn.execute(
-            text("INSERT INTO extraction_cache (key, graph, created_at) VALUES ('x', '{}', :at)"),
-            {"at": month_ago},
+            text(
+                "INSERT INTO extraction_cache (key, graph, created_at)"
+                " VALUES ('x', '{}', :at), ('y', '{}', :month)"
+            ),
+            {"at": long_ago, "month": month_ago},
         )
 
     cleanup()
@@ -748,7 +753,8 @@ def test_cleanup_deletes_submissions_and_unread_extractions_past_their_retention
     assert client.get(f"/api/v1/runs/{new['run_id']}").status_code == 200
     assert all(f.exists() for f in new_files)
     assert count("uploads") == 1
-    assert count("extraction_cache") == 1  # the one read again; nobody read "x" for a month
+    # Kept: the one read again, and "y", last read a month ago. Nobody read "x" for three months.
+    assert count("extraction_cache") == 2
 
 
 def test_cleanup_keeps_old_submissions_and_extractions_when_retention_is_off(

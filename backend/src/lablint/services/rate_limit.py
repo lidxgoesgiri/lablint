@@ -7,11 +7,10 @@ from collections import OrderedDict, deque
 from fastapi import Request
 
 from lablint.core.errors import ProblemError
+from lablint.services.settings import get_run_settings
 
 WINDOW_S = 3600.0
 MAX_KEYS = 10_000  # forged addresses cannot grow the memory past this many
-# Through the Vercel rewrite the edge address is Vercel's, shared by many visitors.
-EDGE_FACTOR = 5
 MAX_ADDRESS = 64  # characters kept of an address; an IP address has at most 45
 
 # shortcut: in-process memory, so limits reset on restart and are per instance. Fine for one
@@ -32,10 +31,12 @@ def rate_limit(request: Request, bucket: str, per_hour: int) -> None:
     peer = request.client.host if request.client else "unknown"
     visitor = request.headers.get("x-forwarded-for", "").split(",")[0].strip() or peer
     edge = request.headers.get("cf-connecting-ip", "").strip() or peer
-    limits = {
-        (bucket, "visitor", visitor[:MAX_ADDRESS]): per_hour,
-        (bucket, "edge", edge[:MAX_ADDRESS]): per_hour * EDGE_FACTOR,
-    }
+    limits = {(bucket, "visitor", visitor[:MAX_ADDRESS]): per_hour}
+    # Through the Vercel rewrite the edge address is Vercel's, shared by every visitor behind it,
+    # so its limit is a flood cap their own traffic never reaches (RunSettings.edge_limit_factor).
+    factor = get_run_settings().edge_limit_factor
+    if factor > 0:
+        limits[(bucket, "edge", edge[:MAX_ADDRESS])] = per_hour * factor
     at = time.monotonic()
     with _lock:
         recent = {key: _recent(key, at) for key in limits}

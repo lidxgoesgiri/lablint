@@ -6,15 +6,20 @@ from starlette.requests import Request
 
 from lablint.core.errors import ProblemError
 from lablint.services import rate_limit
+from lablint.services.settings import get_run_settings
 
 EDGE = "203.0.113.7"  # what Cloudflare puts in CF-Connecting-IP
 
 
 @pytest.fixture(autouse=True)
-def fresh() -> Iterator[None]:
+def fresh(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    # Small numbers keep the counts readable: 2 an hour, and 5 times that per edge address.
+    monkeypatch.setenv("EDGE_LIMIT_FACTOR", "5")
+    get_run_settings.cache_clear()
     rate_limit.reset()
     yield
     rate_limit.reset()
+    get_run_settings.cache_clear()
 
 
 @pytest.fixture
@@ -113,3 +118,21 @@ def test_a_long_forged_address_is_cut_short() -> None:
     hit(forwarded="1" * 10_000)
 
     assert max(len(address) for _, _, address in rate_limit._hits) <= 64
+
+
+def test_by_default_the_edge_limit_is_a_flood_cap(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Through the Vercel rewrite every visitor shares Vercel's edge address: their own traffic
+    # must never reach its limit, and a flood of junk must not lock them all out cheaply.
+    monkeypatch.delenv("EDGE_LIMIT_FACTOR")
+    get_run_settings.cache_clear()
+    passed = [hit(forwarded=f"198.51.100.{i}", edge=EDGE) for i in range(101)]
+
+    assert passed == [True] * 100 + [False]  # 2 an hour, 50 times that per edge address
+
+
+def test_the_edge_limit_can_be_turned_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("EDGE_LIMIT_FACTOR", "0")
+    get_run_settings.cache_clear()
+
+    assert all(hit(forwarded=f"198.51.100.{i}", edge=EDGE) for i in range(60))
+    assert [hit(forwarded="198.51.100.200", edge=EDGE) for _ in range(3)] == [True, True, False]
