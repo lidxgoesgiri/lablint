@@ -1,12 +1,14 @@
 import os
 from collections.abc import Iterator
+from typing import Any
 
 import pytest
-from fastapi import Request
+from fastapi import Request, Response
 from fastapi.testclient import TestClient
 
 from lablint.ingestion.limits import MAX_FILE_BYTES
 from lablint.main import MAX_BODY_BYTES, create_app
+from lablint.services.settings import get_run_settings
 from tests.conftest import DEAD_DATABASE_URL, ClientFactory
 
 
@@ -130,3 +132,50 @@ def test_upload_put_uses_file_limit_instead_of_json_limit() -> None:
     assert over_file.status_code == 413
     assert over_file.headers["content-type"] == "application/problem+json"
     assert over_file.json()["code"] == "payload_too_large"
+
+
+def test_every_response_carries_the_security_headers(make_client: ClientFactory) -> None:
+    client = make_client(DEAD_DATABASE_URL)
+
+    for response in (client.get("/api/v1/health"), client.get("/api/v1/nope")):
+        assert response.headers["x-content-type-options"] == "nosniff"
+        assert response.headers["x-frame-options"] == "DENY"
+        assert response.headers["referrer-policy"] == "no-referrer"
+        assert response.headers["cache-control"] == "no-store"
+
+
+def test_a_route_keeps_its_own_cache_control() -> None:
+    app = create_app()
+
+    @app.get("/cached")
+    def cached(response: Response) -> dict[str, str]:
+        response.headers["Cache-Control"] = "public, max-age=60"
+        return {}
+
+    response = TestClient(app).get("/cached")
+
+    assert response.headers["cache-control"] == "public, max-age=60"
+    assert response.headers["x-content-type-options"] == "nosniff"
+
+
+def test_uploads_may_come_from_each_listed_frontend_origin(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("FRONTEND_ORIGIN", "https://lablint.vercel.app, https://preview.example,")
+    get_run_settings.cache_clear()
+    try:
+        client = TestClient(create_app())
+    finally:
+        get_run_settings.cache_clear()
+
+    def preflight(origin: str) -> Any:
+        headers = {"Origin": origin, "Access-Control-Request-Method": "PUT"}
+        return client.options("/api/v1/uploads/some-id", headers=headers)
+
+    for origin in ("https://lablint.vercel.app", "https://preview.example"):
+        response = preflight(origin)
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == origin
+    refused = preflight("https://elsewhere.example")
+    assert refused.status_code == 400
+    assert "access-control-allow-origin" not in refused.headers

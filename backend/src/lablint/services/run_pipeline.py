@@ -300,8 +300,14 @@ class PgExtractionCache:
 
     def get(self, key: str) -> LLMOutput | None:
         with session() as s:
-            row = s.get(ExtractionCacheRow, key)
-            return LLMOutput.model_validate(row.output) if row else None
+            output = s.scalar(
+                update(ExtractionCacheRow)
+                .where(ExtractionCacheRow.key == key)
+                .values(used_at=func.now())
+                .returning(ExtractionCacheRow.output)
+            )
+            s.commit()
+            return LLMOutput.model_validate(output) if output is not None else None
 
     def put(self, key: str, output: LLMOutput) -> None:
         with session() as s:

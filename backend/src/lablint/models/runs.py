@@ -134,4 +134,9 @@ class ExtractionCacheRow(Base):
     # shortcut: the column is still named graph, for what it held at first, so that this change
     # needs no migration. Rename it when the table next gets one.
     output: Mapped[dict[str, Any]] = mapped_column("graph", JSONB)
-    created_at: Mapped[datetime] = _now()
+    # Renewed by every read, so cleanup keeps the entries in use (the demo samples, for one).
+    # shortcut: the column is still named created_at, for what it held at first, so that this
+    # change needs no migration. Rename it when the table next gets one.
+    used_at: Mapped[datetime] = mapped_column(
+        "created_at", DateTime(timezone=True), server_default=func.now()
+    )

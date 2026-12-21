@@ -19,6 +19,7 @@ from lablint import extraction
 from lablint.api.v1.routes import submissions
 from lablint.core.config import get_settings
 from lablint.db.session import get_engine
+from lablint.engine import ClaimGraph, Flag, Profile, run_checks
 from lablint.extraction import Offered
 from lablint.extraction.client import LLMClient, ModelError, TransientError
 from lablint.ingestion import DocumentModel, FileKind, RejectedFile, read_document
@@ -363,6 +364,31 @@ def test_a_graph_with_more_formulas_than_a_report_needs_is_refused_unread(
     assert client.get(url).json()["version"] == 2  # the refused save was not stored
 
 
+def test_a_run_keeps_at_most_100_versions_of_its_claims(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Every save stores the whole graph, so their number bounds what one run holds.
+    url, graph = extracted(client, monkeypatch)
+    assert client.put(url, json={"graph": graph}).json()["version"] == 2
+    with get_engine().begin() as conn:  # versions 3 to 100, as 98 more saves would store them
+        conn.execute(
+            text(
+                "INSERT INTO claim_graphs (run_id, version, graph, source, rejected)"
+                " SELECT run_id, v, graph, source, rejected"
+                " FROM claim_graphs, generate_series(3, 100) AS v"
+                " WHERE run_id = :run AND version = 2"
+            ),
+            {"run": uuid.UUID(url.split("/")[-2])},
+        )
+
+    response = client.put(url, json={"graph": graph})
+
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == "too_many_edits"
+    assert client.get(url).json()["version"] == 100
+    assert client.post(url.removesuffix("/claims") + "/confirm").status_code == 202
+
+
 def test_a_graph_edited_by_hand_is_saved_when_the_engine_can_use_its_formulas(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -379,6 +405,116 @@ def test_a_graph_edited_by_hand_is_saved_when_the_engine_can_use_its_formulas(
     assert response.status_code == 200, response.text
     assert response.json()["version"] == 2
     assert response.json()["graph"] == graph
+
+
+def stored_files(submission_id: str) -> list[Path]:
+    with get_engine().connect() as conn:
+        keys = conn.execute(
+            text("SELECT storage_key FROM files WHERE submission_id = :id"),
+            {"id": uuid.UUID(submission_id)},
+        ).scalars()
+        return [path_for(key) for key in keys]
+
+
+def rows_of(created: dict[str, Any]) -> list[int]:
+    """Rows left of the run, its document, claims and flags, its submission and its files."""
+    with get_engine().connect() as conn:
+        counts = conn.execute(
+            text(
+                "SELECT (SELECT count(*) FROM check_runs WHERE id = :run),"
+                " (SELECT count(*) FROM run_documents WHERE run_id = :run),"
+                " (SELECT count(*) FROM claim_graphs WHERE run_id = :run),"
+                " (SELECT count(*) FROM flags WHERE run_id = :run),"
+                " (SELECT count(*) FROM submissions WHERE id = :submission),"
+                " (SELECT count(*) FROM files WHERE submission_id = :submission)"
+            ),
+            {
+                "run": uuid.UUID(created["run_id"]),
+                "submission": uuid.UUID(created["submission_id"]),
+            },
+        ).one()
+        return list(counts)
+
+
+def uploads_left(upload_ids: list[str]) -> int:
+    with get_engine().connect() as conn:
+        count: int = conn.execute(
+            text("SELECT count(*) FROM uploads WHERE id = ANY(:ids)"),
+            {"ids": [uuid.UUID(i) for i in upload_ids]},
+        ).scalar_one()
+        return count
+
+
+def test_deleting_a_run_deletes_its_submission_and_files_too(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_llm(monkeypatch, [ok(sample_reply())])
+    report = upload(client, SAMPLE.with_suffix(".docx"), DOCX)
+    data = upload(client, SAMPLE.with_suffix(".csv"), "text/csv")
+    created = submit(client, [report, data])
+    run_url = f"/api/v1/runs/{created['run_id']}"
+    graph = client.get(f"{run_url}/claims").json()["graph"]
+    assert client.put(f"{run_url}/claims", json={"graph": graph}).status_code == 200
+    assert client.post(f"{run_url}/confirm").status_code == 202
+    files = stored_files(created["submission_id"])
+    assert all(rows_of(created)) and len(files) == 2 and all(f.exists() for f in files)
+    assert uploads_left([report, data]) == 2
+
+    response = client.delete(run_url)
+
+    assert response.status_code == 204 and response.content == b""
+    assert rows_of(created) == [0] * 6
+    assert not any(f.exists() for f in files)
+    assert uploads_left([report, data]) == 0  # they hold the file names too
+    assert client.get(run_url).json()["code"] == "run_not_found"
+    assert client.get(f"/api/v1/submissions/{created['submission_id']}").status_code == 404
+    assert client.delete(run_url).json()["code"] == "run_not_found"
+
+
+def test_a_submission_stays_while_another_of_its_runs_is_left(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_llm(monkeypatch, [ok(sample_reply())])
+    created = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])
+    submission_url = f"/api/v1/submissions/{created['submission_id']}"
+    again = str(run_pipeline.submit_run(uuid.UUID(created["submission_id"])))
+    files = stored_files(created["submission_id"])
+
+    assert client.delete(f"/api/v1/runs/{created['run_id']}").status_code == 204
+
+    assert [run["id"] for run in client.get(submission_url).json()["runs"]] == [again]
+    assert all(f.exists() for f in files)
+    assert client.delete(f"/api/v1/runs/{again}").status_code == 204
+    assert client.get(submission_url).status_code == 404
+    assert not any(f.exists() for f in files)
+
+
+def test_deleting_an_unknown_run_is_refused_like_reading_it(client: TestClient) -> None:
+    unknown = client.delete(f"/api/v1/runs/{uuid.uuid4()}")
+    assert unknown.status_code == 404 and unknown.json()["code"] == "run_not_found"
+    # An address that is no run ID at all gets the same answer as on the other run routes.
+    malformed = client.delete("/api/v1/runs/not-a-run")
+    assert malformed.status_code == client.get("/api/v1/runs/not-a-run").status_code == 422
+
+
+def test_a_worker_drops_a_run_deleted_while_it_computes(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level("INFO")  # whatever LOG_LEVEL a local .env sets
+    url, _ = extracted(client, monkeypatch)
+    run_url = url.removesuffix("/claims")
+
+    def deleted_meanwhile(graph: ClaimGraph, profile: Profile) -> list[Flag]:
+        assert client.delete(run_url).status_code == 204
+        return run_checks(graph, profile)
+
+    monkeypatch.setattr(run_pipeline, "run_checks", deleted_meanwhile)
+
+    assert client.post(f"{run_url}/confirm").status_code == 202  # computed inline
+
+    events = [r.msg["event"] for r in caplog.records if isinstance(r.msg, dict)]
+    assert "run_claim_lost" in events and "job_failed" not in events
+    assert client.get(run_url).status_code == 404
 
 
 def test_rejected_file_fails_run_with_reason(
@@ -529,6 +665,23 @@ def test_submissions_are_rate_limited_per_ip(
     assert other_ip.status_code == 409
 
 
+def test_claim_saves_confirmations_and_deletions_share_a_rate_limit(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("RUN_EDITS_PER_HOUR", "2")
+    get_run_settings.cache_clear()
+    run_url = f"/api/v1/runs/{uuid.uuid4()}"
+    graph: dict[str, list[Any]] = {"quantities": [], "formulas": [], "claims": [], "statements": []}
+
+    codes = [
+        client.put(f"{run_url}/claims", json={"graph": graph}).status_code,
+        client.post(f"{run_url}/confirm").status_code,
+        client.delete(run_url).status_code,
+    ]
+
+    assert codes == [404, 404, 429]
+
+
 def test_cleanup_deletes_old_files_and_unused_uploads(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -550,3 +703,78 @@ def test_cleanup_deletes_old_files_and_unused_uploads(
     submission = client.get(f"/api/v1/submissions/{created['submission_id']}").json()
     assert all(f["deleted"] for f in submission["files"])
     assert list(get_run_settings().storage_dir.iterdir()) == []
+
+
+def count(table: str) -> int:
+    with get_engine().connect() as conn:
+        rows: int = conn.execute(text(f"SELECT count(*) FROM {table}")).scalar_one()
+        return rows
+
+
+def test_cleanup_deletes_submissions_and_unread_extractions_past_their_retention(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from lablint.jobs.cleanup import cleanup
+
+    fake_llm(monkeypatch, [ok(sample_reply())])
+    old = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])
+    # Past the default retention of 90 days, which lasts beyond the hackathon's judging.
+    long_ago = datetime.now(UTC) - timedelta(days=91)
+    month_ago = datetime.now(UTC) - timedelta(days=31)
+    with get_engine().begin() as conn:
+        conn.execute(text("UPDATE extraction_cache SET created_at = :at"), {"at": long_ago})
+    # The same report again: its extraction is read from the cache, which counts as a use.
+    new = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])
+    old_files, new_files = stored_files(old["submission_id"]), stored_files(new["submission_id"])
+    with get_engine().begin() as conn:
+        conn.execute(
+            text("UPDATE submissions SET created_at = :at WHERE id = :id"),
+            {"at": long_ago, "id": uuid.UUID(old["submission_id"])},
+        )
+        conn.execute(
+            text(
+                "UPDATE uploads SET created_at = :at WHERE storage_key IN"
+                " (SELECT storage_key FROM files WHERE submission_id = :id)"
+            ),
+            {"at": long_ago, "id": uuid.UUID(old["submission_id"])},
+        )
+        conn.execute(
+            text(
+                "INSERT INTO extraction_cache (key, graph, created_at)"
+                " VALUES ('x', '{}', :at), ('y', '{}', :month)"
+            ),
+            {"at": long_ago, "month": month_ago},
+        )
+
+    cleanup()
+
+    assert rows_of(old) == [0] * 6
+    assert not any(f.exists() for f in old_files)
+    assert client.get(f"/api/v1/runs/{new['run_id']}").status_code == 200
+    assert all(f.exists() for f in new_files)
+    assert count("uploads") == 1
+    # Kept: the one read again, and "y", last read a month ago. Nobody read "x" for three months.
+    assert count("extraction_cache") == 2
+
+
+def test_cleanup_keeps_old_submissions_and_extractions_when_retention_is_off(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from lablint.jobs.cleanup import cleanup
+
+    monkeypatch.setenv("RUN_RETENTION_DAYS", "0")
+    monkeypatch.setenv("CACHE_RETENTION_DAYS", "0")
+    get_run_settings.cache_clear()
+    fake_llm(monkeypatch, [ok(sample_reply())])
+    created = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])
+    files = stored_files(created["submission_id"])
+    year_ago = datetime.now(UTC) - timedelta(days=365)
+    with get_engine().begin() as conn:
+        for table in ("submissions", "uploads", "extraction_cache"):
+            conn.execute(text(f"UPDATE {table} SET created_at = :at"), {"at": year_ago})
+
+    cleanup()
+
+    assert client.get(f"/api/v1/runs/{created['run_id']}").status_code == 200
+    assert all(f.exists() for f in files)
+    assert count("uploads") == count("extraction_cache") == 1
