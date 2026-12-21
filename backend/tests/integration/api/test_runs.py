@@ -436,6 +436,15 @@ def rows_of(created: dict[str, Any]) -> list[int]:
         return list(counts)
 
 
+def uploads_left(upload_ids: list[str]) -> int:
+    with get_engine().connect() as conn:
+        count: int = conn.execute(
+            text("SELECT count(*) FROM uploads WHERE id = ANY(:ids)"),
+            {"ids": [uuid.UUID(i) for i in upload_ids]},
+        ).scalar_one()
+        return count
+
+
 def test_deleting_a_run_deletes_its_submission_and_files_too(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -449,12 +458,14 @@ def test_deleting_a_run_deletes_its_submission_and_files_too(
     assert client.post(f"{run_url}/confirm").status_code == 202
     files = stored_files(created["submission_id"])
     assert all(rows_of(created)) and len(files) == 2 and all(f.exists() for f in files)
+    assert uploads_left([report, data]) == 2
 
     response = client.delete(run_url)
 
     assert response.status_code == 204 and response.content == b""
     assert rows_of(created) == [0] * 6
     assert not any(f.exists() for f in files)
+    assert uploads_left([report, data]) == 0  # they hold the file names too
     assert client.get(run_url).json()["code"] == "run_not_found"
     assert client.get(f"/api/v1/submissions/{created['submission_id']}").status_code == 404
     assert client.delete(run_url).json()["code"] == "run_not_found"

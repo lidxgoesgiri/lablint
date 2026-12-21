@@ -17,7 +17,15 @@ from lablint.engine.expr import ExprError, parse
 from lablint.extraction import RejectedItem
 from lablint.ingestion import DocumentModel
 from lablint.jobs.executor import enqueue
-from lablint.models.runs import CheckRun, ClaimGraphVersion, File, FlagRow, RunDocument, Submission
+from lablint.models.runs import (
+    CheckRun,
+    ClaimGraphVersion,
+    File,
+    FlagRow,
+    RunDocument,
+    Submission,
+    Upload,
+)
 from lablint.services.rate_limit import rate_limit
 from lablint.services.run_pipeline import MANUAL_ENTRY_CODES, latest_graph, now, process, session
 from lablint.services.settings import get_run_settings
@@ -217,10 +225,14 @@ def delete_run(run_id: uuid.UUID) -> None:
         if other:
             s.execute(delete(CheckRun).where(CheckRun.id == run_id))
         else:
-            keys = s.scalars(select(File.storage_key).where(File.submission_id == submission_id))
+            keys = s.scalars(
+                select(File.storage_key).where(File.submission_id == submission_id)
+            ).all()
             # Before the commit: a file that cannot be deleted keeps the rows for a retry.
             for key in keys:
                 storage.delete(key)
+            # Each file came from one upload, whose row holds its name too.
+            s.execute(delete(Upload).where(Upload.storage_key.in_(keys)))
             s.execute(delete(Submission).where(Submission.id == submission_id))
         s.commit()  # ON DELETE CASCADE removes the rows that belong to what was deleted
 
