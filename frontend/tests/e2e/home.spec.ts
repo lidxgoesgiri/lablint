@@ -243,7 +243,10 @@ test("the theme menu switches at once, keeps the choice across a reload, and hyd
   await page.keyboard.press("Enter");
   await expect(page.getByRole("menuitemradio", { name: /^System/ })).toBeFocused();
   await page.keyboard.press("ArrowDown");
-  await expect(page.getByRole("menuitemradio", { name: "Light" })).toBeFocused();
+  const light = page.getByRole("menuitemradio", { name: "Light" });
+  await expect(light).toBeFocused();
+  // Keyboard focus is visible (WCAG 2.4.7): the ring, not only a faint highlight.
+  expect(await light.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe("solid");
   await page.keyboard.press("Enter");
   await expect(html).toHaveAttribute("data-theme-pref", "light");
   await expect(html).not.toHaveClass(/\bdark\b/);
@@ -303,20 +306,23 @@ test("reduced motion shows every section at rest", async ({ browser }) => {
   await context.close();
 });
 
-test("no page scrolls sideways on a phone", async ({ browser }) => {
-  const context = await browser.newContext({ ...devices["iPhone 13"] });
-  const page = await context.newPage();
-  for (const path of ["/", "/check", "/runs/example-pendulum", "/batches/demo", "/runs/demo-batch-bandul-01"]) {
-    await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow, path).toBeLessThanOrEqual(0);
-    // The header still has room for the theme menu.
-    const menu = await page.getByRole("button", { name: "Color theme" }).boundingBox();
-    expect(menu && menu.x >= 0 && menu.x + menu.width <= page.viewportSize()!.width, path).toBe(true);
-  }
-  await context.close();
-});
+// 390 px, and 360 px, the most common Android width.
+for (const device of ["iPhone 13", "Galaxy S8"]) {
+  test(`no page scrolls sideways on a phone (${device})`, async ({ browser }) => {
+    const context = await browser.newContext({ ...devices[device] });
+    const page = await context.newPage();
+    for (const path of ["/", "/check", "/runs/example-pendulum", "/batches/demo", "/runs/demo-batch-bandul-01"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, path).toBeLessThanOrEqual(0);
+      // The header still has room for the theme menu.
+      const menu = await page.getByRole("button", { name: "Color theme" }).boundingBox();
+      expect(menu && menu.x >= 0 && menu.x + menu.width <= page.viewportSize()!.width, path).toBe(true);
+    }
+    await context.close();
+  });
+}
 
 test("no page scrolls sideways on desktop and tablet viewports", async ({ page }) => {
   for (const viewport of [
