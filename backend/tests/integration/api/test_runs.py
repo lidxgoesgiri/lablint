@@ -363,6 +363,31 @@ def test_a_graph_with_more_formulas_than_a_report_needs_is_refused_unread(
     assert client.get(url).json()["version"] == 2  # the refused save was not stored
 
 
+def test_a_run_keeps_at_most_100_versions_of_its_claims(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Every save stores the whole graph, so their number bounds what one run holds.
+    url, graph = extracted(client, monkeypatch)
+    assert client.put(url, json={"graph": graph}).json()["version"] == 2
+    with get_engine().begin() as conn:  # versions 3 to 100, as 98 more saves would store them
+        conn.execute(
+            text(
+                "INSERT INTO claim_graphs (run_id, version, graph, source, rejected)"
+                " SELECT run_id, v, graph, source, rejected"
+                " FROM claim_graphs, generate_series(3, 100) AS v"
+                " WHERE run_id = :run AND version = 2"
+            ),
+            {"run": uuid.UUID(url.split("/")[-2])},
+        )
+
+    response = client.put(url, json={"graph": graph})
+
+    assert response.status_code == 422, response.text
+    assert response.json()["code"] == "too_many_edits"
+    assert client.get(url).json()["version"] == 100
+    assert client.post(url.removesuffix("/claims") + "/confirm").status_code == 202
+
+
 def test_a_graph_edited_by_hand_is_saved_when_the_engine_can_use_its_formulas(
     client: TestClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -527,6 +552,23 @@ def test_submissions_are_rate_limited_per_ip(
 
     assert codes == [409, 409, 429]
     assert other_ip.status_code == 409
+
+
+def test_claim_saves_and_confirmations_share_a_rate_limit(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("RUN_EDITS_PER_HOUR", "2")
+    get_run_settings.cache_clear()
+    run_url = f"/api/v1/runs/{uuid.uuid4()}"
+    graph: dict[str, list[Any]] = {"quantities": [], "formulas": [], "claims": [], "statements": []}
+
+    codes = [
+        client.put(f"{run_url}/claims", json={"graph": graph}).status_code,
+        client.post(f"{run_url}/confirm").status_code,
+        client.put(f"{run_url}/claims", json={"graph": graph}).status_code,
+    ]
+
+    assert codes == [404, 404, 429]
 
 
 def test_cleanup_deletes_old_files_and_unused_uploads(

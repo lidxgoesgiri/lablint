@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Any, Literal
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
@@ -17,7 +17,9 @@ from lablint.extraction import RejectedItem
 from lablint.ingestion import DocumentModel
 from lablint.jobs.executor import enqueue
 from lablint.models.runs import CheckRun, ClaimGraphVersion, FlagRow, RunDocument
+from lablint.services.rate_limit import rate_limit
 from lablint.services.run_pipeline import MANUAL_ENTRY_CODES, latest_graph, now, process, session
+from lablint.services.settings import get_run_settings
 
 router = APIRouter(tags=["runs"])
 
@@ -85,6 +87,12 @@ NOT_FOUND = ProblemError(404, "run_not_found", "No run with this ID.")
 # Reports have a few formulas. Each one is parsed on save, up to 20 ms for the slowest that fit in
 # 200 characters, so their number bounds what one request costs.
 MAX_FORMULAS = 50
+# Every save stores the whole graph again, so their number bounds what one run holds.
+MAX_GRAPH_VERSIONS = 100
+
+
+def _limit_edits(request: Request) -> None:
+    rate_limit(request, "run_edits", get_run_settings().run_edits_per_hour)
 
 
 @router.get("/runs/{run_id}")
@@ -116,7 +124,7 @@ def get_claims(run_id: uuid.UUID) -> ClaimsOut:
         return _claims(latest)
 
 
-@router.put("/runs/{run_id}/claims")
+@router.put("/runs/{run_id}/claims", dependencies=[Depends(_limit_edits)])
 def save_claims(run_id: uuid.UUID, body: ClaimsIn) -> ClaimsOut:
     """Save the user's edits as a new version. Allowed while the run awaits confirmation, or
     after extraction failed, so claims can be entered by hand (PRD 8.4). A formula that cannot
@@ -125,13 +133,19 @@ def save_claims(run_id: uuid.UUID, body: ClaimsIn) -> ClaimsOut:
         run = _run(s, run_id)
         if not _editable(run):
             raise ProblemError(409, "not_editable", "The claims of this run cannot change now.")
+        latest = latest_graph(s, run_id)
+        if latest and latest.version >= MAX_GRAPH_VERSIONS:
+            detail = (
+                f"A run keeps at most {MAX_GRAPH_VERSIONS} versions of its claims."
+                " Check the report again to start over."
+            )
+            raise ProblemError(422, "too_many_edits", detail)
         if len(body.graph.formulas) > MAX_FORMULAS:
             detail = f"At most {MAX_FORMULAS} formulas can be saved."
             raise ProblemError(422, "too_many_formulas", detail)
         unusable = _unusable_formulas(body.graph)
         if unusable:
             raise ProblemError(422, "invalid_formula", "; ".join(unusable))
-        latest = latest_graph(s, run_id)
         row = ClaimGraphVersion(
             run_id=run_id,
             version=latest.version + 1 if latest else 1,
@@ -147,7 +161,7 @@ def save_claims(run_id: uuid.UUID, body: ClaimsIn) -> ClaimsOut:
         return _claims(row)
 
 
-@router.post("/runs/{run_id}/confirm", status_code=202)
+@router.post("/runs/{run_id}/confirm", status_code=202, dependencies=[Depends(_limit_edits)])
 def confirm(run_id: uuid.UUID) -> RunOut:
     """Confirm the latest claim graph and start computing."""
     with session() as s:
