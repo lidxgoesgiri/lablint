@@ -43,12 +43,18 @@ def _unrounded(ctx: Context, claim: Claim) -> float | None:
     return base[0] * ((conversion(q.unit, claim.unit) if q.unit and claim.unit else None) or 1.0)
 
 
+def _uses_uncertainty(ctx: Context) -> bool:
+    """Some number of the report has an uncertainty. Many first courses do not teach them yet."""
+    graph = ctx.graph
+    return any(q.uncertainty for q in graph.quantities) or any(c.uncertainty for c in graph.claims)
+
+
 def run(ctx: Context) -> list[Flag]:
     flags = []
     profile = ctx.profile
     for st in ctx.graph.statements:
         if st.kind == "percent_error_only":
-            if profile.require_uncertainty_with_percent_error:
+            if profile.require_uncertainty_with_percent_error and _uses_uncertainty(ctx):
                 flags.append(
                     make_flag(
                         "G-03",
@@ -133,6 +139,7 @@ def _percent_errors(ctx: Context) -> list[Flag]:
             exact is not None
             and consistent(stated, abs(exact - ref[1]) / abs(ref[1]) * 100, claim.place)
         ):
+            ctx.confirmed.add((claim.value, claim.anchor_id))
             continue
         trace = [
             {

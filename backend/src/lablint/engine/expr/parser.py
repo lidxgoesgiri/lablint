@@ -130,7 +130,7 @@ class _ToSympy(Transformer[Token, sympy.Expr]):
         return _power(base, exponent)
 
 
-def _depth(tree: Tree[Token]) -> int:
+def depth(tree: Tree[Token]) -> int:
     deepest, stack = 0, [(tree, 1)]
     while stack:
         node, depth = stack.pop()
@@ -164,7 +164,7 @@ def parse(text: str) -> sympy.Expr:
         raise ExprError(f"invalid expression: {text!r}") from exc
     if isinstance(tree, Token):  # a bare number or name
         tree = Tree("start", [tree])
-    if _depth(tree) > MAX_DEPTH:
+    if depth(tree) > MAX_DEPTH:
         raise ExprError("expression nested too deeply")
     try:
         result = _ToSympy().transform(tree)

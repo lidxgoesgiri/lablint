@@ -1,0 +1,230 @@
+"""Results recomputed straight from the numbers of the report (A-01, A-02, G-04).
+
+The claim graph follows names and units, so it checks uncertainties and conclusions, but one
+missing link hides a whole result from it. A recomputation needs no link: the model writes the
+arithmetic on numbers of the report, and here it is computed and compared.
+
+Both readings come from a model, so each one also guards the other: a number that one confirms is
+not blamed because the other was misread.
+"""
+
+import contextlib
+import math
+from dataclasses import dataclass
+from typing import Any
+
+from lablint.engine import fingerprints as fp
+from lablint.engine.arithmetic import HALF_RANGE, POPULATION, SWAPPED, Computed, compute
+from lablint.engine.checks import compare_step, make_flag
+from lablint.engine.context import Context
+from lablint.engine.expr import ExprError
+from lablint.engine.flag import Flag, Reading
+from lablint.engine.graph import Recomputation
+from lablint.engine.rounding import consistent, round_decimals, written
+
+# Reports round on the way, and take 9.8 for 9.81. A difference this small accuses nobody.
+MARGIN = 0.005
+# Checks that say a stated number is wrong. The others judge uncertainties and conclusions.
+VALUE_CHECKS = {"A-01", "A-02", "D-02", "F-01", "G-04"}
+# Powers of ten between the prefixes a lab uses, as in cm³ and m³.
+UNIT_STEPS = 6
+# A result further off than this, by no power of ten, points at a misread expression.
+FAR = 3
+
+
+@dataclass(frozen=True)
+class _Result:
+    stated: Recomputation
+    computed: Computed
+    value: float
+
+    @property
+    def right(self) -> bool:
+        allowed = 0.5 * 10.0**-self.stated.place + self.computed.slack + MARGIN * abs(self.value)
+        return abs(self.stated.value - self.value) <= allowed * (1 + 1e-9)
+
+    def is_at(self, value: float | None, anchor: str) -> bool:
+        """The same number at the same place, or in a table and one of its cells."""
+        a, b = anchor, self.stated.anchor_id
+        near = a == b or a.startswith(b + ":") or b.startswith(a + ":")
+        return near and value == self.stated.value
+
+
+def merge(ctx: Context, found: list[Flag]) -> list[Flag]:
+    """``found``, the flags of the claim graph, joined with those of the recomputed results."""
+    results = _results(ctx)
+    right = [r for r in results if r.right]
+    kept = [
+        f
+        for f in found
+        if not (
+            f.check in VALUE_CHECKS
+            # A named mistake reproduces the number, which no misread column does by chance.
+            and not _named(f)
+            and any(r.is_at(f.reported.value if f.reported else None, f.anchor.id) for r in right)
+        )
+    ]
+    for r in results:
+        if r.right or any(r.is_at(value, anchor) for value, anchor in ctx.confirmed):
+            continue
+        flag = _flag(r)
+        if flag is None:
+            continue
+        same = next(
+            (
+                f
+                for f in kept
+                if f.check in VALUE_CHECKS and f.reported and r.is_at(f.reported.value, f.anchor.id)
+            ),
+            None,
+        )
+        if same is None:
+            kept.append(flag)
+        elif not _named(same) and _distance(flag) < _distance(same):
+            kept[kept.index(same)] = flag
+    return kept
+
+
+def _named(flag: Flag) -> bool:
+    return flag.fingerprint is not None and flag.fingerprint.confidence == "likely"
+
+
+def _results(ctx: Context) -> list[_Result]:
+    results = []
+    for stated in ctx.graph.recomputations:
+        with contextlib.suppress(ExprError):
+            computed = compute(stated.expr)
+            results.append(_Result(stated, computed, computed.value))
+    wrong = [r for r in results if not r.right]
+    return [_carried(r, wrong) if r in wrong else r for r in results]
+
+
+def _carried(r: _Result, wrong: list[_Result]) -> _Result:
+    """``r`` with the wrong results among its inputs put right, when that explains it.
+
+    A result can be right although the number before it was copied wrong.
+    """
+    numbers = list(r.computed.numbers)
+    for i, x in enumerate(r.computed.numbers):
+        for w in wrong:
+            if w is not r and w.stated.value and x and _power_of_ten(x / w.stated.value):
+                numbers[i] = x * w.value / w.stated.value
+    try:
+        other = _Result(r.stated, r.computed, r.computed.again(numbers))
+    except ExprError:
+        return r
+    return other if other.right else r
+
+
+def _power_of_ten(x: float) -> bool:
+    return x > 0 and math.isclose(math.log10(x), round(math.log10(x)), abs_tol=1e-9)
+
+
+def _decades(a: float, b: float) -> float:
+    """How many powers of ten lie between two numbers."""
+    return abs(math.log10(abs(a / b)))
+
+
+def _distance(flag: Flag) -> float:
+    a = flag.reported.value if flag.reported else None
+    b = flag.expected.value if flag.expected else None
+    return _decades(a, b) if a and b else math.inf
+
+
+def _check(stated: Recomputation) -> str:
+    expr = stated.expr.replace(" ", "")
+    if expr.startswith(("mean([", "sd([", "se([")):
+        return "A-01"
+    if stated.unit in ("%", "percent") and "abs(" in expr and "100" in expr:
+        return "G-04"
+    return "A-02"
+
+
+def _flag(r: _Result) -> Flag | None:
+    """What is wrong with the stated number. None when the expression cannot belong to it."""
+    stated, value = r.stated, r.value
+    left_out = _left_out(r)
+    decision = None
+    if left_out is None:
+        decision = fp.decide(stated.value, stated.place, _candidates(r))
+    code = decision.fingerprint.code if decision else None
+    if code is None:
+        value = _nearer(r)
+        if left_out is None and value and stated.value and _decades(value, stated.value) > FAR:
+            return None
+    digits = max(2, written(stated.value, stated.source_text).sig_figs)
+    place = digits - 1 - math.floor(math.log10(abs(value))) if value else stated.place
+    trace: list[dict[str, Any]] = [
+        {"step": "formula", "target": stated.label, "expr": stated.expr},
+        {"step": "evaluate", "result": fp.sig(value), "unit": stated.unit},
+        compare_step(stated.value, value, stated.place),
+    ]
+    severity = "error"
+    if left_out is not None:
+        trace.append({"step": "without", "reading": left_out})
+        severity = "info"
+    elif code == "M-05":
+        # The units of the numbers are not known here, so the slip may be in the expression.
+        severity = "warning"
+    flag = make_flag(
+        _check(stated),
+        severity,
+        stated,
+        quantity=stated.label,
+        reported=Reading(value=stated.value, unit=stated.unit),
+        expected=Reading(value=float(round_decimals(value, place)), unit=stated.unit),
+        trace=trace,
+        decision=decision,
+        key=(stated.value, stated.expr),
+    )
+    kind = "without" if left_out is not None else None
+    if _named(flag):
+        kind = code
+    flag.explanation_key = f"recomputed.{kind}" if kind else "recomputed"
+    return flag
+
+
+def _nearer(r: _Result) -> float:
+    """The value, or the one without the unit conversion when that is much nearer.
+
+    The model writes the conversion and may write one too many, as a factor 1000 for a density
+    the report gives in g/cm³. The correction shown to the student should not carry that slip.
+    """
+    factors = r.computed.factors
+    try:
+        bare = r.computed.again(
+            [1.0 if i in factors else x for i, x in enumerate(r.computed.numbers)]
+        )
+    except ExprError:
+        return r.value
+    if not (bare and r.value and r.stated.value) or _decades(r.value, bare) > UNIT_STEPS:
+        return r.value
+    off, off_bare = _decades(r.value, r.stated.value), _decades(bare, r.stated.value)
+    return bare if off_bare + 1 < off else r.value
+
+
+def _left_out(r: _Result) -> float | None:
+    """The one reading without which the average is what the student wrote."""
+    readings = r.computed.average_of
+    if len(readings) < 3:
+        return None
+    for v in readings:
+        if consistent(r.stated.value, (sum(readings) - v) / (len(readings) - 1), r.stated.place):
+            return v
+    return None
+
+
+def _candidates(r: _Result) -> list[fp.Candidate]:
+    """The number each known mistake would give (PRD 10.4)."""
+    unit = (r.stated.unit or "").strip()
+    out = fp.scaled(r.value, unit not in ("", "%", "percent"))
+    for code, stats in (("M-03", SWAPPED), ("M-04", POPULATION), ("M-10", HALF_RANGE)):
+        with contextlib.suppress(ExprError):
+            other = r.computed.again(stats=stats)
+            if other != r.computed.value:
+                out.append(fp.Candidate(code, other))
+    if r.computed.has_angles:
+        for turn in (math.radians(1), math.degrees(1)):
+            with contextlib.suppress(ExprError):
+                out.append(fp.Candidate("M-11", r.computed.again(turn=turn)))
+    return out

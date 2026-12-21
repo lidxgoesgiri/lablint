@@ -22,7 +22,8 @@ def run(ctx: Context) -> list[Flag]:
             continue  # varied: the uncertainty of an average over settings is the student's choice
         prop = der.recomputed(method)
         if claim.uncertainty is None:
-            if any(der.raw_u.values()):
+            # A step such as t = √(2h/g) only leads to the result that carries the uncertainty.
+            if any(der.raw_u.values()) and not ctx.is_step(claim.quantity):
                 flags.append(
                     make_flag(
                         "B-02",

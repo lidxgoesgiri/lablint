@@ -1,0 +1,292 @@
+"""Results recomputed straight from the numbers of the report.
+
+The model writes how a result follows from the numbers in the text; the engine computes it and
+decides. Hand-computed reference numbers:
+- titration: 0.100 mol/L · 23.47 mL / 1000 = 0.002347 mol, written 2.35 × 10^-2
+- calorimetry: 0.150·4186·7.6/(0.0850·68.4) = 4772.04/5.814 = 820.8 J/(kg·°C), written 739
+- triplicate [12.4, 13.1, 12.8] mL: mean 12.767, sd (n−1) 0.3512, sd (n) 0.2867, se 0.2028
+- titres [24.10, 23.45, 23.50, 23.45] mL: mean 23.625; without the rough 24.10 it is 23.467
+- line y = 2x + 1 through (1, 3), (2, 5), (3, 7)
+"""
+
+import pytest
+
+from lablint.engine import ClaimGraph, Flag, run_checks
+from lablint.engine.arithmetic import compute
+from lablint.engine.expr import ExprError
+from lablint.engine.graph import Recomputation
+from tests.unit.engine.builders import claim, column, const, formula, graph
+
+
+def result(
+    label: str,
+    value: float,
+    expr: str,
+    *,
+    decimals: int = 0,
+    unit: str | None = None,
+    text: str | None = None,
+    anchor: str = "p-1",
+) -> Recomputation:
+    return Recomputation(
+        label=label,
+        value=value,
+        decimals=decimals,
+        unit=unit,
+        expr=expr,
+        anchor_id=anchor,
+        source_text=text or f"{label} = {value}",
+    )
+
+
+def check(*results: Recomputation, base: ClaimGraph | None = None) -> list[Flag]:
+    return run_checks((base or ClaimGraph()).model_copy(update={"recomputations": list(results)}))
+
+
+# --- arithmetic ----------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "expr, value",
+    [
+        ("0.100 * 23.47 / 1000", 0.002347),
+        ("2*1.500/0.553^2", 9.80995),
+        ("2*1.500/0.553**2", 9.80995),
+        ("mean([12.4, 13.1, 12.8])", 12.766667),
+        ("sd([12.4, 13.1, 12.8])", 0.351188),
+        ("se([12.4, 13.1, 12.8])", 0.202759),
+        ("sum([1.5, 2.5])", 4.0),
+        ("slope([1, 2, 3], [3, 5, 7])", 2.0),
+        ("intercept([1, 2, 3], [3, 5, 7])", 1.0),
+        ("mean([1, 2 + 1]) - -1", 3.0),
+        ("abs(9.79 - 9.81)/9.81*100", 0.203874),
+        ("12.40^2*sin(2*35.0*pi/180)/9.81", 14.7286),
+    ],
+)
+def test_arithmetic_is_computed(expr: str, value: float) -> None:
+    assert compute(expr).value == pytest.approx(value, rel=1e-5)
+
+
+@pytest.mark.parametrize(
+    "expr",
+    [
+        "m*c",  # a name is not a number of the report
+        "mean([])",
+        "sd([1])",
+        "slope([1, 2], [3])",
+        "slope([1, 1, 1], [3, 5, 7])",
+        "mean(3)",
+        "sqrt([4])",
+        "1/0",
+        "9^9^9^9",
+        "__import__('os')",
+        "1; 2",
+        "+".join(["1"] * 3000),
+    ],
+)
+def test_anything_else_is_refused(expr: str) -> None:
+    with pytest.raises(ExprError):
+        compute(expr)
+
+
+def test_a_long_column_is_checked_at_once() -> None:
+    # Trying every known mistake on 290 readings once took minutes.
+    readings = ",".join(["1.51", "1.52"] * 145)
+    [flag] = check(result("SD", 0.5, f"sd([{readings}])", decimals=1))
+    assert flag.expected is not None and flag.expected.value == 0.005
+
+
+def test_the_numbers_of_an_expression_are_listed() -> None:
+    assert compute("4*pi^2*mean([0.40, 0.50])/1.27^2").numbers == (4.0, 2.0, 0.40, 0.50, 1.27, 2.0)
+
+
+# --- the check -----------------------------------------------------------------------------------
+
+
+def test_a_result_off_by_a_power_of_ten_is_named() -> None:
+    [flag] = check(
+        result(
+            "Moles of NaOH", 0.0235, "0.100 * 0.02347", decimals=4, unit="mol",
+            text="= 2.35 × 10^-2 mol",
+        )
+    )  # fmt: skip
+    assert (flag.check, flag.severity, flag.anchor.id) == ("A-02", "warning", "p-1")
+    assert flag.quantity == "Moles of NaOH"
+    assert flag.fingerprint is not None and flag.fingerprint.code == "M-05"
+    assert flag.expected is not None and flag.expected.value == 0.00235
+    assert flag.explanation is not None and "0.100 * 0.02347" in flag.explanation
+
+
+def test_a_wrong_result_without_a_known_mistake_is_found() -> None:
+    expr = "(0.150*4186*(29.6 - 22.0))/(0.0850*(98.0 - 29.6))"
+    [flag] = check(result("c of aluminium", 739.0, expr, unit="J/(kg·°C)", text="c = 739 J/kg°C"))
+    assert flag.check == "A-02"
+    assert flag.expected is not None and flag.expected.value == 821.0
+    assert flag.explanation == (
+        "c of aluminium recomputed from the numbers in the report is 821 J/(kg·°C), "
+        "but you wrote 739 J/(kg·°C). Check: " + expr + "."
+    )
+
+
+def test_a_population_sd_is_named() -> None:
+    [flag] = check(result("SD at 20 °C", 0.29, "sd([12.4, 13.1, 12.8])", decimals=2, unit="mL"))
+    assert flag.check == "A-01"
+    assert flag.fingerprint is not None and flag.fingerprint.code == "M-04"
+    assert flag.expected is not None and flag.expected.value == 0.35
+
+
+@pytest.mark.parametrize(
+    "value, decimals, expr",
+    [
+        (9.81, 2, "2*1.500/0.5530^2"),
+        (0.35, 2, "sd([12.4, 13.1, 12.8])"),
+        (30.42, 2, "mean([30.62, 30.62, 30.00, 30.62, 30.25])"),
+        (0.2, 1, "abs(9.79 - 9.81)/9.81*100"),
+        # computed by the student from 9.7913 before it was rounded: 0.19 % and not 0.20 %
+        (0.19, 2, "abs(9.79 - 9.81)/9.81*100"),
+        # 4·3.14²·1.000/2.026²
+        (9.61, 2, "4*pi^2*1.000/2.026^2"),
+        (1.56, 2, "0.333/0.213"),
+    ],
+)
+def test_a_correct_result_is_not_flagged(value: float, decimals: int, expr: str) -> None:
+    assert check(result("x", value, expr, decimals=decimals)) == []
+
+
+def test_an_average_that_leaves_one_reading_out_is_a_note() -> None:
+    titres = "mean([24.10, 23.45, 23.50, 23.45])"
+    [flag] = check(result("Average titre", 23.47, titres, decimals=2, unit="mL"))
+    assert flag.severity == "info"
+    assert flag.explanation is not None and "without 24.1" in flag.explanation
+
+
+def test_an_expression_the_engine_cannot_compute_is_skipped() -> None:
+    assert check(result("x", 3.0, "m/V")) == []
+
+
+# --- next to the checks of the claim graph -------------------------------------------------------
+
+
+def test_a_mistake_the_graph_already_shows_is_not_repeated() -> None:
+    base = graph(column("V", [12.4, 13.1, 12.8], "mL", anchor="t-1"))
+    sd = claim("V", "sd", 0.29, 2, unit="mL")
+    base = base.model_copy(update={"claims": [sd]})
+    again = result("SD", 0.29, "sd([12.4, 13.1, 12.8])", decimals=2, anchor=sd.anchor_id)
+    assert [f.check for f in check(again, base=base)] == ["A-01"]
+
+
+def test_a_statistic_the_data_confirm_is_not_accused() -> None:
+    # The model took the wrong row for its expression; the table itself gives the claim right.
+    mean = claim("V", "mean", 12.77, 2, unit="mL")
+    base = graph(column("V", [12.4, 13.1, 12.8], "mL", anchor="t-1"), mean)
+    wrong_row = result("Mean", 12.77, "mean([19.6, 20.3, 20.1])", decimals=2, anchor=mean.anchor_id)
+    assert check(wrong_row, base=base) == []
+
+
+def test_a_percent_error_is_flagged_once() -> None:
+    percent = claim("g", "percent_error", 1.8, 1, unit="%")
+    base = graph(
+        const("g", 9.79, "m/s^2"),
+        const("g_ref", 9.81, "m/s^2"),
+        claim("g", "value", 9.79, 2, unit="m/s^2"),
+        percent,
+    )
+    again = result("percent error", 1.8, "abs(9.79 - 9.81)/9.81*100", decimals=1, anchor="p-9")
+    again = again.model_copy(update={"anchor_id": percent.anchor_id})
+    assert [f.check for f in check(again, base=base)] == ["G-04"]
+
+
+def test_a_result_the_numbers_confirm_is_not_accused_by_a_misread_column() -> None:
+    # The model took the column of means for repeated readings. Its own average is no claim.
+    mean = claim("Mean", "mean", 12.77, 2, unit="mL")
+    base = graph(column("Mean", [12.77, 20.0], "mL", anchor="t-1"), mean)
+    assert [f.check for f in run_checks(base)] == ["A-01"]
+    right = result("Mean", 12.77, "mean([12.4, 13.1, 12.8])", decimals=2, anchor=mean.anchor_id)
+    assert check(right, base=base) == []
+
+
+def test_a_named_mistake_stays_when_the_model_agrees_with_the_student() -> None:
+    sd = claim("V", "sd", 0.29, 2, unit="mL")
+    base = graph(column("V", [12.4, 13.1, 12.8], "mL", anchor="t-1"), sd)
+    # An expression bent to reproduce the student's number: sqrt of the mean square deviation.
+    bent = "sqrt(((12.4-12.767)^2 + (13.1-12.767)^2 + (12.8-12.767)^2)/3)"
+    [flag] = check(result("SD", 0.29, bent, decimals=2, anchor=sd.anchor_id), base=base)
+    assert flag.fingerprint is not None and flag.fingerprint.code == "M-04"
+
+
+def test_the_likelier_of_two_corrections_is_shown() -> None:
+    sd = claim("SD", "sd", 0.29, 2, unit="mL")
+    base = graph(column("SD", [0.29, 0.29], "mL", anchor="t-1"), sd)
+    # The graph would say "the data give 0": it took the column of SDs for readings.
+    right = result("SD at 20 °C", 0.29, "sd([12.4, 13.1, 12.8])", decimals=2, anchor=sd.anchor_id)
+    [flag] = check(right, base=base)
+    assert flag.expected is not None and flag.expected.value == 0.35
+
+
+def test_a_result_is_not_blamed_for_a_mistake_in_its_input() -> None:
+    # c = 0.002347/0.025 = 0.0939 is right, although the moles before it are written 0.0235.
+    moles = result("Moles", 0.0235, "0.100*0.02347", decimals=4, unit="mol", text="2.35 × 10^-2")
+    c = result("c", 0.0939, "0.0235/(25.00/1000)", decimals=4, unit="mol/L", anchor="p-2")
+    assert [f.quantity for f in check(moles, c)] == ["Moles"]
+
+
+def test_a_needless_unit_conversion_does_not_blow_up_the_correction() -> None:
+    # 54.3/6.9 = 7.87 g/cm³; the model added a conversion to kg/m³
+    [flag] = check(result("Density", 0.95, "54.3/(56.9-50.0)*1000", decimals=2, unit="g/cm^3"))
+    assert flag.expected is not None and flag.expected.value == 7.9
+
+
+def test_a_power_of_ten_next_to_a_unit_conversion_is_only_a_warning() -> None:
+    # Either the student or the model slipped a unit, so nobody is accused.
+    [flag] = check(result("Density", 7.87, "54.3/(56.9-50.0)*1000", decimals=2, unit="g/cm^3"))
+    assert (flag.severity, flag.explanation_key) == ("warning", "recomputed.M-05")
+    assert flag.explanation is not None and "Check the units" in flag.explanation
+
+
+def test_a_slope_the_columns_confirm_is_not_accused_of_a_unit_slip() -> None:
+    # V over mA gives 0.0482; the report writes 48.2 ohm, which the units of the columns confirm.
+    current, voltage = [9.9, 19.9, 30.0, 40.1], [0.47, 0.96, 1.44, 1.93]
+    slope = claim("R", "slope", 48.3, 1, unit="ohm", x="I", y="V")
+    base = graph(
+        column("I", current, "mA", anchor="t-1"), column("V", voltage, "V", anchor="t-1"), slope
+    )
+    assert run_checks(base) == []
+    expr = f"slope({current}, {voltage})"
+    unconverted = result("Slope R", 48.3, expr, decimals=1, unit="ohm", anchor=slope.anchor_id)
+    assert check(unconverted, base=base) == []
+
+
+def test_a_derived_value_the_units_confirm_is_not_accused() -> None:
+    value = claim("R", "value", 4710.0, 0, unit="ohm")
+    base = graph(const("V", 9.42, "V"), const("I", 2.00, "mA"), formula("R", "V/I"), value)
+    unconverted = result("R", 4710.0, "9.42/2.00", unit="ohm", anchor=value.anchor_id)
+    assert check(unconverted, base=base) == []
+
+
+def test_a_pure_power_of_ten_is_never_more_than_a_warning() -> None:
+    # The model may have left a conversion out, so the student is asked and not accused.
+    [flag] = check(result("R", 4710.0, "9.42/2.00", unit="ohm", text="R = 4710 ohm"))
+    assert flag.severity == "warning"
+
+
+def test_an_expression_that_misses_by_far_says_nothing() -> None:
+    assert check(result("x", 3.0, "2.5*10^30/7.1")) == []
+
+
+def test_a_percent_error_given_as_a_fraction_shows_the_percent() -> None:
+    [flag] = check(
+        result("Percent error", 0.016, "abs(12.00 - 12.20)/12.20*100", decimals=3, unit="percent")
+    )
+    assert (flag.check, flag.explanation_key) == ("G-04", "recomputed.M-08")
+    assert flag.expected is not None and flag.expected.value == 1.6
+
+
+def test_a_unit_slip_the_graph_names_is_not_repeated() -> None:
+    value = claim("c", "value", 0.000385, 6, unit="J/(kg*K)")
+    base = graph(
+        const("Q", 4.62, "kJ"), const("m", 300.0, "g"), const("dT", 40.0, "K"),
+        formula("c", "Q/(m*dT)"), value,
+    )  # fmt: skip
+    again = result("c", 0.000385, "4.62*1000/(300.0/1000*40.0)", decimals=6, unit="J/(kg*K)",
+                   anchor=value.anchor_id)  # fmt: skip
+    assert [f.check for f in check(again, base=base)] == ["D-02"]

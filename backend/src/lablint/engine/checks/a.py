@@ -59,6 +59,7 @@ def _descriptive(ctx: Context, claim: Claim, q: Quantity) -> list[Flag]:
     unit = claim.unit or q.unit
     if stat == "n":
         if claim.value == n:
+            ctx.confirmed.add((claim.value, claim.anchor_id))
             return []
         correct, factor, candidates = float(n), 1.0, []
     else:
@@ -68,6 +69,7 @@ def _descriptive(ctx: Context, claim: Claim, q: Quantity) -> list[Flag]:
         factor = (conversion(q.unit, claim.unit) if claim.unit and q.unit else None) or 1.0
         correct = {"mean": float(np.mean(values)), "sd": sd, "se": sd / np.sqrt(n)}[stat] * factor
         if consistent(claim.value, correct, claim.place):
+            ctx.confirmed.add((claim.value, claim.anchor_id))
             return []
         candidates = fp.scaled(correct, dimensional(unit)) + fp.descriptive(stat, values, factor)
     trace: list[dict[str, Any]] = [
@@ -98,6 +100,7 @@ def _descriptive(ctx: Context, claim: Claim, q: Quantity) -> list[Flag]:
 
 def _derived(ctx: Context, claim: Claim, der: Derivation) -> list[Flag]:
     if der.agrees(claim):
+        ctx.confirmed.add((claim.value, claim.anchor_id))
         return []
     decision = fp.decide(
         claim.value, claim.place, fp.derived_value(ctx, der, dimensional(der.unit))

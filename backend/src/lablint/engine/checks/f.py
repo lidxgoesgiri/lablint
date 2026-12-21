@@ -7,7 +7,7 @@ from lablint.engine.flag import Flag
 from lablint.engine.graph import Claim
 from lablint.engine.regression import fit
 from lablint.engine.rounding import consistent, written
-from lablint.engine.units import Unit
+from lablint.engine.units import Unit, ureg
 
 
 def _unit_of(ctx: Context, claim: Claim) -> Unit | None:
@@ -19,11 +19,25 @@ def _unit_of(ctx: Context, claim: Claim) -> Unit | None:
     return uy if claim.stat == "intercept" else (uy / ux if ux is not None else None)
 
 
+def _right_axes(ctx: Context, claim: Claim) -> Claim:
+    """``claim`` with x and y exchanged when only that fits its unit: s²/m is T² over L."""
+    turned = claim.model_copy(update={"x": claim.y, "y": claim.x})
+    units = [_unit_of(ctx, c) for c in (claim, turned)]
+    if claim.stat == "slope" and claim.unit and None not in units:
+        fits = [conversion(u, claim.unit) is not None for u in units]
+        if fits == [False, True]:
+            return turned
+    return claim
+
+
 def run(ctx: Context) -> list[Flag]:
     flags = []
     for claim in ctx.graph.claims:
         if claim.stat not in ("slope", "intercept", "r2") or not (claim.x and claim.y):
             continue
+        if claim.x in ctx.quantities and claim.y in ctx.quantities:
+            claim = _right_axes(ctx, claim)
+        assert claim.x and claim.y
         qx, qy = ctx.quantities.get(claim.x), ctx.quantities.get(claim.y)
         if not (qx and qy and qx.values and qy.values):
             continue
@@ -35,6 +49,8 @@ def run(ctx: Context) -> list[Flag]:
         except ValueError:
             continue
         factor = (conversion(_unit_of(ctx, claim), claim.unit) if claim.unit else None) or 1.0
+        if claim.stat == "r2" and unit_or_none(claim.unit) == ureg.percent:
+            factor = 100.0
         value, u, u_scatter = {
             "slope": (result.slope, result.slope_u, scatter.slope_u),
             "intercept": (result.intercept, result.intercept_u, scatter.intercept_u),
@@ -42,11 +58,14 @@ def run(ctx: Context) -> list[Flag]:
         }[claim.stat]
         value, u = value * factor, (u * factor if u is not None else None)
         value_ok = consistent(claim.value, value, claim.place)
-        if claim.stat == "slope" and not value_ok:
+        if value_ok:
+            ctx.confirmed.add((claim.value, claim.anchor_id))
+        elif claim.stat == "slope":
             # Many labs fit a proportional law, such as F = k·x, through the origin.
             xs, ys = qx.values, qy.values
             origin = sum(a * b for a, b in zip(xs, ys, strict=True)) / sum(a * a for a in xs)
             if consistent(claim.value, origin * factor, claim.place):
+                ctx.confirmed.add((claim.value, claim.anchor_id))
                 continue
         u_ok = (
             claim.uncertainty is None

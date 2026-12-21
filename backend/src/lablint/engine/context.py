@@ -9,7 +9,7 @@ from graphlib import CycleError, TopologicalSorter
 import numpy as np
 import sympy
 
-from lablint.engine.expr import ExprError, evaluate, parse, substitute
+from lablint.engine.expr import ExprError, evaluate, parse, substitute, symbol
 from lablint.engine.graph import Claim, ClaimGraph, Quantity
 from lablint.engine.profile import Profile
 from lablint.engine.propagation import Method, Propagation, PropagationError, propagate
@@ -266,11 +266,23 @@ class Context:
                 pass  # extraction validates formulas; an invalid one is skipped, not fatal
         self._expanded = self._expand_all()
         self._derivations: dict[tuple[str, str | None], Derivation | None] = {}
+        # (value, anchor) of every number the graph confirms: no other reading may accuse it.
+        self.confirmed: set[tuple[float, str]] = set()
 
     def computed_column(self, name: str) -> bool:
         """The table holds the results of a formula, one per row."""
         q = self.quantities.get(name)
         return name in self.formulas and q is not None and bool(q.values)
+
+    def is_step(self, name: str) -> bool:
+        """A result with an uncertainty is, or may be, computed from this one."""
+        uses = {t for t, e in self.formulas.items() if symbol(name) in e.free_symbols}
+        uses |= {  # its formula was not read, so what it is computed from is not known
+            c.quantity
+            for c in self.graph.claims
+            if c.stat == "value" and c.quantity not in self.formulas and not self.base(c.quantity)
+        }
+        return any(c.quantity in uses and c.uncertainty for c in self.graph.claims)
 
     def claimed_value(self, name: str) -> Claim | None:
         return next(

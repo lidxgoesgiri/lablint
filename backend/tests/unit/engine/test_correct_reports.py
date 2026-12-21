@@ -473,3 +473,59 @@ def test_another_propagation_convention_is_a_note_not_an_error() -> None:
         pendulum(claim("g", "value", 9.62, 2, u=0.12, unit="m/s^2", text="g = 9,62 ± 0,12 m/s²"))
     )
     assert [(f.check, f.severity) for f in flags] == [("B-01", "info")]
+
+
+def test_a_step_on_the_way_to_a_result_needs_no_uncertainty() -> None:
+    # t = √(2h/g) = 0.4946 s only leads to v = x/t, which carries the uncertainty.
+    report = graph(
+        const("h", 1.20, "m", 0.01),
+        const("g", 9.81, "m/s^2"),
+        const("x", 1.482, "m", 0.003),
+        formula("t", "sqrt(2*h/g)"),
+        formula("v", "x/t"),
+        claim("t", "value", 0.495, 3, unit="s"),
+        claim("v", "value", 3.00, 2, u=0.01, unit="m/s", text="v = 3.00 ± 0.01 m/s"),
+    )
+    assert run_checks(report) == []
+
+
+def test_the_unit_of_a_slope_tells_which_axis_is_which() -> None:
+    # T² = 4.032 s²/m · L. The reading has the axes swapped, but s²/m can only be T² over L.
+    report = graph(
+        column("L", [40, 50, 60, 70, 80, 90], "cm", anchor="t-1"),
+        column("T2", [1.618, 2.014, 2.427, 2.819, 3.236, 3.629], "s^2", anchor="t-1"),
+        claim("slope", "slope", 4.032, 3, unit="s^2/m", x="T2", y="L"),
+    )
+    assert run_checks(report) == []
+
+
+def test_a_report_without_uncertainties_is_not_told_to_use_them() -> None:
+    # A first-year course that only asks for the percent error.
+    report = graph(
+        const("c", 739.0, "J/(kg*K)"),
+        const("c_ref", 897.0, "J/(kg*K)"),
+        claim("c", "value", 739.0, 0, unit="J/(kg*K)"),
+        claim("c", "percent_error", 17.6, 1, unit="%"),
+        statement("percent_error_only", "c", "c_ref"),
+    )
+    assert run_checks(report) == []
+
+
+def test_a_coefficient_of_determination_may_be_a_percentage() -> None:
+    x, y = [1.0, 2.0, 3.0, 4.0], [2.1, 3.9, 6.1, 7.9]  # r² = 96.04/96.2 = 0.99834
+    report = graph(
+        column("x", x, "s", anchor="t-1"),
+        column("y", y, "m", anchor="t-1"),
+        claim("R2", "r2", 99.83, 2, unit="percent", x="x", y="y", text="R² = 99.83 %"),
+    )
+    assert run_checks(report) == []
+
+
+def test_a_value_before_a_result_of_unknown_origin_may_be_a_step_to_it() -> None:
+    # The formula v = x/t was not read, so nothing shows that v is computed from t.
+    t = claim("t", "value", 0.495, 3, unit="s")
+    h, g = const("h", 1.20, "m", 0.01), const("g", 9.81, "m/s^2")
+    fall = formula("t", "sqrt(2*h/g)")
+    assert [f.check for f in run_checks(graph(h, g, fall, t))] == ["B-02"]
+    v = claim("v", "value", 3.00, 2, 0.01, unit="m/s")
+    assert run_checks(graph(h, g, fall, t, v)) == []

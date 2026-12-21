@@ -593,7 +593,7 @@ def test_g_range_overlap_rule() -> None:
 
 
 def test_g03_percent_error_only() -> None:
-    g = graph(const("g", 9.62), statement("percent_error_only", "g"))
+    g = graph(const("g", 9.62, u=0.05), statement("percent_error_only", "g"))
     assert summary(flags_of(g)) == [("G-03", None)]
     assert flags_of(g, Profile(require_uncertainty_with_percent_error=False)) == []
 
