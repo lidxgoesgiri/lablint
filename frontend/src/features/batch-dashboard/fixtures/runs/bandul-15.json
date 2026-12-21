@@ -331,7 +331,8 @@
         "anchor_id": "p-19",
         "source_text": "The experimental value of g agrees with the reference value within uncertainty."
       }
-    ]
+    ],
+    "recomputations": []
   },
   "profile": {
     "propagation": "quadrature",

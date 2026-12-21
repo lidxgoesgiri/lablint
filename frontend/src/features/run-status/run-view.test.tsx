@@ -116,8 +116,24 @@ describe("RunView when the check found nothing", () => {
     await waitFor(() => expect(pill()).toBe("No mistakes found"), SOON);
   });
 
+  it("counts a result recomputed from the text as checked", async () => {
+    const recomputations = [
+      { label: "g", value: 9.81, decimals: 2, unit: "m/s²", expr: "2*1.5/0.553^2", anchor_id: "p-5", source_text: "g = 9.81" },
+    ];
+    const graph = { version: 1, quantities: [], formulas: [], claims: [], statements: [], recomputations };
+    show({
+      "/api/v1/runs/run-1": [200, { id: "run-1", status: "completed", created_at: "2026-12-02T03:00:00Z", error: null, editable: false }],
+      "/api/v1/runs/run-1/document": [200, bandul.document],
+      "/api/v1/runs/run-1/flags": [200, []],
+      "/api/v1/runs/run-1/claims": [200, { version: 1, source: "extracted", confirmed: true, graph, rejected_items: [] }],
+    });
+
+    expect(await screen.findByText(ALL_CLEAR, {}, SOON)).toBeTruthy();
+    await waitFor(() => expect(pill()).toBe("No mistakes found"), SOON);
+  });
+
   it("does not call a report clean when it states no result to check", async () => {
-    const graph = { version: 1, quantities: [], formulas: [], claims: [], statements: [] };
+    const graph = { version: 1, quantities: [], formulas: [], claims: [], statements: [], recomputations: [] };
     show({
       "/api/v1/runs/run-1": [200, { id: "run-1", status: "completed", created_at: "2026-12-02T03:00:00Z", error: null, editable: false }],
       "/api/v1/runs/run-1/document": [200, bandul.document],

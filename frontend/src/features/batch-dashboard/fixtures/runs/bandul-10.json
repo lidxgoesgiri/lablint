@@ -353,7 +353,8 @@
         "anchor_id": "p-19",
         "source_text": "The experimental value of g does not agree with the reference value."
       }
-    ]
+    ],
+    "recomputations": []
   },
   "profile": {
     "propagation": "quadrature",

@@ -320,7 +320,8 @@
         "anchor_id": "p-19",
         "source_text": "The experiment succeeded because the percent error is small."
       }
-    ]
+    ],
+    "recomputations": []
   },
   "profile": {
     "propagation": "quadrature",

@@ -16,6 +16,9 @@ export const KIND_LABEL: Record<ItemKind, string> = {
 };
 export const KINDS: ItemKind[] = ["quantities", "formulas", "claims", "statements"];
 
+/** The report states a result that can be compared with its data. */
+export const hasResults = (graph: ClaimGraph) => graph.claims.length + (graph.recomputations?.length ?? 0) > 0;
+
 export function itemsOf(graph: ClaimGraph, kind: ItemKind): Item[] {
   return (graph[kind] as Item["data"][]).map((data, index) => ({ kind, index, data }) as Item);
 }

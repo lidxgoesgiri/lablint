@@ -3,6 +3,7 @@
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { Claims, DocumentModel, Flag } from "@/lib/api/types";
+import { hasResults } from "@/features/claim-review/items";
 import { LeftOut } from "@/features/claim-review/left-out";
 import { ReportPanel, showAnchor, type Mark } from "@/features/report-viewer/report-viewer";
 import { feedbackOf } from "./feedback-export";
@@ -74,7 +75,7 @@ export function ResultsView({
           {flags.length === 0 ? (
             <p className="surface flex items-start gap-3 rounded-3xl p-6 leading-relaxed">
               {/* No flag is not a pass while items were left out: the engine may have had nothing to recompute. */}
-              {claims && !claims.rejected.length && !claims.graph.claims.length ? (
+              {claims && !claims.rejected.length && !hasResults(claims.graph) ? (
                 <>
                   <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-sev-warning" />
                   LabLint found no result to check in this report. It recomputes values, statistics, fits and percent errors

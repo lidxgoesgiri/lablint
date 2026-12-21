@@ -176,7 +176,13 @@ export interface paths {
         get: operations["get_run_api_v1_runs__run_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Run
+         * @description Delete the run with its document, claims and flags. With the last run of a submission,
+         *     the submission and its uploaded files go too (PRD 15). A worker still busy with the run
+         *     finds it gone and drops its work.
+         */
+        delete: operations["delete_run_api_v1_runs__run_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -217,7 +223,9 @@ export interface paths {
         /**
          * Save Claims
          * @description Save the user's edits as a new version. Allowed while the run awaits confirmation, or
-         *     after extraction failed, so claims can be entered by hand (PRD 8.4).
+         *     after extraction failed, so claims can be entered by hand (PRD 8.4). A formula that cannot
+         *     be parsed or that uses an undefined name is refused: the engine would skip it without a word.
+         *     Recomputations cannot be edited: the stored ones stay as far as the edited numbers allow.
          */
         put: operations["save_claims_api_v1_runs__run_id__claims_put"];
         post?: never;
@@ -348,6 +356,11 @@ export interface components {
              * @default []
              */
             statements: components["schemas"]["Statement"][];
+            /**
+             * Recomputations
+             * @default []
+             */
+            recomputations: components["schemas"]["Recomputation"][];
         };
         /** ClaimsIn */
         ClaimsIn: {
@@ -594,6 +607,26 @@ export interface components {
             status: "received";
             /** Size */
             size: number;
+        };
+        /**
+         * Recomputation
+         * @description A result of the report, and the arithmetic on the report's own numbers that gives it.
+         */
+        Recomputation: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: number;
+            /** Decimals */
+            decimals: number;
+            /** Unit */
+            unit?: string | null;
+            /** Expr */
+            expr: string;
+            /** Anchor Id */
+            anchor_id: string;
+            /** Source Text */
+            source_text: string;
         };
         /**
          * RejectedItem
@@ -1103,6 +1136,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["RunOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_run_api_v1_runs__run_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
