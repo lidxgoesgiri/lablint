@@ -69,4 +69,15 @@ describe("contentSecurityPolicy", () => {
     expect(directives(contentSecurityPolicy(env({})))["connect-src"]).toBe("connect-src 'self'");
     expect(directives(contentSecurityPolicy(env({ NEXT_PUBLIC_API_ORIGIN: "not a url" })))["connect-src"]).toBe("connect-src 'self'");
   });
+
+  it("lets Vercel's toolbar run on preview deployments only", () => {
+    const preview = contentSecurityPolicy(env({ NODE_ENV: "production", VERCEL_ENV: "preview" }));
+    expect(directives(preview)["script-src"]).toBe("script-src 'self' 'unsafe-inline' https://vercel.live");
+    expect(directives(preview)["connect-src"]).toBe("connect-src 'self' https://vercel.live wss://ws-us3.pusher.com");
+    expect(directives(preview)["frame-src"]).toBe("frame-src https://vercel.live");
+    const production = contentSecurityPolicy(env({ NODE_ENV: "production", VERCEL_ENV: "production" }));
+    expect(production).not.toContain("vercel.live");
+    expect(directives(production)["frame-src"]).toBeUndefined();
+  });
 });
+

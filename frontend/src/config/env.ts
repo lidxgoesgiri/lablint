@@ -50,15 +50,19 @@ function uploadOrigin(env: NodeJS.ProcessEnv): string {
 export function contentSecurityPolicy(env: NodeJS.ProcessEnv = process.env): string {
   const dev = env.NODE_ENV === "development";
   const upload = uploadOrigin(env);
+  // Vercel's toolbar and comments on preview deployments (vercel.com/docs/vercel-toolbar/managing-toolbar).
+  const preview = env.VERCEL_ENV === "preview";
+  const toolbar = (sources: string) => (preview ? ` ${sources}` : "");
   return [
     "default-src 'self'",
     // The dev server evaluates code for hot reload; a production build never does.
-    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ""}${toolbar("https://vercel.live")}`,
     // Motion and GSAP animate through style attributes.
-    "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
-    "font-src 'self'",
-    `connect-src 'self'${upload ? ` ${upload}` : ""}`,
+    `style-src 'self' 'unsafe-inline'${toolbar("https://vercel.live")}`,
+    `img-src 'self' data: blob:${toolbar("https://vercel.live https://vercel.com")}`,
+    `font-src 'self'${toolbar("https://vercel.live https://assets.vercel.com")}`,
+    `connect-src 'self'${upload ? ` ${upload}` : ""}${toolbar("https://vercel.live wss://ws-us3.pusher.com")}`,
+    ...(preview ? ["frame-src https://vercel.live"] : []),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
