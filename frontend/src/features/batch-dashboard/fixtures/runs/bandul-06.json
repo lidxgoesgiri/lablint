@@ -462,5 +462,77 @@
       "alternatives": [],
       "explanation": "The uncertainty 0.0478 is written with 3 significant figures. Under this course's rule (one significant figure, or two when the first digit is 1) write it as 0.05."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 2.193,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 2.1928571428571426,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "sd",
+      "value": 0.0138,
+      "decimals": 4,
+      "unit": "s",
+      "computed": 0.013801311186847014,
+      "exact": true,
+      "anchor": {
+        "id": "p-10",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.005,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.005216405309572984,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 0.4566,
+      "decimals": 4,
+      "unit": "cm",
+      "computed": 0.4566362289905345,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "percent_error",
+      "value": 8.5,
+      "decimals": 1,
+      "unit": null,
+      "computed": 8.460754332313966,
+      "exact": true,
+      "anchor": {
+        "id": "p-17",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

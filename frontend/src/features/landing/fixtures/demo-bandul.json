@@ -563,5 +563,63 @@
       "alternatives": [],
       "explanation": "The conclusion says g agrees with g_ref, but they differ by 9.71 times the uncertainty, which is too much to agree."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 1.838,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 1.8375000000000001,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.004,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.0036596252735570027,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 0.3044,
+      "decimals": 4,
+      "unit": "cm",
+      "computed": 0.30442415266035644,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "percent_error",
+      "value": 4.7,
+      "decimals": 1,
+      "unit": null,
+      "computed": 4.689092762487267,
+      "exact": true,
+      "anchor": {
+        "id": "p-17",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

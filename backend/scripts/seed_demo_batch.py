@@ -5,7 +5,7 @@ reports. Each DOCX is read by ingestion and the engine runs on the report's grou
 graph, so no model is called: not here, and not when the dashboard is opened. What is written:
 
 - the batch with its class summary, for the dashboard page,
-- one file per report with its document, claim graph and flags, for the result view,
+- one file per report with its document, claim graph, flags and matches, for the result view,
 - the CSV export.
 
 Run from ``backend/``:

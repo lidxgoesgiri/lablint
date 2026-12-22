@@ -275,6 +275,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/runs/{run_id}/matches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Matches
+         * @description The results of a completed run that come out as the report states them. Null when the run
+         *     was computed before these were stored.
+         */
+        get: operations["get_matches_api_v1_runs__run_id__matches_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -523,6 +544,27 @@ export interface components {
                 number,
                 number
             ];
+        };
+        /**
+         * Match
+         * @description A result that comes out of the recomputation as the report states it.
+         */
+        Match: {
+            /** Quantity */
+            quantity: string;
+            /** Stat */
+            stat?: string | null;
+            /** Value */
+            value: number;
+            /** Decimals */
+            decimals: number;
+            /** Unit */
+            unit?: string | null;
+            /** Computed */
+            computed: number;
+            /** Exact */
+            exact: boolean;
+            anchor: components["schemas"]["Anchor"];
         };
         /** ModelOut */
         ModelOut: {
@@ -1328,6 +1370,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Flag"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_matches_api_v1_runs__run_id__matches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Match"][] | null;
                 };
             };
             /** @description Validation Error */

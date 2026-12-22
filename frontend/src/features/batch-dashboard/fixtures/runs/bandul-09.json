@@ -484,5 +484,49 @@
       "alternatives": [],
       "explanation": "The percent error recomputed is 4.482 %. Your 0.045 is the fraction; multiply by a hundred to get percent."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 1.642,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 1.6420000000000001,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.009,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.008602325267042592,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 2.385,
+      "decimals": 3,
+      "unit": "cm",
+      "computed": 2.385192159765218,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

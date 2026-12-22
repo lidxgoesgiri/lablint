@@ -474,5 +474,77 @@
       "alternatives": [],
       "explanation": "T has values with more decimals than the instrument resolution (0.01 s) can give: 1.685, 1.698. That is fine if you measured several at once and divided."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 1.702,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 1.7018571428571432,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "sd",
+      "value": 0.0108,
+      "decimals": 4,
+      "unit": "s",
+      "computed": 0.010838643387259777,
+      "exact": true,
+      "anchor": {
+        "id": "p-10",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.004,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.004096622136000587,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 1.063,
+      "decimals": 3,
+      "unit": "cm",
+      "computed": 1.0634572891454384,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "percent_error",
+      "value": 2.8,
+      "decimals": 1,
+      "unit": null,
+      "computed": 2.752293577981665,
+      "exact": true,
+      "anchor": {
+        "id": "p-17",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

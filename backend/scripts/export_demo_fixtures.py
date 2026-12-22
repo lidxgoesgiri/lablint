@@ -2,8 +2,8 @@
 
 For each report in ``samples/synthetic/demo/`` this reads the DOCX with ingestion, runs the engine
 on the ground-truth claim graph with English explanations, and writes the document model, claim
-graph, profile and flags to one JSON file. The landing page and the mock API use these files, so no
-number on screen is typed by hand. Run from ``backend/``:
+graph, profile, flags and matches to one JSON file. The landing page and the mock API use these
+files, so no number on screen is typed by hand. Run from ``backend/``:
 
     uv run python scripts/export_demo_fixtures.py
 """
@@ -13,7 +13,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from lablint.engine import ClaimGraph, Profile, run_checks
+from lablint.engine import ClaimGraph, Profile, check_report
 from lablint.ingestion import read_document
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,7 +27,7 @@ def export(report_id: str, folder: Path = DEMO) -> dict[str, Any]:
     graph = ClaimGraph.model_validate(truth["graph"])
     # The UI is in English (PRD 16), so explanations are rendered in English.
     profile = Profile.model_validate({**truth["profile"], "locale": "en"})
-    flags = run_checks(graph, profile)
+    flags, matches = check_report(graph, profile)
     return {
         "id": report_id,
         "synthetic": True,
@@ -35,6 +35,7 @@ def export(report_id: str, folder: Path = DEMO) -> dict[str, Any]:
         "graph": graph.model_dump(mode="json"),
         "profile": profile.model_dump(mode="json"),
         "flags": [flag.model_dump(mode="json") for flag in flags],
+        "matches": [match.model_dump(mode="json") for match in matches],
     }
 
 

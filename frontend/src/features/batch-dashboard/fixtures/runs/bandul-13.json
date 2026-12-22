@@ -433,5 +433,77 @@
       "alternatives": [],
       "explanation": "The sd of T you wrote (0.0097) uses the population formula (divide by n). For a sample divide by n − 1, which gives 0.0104."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 2.003,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 2.0025,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.004,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.0036596252735569858,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "value",
+      "value": 9.84,
+      "decimals": 2,
+      "unit": "m/s^2",
+      "computed": 9.844976576871279,
+      "exact": true,
+      "anchor": {
+        "id": "p-13",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 3.407,
+      "decimals": 3,
+      "unit": "cm",
+      "computed": 3.407417371093169,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "percent_error",
+      "value": 0.3,
+      "decimals": 1,
+      "unit": null,
+      "computed": 0.30581039755351025,
+      "exact": true,
+      "anchor": {
+        "id": "p-17",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

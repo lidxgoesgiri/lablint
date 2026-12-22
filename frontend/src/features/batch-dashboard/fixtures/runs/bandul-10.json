@@ -486,5 +486,63 @@
       "alternatives": [],
       "explanation": "g recomputed from 4*pi^2*L/T^2 is 10.06 m/s^2, but you wrote 9.17 m/s^2."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "sd",
+      "value": 0.0149,
+      "decimals": 4,
+      "unit": "s",
+      "computed": 0.014880476182856912,
+      "exact": true,
+      "anchor": {
+        "id": "p-10",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.005,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.005261042808091517,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 2.385,
+      "decimals": 3,
+      "unit": "cm",
+      "computed": 2.385192159765218,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "percent_error",
+      "value": 6.5,
+      "decimals": 1,
+      "unit": null,
+      "computed": 6.523955147808365,
+      "exact": true,
+      "anchor": {
+        "id": "p-17",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

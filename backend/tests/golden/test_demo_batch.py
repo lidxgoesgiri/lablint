@@ -68,6 +68,16 @@ def test_every_report_carries_exactly_the_flags_its_planted_errors_must_raise() 
         assert all(flag["explanation"] for flag in view)
 
 
+def test_every_result_view_lists_what_came_out_right_and_nothing_that_is_flagged() -> None:
+    for path in (FRONTEND / seed.RUNS).glob("*"):
+        view = _json(path)
+        right = {(m["value"], m["anchor"]["id"]) for m in view["matches"]}
+        flagged = {
+            (f["reported"]["value"], f["anchor"]["id"]) for f in view["flags"] if f["reported"]
+        }
+        assert right and not right & flagged, path.stem
+
+
 def test_the_summary_equals_a_direct_count_over_the_flags() -> None:
     summary = _json(FRONTEND / seed.BATCH)["summary"]
     severity: Counter[str] = Counter()

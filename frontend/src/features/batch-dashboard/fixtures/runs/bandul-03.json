@@ -535,5 +535,49 @@
       "alternatives": [],
       "explanation": "The uncertainty of g you wrote (0.008) is the relative uncertainty δg/g. The absolute uncertainty is 0.09 m/s^2."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.007,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.007149203529842412,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 0.7786,
+      "decimals": 4,
+      "unit": "cm",
+      "computed": 0.778554500674371,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "percent_error",
+      "value": 4.3,
+      "decimals": 1,
+      "unit": null,
+      "computed": 4.332313965341477,
+      "exact": true,
+      "anchor": {
+        "id": "p-17",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

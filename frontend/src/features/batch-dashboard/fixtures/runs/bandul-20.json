@@ -490,5 +490,63 @@
       "alternatives": [],
       "explanation": "The percent error recomputed is 3.914 %. Your 0.039 is the fraction; multiply by a hundred to get percent."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 1.447,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 1.447142857142857,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "sd",
+      "value": 0.0111,
+      "decimals": 4,
+      "unit": "s",
+      "computed": 0.011126972805283745,
+      "exact": true,
+      "anchor": {
+        "id": "p-10",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.004,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.004205600412537073,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 0.4866,
+      "decimals": 4,
+      "unit": "cm",
+      "computed": 0.4865965629214819,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }
