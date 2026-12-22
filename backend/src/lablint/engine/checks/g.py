@@ -5,7 +5,7 @@ import math
 from lablint.engine import fingerprints as fp
 from lablint.engine.checks import compare_step, expected, make_flag, reported
 from lablint.engine.compatibility import assess
-from lablint.engine.context import Context, conversion
+from lablint.engine.context import Context, conversion, incompatible
 from lablint.engine.flag import Flag, Reading
 from lablint.engine.graph import Claim
 from lablint.engine.rounding import consistent, round_decimals
@@ -18,6 +18,10 @@ def _reference(
     q = ctx.quantities.get(name) if name else ctx.quantities.get(f"{quantity}_ref")
     if q is None:
         return None
+    if incompatible(q.unit, unit):
+        der = ctx.derivation(quantity, unit)
+        if not (der and der.dims_error):  # else the unit is the mistake, and the numbers compare
+            return None
     base = ctx.base(q.name)
     if base is None:
         return None
@@ -93,9 +97,11 @@ def run(ctx: Context) -> list[Flag]:
             continue  # no uncertainty on either side: agreement cannot be judged
         a = assess(rep, rec, (ref_value, ref_u), profile.compatibility)
         truth = a.with_recomputed.result
+        # Many courses call it a disagreement as soon as the two ranges do not overlap.
+        overlap = abs(rec[0] - ref_value) <= rec[1] + ref_u
         if st.kind == "agrees" and truth == "incompatible":
             check, severity = "G-01", "error"
-        elif st.kind == "disagrees" and truth == "compatible":
+        elif st.kind == "disagrees" and truth == "compatible" and (a.differ or overlap):
             check, severity = "G-02", "info"
         else:
             continue
@@ -132,6 +138,20 @@ def run(ctx: Context) -> list[Flag]:
     return flags
 
 
+def _relative_uncertainties(ctx: Context, claim: Claim) -> list[float]:
+    """Every uncertainty that the report gives for the claimed value, in percent of it."""
+    given = [(claim.uncertainty, claim.unit)] + [
+        (c.value, c.unit)
+        for c in ctx.graph.claims
+        if c.quantity == claim.quantity and c.stat in ("sd", "se")
+    ]
+    return [
+        abs(u * (conversion(unit, claim.unit) or 1.0) / claim.value) * 100
+        for u, unit in given
+        if u and claim.value
+    ]
+
+
 def _percent_errors(ctx: Context) -> list[Flag]:
     flags = []
     for claim in ctx.graph.claims:
@@ -152,6 +172,9 @@ def _percent_errors(ctx: Context) -> list[Flag]:
         same = next((p for p in (correct, unrounded) if consistent(stated, p, claim.place)), None)
         if same is not None:
             ctx.confirm(claim, math.copysign(same, claim.value))
+            continue
+        spreads = _relative_uncertainties(ctx, value_claim)
+        if any(consistent(stated, u, claim.place) for u in spreads):
             continue
         trace = [
             {

@@ -71,6 +71,10 @@ def _descriptive(ctx: Context, claim: Claim, q: Quantity) -> list[Flag]:
         if consistent(claim.value, correct, claim.place, ctx.hidden(stat, q.name) * factor):
             ctx.confirm(claim, correct)
             return []
+        total, reach = float(np.sum(values)) * factor, n * ctx.hidden("mean", q.name) * factor
+        if claim.stat == "value" and consistent(claim.value, total, claim.place, reach):
+            ctx.confirm(claim, total)
+            return []
         if any(
             (c.quantity, c.stat, c.unit) == (claim.quantity, claim.stat, claim.unit)
             and not consistent(c.value, claim.value, min(c.place, claim.place))

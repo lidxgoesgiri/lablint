@@ -70,13 +70,14 @@ def lines(
     """The cells that each formula gives, once for each way to fill it.
 
     A cell of another row stays the same, as the first reading in a ratio to it, or it moves along,
-    as the row above in a step. Only the numbers of the table tell which one is meant.
+    as the row above in a step. So does a cell of another table: it is one setting for all results,
+    or one of the readings behind them. Only the numbers of the table tell which one is meant.
     A cell keeps the formula that was written for it.
     """
-    calculated = {f.cell.id for raw in formulas for f in _fill(raw, sheets, set(), False)}
-    filled = [
-        [_fill(raw, sheets, calculated, all_move) for all_move in (False, True)] for raw in formulas
-    ]
+    calculated = {
+        f.cell.id for raw in formulas for way in _WAYS for f in _fill(raw, sheets, set(), *way)
+    }
+    filled = [[_fill(raw, sheets, calculated, *way) for way in _WAYS] for raw in formulas]
     own = {
         f.cell.id: f.expr
         for raw, ways in zip(formulas, filled, strict=True)
@@ -86,20 +87,32 @@ def lines(
     return [
         [
             [f for f in line if own.get(f.cell.id, f.expr) == f.expr]
-            for line in (ways[:1] if ways[0] == ways[1] else ways)
+            for i, line in enumerate(ways)
+            if line not in ways[:i]
         ]
         for ways in filled
     ]
 
 
+# Whether the cells of other rows move along, whether those of other tables do, and then along a
+# row (True) or down a column.
+_WAYS: list[tuple[bool, bool | None]] = [(False, None), (True, None)]
+_WAYS += [(all_move, along) for along in (True, False) for all_move in (False, True)]
+
+
 def _fill(
-    raw: LLMTableFormula, sheets: Mapping[str, Sheet], calculated: set[str], all_move: bool
+    raw: LLMTableFormula,
+    sheets: Mapping[str, Sheet],
+    calculated: set[str],
+    all_move: bool,
+    along: bool | None,
 ) -> list[Filled]:
     """The formula of a cell, repeated down its column or along its row.
 
     The cells it names in the same row move down with it, and those in the same column move along
     the row. Any other cell of the table stays the same unless ``all_move``, and a formula of such
-    cells alone is not repeated.
+    cells alone is not repeated. The cells of other tables stay the same, unless ``along`` says
+    which way they move.
     """
     expr = raw.expr
     ids = "|".join(map(re.escape, sheets))
@@ -112,33 +125,42 @@ def _fill(
     uses = [(m[1] or home, int(m[2]), int(m[3])) for m in name.finditer(expr)]
     if not uses or (home, row, col) in uses or sheet.number(row, col) is None:
         return []
+    if along is not None and all(t == home for t, _, _ in uses):
+        return []  # no other table
     beside = sum((t, r) == (home, row) for t, r, _ in uses)
     above = sum((t, c) == (home, col) for t, _, c in uses)
     turned = above > beside or not (above or beside or sheet.over(row, col))
+    if along is not None:
+        turned = along
     if turned:  # the formula of a row is the formula of a column in the table on its side
-        sheet, row, col = sheet.turned(), col, row
-        uses = [(t, c, r) if t == home else (t, r, c) for t, r, c in uses]
+        sheets = {t: sheets[t].turned() for t in {home, *(t for t, _, _ in uses)}}
+        sheet, row, col = sheets[home], col, row
+        uses = [(t, c, r) for t, r, c in uses]
+    if along is not None and not sheet.over(row, col):
+        return []  # numbers without a label are the header of the lines that cross them
+    moving = [(t == home or along is not None) and (all_move or r == row) for t, r, _ in uses]
+    repeated = above or beside if along is None else any(moving)
     # What stands above the header counts the lines or names the table.
     header = next((r for r in range(row) if sheet.label(r, col)), -1)
     cells = [r for r in range(header + 1, len(sheet.cells)) if sheet.number(r, col)]
     numbered = any(sheet.number(r, 0) for r in cells)
     found = []
-    for r in cells[:MAX_RECOMPUTATIONS] if above or beside else [row]:
+    for r in cells[:MAX_RECOMPUTATIONS] if repeated else [row]:
         labels = [text for c in range(col) if (text := sheet.label(r, c))]
         # The mean of a ratio is not the ratio of the means.
         sums_up = any(map(SUMMARY.search, labels)) or (numbered and sheet.label(r, 0))
         if r != row and sums_up:
             continue
         moved = [
-            (t, i + r - row if t == home and (all_move or i == row) else i, j) for t, i, j in uses
+            (t, i + r - row if moves else i, j)
+            for (t, i, j), moves in zip(uses, moving, strict=True)
         ]
         if (home, r, col) in moved:
             continue
         numbers = []
         for t, i, j in moved:
-            source = sheet if t == home else sheets[t]
-            if n := source.number(i, j):
-                numbers.append(_written(n, source.id_of(i, j) in calculated))
+            if n := sheets[t].number(i, j):
+                numbers.append(_written(n, sheets[t].id_of(i, j) in calculated))
         stated, place = sheet.number(r, col), sheet.cells[r][col]
         if len(numbers) < len(uses) or not stated or not place:
             continue

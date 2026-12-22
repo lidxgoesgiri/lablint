@@ -6,16 +6,18 @@ line fit of a data column. The result is computed with floats, step by step alon
 tree, so no expression can keep the engine busy.
 """
 
+import contextlib
 import math
 import re
 from collections.abc import Callable, Mapping, Sequence
-from functools import cached_property
+from functools import cached_property, lru_cache, partial
 
 from lark import Lark, Token, Tree
 from lark.exceptions import LarkError
 
 from lablint.engine.expr import ExprError
 from lablint.engine.expr.parser import GRAMMAR, depth
+from lablint.engine.rounding import decimals_of, round_decimals
 
 MAX_LENGTH = 1500
 MAX_DEPTH = 60
@@ -94,6 +96,22 @@ STATS: Mapping[str, Stat] = {
 POPULATION = {**STATS, "sd": lambda x: _sd(x, 0), "se": lambda x: _se(x, 0)}
 SWAPPED = {**STATS, "sd": _se, "se": _sd}
 HALF_RANGE = {**STATS, "sd": lambda x: (max(x) - min(x)) / 2}
+
+
+def _as_read(stat: Stat) -> Stat:
+    """``stat`` rounded to the decimals of its readings."""
+    return lambda x: float(round_decimals(stat(x), max(map(decimals_of, x))))
+
+
+def _figures(n: int, stat: Stat) -> Stat:
+    return lambda x: float(f"{stat(x):.{n - 1}e}")
+
+
+# The ways a report rounds a statistic before it goes on with it.
+_ROUNDED = [
+    {**STATS, "mean": _as_read(_mean), "sd": spread(_sd), "se": spread(_se)}
+    for spread in (_as_read, partial(_figures, 1), partial(_figures, 2))
+]
 
 
 class Computed:
@@ -196,6 +214,17 @@ class Computed:
                 continue
         return slack
 
+    @cached_property
+    def rounded(self) -> list[float]:
+        """The values when a statistic in the expression was rounded before it was used."""
+        if self.statistic or not any(self._tree.find_data("stat")):
+            return []
+        values = []
+        for stats in _ROUNDED:
+            with contextlib.suppress(ExprError):
+                values.append(self.again(stats=stats))
+        return values
+
     @property
     def factors(self) -> set[int]:
         """Which of the numbers are powers of ten, and so may convert between units."""
@@ -258,6 +287,7 @@ def _is_conversion(node: object) -> bool:
     return _FACTOR.fullmatch(str(node.children[0])) is not None
 
 
+@lru_cache(maxsize=512)
 def compute(text: str) -> Computed:
     """Compute ``text``. Raises ExprError for anything but arithmetic on written numbers."""
     if len(text) > MAX_LENGTH:

@@ -33,6 +33,7 @@ from lablint.engine.graph import (
 )
 from lablint.engine.rounding import mantissa
 from lablint.engine.units import UnitError, parse_unit
+from lablint.extraction.measured import CONSTANTS, PLAIN, Measured
 from lablint.extraction.schema import (
     ItemKind,
     LLMFormula,
@@ -66,6 +67,7 @@ _NUMBER = re.compile(
 _DATA_FILE = re.compile(r"d\d+:")
 _MIN_QUOTE = 5
 MAX_FORMULAS = 100  # a formula that fits no cell costs time as well
+MAX_TRIED = 6000  # cells, over all ways to fill the formulas
 # A table cell that holds one number and at most its unit. No headers: 1/f, 10T (s), 5 (control).
 _ONE_NUMBER = re.compile(r"[\s≈~=+]*(?!\d+\s*/)[-−]?\d(?:[^(]|(?<=/)\()*")
 _STARTS_WITH_NUMBER = re.compile(r"[-−+]?\d")
@@ -82,6 +84,7 @@ class Number:
     ambiguous: bool  # 1.250 where neither the document nor the table settles the decimal style
     scientific: bool
     mantissa_decimals: int  # digits after the separator: 0 for 6 × 10^-3, 2 for 2,70 × 10^3
+    after: str = ""  # the text that follows it and may start with its unit
 
 
 class Rejected(Exception):
@@ -152,8 +155,9 @@ def read_numbers(
     ``decimal_point`` says that the text is a cell of a data file, where 1.250 is 1.25.
     """
     numbers = []
-    for m in _NUMBER.finditer(_prep(text)):
-        digits = m["digits"]
+    text = _prep(text)
+    for m in _NUMBER.finditer(text):
+        digits, after = m["digits"], text[m.end() : m.end() + 60]
         exp = int(m["exp"].replace("−", "-")) if m["exp"] else 0
         if abs(exp) > 300:
             continue
@@ -176,7 +180,7 @@ def read_numbers(
             value = float(f"{whole}.{frac or 0}") * 10.0**exp
             sign = -1 if m["sign"] else 1
             numbers.append(
-                Number(sign * value, len(frac) - exp, ambiguous, bool(m["exp"]), len(frac))
+                Number(sign * value, len(frac) - exp, ambiguous, bool(m["exp"]), len(frac), after)
             )
     return numbers
 
@@ -363,14 +367,9 @@ class _Anchors:
         return [i for i in [*near, *rest] if self.quoted(i, source_text) is not None]
 
 
-# Factors an expression may use although the report does not write them: counts, powers and unit
-# conversions as they are, and constants of nature in any power of ten.
-_PLAIN = {0.5, *range(13), 60, 90, 180, 360, 3600}
-_CONSTANTS = (273.15, 273.0, 9.8, 9.81, 8.314, 8.31, 6.022, 6.626, 1.381, 1.602, 2.998, 4.186)
 _AFTER_PLUS_MINUS = re.compile(r"±|\+/-|\+-")
-
-
-_KNOWN = {mantissa(c) for c in (1.0, *_CONSTANTS)}  # 1.0 stands for every power of ten
+# A constant of nature may be written in any power of ten, and 1.0 stands for each of those.
+_KNOWN = {mantissa(c) for c in (1.0, *CONSTANTS)}
 
 
 def _computed_from(expr: str, written: set[float]) -> list[float] | None:
@@ -379,7 +378,7 @@ def _computed_from(expr: str, written: set[float]) -> list[float] | None:
         numbers = compute(expr).numbers
     except ExprError:
         return None
-    data = [n for n in numbers if abs(n) not in _PLAIN and mantissa(n) not in _KNOWN]
+    data = [n for n in numbers if abs(n) not in PLAIN and mantissa(n) not in _KNOWN]
     return data if all(mantissa(n) in written for n in data) else None
 
 
@@ -404,9 +403,12 @@ def _line(cells: list[Filled], written: set[float]) -> list[Recomputation]:
     return line
 
 
-def _score(line: list[Recomputation]) -> int:
-    """How far the cells speak for a way to fill their formula."""
-    return sum(1 if agrees(r) else -1 for r in line)
+def _score(line: list[Recomputation]) -> tuple[int, int]:
+    """How far the cells speak for a way to fill their formula, and how many cells they are.
+
+    No way is right when most cells speak against each, and the longest line shows that best.
+    """
+    return max(sum(1 if agrees(r) else -1 for r in line), -1), len(line)
 
 
 def _misfit(line: list[Recomputation]) -> tuple[LLMFormula, Rejected]:
@@ -735,23 +737,27 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
     recomputations: list[Recomputation] = []
     if output.table_formulas or output.recomputations:
         written, taken = anchors.written(), set[tuple[float, str]]()
+        measured = Measured(anchors)
         named = [f for f in output.table_formulas if f.cell.partition(":r")[0] in anchors.tables]
         sheets = {t.id: anchors.sheet(t) for t in anchors.tables.values()} if named else {}
+        tried = 0
         for ways in lines(named[:MAX_FORMULAS], sheets):
-            if len(recomputations) >= MAX_RECOMPUTATIONS:
+            tried += sum(map(len, ways))
+            if len(recomputations) >= MAX_RECOMPUTATIONS or tried > MAX_TRIED:
                 break
-            # A cell that another formula gave before is not computed again.
-            free = [[f for f in cells if (f.value, f.cell.id) not in taken] for cells in ways]
-            computed = max((_line(cells, written) for cells in free), key=_score)
-            fits = fitting(computed)
-            recomputations += fits
+            filled = filter(None, (_line(cells, written) for cells in ways))
+            computed = max(filled, key=_score, default=[])
+            fits = fitting(measured.line(computed))
+            # A cell that another formula gave before is not taken again.
+            places = {(r.value, r.anchor_id) for r in computed}
+            recomputations += [r for r in fits if (r.value, r.anchor_id) not in taken]
             if fits:
-                taken |= {(r.value, r.anchor_id) for r in computed}
-            elif computed:  # these cells are not checked, and the user should know
+                taken |= places
+            elif places - taken:  # these cells are not checked, and the user should know
                 reject("formula", *_misfit(computed))
         for raw_r in output.recomputations[:MAX_RECOMPUTATIONS]:
             one = _recomputation(raw_r, anchors, written, taken)
-            if one:
+            if one and (one := measured.settled(one)):
                 recomputations.append(one)
                 taken.add((one.value, one.anchor_id))
 

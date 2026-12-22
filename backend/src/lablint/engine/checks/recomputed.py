@@ -55,18 +55,23 @@ class _Result:
 
     @property
     def right(self) -> bool:
-        slack = self.computed.slack * self.scale + self.margin * abs(self.value)
-        return consistent(self.stated.value, self.value, self.stated.place, slack)
+        return self._near(self.value) or any(
+            self._near(value * self.scale) for value in self.computed.rounded
+        )
+
+    def _near(self, value: float) -> bool:
+        slack = self.computed.slack * self.scale + self.margin * abs(value)
+        return consistent(self.stated.value, value, self.stated.place, slack)
 
     def is_at(self, value: float | None, anchor: str) -> bool:
         """The same number at the same place, or in a table and one of its cells."""
         return value == self.stated.value and near(anchor, self.stated.anchor_id)
 
 
-def agrees(stated: Recomputation) -> bool:
-    """The expression gives the stated number."""
+def agrees(stated: Recomputation, times: float = 1.0) -> bool:
+    """The expression, multiplied by ``times``, gives the stated number."""
     computed = compute(stated.expr)
-    return _Result(stated, computed, computed.value, MARGIN).right
+    return _Result(stated, computed, computed.value * times, MARGIN, times).right
 
 
 def fitting(line: list[Recomputation]) -> list[Recomputation]:
