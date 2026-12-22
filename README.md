@@ -266,6 +266,7 @@ Not measured yet. It adds reports 01 to 04 of each experiment and 4 clean report
 4. **Origin secret.** Set `ORIGIN_SECRET` to the same random value (`openssl rand -hex 32`) on Render and on Vercel, then redeploy both. Vercel sends it with every `/api/*` request it proxies ([`frontend/vercel.json`](frontend/vercel.json)), so the API rate limits those per visitor.
 5. **CORS.** Set `FRONTEND_ORIGIN` in [`render.yaml`](render.yaml) to the Vercel URL so only that origin may upload files to the API.
 6. **Staying awake.** Render's free plan puts a service to sleep after 15 idle minutes, so on Render the API requests its own `/api/v1/health` every 5 minutes (`KEEP_AWAKE_INTERVAL_S`; `0` lets it sleep). Because `/api/v1/health` never touches Postgres, Neon can still sleep between visits. A month awake takes up to 744 of the 750 free hours of a Render workspace, so suspend any other free service in it.
+7. **Live check.** On Render the API has the first model of `LLM_MODELS` read one line every 3 hours, about 8 requests of `LLM_DAILY_QUOTA` a day. `/api/v1/ready` answers 503 while the database or that model does not answer, and the log line `model_check_failed` has the reason. [`live.yml`](.github/workflows/live.yml) asks the deployed site for `/api/v1/ready` every 3 hours, and GitHub mails a failed run to the person who set the schedule. Put your own address in that file.
 
 Verify a deployment by opening `/api/v1/health` and `/api/v1/ready` on both the Render URL and the Vercel URL.
 
@@ -285,7 +286,7 @@ Install dependencies once with `uv sync` in `backend/` and `pnpm install` in `fr
 | `make api-types` | Regenerates `frontend/src/lib/api/schema.d.ts` from the running backend's `/openapi.json` |
 | `make bench` | Runs the extraction benchmark on synthetic samples (needs `LLM_API_KEY` and `LLM_MODELS` in `backend/.env`) |
 
-Playwright browser tests run with `pnpm test:e2e` in `frontend/` (after `pnpm exec playwright install chromium`). Health endpoints: `GET /api/v1/health` never touches Postgres; `GET /api/v1/ready` checks the database connection.
+Playwright browser tests run with `pnpm test:e2e` in `frontend/` (after `pnpm exec playwright install chromium`). Health endpoints: `GET /api/v1/health` never touches Postgres; `GET /api/v1/ready` checks the database connection and, on Render, tells whether the model answered when it was last asked.
 
 <details>
 <summary>Environment variable names</summary>

@@ -33,7 +33,7 @@ from lablint.extraction.schema import (
 )
 from lablint.extraction.second_reading import as_output, hide, settled
 from lablint.extraction.validators import still_valid, validate
-from lablint.ingestion.document_model import DocumentModel, Table
+from lablint.ingestion.document_model import DocumentModel, Paragraph, Source, Table
 
 __all__ = [
     "PROMPT_VERSION",
@@ -52,6 +52,7 @@ __all__ = [
     "extract",
     "offered",
     "still_valid",
+    "try_model",
 ]
 
 PROMPT_VERSION = "v6"
@@ -164,6 +165,21 @@ def default_client() -> LLMClient:
     if not clients():
         raise ExtractionFailed("no model provider is configured (LLM_API_KEY and LLM_MODELS)")
     return clients()[0]
+
+
+def try_model() -> None:
+    """Have the first model read one line, with the prompt and the schema of a real report.
+
+    Raises ExtractionError without a valid answer: the model is gone, the credit is spent, the
+    key is refused, or today's quota is used up.
+    """
+    client = default_client()
+    doc = DocumentModel(
+        source=Source(kind="docx", filename="", sha256=""),
+        locale="en",
+        elements=[Paragraph(id="p-1", text="Length: L = 1.00 m")],
+    )
+    client.only(client.models[0]).run(messages(doc), output_schema())
 
 
 def offered() -> list[Offered]:
