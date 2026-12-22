@@ -412,6 +412,32 @@ def test_a_formula_that_gives_no_cell_in_either_direction_accuses_none() -> None
     assert ([r.unit for r in found], note.reason) == (["N", "N", "N"], "misfit")
 
 
+# One distance for three orders: the cell is merged, or left blank below its number.
+GRATING = [
+    ["L (cm)", "m", "x (cm)", "tan"],
+    ["100.0", "1", "19.50", "0.1950"],
+    ["", "2", "41.25", "0.4125"],
+    ["75.0", "1", "14.40", "0.1920"],
+    ["", "2", "30.90", "0.4120"],
+]
+
+
+def test_a_blank_cell_goes_on_with_the_number_above_it() -> None:
+    assert [r.expr for r in filled(GRATING, r1c3="r1c2/r1c0")] == [
+        "19.50/100.0",
+        "41.25/100.0",
+        "14.40/75.0",
+        "30.90/75.0",
+    ]
+    along = [list(line) for line in zip(*GRATING, strict=True)]
+    assert [r.expr for r in filled(along, r3c1="r2c1/r0c1")][1::2] == ["41.25/100.0", "30.90/75.0"]
+
+
+def test_a_blank_cell_below_a_label_has_no_number() -> None:
+    rows = [["L (cm)", "x (cm)", "tan"], ["", "19.50", "0.1950"], ["100.0", "41.25", "0.4125"]]
+    assert [r.anchor_id for r in filled(rows, r2c2="r2c1/r2c0")] == ["t-1:r2:c2"]
+
+
 def test_a_header_of_numbers_is_no_result() -> None:
     cores = [["c (M)", "Change (%)"], ["0.15", "8.0"], ["0.15", "7.2"], ["0.30", "2.2"]]
     cores += [["0.30", "-1.4"]]

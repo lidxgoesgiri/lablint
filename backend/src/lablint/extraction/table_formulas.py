@@ -39,6 +39,16 @@ class Sheet:
         inside = 0 <= row < len(self.numbers) and col < len(self.numbers[row])
         return self.numbers[row][col] if inside else None
 
+    def source(self, row: int, col: int) -> int:
+        """The row whose number stands for a cell. A blank cell goes on with the one above it: it
+        is merged with that one, or the value was not written again."""
+        while 0 < row < len(self.cells) and col < len(self.cells[row]):
+            cell = self.cells[row][col]
+            if cell is None or cell.formula or cell.text.strip():
+                break
+            row -= 1
+        return row
+
     def id_of(self, row: int, col: int) -> str:
         cell = self.cells[row][col]
         return cell.id if cell else ""
@@ -159,6 +169,7 @@ def _fill(
             continue
         numbers = []
         for t, i, j in moved:
+            i = sheets[t].source(i, j)
             if n := sheets[t].number(i, j):
                 numbers.append(_written(n, sheets[t].id_of(i, j) in calculated))
         stated, place = sheet.number(r, col), sheet.cells[r][col]
