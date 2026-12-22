@@ -20,7 +20,7 @@ Hand-computed reference numbers:
 import pytest
 
 from lablint.engine import ClaimGraph, Profile, run_checks
-from lablint.engine.graph import Claim, Quantity, Statement
+from lablint.engine.graph import Claim, Formula, Quantity, Statement
 from tests.unit.engine.builders import (
     claim,
     column,
@@ -431,7 +431,8 @@ def test_rows_that_share_one_factor_were_taken_at_another_setting() -> None:
     # the first distance only.
     x = [19.50, 41.25, 69.40, 14.40, 30.90, 52.15]
     tangents = [0.1950, 0.4125, 0.6940, 0.1920, 0.4120, 0.6953]
-    screen = [const("L", 100.0, "cm"), formula("t", "x/L"), column("x", x, "cm", anchor="t-1")]
+    distance, tangent = const("L", 100.0, "cm"), formula("t", "x/L")
+    screen: list[Quantity | Formula] = [distance, tangent, column("x", x, "cm", anchor="t-1")]
     assert run_checks(graph(*screen, column("t", tangents, anchor="t-1"))) == []
 
     # A slip of the unit is still one, also when it was made in more than one row.
