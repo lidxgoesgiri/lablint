@@ -7,6 +7,7 @@ from fastapi import Request, Response
 from fastapi.testclient import TestClient
 
 from lablint.ingestion.limits import MAX_FILE_BYTES
+from lablint.jobs import model_check
 from lablint.main import MAX_BODY_BYTES, create_app
 from lablint.services.settings import get_run_settings
 from tests.conftest import DEAD_DATABASE_URL, ClientFactory
@@ -39,6 +40,19 @@ def test_ready_is_ok_when_database_is_up(make_client: ClientFactory) -> None:
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+@pytest.mark.skipif(not os.getenv("TEST_DATABASE_URL"), reason="TEST_DATABASE_URL not set")
+def test_ready_returns_problem_when_the_model_is_silent(
+    make_client: ClientFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(model_check, "silent", True)
+
+    response = make_client(os.environ["TEST_DATABASE_URL"]).get("/api/v1/ready")
+
+    assert response.status_code == 503
+    assert response.headers["content-type"] == "application/problem+json"
+    assert response.json()["code"] == "model_silent"
 
 
 def test_unknown_route_returns_problem(make_client: ClientFactory) -> None:

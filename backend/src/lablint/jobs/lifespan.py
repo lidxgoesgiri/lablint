@@ -1,8 +1,8 @@
-"""Background work in the API process: the run executor, the cleanup loop (ADR-3), and the
-requests that keep the API awake on Render."""
+"""Background work in the API process: the run executor, the cleanup loop (ADR-3), and on Render
+the requests that keep the API awake and the check of the model."""
 
 import threading
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from urllib.request import Request, urlopen
 
@@ -11,6 +11,7 @@ from fastapi import FastAPI
 
 from lablint.jobs import executor
 from lablint.jobs.cleanup import cleanup
+from lablint.jobs.model_check import check_model
 from lablint.services.run_pipeline import recover_runs
 from lablint.services.settings import get_run_settings
 
@@ -22,8 +23,10 @@ async def run_jobs(_: FastAPI) -> AsyncIterator[None]:
     settings = get_run_settings()
     executor.start(settings.run_workers)
     stop = threading.Event()
+    # Only the deployed API asks its model: a development server would spend the quota on it.
+    jobs = (cleanup, check_model) if settings.render_external_url else (cleanup,)
     threading.Thread(
-        target=_background, args=(stop, settings.cleanup_interval_s), daemon=True
+        target=_background, args=(stop, settings.cleanup_interval_s, jobs), daemon=True
     ).start()
     if settings.render_external_url and settings.keep_awake_interval_s > 0:
         threading.Thread(
@@ -37,18 +40,21 @@ async def run_jobs(_: FastAPI) -> AsyncIterator[None]:
     executor.stop()
 
 
-def _background(stop: threading.Event, interval: float) -> None:
+def _background(
+    stop: threading.Event, interval: float, jobs: tuple[Callable[[], None], ...]
+) -> None:
     # Off the startup path: a sleeping Neon database must not delay the first request.
-    for job in (recover_runs, cleanup):
+    _run(recover_runs, *jobs)
+    while not stop.wait(interval):
+        _run(*jobs)
+
+
+def _run(*jobs: Callable[[], None]) -> None:
+    for job in jobs:
         try:
             job()
         except Exception:
             log.exception("job_failed", job=job.__name__)
-    while not stop.wait(interval):
-        try:
-            cleanup()
-        except Exception:
-            log.exception("job_failed", job="cleanup")
 
 
 def _keep_awake(stop: threading.Event, url: str, interval: float) -> None:

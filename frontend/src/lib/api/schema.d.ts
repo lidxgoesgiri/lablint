@@ -33,7 +33,7 @@ export interface paths {
         };
         /**
          * Ready
-         * @description Readiness. Runs `SELECT 1` against the database.
+         * @description Readiness. Runs `SELECT 1` against the database, and tells the last check of the model.
          */
         get: operations["ready_api_v1_ready_get"];
         put?: never;

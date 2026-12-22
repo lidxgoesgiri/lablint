@@ -1,0 +1,22 @@
+name: live
+
+# Asks the deployed site whether its API, its database and its model answer. GitHub mails a failed
+# run to the person who set the schedule. The request itself calls no model: the API tells what
+# its own last check found.
+on:
+  schedule:
+    - cron: "23 */3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ready:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # The retries outlast a restart of the API, which takes about a minute.
+      - run: >-
+          curl --fail-with-body --silent --show-error --max-time 60
+          --retry 5 --retry-delay 60 --retry-all-errors
+          https://lablint.vercel.app/api/v1/ready
