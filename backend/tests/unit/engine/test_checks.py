@@ -106,6 +106,16 @@ def test_a01_correct_statistics(stat: str, value: float, decimals: int) -> None:
     )
 
 
+def test_a01_the_total_of_a_column_is_no_wrong_mean() -> None:
+    # 8.6 + 41.3 + 84.9 = 134.8, and 134800 mg
+    masses = column("m", [8.6, 41.3, 84.9], "g")
+    assert flags_of(graph(masses, claim("m", "value", 134.8, 1, unit="g"))) == []
+    assert flags_of(graph(masses, claim("m", "value", 134800, 0, unit="mg"))) == []
+    # Called the mean, it was not divided by the number of readings.
+    [flag] = flags_of(graph(masses, claim("m", "mean", 134.8, 1, unit="g")))
+    assert flag.check == "A-01"
+
+
 def test_a01_converts_claim_units() -> None:
     g = graph(column("T", T_COL, "s"), claim("T", "mean", 2026, 0, unit="ms"))
     assert flags_of(g) == []
@@ -570,6 +580,16 @@ def test_g02_disagrees_but_data_agree() -> None:
     assert flags[0].severity == "info"
 
 
+def test_g02_a_difference_outside_the_ranges_may_be_called_a_disagreement() -> None:
+    # 204 ± 3 against 200 is 1.3 times the uncertainty, and 200 lies outside 201 to 207.
+    g = graph(
+        const("E_ref", 200.0, "GPa"),
+        claim("E", "value", 204.0, 0, u=3.0, unit="GPa", text="E = 204 ± 3 GPa"),
+        statement("disagrees", "E", "E_ref"),
+    )
+    assert flags_of(g) == []
+
+
 def test_g_statements_that_match_the_data() -> None:
     assert flags_of(_with_ref(9.70, "agrees")) == []
     assert flags_of(_with_ref(9.95, "disagrees")) == []
@@ -620,6 +640,37 @@ def test_g04_percent_error(
     )
     flags = [f for f in flags_of(g) if f.check == "G-04"]
     assert summary(flags) == expected
+
+
+@pytest.mark.parametrize(
+    "spread",
+    [
+        claim("E", "value", 204.0, 0, u=3.0, unit="GPa"),
+        claim("E", "sd", 3.0, 0, unit="GPa"),
+        claim("E", "se", 3000.0, 0, unit="MPa"),
+    ],
+)
+def test_g04_a_relative_uncertainty_is_no_percent_error(spread: Claim) -> None:
+    # 3/204 is 1.5 %; the percent error of 204 against 200 is 2.0 %.
+    g = graph(
+        const("E_ref", 200.0, "GPa"),
+        spread,
+        claim("E", "value", 204.0, 0, unit="GPa"),
+        claim("E", "percent_error", 1.5, 1, unit="%"),
+    )
+    assert [f.check for f in flags_of(g) if f.check == "G-04"] == []
+
+
+@pytest.mark.parametrize("kind", ["agrees", "disagrees"])
+def test_g_does_not_compare_quantities_of_two_kinds(kind: str) -> None:
+    # A mass per length neither agrees with a mass nor has a percent error against it.
+    g = graph(
+        const("m", 0.82, "g"),
+        claim("mu", "value", 0.000328, 6, u=0.000002, unit="kg/m"),
+        claim("mu", "percent_error", 7.9, 1, unit="%"),
+        statement(kind, "mu", "m"),
+    )
+    assert flags_of(g) == []
 
 
 # --- H: data quality -------------------------------------------------------------------------
