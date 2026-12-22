@@ -33,9 +33,11 @@ export function written(m: Pick<Match, "value" | "decimals">): RegExp {
  * Where the report states a result. Null unless its number stands exactly once at the anchor: a
  * tick on the other one would vouch for a number that nobody checked.
  */
-export function placeOf(document: DocumentModel, m: Pick<Match, "value" | "decimals" | "anchor">): Place | null {
+export function placeOf(document: DocumentModel, m: Pick<Match, "stat" | "value" | "decimals" | "anchor">): Place | null {
   const number = written(m);
   const places = document.elements.flatMap((el) => {
+    // Taken from a table as a whole, the number of readings is the label of its last row.
+    if (m.stat === "n" && el.type === "table" && el.id === m.anchor.id) return [];
     const texts = el.type === "table" ? el.rows.flat().filter((c) => [el.id, c.id].includes(m.anchor.id)) : el.id === m.anchor.id ? [el] : [];
     return texts.flatMap(({ id, text }) =>
       [...text.matchAll(number)].map(({ index, 0: hit, 1: before }) => ({ id, start: index + before.length, end: index + hit.length })),
