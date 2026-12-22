@@ -1,6 +1,7 @@
 """Check groups A, B, D, E, F, G, H (PRD 10.2). Each module has ``run(ctx) -> list[Flag]``."""
 
 import hashlib
+import re
 from collections.abc import Iterable, Iterator
 from typing import Any
 
@@ -11,6 +12,17 @@ from lablint.engine.graph import Claim, Formula, Quantity, Recomputation, Statem
 from lablint.engine.rounding import place_in, round_decimals, round_sig
 
 ASSUMPTION = {"step": "assumption", "text": "inputs are independent (no covariance)"}
+_OTHER_ESTIMATE = re.compile(
+    r"\brange\b|rentang|jangkauan|(?:average|mean|largest|maximum|absolute) deviation"
+    r"|(?:simpangan|deviasi) (?:rata|maks|terbesar)|least count|smallest division|skala terkecil",
+    re.I,
+)
+_SD_OR_SE = re.compile(r"[Ss]tandar|[Bb]aku|\bS\.?[DE]\b|\bSEM\b")
+
+
+def other_estimate(text: str) -> bool:
+    """``text`` calls an uncertainty something else than an SD or SE, such as half the range."""
+    return bool(_OTHER_ESTIMATE.search(text)) and not _SD_OR_SE.search(text)
 
 
 def make_flag(

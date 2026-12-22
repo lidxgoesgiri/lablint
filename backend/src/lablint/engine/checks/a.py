@@ -11,6 +11,7 @@ from lablint.engine.checks import (
     derived_expected,
     formula_steps,
     make_flag,
+    other_estimate,
     reported,
 )
 from lablint.engine.context import Context, Derivation, conversion, dimensional, incompatible
@@ -74,6 +75,8 @@ def _descriptive(ctx: Context, claim: Claim, q: Quantity) -> list[Flag]:
         total, reach = float(np.sum(values)) * factor, n * ctx.hidden("mean", q.name) * factor
         if claim.stat == "value" and consistent(claim.value, total, claim.place, reach):
             ctx.confirm(claim, total)
+            return []
+        if stat in ("sd", "se") and other_estimate(claim.source_text):
             return []
         if any(
             (c.quantity, c.stat, c.unit) == (claim.quantity, claim.stat, claim.unit)

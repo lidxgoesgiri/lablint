@@ -423,6 +423,61 @@ def test_a_fit_only_the_recomputation_shows_is_a_regression_flag() -> None:
     assert flag.expected is not None and flag.expected.value == 2.0
 
 
+# --- the other accepted ways to a result ----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "label, value, decimals, unit, expr",
+    [
+        # 55.16 % is 0.04 points above 55.12 %, which is 0.073 % of it.
+        ("Difference from K2SO4", 0.07, 2, "%", "abs(55.16 - 55.12)"),
+        ("Difference from the reference", -4.7, 1, "percent", "9.35 - 9.81"),
+        # 2.0 on 10.0, on 12.0 and on their mean
+        ("Percent difference", 20.0, 1, "%", "abs(10.0 - 12.0)/12.0*100"),
+        ("Percent difference", 16.7, 1, "%", "100*abs(10.0 - 12.0)/10.0"),
+        ("Selisih kedua metode", 18.2, 1, "%", "abs(10.0 - 12.0)/10.0*100"),
+        # 0.97 + 0.17 + 1.30 = 2.44, and in quadrature 1.63
+        ("α (sum)", 2.4, 1, "percent", "sqrt(0.97^2 + 0.17^2 + 1.30^2)"),
+        ("Uncertainty of V", 0.16, 2, "V", "5.0*sqrt(0.012^2 + (2*0.010)**2)"),
+    ],
+)
+def test_a_result_is_right_in_another_accepted_way(
+    label: str, value: float, decimals: int, unit: str, expr: str
+) -> None:
+    assert check(result(label, value, expr, decimals=decimals, unit=unit)) == []
+
+
+@pytest.mark.parametrize(
+    "label, value, decimals, unit, expr",
+    [
+        ("Difference from K2SO4", 0.7, 1, "%", "abs(55.16 - 55.12)"),
+        ("Difference in mass", 20.0, 1, "g", "abs(10.0 - 12.0)"),  # no percent is meant
+        # The error of a result is taken from the reference and from nothing else.
+        ("Percent error of g", 18.2, 1, "%", "abs(10.0 - 12.0)/12.0*100"),
+        ("Resultant force", 7.0, 1, "N", "sqrt(3.0^2 + 4.0^2)"),  # components are no uncertainties
+        ("Relative uncertainty", 3.4, 1, "%", "sqrt(0.97^2 + 0.17^2 + 1.30^2)"),
+    ],
+)
+def test_a_result_that_no_accepted_way_gives_is_found(
+    label: str, value: float, decimals: int, unit: str, expr: str
+) -> None:
+    [flag] = check(result(label, value, expr, decimals=decimals, unit=unit))
+    assert flag.expected is not None
+    assert flag.expected.value == pytest.approx(compute(expr).value, rel=0.05)
+
+
+def test_half_the_range_is_right_when_the_report_takes_it_as_the_uncertainty() -> None:
+    # se = 0.023. Only the arithmetic says here what the number is.
+    u = claim("t", "se", 0.065, 3, unit="s", text="Δt = 0.065 s")
+    base = graph(column("t", [5.32, 5.43, 5.36, 5.30, 5.39], "s"), u)
+    assert [f.check for f in run_checks(base)] == ["A-01"]
+    half = result("Half-range of t", 0.065, "(5.43 - 5.30)/2", decimals=3, anchor=u.anchor_id)
+    assert check(half, base=base) == []
+    # Arithmetic that was bent to give the number is no reason.
+    bent = result("SE of t", 0.065, "(5.43 - 5.30)/2", decimals=3, anchor=u.anchor_id)
+    assert [f.check for f in check(bent, base=base)] == ["A-01"]
+
+
 # --- results that come out as the report states them ---------------------------------------------
 
 
