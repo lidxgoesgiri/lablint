@@ -12,7 +12,7 @@ import re
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from functools import cached_property, lru_cache
-from itertools import product
+from itertools import pairwise, product
 from typing import TYPE_CHECKING, cast
 
 from lablint.engine.arithmetic import Computed, compute
@@ -69,6 +69,7 @@ _NAMES = {
     "jam": "hour",
     "persen": "%",
 }
+_NEXT = re.compile(r"\w+\s*=")  # a line that starts with the next quantity, such as m = 3.0 kg
 _NAME = re.compile(r"°C|\b(?:M|menit|detik|sekon|jam|persen)\b")
 # The uncertainty between a number and its unit: 9.79 ± 0.05 m/s^2.
 _SPREAD = re.compile(
@@ -97,10 +98,14 @@ def _times(size: Size, factor: float) -> Size:
     return si, larger, smaller
 
 
-def _units_after(text: str) -> Iterator[str]:
-    """What may be the unit of the number that ``text`` follows, the longest first."""
-    spread = _SPREAD.match(text)
-    words = text[spread.end() if spread else 0 :].split()[:3]
+def _units_after(text: str, below: str) -> Iterator[str]:
+    """What may be the unit of the number that ``text`` follows, the longest first.
+
+    A line can end between a number and its unit, which then starts the line ``below``.
+    """
+    spread = _SPREAD.match(f"{text} {below}")
+    start = spread.end() if spread else 0
+    words = (f"{text} {below}" if start >= len(text) else text)[start:].split()[:3]
     if words and (words[0][0].isalpha() or words[0][0] in "°µ%"):
         for n in range(len(words), 0, -1):
             unit = " ".join(words[:n]).rstrip(".,;:")
@@ -255,8 +260,17 @@ class Measured:
     @cached_property
     def _written(self) -> dict[str, list[tuple[float, tuple[str, ...]]]]:
         """The numbers of each element and cell, each with the texts that may be its unit."""
+        texts = self._anchors.texts
+        below = {
+            line: texts[after][0]
+            for line, after in pairwise(self._anchors.line_ids)
+            if not _NEXT.match(texts[after][0])
+        }
         written = {
-            i: [(abs(n.value), tuple(_units_after(n.after))) for n in self._anchors.numbers(i)]
+            i: [
+                (abs(n.value), tuple(_units_after(n.after, below.get(i, ""))))
+                for n in self._anchors.numbers(i)
+            ]
             for i in self._anchors.texts
             if i not in self._anchors.tables
         }

@@ -10,7 +10,7 @@ from lablint.engine.flag import Flag
 from lablint.engine.graph import Recomputation
 from lablint.ingestion.document_model import DocumentModel
 from tests.unit.extraction.test_table_formulas import checked, filled
-from tests.unit.extraction.test_validators import recomputed, report
+from tests.unit.extraction.test_validators import printed, recomputed, report
 
 
 def one(doc: DocumentModel, line: str, value: float, unit: str | None, expr: str) -> list[Any]:
@@ -48,6 +48,21 @@ VENTURI = [
 ]
 THROAT = "The throat is 0.0160 m wide."
 TOO_SMALL = "r1c0/((pi/4)*(0.0160/1000)^2)"  # as if it were 0.0160 mm
+
+
+@pytest.mark.parametrize("measured", ["g = 9.79", "g = 9.79 ± 0.05"])
+def test_a_line_of_a_pdf_can_end_before_the_unit(measured: str) -> None:
+    doc = printed(
+        f"The slope gives {measured}", "m/s². It should be 9.81 m/s².", "The error is 1.8%."
+    )
+    [r] = one(doc, "The error is 1.8%", 1.8, "%", "abs(9.79-9.81)/9.81*100")
+    assert [f.expected.value for f in flags([r]) if f.expected] == [0.2]
+
+
+def test_the_name_that_starts_the_next_line_is_no_unit() -> None:
+    doc = printed("A wire of 5.0 cm hangs from a beam of 0.20 m.", "Ratio = 0.25", "m = 3.0 kg")
+    [r] = one(doc, "Ratio = 0.25", 0.25, None, "5.0/0.20")
+    assert flags([r]) == []
 
 
 def test_a_conversion_too_many_is_taken_out_of_a_whole_column() -> None:
