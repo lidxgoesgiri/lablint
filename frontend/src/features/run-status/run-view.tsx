@@ -11,8 +11,9 @@ import { ApiError } from "@/lib/api/runs-http";
 import { EXAMPLE_RUN_ID } from "@/lib/api/runs-mock";
 import type { ClaimGraph, Claims, RunStatus } from "@/lib/api/types";
 import { ConfirmScreen } from "@/features/claim-review/confirm-screen";
-import { hasResults } from "@/features/claim-review/items";
+import { noFlags } from "@/features/flags/no-flags";
 import { ResultsView } from "@/features/flags/results-view";
+import { uncheckedOf } from "@/features/flags/unchecked";
 import { duration, spring } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { PanelsSkeleton } from "./run-skeleton";
@@ -63,6 +64,16 @@ export function RunView() {
     queryFn: () => runsApi.getFlags(id),
     enabled: status === "completed",
   });
+  const matches = useQuery({
+    queryKey: ["run", id, "matches"],
+    // An older API has none, and the flags are worth showing without them.
+    queryFn: () => runsApi.getMatches(id).catch(() => null),
+    enabled: status === "completed",
+  });
+  const results =
+    status === "completed" && document.data && claims.data && flags.data && matches.data !== undefined
+      ? { document: document.data, claims: claims.data, flags: flags.data, matches: matches.data }
+      : null;
 
   const client = useQueryClient();
   const confirm = useMutation({
@@ -73,24 +84,22 @@ export function RunView() {
     onSuccess: (next) => client.setQueryData(["run", id], next),
   });
 
-  let pill: PillState = pillFor(status, flags.data?.length);
+  let pill: PillState = pillFor(status, results?.flags.length);
   if (quota) pill = { kind: "idle", label: "Daily limit reached" };
   else if (manual && run.data?.error?.code === "data_file_too_large") pill = { kind: "failed", label: "Data file too large" };
   else if (manual) pill = { kind: "failed", label: "Extraction failed" };
-  // Nothing flagged is not an all-clear while part of the report was never read.
-  if (status === "completed" && flags.data?.length === 0 && claims.data?.rejected.length) {
-    pill = { kind: "review", label: "No issues in what was read" };
-  } else if (status === "completed" && flags.data?.length === 0 && claims.data && !hasResults(claims.data.graph)) {
-    pill = { kind: "review", label: "Nothing to check" };
+  if (results?.flags.length === 0) {
+    const { document, claims, matches } = results;
+    const none = noFlags(claims, matches, matches ? uncheckedOf(document, claims, matches, []).length : 0);
+    pill = { kind: none.clear ? "ok" : "review", label: none.label };
   }
   // A poll that fails keeps the last state on screen: the next one may well succeed.
   if (run.isError && run.data && pill.kind === "busy") pill = { kind: "busy", label: "Reconnecting" };
   // The API answers 404 for a run it does not know and 422 for an address that is no run ID at all.
   const http = run.error instanceof ApiError ? run.error.problem.status : undefined;
   // The run, or a part its screen needs, that did not load. A missing part would otherwise read as "Checking" for good.
-  const unloaded = [run, ...(reviewing ? [document, claims] : status === "completed" ? [document, flags] : [])].filter(
-    (q) => q.isError && !q.data,
-  );
+  const parts = reviewing ? [document, claims] : status === "completed" ? [document, claims, flags] : [];
+  const unloaded = [run, ...parts].filter((q) => q.isError && !q.data);
   let view: { key: string; title: string; text: string; body: React.ReactNode };
   if (run.isError && !run.data && (http === 404 || http === 422)) {
     pill = { kind: "failed", label: "Not found" };
@@ -160,12 +169,14 @@ export function RunView() {
       text: run.data?.error?.message ?? "Try again in a moment.",
       body: <Retry label="Upload again" />,
     };
-  } else if (status === "completed" && document.data && flags.data) {
+  } else if (results) {
     view = {
       key: "results",
       title: "Results",
-      text: "Select a flag to see the expected value, the calculation trace and why it was flagged.",
-      body: <ResultsView document={document.data} flags={flags.data} claims={claims.data} />,
+      text: results.flags.length
+        ? "Select a flag to see the expected value, the calculation trace and why it was flagged."
+        : "What LabLint recomputed from the numbers in this report.",
+      body: <ResultsView {...results} />,
     };
   } else {
     view = {

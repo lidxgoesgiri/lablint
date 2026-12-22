@@ -38,6 +38,13 @@ describe("FlagList", () => {
     expect(within(b01).getByText("9.35 ± 0.05 m/s²")).toBeTruthy();
   });
 
+  it("shows a conclusion next to the reference that it talks about", () => {
+    render(<Harness />);
+    expect(within(card("G-01")).getByText("Reference")).toBeTruthy();
+    expect(within(card("G-01")).getByText("9.81 m/s²")).toBeTruthy();
+    expect(within(card("G-01")).queryByText("Expected")).toBeNull();
+  });
+
   it("shows a dash where the engine gives no expected value, as for an impossible mean", () => {
     // H-03 as the API sends it: the mean that was written, and no single mean to expect in its place.
     const h03 = {
@@ -109,6 +116,14 @@ describe("FlagList", () => {
     expect(await screen.findByText("No known mistake reproduces this number.")).toBeTruthy();
     expect(screen.queryByText("Unknown")).toBeNull();
     expect(traceToText(unknown)).not.toContain("Fingerprint");
+  });
+
+  it("does not speak of a mistake behind a number where the engine looked for none", async () => {
+    const g01 = allFlags.find((f) => f.check === "G-01")!;
+    render(<FlagList flags={[g01]} selectedId={g01.id} onSelect={() => {}} onShowInReport={() => {}} />);
+    expect(await screen.findByRole("region", { name: "Calculation trace" })).toBeTruthy();
+    expect(screen.queryByText("No known mistake reproduces this number.")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Error fingerprint" })).toBeNull();
   });
 
   it("Show in report hands over the anchor", () => {

@@ -1,6 +1,6 @@
 import { httpRunsApi } from "./runs-http";
 import { isSeeded, mockRunsApi } from "./runs-mock";
-import type { ClaimGraph, Claims, CreatedSubmission, DocumentModel, Flag, Lab, Model, Run } from "./types";
+import type { ClaimGraph, Claims, CreatedSubmission, DocumentModel, Flag, Lab, Match, Model, Run } from "./types";
 
 export type UploadProgress = (fraction: number) => void;
 
@@ -17,6 +17,8 @@ export interface RunsApi {
   saveClaims(id: string, graph: ClaimGraph): Promise<ClaimGraph>;
   confirm(id: string): Promise<Run>;
   getFlags(id: string): Promise<Flag[]>;
+  /** The results that came out as stated. Null for a run that was checked before the API kept them. */
+  getMatches(id: string): Promise<Match[] | null>;
 }
 
 // The typed fake, built from engine fixtures, stands in while no API is configured: plain
@@ -32,6 +34,7 @@ const liveRunsApi: RunsApi = {
   getDocument: (id) => source(id).getDocument(id),
   getClaims: (id) => source(id).getClaims(id),
   getFlags: (id) => source(id).getFlags(id),
+  getMatches: (id) => source(id).getMatches(id),
 };
 
 export const runsApi: RunsApi = USE_MOCK_API ? mockRunsApi : liveRunsApi;

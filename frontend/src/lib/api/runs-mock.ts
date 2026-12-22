@@ -3,13 +3,13 @@ import bandul from "@/features/landing/fixtures/demo-bandul.json";
 import ohm from "@/features/landing/fixtures/demo-ohm.json";
 import type { RunsApi } from "./runs";
 import { ApiError } from "./runs-http";
-import type { ClaimGraph, DocumentModel, Flag, Lab, Run, RunStatus } from "./types";
+import type { ClaimGraph, DocumentModel, Flag, Lab, Match, Run, RunStatus } from "./types";
 
 // A typed fake of the runs API (PRD 14). Every document, claim graph and flag comes from engine
 // output on the synthetic showcase reports (backend/scripts/export_demo_fixtures.py). The uploaded
 // file is not read: the run always shows the showcase report of the chosen lab.
 
-type Fixture = { document: unknown; graph: unknown; flags: unknown };
+type Fixture = { document: unknown; graph: unknown; flags: unknown; matches: unknown };
 const FIXTURES: Record<string, Fixture> = { pendulum: bandul, ohms_law: ohm };
 const LABS: Lab[] = [
   { id: "pendulum", title: "Simple pendulum" },
@@ -153,5 +153,9 @@ export const mockRunsApi: RunsApi = {
     const r = find(id);
     // The fake cannot run the engine, so edits on the confirmation screen do not change these.
     return statusOf(r) === "completed" ? clone<Flag[]>((await fixture(r)).flags) : [];
+  },
+  async getMatches(id) {
+    const r = find(id);
+    return statusOf(r) === "completed" ? clone<Match[]>((await fixture(r)).matches) : [];
   },
 };

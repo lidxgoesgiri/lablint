@@ -111,4 +111,5 @@ export const httpRunsApi: RunsApi = {
     (await call<{ graph: ClaimGraph }>(run(id, "/claims"), { method: "PUT", body: JSON.stringify({ graph }) })).graph,
   confirm: (id) => call(run(id, "/confirm"), { method: "POST" }),
   getFlags: (id) => call(run(id, "/flags")),
+  getMatches: (id) => call(run(id, "/matches")),
 };

@@ -1,13 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { bandul } from "@/features/landing/data";
-import { formatMeasured, formatNumber, formatStep, formatUnit, traceToText } from "./format";
+import { comparedWith, formatMeasured, formatNumber, formatTrace, formatUnit, traceToText } from "./format";
 
 const b01 = bandul.flags.find((f) => f.check === "B-01")!;
+const g01 = bandul.flags.find((f) => f.check === "G-01")!;
 
 describe("format", () => {
   it("trims float noise to 6 significant digits", () => {
     expect(formatNumber(1.8375000000000001)).toBe("1.8375");
     expect(formatNumber(0.0469612)).toBe("0.0469612");
+  });
+
+  it("prints numbers that are too long to read as a power of ten", () => {
+    expect(formatNumber(2.03e8)).toBe("2.03 × 10⁸");
+    expect(formatNumber(-4.53e-7)).toBe("-4.53 × 10⁻⁷");
+    expect(formatNumber(1013250)).toBe("1013250");
+    expect(formatNumber(0.000302)).toBe("0.000302");
+    expect(formatNumber(0)).toBe("0");
   });
 
   it("prints whole-number exponents of a unit raised, and leaves any other as written", () => {
@@ -17,6 +26,7 @@ describe("format", () => {
     expect(formatUnit("m^2.5")).toBe("m^2.5");
     expect(formatUnit("m^(1/2)")).toBe("m^(1/2)");
     expect(formatUnit("kΩ")).toBe("kΩ");
+    expect(formatUnit("percent")).toBe("%");
   });
 
   it("formats reported and expected values", () => {
@@ -32,8 +42,27 @@ describe("format", () => {
   });
 
   it("formats input triples in a trace step", () => {
-    const inputs = b01.trace.find((s) => s.step === "inputs")!;
-    expect(formatStep(inputs).detail).toBe("L = 0.8 ± 0.002 m, T = 1.8375 ± 0.004 s");
+    const inputs = formatTrace(b01).find((s) => s.name === "inputs");
+    expect(inputs?.detail).toBe("L = 0.8 ± 0.002 m, T = 1.8375 ± 0.004 s");
+  });
+
+  it("writes the engine's own words out and keeps the names of the report", () => {
+    const trace = formatTrace(g01);
+    expect(trace[0]).toEqual({ name: "reference", detail: "name = g_ref, value = 9.81, uncertainty = 0" });
+    expect(trace[1].detail).toContain("rule = z score, statistic = 15.3, result = incompatible");
+    // Whether the two verdicts differ is a note of the engine to itself, and both are printed.
+    expect(trace.map((s) => s.name)).toEqual(["reference", "with reported", "with recomputed"]);
+    expect(formatTrace(b01).find((s) => s.name === "round")?.detail).toBe("rule = one or two if leading one, result = 0.05");
+  });
+
+  it("holds a conclusion against the reference it talks about", () => {
+    expect(comparedWith(b01)).toEqual({ label: "Expected", value: b01.expected });
+    expect(comparedWith(g01)).toEqual({ label: "Reference", value: { value: 9.81, uncertainty: null, unit: "m/s^2" } });
+    const measured = { ...g01, trace: [{ step: "reference", name: "g_ref", value: 9.78, uncertainty: 0.02 }] };
+    expect(formatMeasured(comparedWith(measured)!.value)).toBe("9.78 ± 0.02 m/s²");
+    expect(comparedWith({ ...b01, expected: null })).toBeNull();
+    expect(traceToText(g01)).toContain("Reported: 9.35 ± 0.03 m/s²\nReference: 9.81 m/s²\n");
+    expect(traceToText(g01)).not.toMatch(/Expected|z_score/);
   });
 
   it("turns a flag into copyable plain text", () => {

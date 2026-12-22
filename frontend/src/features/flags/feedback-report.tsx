@@ -98,9 +98,9 @@ export function PrintableFeedback({ feedback }: { feedback: Feedback }) {
           <h2 className="text-[13pt]">
             {i + 1}. {item.heading} ({item.severity})
           </h2>
-          {(item.reported || item.expected) && (
+          {(item.reported || item.against) && (
             <p className="tabular mt-1">
-              Reported: {item.reported ?? "–"} · Expected: {item.expected ?? "–"}
+              Reported: {item.reported ?? "–"} · {item.against?.label ?? "Expected"}: {item.against?.value ?? "–"}
             </p>
           )}
           {item.fingerprint && <p className="mt-1">Error fingerprint: {item.fingerprint}</p>}
@@ -116,11 +116,11 @@ export function PrintableFeedback({ feedback }: { feedback: Feedback }) {
           </ol>
         </section>
       ))}
-      {feedback.notRead.length > 0 && (
+      {feedback.notChecked.length > 0 && (
         <section className="mt-5 break-inside-avoid-page">
-          <h2 className="text-[13pt]">Not read safely</h2>
+          <h2 className="text-[13pt]">Not checked</h2>
           <ul className="mt-1 list-disc pl-6">
-            {feedback.notRead.map((line, i) => (
+            {feedback.notChecked.map((line, i) => (
               <li key={i}>{line}</li>
             ))}
           </ul>

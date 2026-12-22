@@ -1,10 +1,10 @@
 // Everything the landing page shows comes from engine output on the synthetic showcase reports
 // (backend/scripts/export_demo_fixtures.py). Nothing here is typed by hand.
-import type { ClaimGraph, DocumentModel, Flag } from "@/lib/api/types";
+import type { ClaimGraph, DocumentModel, Flag, Match } from "@/lib/api/types";
 import bandulJson from "./fixtures/demo-bandul.json";
 import ohmJson from "./fixtures/demo-ohm.json";
 
-type Fixture = { id: string; document: DocumentModel; graph: ClaimGraph; flags: Flag[] };
+type Fixture = { id: string; document: DocumentModel; graph: ClaimGraph; flags: Flag[]; matches: Match[] };
 
 export const bandul = bandulJson as unknown as Fixture;
 export const ohm = ohmJson as unknown as Fixture;

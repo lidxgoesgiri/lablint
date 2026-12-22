@@ -1,7 +1,8 @@
 "use client";
 
+import { Check } from "lucide-react";
 import { motion } from "motion/react";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { Cell, DocElement, DocumentModel, Severity } from "@/lib/api/types";
 import { SEVERITY_ICON, SEVERITY_TEXT } from "@/features/flags/severity";
 import { spring } from "@/lib/motion-tokens";
@@ -13,6 +14,8 @@ export type Mark = { label: string; severity?: Severity };
 type Props = {
   document: DocumentModel;
   marks: Record<string, Mark>;
+  /** By anchor: the numbers in its text that came out the same when they were recomputed. */
+  ticks?: Record<string, { start: number; end: number }[]>;
   selectedId?: string | null;
   onSelect?: (anchorId: string) => void;
   className?: string;
@@ -27,6 +30,8 @@ export function showAnchor(id: string) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   el.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
   el.focus({ preventScroll: true });
+  // A flag's anchor also gets a ring. Any other is plain text, and nothing else would say which line it is.
+  el.animate?.([{ backgroundColor: "color-mix(in oklab, var(--ok) 22%, transparent)" }, {}], { duration: 1600, easing: "ease-in" });
 }
 
 // Fill and edge bar per kind of mark. Flags also carry their severity icon, so color is never the only cue.
@@ -47,7 +52,7 @@ const MARK_BAR: Record<Severity | "item", string> = {
  * The report rendered from the document model as plain text (PRD 15: no HTML from the report).
  * Marked anchors are buttons, so highlights work with a keyboard as well as a pointer.
  */
-export function ReportViewer({ document, marks, selectedId, onSelect, className }: Props) {
+export function ReportViewer({ document, className, ...rest }: Props) {
   const pages = groupByPage(document.elements);
   return (
     <article
@@ -69,7 +74,7 @@ export function ReportViewer({ document, marks, selectedId, onSelect, className 
             </p>
           )}
           {elements.map((el) => (
-            <ElementView key={el.id} el={el} marks={marks} selectedId={selectedId} onSelect={onSelect} />
+            <ElementView key={el.id} el={el} {...rest} />
           ))}
         </section>
       ))}
@@ -106,20 +111,20 @@ function groupByPage(elements: DocElement[]): [number | null, DocElement[]][] {
 
 type ElementProps = Omit<Props, "document" | "className"> & { el: DocElement };
 
-function ElementView({ el, marks, selectedId, onSelect }: ElementProps) {
+function ElementView({ el, ticks, ...rest }: ElementProps) {
   if (el.type === "table") {
     return (
-      <div className="py-2">
-        <Marked id={el.id} marks={marks} selectedId={selectedId} onSelect={onSelect} block>
+      <div id={rest.marks[el.id] ? undefined : anchorDomId(el.id)} tabIndex={-1} className="py-2">
+        <Marked id={el.id} text="table" {...rest} block>
           <span className="text-[0.8125rem] text-muted-foreground">Table</span>
         </Marked>
-        <div className="mx-3 mt-1.5 w-fit max-w-[calc(100%-1.5rem)] overflow-x-auto rounded-xl border border-border">
+        <div className="relative mx-3 mt-1.5 w-fit max-w-[calc(100%-1.5rem)] overflow-x-auto rounded-xl border border-border">
           <table className="tabular border-collapse text-[0.8125rem]">
             <tbody>
               {el.rows.map((row, r) => (
                 <tr key={r} className={cn("border-border not-last:border-b", r === 0 && "bg-surface-raised text-muted-foreground")}>
                   {row.map((cell) => (
-                    <TableCell key={cell.id} cell={cell} header={r === 0} marks={marks} selectedId={selectedId} onSelect={onSelect} />
+                    <TableCell key={cell.id} cell={cell} header={r === 0} ticks={ticks} {...rest} />
                   ))}
                 </tr>
               ))}
@@ -129,27 +134,46 @@ function ElementView({ el, marks, selectedId, onSelect }: ElementProps) {
       </div>
     );
   }
-  const text = el.type === "equation" ? <span className="tabular">{el.text}</span> : el.text;
+  const text = <Ticked text={el.text} ticks={ticks?.[el.id]} />;
   return (
-    <Marked id={el.id} marks={marks} selectedId={selectedId} onSelect={onSelect}>
-      {text}
+    <Marked id={el.id} text={el.text} {...rest}>
+      {el.type === "equation" ? <span className="tabular">{text}</span> : text}
     </Marked>
   );
 }
 
-function TableCell({ cell, header, ...rest }: Omit<ElementProps, "el"> & { cell: Cell; header: boolean }) {
+function Ticked({ text, ticks }: { text: string; ticks?: { start: number; end: number }[] }) {
+  if (!ticks?.length) return text;
+  const inOrder = [...ticks].sort((a, b) => a.start - b.start);
+  return (
+    <>
+      {inOrder.map(({ start, end }, i) => (
+        <Fragment key={start}>
+          {text.slice(inOrder[i - 1]?.end ?? 0, start)}
+          <span className="whitespace-nowrap">
+            {text.slice(start, end)}
+            <Check aria-hidden strokeWidth={3} className="ml-0.5 inline size-3 text-ok" />
+            <span className="sr-only"> (recomputed)</span>
+          </span>
+        </Fragment>
+      ))}
+      {text.slice(inOrder.at(-1)?.end)}
+    </>
+  );
+}
+
+function TableCell({ cell, header, ticks, ...rest }: Omit<ElementProps, "el"> & { cell: Cell; header: boolean }) {
   const Tag = header ? "th" : "td";
   return (
     <Tag scope={header ? "col" : undefined} className="border-border px-1 py-0.5 text-left font-normal not-last:border-r">
-      <Marked id={cell.id} {...rest} cell>
-        {cell.text ||
-          (cell.formula ? (
-            <span className="text-sev-warning">
-              {cell.formula.startsWith("=") ? cell.formula : `=${cell.formula}`}
-            </span>
-          ) : (
-            ""
-          ))}
+      <Marked id={cell.id} text={cell.text} {...rest} cell>
+        {cell.text ? (
+          <Ticked text={cell.text} ticks={ticks?.[cell.id]} />
+        ) : (
+          cell.formula && (
+            <span className="text-sev-warning">{cell.formula.startsWith("=") ? cell.formula : `=${cell.formula}`}</span>
+          )
+        )}
       </Marked>
     </Tag>
   );
@@ -157,19 +181,20 @@ function TableCell({ cell, header, ...rest }: Omit<ElementProps, "el"> & { cell:
 
 function Marked({
   id,
+  text,
   marks,
   selectedId,
   onSelect,
   block,
   cell,
   children,
-}: Omit<ElementProps, "el"> & { id: string; block?: boolean; cell?: boolean; children: ReactNode }) {
+}: Omit<ElementProps, "el" | "ticks"> & { id: string; text: string; block?: boolean; cell?: boolean; children: ReactNode }) {
   const mark = marks[id];
   const pad = cell ? "px-2 py-1" : "px-3 py-1";
   if (!mark) {
     if (block) return null;
     return (
-      <p id={anchorDomId(id)} className={pad}>
+      <p id={anchorDomId(id)} tabIndex={-1} className={cn("rounded-lg", pad)}>
         {children}
       </p>
     );
@@ -182,7 +207,7 @@ function Marked({
       type="button"
       id={anchorDomId(id)}
       aria-pressed={selected}
-      aria-label={`${mark.label}: ${typeof children === "string" ? children : "table"}`}
+      aria-label={`${mark.label}: ${text}`}
       onClick={() => onSelect?.(id)}
       className={cn("hover-wash relative flex w-full items-start gap-2 rounded-lg text-left", pad, MARK_FILL[kind])}
     >

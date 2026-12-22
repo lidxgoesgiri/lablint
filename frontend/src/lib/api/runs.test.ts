@@ -20,6 +20,7 @@ describe("runsApi on the real API", () => {
 
     expect((await runsApi.getRun("example-pendulum")).status).toBe("completed");
     expect(await runsApi.getFlags("example-pendulum")).toHaveLength(3);
+    expect(await runsApi.getMatches("example-pendulum")).toHaveLength(4);
     const exampleDoc = await runsApi.getDocument("example-pendulum");
     expect(exampleDoc.elements.length).toBeGreaterThan(0);
     expect(exampleDoc.source.filename).toBe("demo-pendulum.docx");
@@ -34,6 +35,7 @@ describe("runsApi on the real API", () => {
     expect((await runsApi.getRun("demo-batch-bandul-01")).status).toBe("completed");
     expect((await runsApi.getFlags("demo-batch-bandul-01")).map((f) => f.check)).toEqual(["B-01", "H-01"]);
     expect((await runsApi.getFlags("demo-batch-bandul-07")).map((f) => f.check)).toEqual(["B-02"]);
+    expect((await runsApi.getMatches("demo-batch-bandul-07"))?.map((m) => [m.quantity, m.stat])).toContainEqual(["T", "mean"]);
     expect((await runsApi.getDocument("demo-batch-bandul-07")).source.filename).toBe("bandul-07.docx");
     expect((await runsApi.getClaims("demo-batch-bandul-07")).graph.claims.length).toBeGreaterThan(0);
     expect(fetch).not.toHaveBeenCalled();
