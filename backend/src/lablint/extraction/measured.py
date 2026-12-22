@@ -154,7 +154,8 @@ class Measured:
         """
         computed = compute(r.expr)
         value, stated = computed.value, self._stated(r)
-        if agrees(r) or not (value and r.value):
+        # No unit explains numbers this far apart, and their ratio may not fit a float.
+        if agrees(r) or not (value and 1e-99 < abs(r.value / value) < 1e99):
             return r
         ten = _TEN.search(r.expr) is not None
         possible = self._possible(computed, stated, ten)

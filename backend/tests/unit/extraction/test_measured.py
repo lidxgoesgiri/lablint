@@ -84,6 +84,13 @@ def test_a_power_of_ten_that_no_unit_explains_accuses_nobody() -> None:
     assert len(one(doc, "c = 5600 IU/L", 5600, "IU/L", "12.5/2.50*1000")) == 1
 
 
+def test_a_result_that_is_out_of_all_proportion_is_no_crash() -> None:
+    # The model forgot that the exponent has no unit: exp(-720) is 2.0e-313.
+    line = "At 720 mV the current is 5.0 mA."
+    [r] = one(report(line), "the current is 5.0 mA", 5.0, "mA", "exp(-720)")
+    assert r.expr == "exp(-720)"
+
+
 def test_a_column_that_no_unit_explains_is_listed_as_not_checked() -> None:
     rows = [["dose (IU)", "V (mL)", "c (IU/L)"], ["12.5", "2.50", "5000"], ["10.0", "4.00", "2500"]]
     found, [note] = checked(rows, r1c2="r1c0/r1c1")

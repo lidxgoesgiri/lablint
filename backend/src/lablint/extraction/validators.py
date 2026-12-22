@@ -48,7 +48,7 @@ from lablint.extraction.schema import (
 )
 from lablint.extraction.table_formulas import SUMMARY, Filled, Sheet, lines
 from lablint.ingestion.document_model import Cell, DocumentModel, Line, Locale, Table
-from lablint.ingestion.locale_detect import number_style
+from lablint.ingestion.locale_detect import number_style, split_lists
 
 _SUPERSCRIPT = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789-+")
 _SUPERSCRIPT_RUN = re.compile("[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+")
@@ -149,9 +149,10 @@ def _found(source_text: str, folded: tuple[str, list[int]]) -> Iterator[tuple[in
 def _prep(text: str) -> str:
     # 10⁻³ becomes 10^-3, so the exponent cannot run into the digits before it.
     normalized = _SUPERSCRIPT_RUN.sub(lambda m: "^" + m[0].translate(_SUPERSCRIPT), text)
-    return _GROUPED_SCI.sub(
+    scaled = _GROUPED_SCI.sub(
         lambda m: f"{m['a']} {m['pow']} {m['pm']} {m['b']} {m['pow']}", _DASH.sub("−", normalized)
     )
+    return split_lists(scaled)
 
 
 def _style(digits: str) -> Locale | None:
