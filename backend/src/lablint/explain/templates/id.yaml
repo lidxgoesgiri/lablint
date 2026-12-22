@@ -28,6 +28,7 @@ labels:
   two: dua angka penting
 
 _rows: "Rumus diterapkan ke setiap {rows_n} baris, lalu hasilnya dirata-rata."
+_line: "{line_n} sel di tabel ini punya kesalahan yang sama, jadi periksa rumus yang kamu pakai."
 _possible: "Beberapa kesalahan bisa mereproduksi angkamu: {mistakes}."
 _differ: "Dengan ketidakpastianmu sendiri hasilnya {with_reported_result}; dengan ketidakpastian hasil hitung ulang hasilnya {with_recomputed_result}."
 

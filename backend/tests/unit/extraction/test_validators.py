@@ -541,7 +541,7 @@ def test_a_recomputation_with_the_wrong_anchor_finds_its_line() -> None:
 
 def test_a_repeated_recomputation_is_kept_once() -> None:
     [item] = recomputed(TITRATION)
-    raw = item.model_dump(exclude={"decimals"})
+    raw = item.model_dump(exclude={"decimals", "cells"})
     again = {**raw, "expr": "0.100 * 0.02347"}
     output = LLMOutput.model_validate({**NO_ITEMS, "recomputations": [raw, again]})
     graph, _ = validate(TITRATION, output)

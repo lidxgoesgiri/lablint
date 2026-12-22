@@ -14,6 +14,7 @@ export const WHY: Record<RejectedItem["reason"], string> = {
   number: "A number given for it is not written at that place in the report.",
   anchor: "Its place in the report could not be found.",
   formula: "The formula uses something that was not read, or a form the engine does not know.",
+  misfit: "The formula read for these table cells does not give the numbers in them, so they were not checked.",
   unit: "Its unit is not one the engine knows.",
   duplicate: "It repeats a name that is already taken.",
   schema: "It breaks a rule for this kind of item.",

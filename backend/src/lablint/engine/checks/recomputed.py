@@ -10,6 +10,9 @@ not blamed because the other was misread.
 
 import contextlib
 import math
+import re
+from collections import defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -24,17 +27,22 @@ from lablint.engine.rounding import (
     MARGIN,
     consistent,
     decimals_of,
+    mantissa,
     round_decimals,
     trailing_zeros,
     written,
 )
 
+_POINT = re.compile(r"(?<=\d)\.(?!\d)")  # it marks a whole number that may have been rounded
 # Checks that say a stated number is wrong. The others judge uncertainties and conclusions.
 VALUE_CHECKS = {"A-01", "A-02", "D-02", "F-01", "G-04"}
 # Powers of ten between the prefixes a lab uses, as in cm³ and m³.
 UNIT_STEPS = 6
 # A result further off than this, by no power of ten, points at a misread expression.
 FAR = 3
+# What a formula lacks or holds once too often when a whole column is wrong: ½, a diameter for a
+# radius, 4/3, π, g, minutes for seconds, log for ln.
+FACTORS = (2, 3, 4, 8, 4 / 3, math.pi, 2 * math.pi, 4 * math.pi, 9.8, 60, 3600, math.log(10))
 
 
 @dataclass(frozen=True)
@@ -43,10 +51,11 @@ class _Result:
     computed: Computed
     value: float
     margin: float  # the share of the value that rounding on the way may explain
+    scale: float = 1.0  # what the computed value was multiplied by
 
     @property
     def right(self) -> bool:
-        slack = self.computed.slack + self.margin * abs(self.value)
+        slack = self.computed.slack * self.scale + self.margin * abs(self.value)
         return consistent(self.stated.value, self.value, self.stated.place, slack)
 
     def is_at(self, value: float | None, anchor: str) -> bool:
@@ -54,6 +63,48 @@ class _Result:
         a, b = anchor, self.stated.anchor_id
         near = a == b or a.startswith(b + ":") or b.startswith(a + ":")
         return near and value == self.stated.value
+
+
+def agrees(stated: Recomputation) -> bool:
+    """The expression gives the stated number."""
+    computed = compute(stated.expr)
+    return _Result(stated, computed, computed.value, MARGIN).right
+
+
+def fitting(line: list[Recomputation]) -> list[Recomputation]:
+    """What one formula says about the table cells it was filled into. Nothing when it was misread.
+
+    Slips are rare, so a formula that gives fewer than half of its cells was read wrong. Not when
+    the cells share a known mistake, as an SD computed with n or a missing ½: then the student
+    used a wrong formula for all of them, which is one mistake and not one for every row.
+    """
+    results = []
+    for stated in line:
+        computed = compute(stated.expr)
+        results.append(_Result(stated, computed, computed.value, MARGIN))
+    right = sum(r.right for r in results)
+    if len(line) < 2 or 2 * right >= len(line):
+        return line
+    shared = defaultdict[str, list[Recomputation]](list)
+    for r in results:
+        if not r.right and (mistake := _mistake(r)):
+            shared[mistake].append(r.stated)
+    most = max(shared.values(), key=len, default=[])
+    if len(most) < 2 or 2 * (right + len(most)) < len(line):
+        return []
+    others = [stated for stated in line if not any(stated is each for each in most[1:])]
+    return [s.model_copy(update={"cells": len(most)}) if s is most[0] else s for s in others]
+
+
+def _mistake(r: _Result) -> str | None:
+    """The known mistake that gives the stated number, or the factor that the formula misses."""
+    decision = fp.decide(r.stated.value, r.stated.place, _candidates(r))
+    if code := decision.fingerprint.code:
+        return f"{code} {decision.steps[0].get('factor', '')}"
+    for factor in (*FACTORS, *(1 / f for f in FACTORS)):
+        if replace(r, value=r.value * factor, scale=factor).right:
+            return f"{factor:.3g}"
+    return None
 
 
 def merge(ctx: Context, found: list[Flag]) -> list[Flag]:
@@ -116,8 +167,11 @@ def _results(ctx: Context) -> list[_Result]:
         with contextlib.suppress(ExprError):
             computed = compute(stated.expr)
             results.append(_Result(stated, computed, computed.value, _margin(ctx, computed)))
-    wrong = [r for r in results if not r.right]
-    return [_carried(r, wrong) if r in wrong else r for r in results]
+    wrong = defaultdict[float, list[_Result]](list)
+    for r in results:
+        if not r.right and r.stated.value:
+            wrong[mantissa(r.stated.value)].append(r)
+    return [r if r.right else _carried(r, wrong) for r in results]
 
 
 def _margin(ctx: Context, computed: Computed) -> float:
@@ -131,27 +185,22 @@ def _margin(ctx: Context, computed: Computed) -> float:
     return ctx.hidden(stat, *names) / abs(value) if value else 0.0
 
 
-def _carried(r: _Result, wrong: list[_Result]) -> _Result:
+def _carried(r: _Result, wrong: Mapping[float, list[_Result]]) -> _Result:
     """``r`` with the wrong results among its inputs put right, when that explains it.
 
-    A result can be right although the number before it was copied wrong.
+    A result can be right although the number before it was copied wrong. ``wrong`` holds the
+    results by the digits that were written for them, in whatever power of ten they are used.
     """
     numbers = list(r.computed.numbers)
     for i, x in enumerate(r.computed.numbers):
-        for w in wrong:
-            if w is not r and w.stated.value and x and _power_of_ten(x / w.stated.value):
+        for w in wrong.get(mantissa(x), ()):
+            if w is not r:
                 numbers[i] = x * w.value / w.stated.value
     try:
         other = replace(r, value=r.computed.again(numbers))
     except ExprError:
         return r
     return other if other.right else r
-
-
-def _power_of_ten(x: float) -> bool:
-    if not 0 < x < math.inf:
-        return False
-    return math.isclose(math.log10(x), round(math.log10(x)), abs_tol=1e-9)
 
 
 def _decades(a: float, b: float) -> float:
@@ -191,7 +240,7 @@ def _flag(r: _Result) -> Flag | None:
     digits = max(2, written(stated.value, stated.source_text).sig_figs)
     place = digits - 1 - math.floor(math.log10(abs(value))) if value else stated.place
     trace: list[dict[str, Any]] = [
-        {"step": "formula", "target": stated.label, "expr": stated.expr},
+        {"step": "formula", "target": stated.label, "expr": _POINT.sub("", stated.expr)},
         {"step": "evaluate", "result": fp.sig(value), "unit": stated.unit},
         compare_step(stated.value, value, stated.place),
     ]
@@ -199,9 +248,12 @@ def _flag(r: _Result) -> Flag | None:
     if left_out is not None:
         trace.append({"step": "without", "reading": left_out})
         severity = "info"
-    elif code == "M-05":
-        # The units of the numbers are not known here, so the slip may be in the expression.
+    elif code == "M-05" or (code is None and stated.cells > 1):
+        # The units of the numbers are not known here, so the slip may be in the expression. One
+        # expression against a whole column may be wrong as well.
         severity = "warning"
+    if stated.cells > 1:
+        trace.append({"step": "line", "n": stated.cells})
     flag = make_flag(
         _check(r),
         severity,

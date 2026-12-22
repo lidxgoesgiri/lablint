@@ -45,7 +45,7 @@ __all__ = [
     "still_valid",
 ]
 
-PROMPT_VERSION = "v5"
+PROMPT_VERSION = "v6"
 _PROMPTS = Path(__file__).parent / "prompts"
 
 

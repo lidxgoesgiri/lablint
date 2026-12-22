@@ -42,6 +42,11 @@ def decimals_of(x: float) -> int:
     return max(0, -cast(int, _decimal(x).normalize().as_tuple().exponent))
 
 
+def mantissa(x: float) -> float:
+    """``x`` without its sign and its power of ten: 23.47 mL and 0.02347 L agree."""
+    return float(f"{abs(x):.9e}".partition("e")[0])
+
+
 def is_round(x: float) -> bool:
     """A setting such as 0.4 m or 20 mA. Its missing zeros do not say how it was rounded."""
     return len(f"{abs(x):.12g}".replace(".", "").strip("0")) < 2
