@@ -193,10 +193,8 @@ def test_a_cell_keeps_the_formula_that_was_written_for_it() -> None:
 
 def test_a_formula_written_for_each_cell_still_makes_one_line() -> None:
     # It gives neither cell, so it was misread. Alone, each cell would be called wrong.
-    both = {"r4c2": "r3c2 + r2c2", "r4c3": "r3c3 + r2c3"}
-    assert checked(CALORIMETRY, **both)[0] == []
-    right = {"r4c2": "r3c2 - r2c2", "r4c3": "r3c3 - r2c3"}
-    assert len(filled(CALORIMETRY, **right)) == 2
+    assert checked(CALORIMETRY, r4c2="r3c2 + r2c2", r4c3="r3c3 + r2c3")[0] == []
+    assert len(filled(CALORIMETRY, r4c2="r3c2 - r2c2", r4c3="r3c3 - r2c3")) == 2
 
 
 def test_a_row_without_a_number_among_numbered_runs_is_no_run() -> None:
@@ -412,8 +410,7 @@ def test_a_formula_that_gives_no_cell_in_either_direction_accuses_none() -> None
     strings += [["150", "2", "134.2"]]
     waves = [["m (g)", "F (N)", "λ (m)"], ["50", "0.49", "0.774"], ["100", "0.98", "1.097"]]
     waves += [["150", "1.47", "1.342"]]
-    wrong = {"t2_r1c1": "r1c0/1000*9.8", "t2_r1c2": "2*t-1:r1:c2/100/r1c1"}
-    found, [note] = checked(strings, waves, **wrong)
+    found, [note] = checked(strings, waves, t2_r1c1="r1c0/1000*9.8", t2_r1c2="2*t-1:r1:c2/100/r1c1")
     assert ([r.unit for r in found], note.reason) == (["N", "N", "N"], "misfit")
 
 
