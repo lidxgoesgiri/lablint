@@ -12,8 +12,10 @@ One fault costs a number and not the item: a data column whose uncertainty fails
 import contextlib
 import math
 import re
-from collections.abc import Iterable
+from bisect import bisect_left, bisect_right
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from functools import lru_cache
 from itertools import zip_longest
 from typing import Any, get_args
 
@@ -44,7 +46,7 @@ from lablint.extraction.schema import (
     RejectReason,
 )
 from lablint.extraction.table_formulas import SUMMARY, Filled, Sheet, lines
-from lablint.ingestion.document_model import Cell, DocumentModel, Locale, Table
+from lablint.ingestion.document_model import Cell, DocumentModel, Line, Locale, Table
 from lablint.ingestion.locale_detect import number_style
 
 _SUPERSCRIPT = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺", "0123456789-+")
@@ -66,6 +68,7 @@ _NUMBER = re.compile(
 # A word processor turns the hyphen of -0.5 into a dash. The one in 15–25 or 128 –132 is no minus.
 _DASH = re.compile(r"(?<![\w.,)%°])(?<!\d )–(?=\d)")
 _MINUS_BEFORE = re.compile(r"[-−–]\s*$")
+_DIVIDED = re.compile(r"[^\W\d_]- $")  # a word that goes on in the next line
 # The run pipeline gives the tables of the data files the IDs d1:t-1, d2:t-1 and so on.
 _DATA_FILE = re.compile(r"d\d+:")
 _MIN_QUOTE = 5
@@ -118,6 +121,26 @@ def _folded(text: str) -> tuple[str, list[int]]:
             out.append(c)
             at.append(i)
     return "".join(out), at
+
+
+@lru_cache(maxsize=1024)
+def _quote(source_text: str) -> re.Pattern[str]:
+    needle = re.escape(_folded(source_text)[0].strip())
+    # A model that quotes the intercept of y = 0.99x − 0.64 writes -0.64. An empty quote is nowhere.
+    return re.compile(needle.replace(r"\-", r"\- ?") or "(?!)")
+
+
+def _found(source_text: str, folded: tuple[str, list[int]]) -> Iterator[tuple[int, int]]:
+    """Start and end of ``source_text`` in the text behind ``folded``, wherever it stands there."""
+    plain, at = folded
+    for m in _quote(source_text).finditer(plain):
+        start, end = m.span()
+        before = plain[max(start - 2, 0) : start]
+        cut = (plain[start].isdigit() and re.search(r"\d[.,]?$", before)) or (
+            plain[end - 1].isdigit() and _REST_OF_NUMBER.match(plain, end)
+        )
+        if not cut:
+            yield at[start], at[end - 1] + 1
 
 
 def _prep(text: str) -> str:
@@ -235,6 +258,19 @@ class _Anchors:
             else:
                 self.texts[el.id] = [el.text]
         self.folded = {i: [_folded(t) for t in texts] for i, texts in self.texts.items()}
+        # A paragraph of a PDF is one element per printed line, so its text is joined for quotes
+        # that run on into the next line.
+        # shortcut: the header or footer between two pages cuts such a quote, leave out the lines
+        # that every page repeats when a real report trips over it.
+        running, self.line_ids, self.line_starts = "", list[str](), list[int]()
+        for el in doc.elements:
+            if isinstance(el, Line):
+                if _DIVIDED.search(running[-3:]) and el.text[:1].islower():
+                    running = running[:-2]
+                self.line_ids.append(el.id)
+                self.line_starts.append(len(running))
+                running += f"{el.text} "
+        self.running, self.folded_running = running, _folded(running)
         # In an Indonesian report 1.250 is 1250. In an English report it is 1.25 only when the
         # report shows decimal points and never a decimal comma; otherwise it stays ambiguous.
         # shortcut: a list such as "runs 1,2" counts as a decimal comma and keeps that report
@@ -244,20 +280,9 @@ class _Anchors:
 
     def quoted(self, anchor_id: str, source_text: str) -> str | None:
         """``source_text`` as the report writes it at ``anchor_id``. None when it is not there."""
-        needle = _folded(source_text)[0].strip()
-        if not needle:
-            return None
-        # A model that quotes the intercept of y = 0.99x − 0.64 writes -0.64.
-        quote = re.compile(re.escape(needle).replace(r"\-", r"\- ?"))
-        texts = zip(self.texts[anchor_id], self.folded[anchor_id], strict=True)
-        for text, (plain, at) in texts:
-            for found in quote.finditer(plain):
-                start, end = found.span()
-                cut = (plain[start].isdigit() and re.search(r"\d[.,]?$", plain[:start])) or (
-                    plain[end - 1].isdigit() and _REST_OF_NUMBER.match(plain, end)
-                )
-                if not cut:
-                    return text[at[start] : at[end - 1] + 1]
+        for text, folded in zip(self.texts[anchor_id], self.folded[anchor_id], strict=True):
+            for start, end in _found(source_text, folded):
+                return text[start:end]
         return None
 
     def check(self, anchor_id: str, source_text: str) -> str:
@@ -278,14 +303,16 @@ class _Anchors:
         try:
             text = self.check(place, item.source_text)
         except Rejected:
-            column = isinstance(item, Quantity) and item.values
-            places = self.places_of(item.anchor_id, item.source_text)
-            if column:  # a header names a column of its own table only
-                places = [i for i in self.tables if any(p.startswith(f"{i}:") for p in places)]
-            if len(_collapse(item.source_text)) < _MIN_QUOTE or not places:
+            short = len(_collapse(item.source_text)) < _MIN_QUOTE
+            places = [] if short else self.places_of(place, item.source_text)
+            if isinstance(item, Quantity) and item.values:
+                # A header names a column of its own table only.
+                places = [(t, s) for t in self.tables for i, s in places if i.startswith(f"{t}:")]
+            value = getattr(item, "value", None)
+            places = places or self.over_lines(place, item.source_text, value)
+            if not places:
                 raise
-            place = places[0]
-            text = self.check(place, item.source_text)
+            place, text = places[0]
         return item.model_copy(update={"anchor_id": place, "source_text": text})
 
     def read(self, anchor_id: str, text: str, mixed: bool) -> list[Number]:
@@ -298,10 +325,11 @@ class _Anchors:
         data_file = _DATA_FILE.match(anchor_id) is not None
         return read_numbers(text, self.locale, mixed=mixed, decimal_point=data_file)
 
-    def numbers(self, anchor_id: str) -> list[Number]:
+    def numbers(self, anchor_id: str, quote: str = "") -> list[Number]:
+        """Numbers at ``anchor_id`` and in ``quote``, which can run on into the next line."""
         texts = self.texts[anchor_id]
         mixed = self.unsettled or _mixed(texts)
-        return [n for t in texts for n in self.read(anchor_id, t, mixed)]
+        return [n for t in (*texts, quote) for n in self.read(anchor_id, t, mixed)]
 
     def lines(self, anchor_id: str, source_text: str) -> list[list[Number]]:
         """Numbers of each column and each row that ``source_text`` may head, likeliest first.
@@ -311,7 +339,7 @@ class _Anchors:
         """
         table = self.tables.get(anchor_id)
         if table is None:
-            return [self.numbers(anchor_id)]
+            return [self.numbers(anchor_id, source_text)]
         needle = _collapse(source_text)
         mixed = self.unsettled or _mixed(self.texts[anchor_id])
         heads = [
@@ -379,12 +407,39 @@ class _Anchors:
         numbers = [n for i in ids for t in self.texts[i] for n in self.read(i, t, True)]
         return {mantissa(n.value) for n in numbers if n.value}
 
-    def places_of(self, anchor_id: str, source_text: str) -> list[str]:
-        """Elements and cells that hold ``source_text``, the one the model named first."""
+    def places_of(self, anchor_id: str, source_text: str) -> list[tuple[str, str]]:
+        """Elements and cells that hold ``source_text``, the one the model named first.
+
+        Each comes with the quote as it is written there.
+        """
         ids = [i for i in self.texts if i not in self.tables]
         near = [i for i in ids if i == anchor_id or i.startswith(f"{anchor_id}:")]
         rest = [i for i in ids if i not in set(near)]
-        return [i for i in [*near, *rest] if self.quoted(i, source_text) is not None]
+        found = ((i, self.quoted(i, source_text)) for i in [*near, *rest])
+        return [(i, text) for i, text in found if text is not None]
+
+    def over_lines(
+        self, anchor_id: str, source_text: str, value: float | None
+    ) -> list[tuple[str, str]]:
+        """The same for a quote that runs on from one line of a PDF into the next.
+
+        Its place is the line on which ``value`` starts, or else the one on which the quote starts.
+        """
+        found = []
+        for start, end in _found(source_text, self.folded_running):
+            first = bisect_right(self.line_starts, start) - 1
+            last = bisect_left(self.line_starts, end) - 1
+            place = first
+            for i in range(last, first, -1):
+                rest = self.running[self.line_starts[i] : end]
+                numbers = self.read(anchor_id, rest, self.unsettled)
+                if value is not None and any(n.says(value) for n in numbers):
+                    place = i
+                    break
+            named = anchor_id in self.line_ids[first : last + 1]
+            if named or len(_collapse(source_text)) >= _MIN_QUOTE:
+                found.append((not named, self.line_ids[place], self.running[start:end]))
+        return [(place, text) for _, place, text in sorted(found, key=lambda f: f[0])]
 
 
 _AFTER_PLUS_MINUS = re.compile(r"±|\+/-|\+-")
@@ -449,8 +504,8 @@ def _recomputation(
     data = _computed_from(raw.expr, written)
     if data is None or all(mantissa(n) == mantissa(raw.value) for n in data):
         return None  # not from the report, or the result restated: it would confirm itself
-    for place in anchors.places_of(raw.anchor_id, raw.source_text):
-        text = anchors.check(place, raw.source_text)
+    at, quote = raw.anchor_id, raw.source_text
+    for place, text in anchors.places_of(at, quote) or anchors.over_lines(at, quote, raw.value):
         # The number right after a ± is an uncertainty, which the claim graph propagates.
         first, *rest = _AFTER_PLUS_MINUS.split(text)
         results = [
@@ -647,11 +702,12 @@ def _quantity(q: Quantity, anchors: _Anchors, claims: list[Claim]) -> Rejected |
             assert failed is not None  # lines() gives at least one
             raise failed
     if q.value is not None:
-        _check_number(q.value, anchors.numbers(q.anchor_id), q.name)
+        _check_number(q.value, anchors.numbers(q.anchor_id, q.source_text), q.name)
     unvouched = None
     if q.uncertainty and not any(_close(q.uncertainty, se) for se in _stated_se(q, claims)):
         try:
-            _check_number(q.uncertainty, anchors.numbers(q.anchor_id), "uncertainty")
+            here = anchors.numbers(q.anchor_id, q.source_text)
+            _check_number(q.uncertainty, here, "uncertainty")
         except Rejected as exc:
             if q.kind != "data_column":
                 raise

@@ -580,7 +580,9 @@ def test_a_repeated_recomputation_is_kept_once() -> None:
 # --- the shapes of ordinary tables ---------------------------------------------------------------
 
 
-def column_of(doc: DocumentModel, name: str, header: str, values: list[float]) -> list[Any]:
+def column_of(
+    doc: DocumentModel, name: str, header: str, values: list[float], anchor: str = "t-1"
+) -> list[Any]:
     item = {
         "name": name,
         "kind": "data_column",
@@ -588,7 +590,7 @@ def column_of(doc: DocumentModel, name: str, header: str, values: list[float]) -
         "values": values,
         "value": None,
         "uncertainty": None,
-        "anchor_id": "t-1",
+        "anchor_id": anchor,
         "source_text": header,
     }
     _, rejected = run(doc, {**NO_ITEMS, "quantities": [item]})
@@ -610,6 +612,10 @@ FALL = report(
 def test_a_header_inside_another_header_finds_its_own_column() -> None:
     assert column_of(SWINGS, "T", "T (s)", [1.272, 1.419]) == []
     assert column_of(SWINGS, "t10", "10T (s)", [12.72, 14.19]) == []
+
+
+def test_a_header_with_the_wrong_anchor_finds_its_table() -> None:
+    assert column_of(SWINGS, "t10", "10T (s)", [12.72, 14.19], anchor="p-1") == []
 
 
 def test_measurements_along_a_row_are_read() -> None:
@@ -649,8 +655,9 @@ def test_an_item_quoted_from_another_line_is_kept_with_its_own_line() -> None:
 
 
 def test_text_that_is_written_nowhere_is_still_dropped() -> None:
-    item = claim("23.47 litres", 23.47, 2, anchor="p-2")
-    assert run(TITRATION, {**NO_ITEMS, "claims": [item]})[1] == [("claim", "anchor")]
+    # The last quote is written on another line, but is too short to be sure of that.
+    for item in (claim("23.47 litres", 23.47, 2, anchor="p-2"), claim("23.0", 23, 1, anchor="p-2")):
+        assert run(TITRATION, {**NO_ITEMS, "claims": [item]})[1] == [("claim", "anchor")]
 
 
 def test_a_column_without_its_values_is_read_from_the_table() -> None:
@@ -760,7 +767,13 @@ def test_a_quote_with_plain_characters_is_the_text_of_the_report() -> None:
 
 def test_a_quote_that_cuts_a_number_short_is_dropped() -> None:
     doc = report("We found g = 9.81 m/s² in run 12.")
-    for text, value, decimals in (("g = 9.8", 9.8, 1), ("g = 9", 9, 0), ("run 1", 1, 0)):
+    for text, value, decimals in (
+        ("g = 9.8", 9.8, 1),
+        ("g = 9", 9, 0),
+        ("run 1", 1, 0),
+        ("81 m/s²", 81, 0),
+        ("2.", 2, 0),
+    ):
         _, rejected = run(doc, {**NO_ITEMS, "claims": [claim(text, value, decimals, anchor="p-1")]})
         assert rejected == [("claim", "anchor")], text
     graph, _ = run(doc, {**NO_ITEMS, "claims": [claim("g = 9.81", 9.81, 2, anchor="p-1")]})
@@ -871,3 +884,150 @@ def test_a_line_that_only_gives_the_percent_error_is_no_conclusion() -> None:
     judged = {**said, "anchor_id": "p-2", "source_text": "the error is only 1.6 %"}
     graph, rejected = run(doc, {**NO_ITEMS, "statements": [line, judged]})
     assert (rejected, [s.anchor_id for s in graph.statements]) == ([], ["p-2"])
+
+
+# --- a paragraph of a PDF is one element per printed line ----------------------------------------
+
+
+def printed(*lines: str) -> DocumentModel:
+    """An English PDF with the lines pg-1:l1, pg-1:l2, …"""
+    elements = [
+        {"id": f"pg-1:l{i}", "type": "line", "text": text, "page": 1, "bbox": (0, 0, 1, 1)}
+        for i, text in enumerate(lines, 1)
+    ]
+    source = {"kind": "pdf", "sha256": "0" * 64, "filename": "x.pdf"}
+    return DocumentModel.model_validate({"source": source, "locale": "en", "elements": elements})
+
+
+WIRE = printed(
+    "We measured how thick the wire is in 5 places (0.38, 0.37, 0.39,",
+    "0.36 and 0.40 mm), so on average the diameter is",
+    "0.38 mm. From Ohms law the resistance is 9.30 ohms. The area is A = pi x",
+    "r² = 1.13 x 10^-7 m². The value of the resistivity agrees with the ref-",
+    "erence value.",
+)
+
+
+@pytest.mark.parametrize("named", ["pg-1:l3", "pg-1:l4", "pg-1:l1"])
+def test_a_quote_may_run_on_into_the_next_line_of_a_pdf(named: str) -> None:
+    quote, whole = "A = pi x r^2 = 1.13 x 10^-7 m^2", "A = pi x r² = 1.13 x 10^-7 m²"
+    result = {"label": "Area", "value": 1.13e-7, "unit": "m^2", "expr": "pi * (0.38 / 2 / 1000)^2"}
+    [r] = recomputed(WIRE, **result, anchor_id=named, source_text=quote)
+    # The line that holds the number, so that the page can mark it there.
+    assert (r.anchor_id, r.source_text, r.decimals) == ("pg-1:l4", whole, 9)
+    item = {**claim(quote, 1.13e-7, 9, anchor=named), "unit": "m^2"}
+    formula = {"target": "A", "expr": "pi*r^2", "anchor_id": named, "source_text": quote}
+    graph, rejected = run(WIRE, {**NO_ITEMS, "claims": [item], "formulas": [formula]})
+    assert rejected == [("formula", "formula")]  # r is not defined, but the quote was found
+    assert [(c.anchor_id, c.source_text) for c in graph.claims] == [("pg-1:l4", whole)]
+
+
+def test_the_number_of_a_quote_over_two_lines_can_be_on_the_first() -> None:
+    quote = "The area is A = pi x r² = 1.13 x 10^-7 m². The value"
+    doc = printed("Here R = 9.30 ohms and the", "area is unknown. Again we found 9.30 ohms.")
+    item = claim("R = 9.30 ohms and the area", 9.3, 2, anchor="pg-1:l2")
+    graph, rejected = run(doc, {**NO_ITEMS, "claims": [item]})
+    assert rejected == []
+    assert graph.claims[0].anchor_id == "pg-1:l1"
+    assert run(WIRE, {**NO_ITEMS, "claims": [claim(quote, 9.30, 2)]})[1] == [("claim", "number")]
+
+
+@pytest.mark.parametrize(
+    ("value", "decimals", "place"),
+    [(0.38, 2, "pg-1:l3"), (9.3, 2, "pg-1:l3"), (1.13e-7, 9, "pg-1:l4")],
+)
+def test_a_quote_over_three_lines_is_placed_at_its_number(
+    value: float, decimals: int, place: str
+) -> None:
+    quote = (
+        "the diameter is 0.38 mm. From Ohms law the resistance is 9.30 ohms. "
+        "The area is A = pi x r² = 1.13 x 10^-7 m²"
+    )
+    graph, rejected = run(WIRE, {**NO_ITEMS, "claims": [claim(quote, value, decimals)]})
+    assert rejected == []
+    assert graph.claims[0].anchor_id == place
+
+
+def test_a_number_cut_by_the_end_of_a_line_is_read_whole() -> None:
+    doc = printed("The area of the wire is A = 1.13 x", "10^-7 m² and R = 9.30 ±", "0.05 ohms.")
+    area = {**claim("A = 1.13 x 10^-7 m^2", 1.13e-7, 9), "unit": "m^2"}
+    r = {**claim("R = 9.30 ± 0.05 ohms", 9.3, 2), "quantity": "R", "uncertainty": 0.05}
+    graph, rejected = run(doc, {**NO_ITEMS, "claims": [area, r]})
+    assert rejected == []
+    assert [c.anchor_id for c in graph.claims] == ["pg-1:l1", "pg-1:l2"]
+    constants = [
+        {
+            "name": item["quantity"],
+            "kind": "constant",
+            "values": None,
+            "anchor_id": "p-9",
+            **{key: item[key] for key in ("value", "uncertainty", "unit", "source_text")},
+        }
+        for item in ({**area, "quantity": "A"}, r)
+    ]
+    graph, rejected = run(doc, {**NO_ITEMS, "quantities": constants})
+    assert rejected == []
+    assert [q.anchor_id for q in graph.quantities] == ["pg-1:l1", "pg-1:l2"]
+
+
+def test_measurements_over_two_lines_of_a_pdf_are_read() -> None:
+    values = [0.38, 0.37, 0.39, 0.36, 0.40]
+    column = {
+        "name": "d",
+        "kind": "data_column",
+        "unit": "mm",
+        "values": values,
+        "value": None,
+        "uncertainty": None,
+        "anchor_id": "pg-1:l2",
+        "source_text": "in 5 places (0.38, 0.37, 0.39, 0.36 and 0.40 mm)",
+    }
+    graph, rejected = run(WIRE, {**NO_ITEMS, "quantities": [column]})
+    assert rejected == []
+    assert (graph.quantities[0].values, graph.quantities[0].anchor_id) == (values, "pg-1:l1")
+    wrong = {**column, "values": [*values, 0.35]}
+    assert run(WIRE, {**NO_ITEMS, "quantities": [wrong]})[1] == [("quantity", "number")]
+
+
+def test_a_word_divided_at_the_end_of_a_line_is_one_word() -> None:
+    quote = "The value of the resistivity agrees with the reference value."
+    item = {"kind": "agrees", "quantity": "rho", "reference": None, "source_text": quote}
+    graph, rejected = run(WIRE, {**NO_ITEMS, "statements": [{**item, "anchor_id": "pg-1:l5"}]})
+    assert rejected == []
+    assert (graph.statements[0].anchor_id, graph.statements[0].source_text) == ("pg-1:l4", quote)
+    # The hyphen of a name or of a range is not the sign of a divided word.
+    for lines, quote in (
+        (
+            ("It agrees with the Newton-", "Raphson method."),
+            "agrees with the Newton-Raphson method",
+        ),
+        (("It agrees for the runs 5-", "and 6-fold."), "agrees for the runs 5- and 6-fold"),
+    ):
+        items = {**NO_ITEMS, "statements": [{**item, "anchor_id": "p-9", "source_text": quote}]}
+        assert run(printed(*lines), items)[1] == []
+
+
+def test_the_same_quote_twice_is_taken_from_the_line_the_model_names() -> None:
+    lines = ("Run one: the resistance is", "9.30 ohms.", "Run two: the resistance is", "9.30 ohms.")
+    for named, place in (("pg-1:l2", "pg-1:l2"), ("pg-1:l3", "pg-1:l4"), ("pg-1:l4", "pg-1:l4")):
+        item = claim("the resistance is 9.30 ohms", 9.3, 2, anchor=named)
+        graph, _ = run(printed(*lines), {**NO_ITEMS, "claims": [item]})
+        assert graph.claims[0].anchor_id == place
+
+
+def test_a_short_quote_over_two_lines_is_only_found_where_the_model_names_it() -> None:
+    doc = printed("The energy of 23.5 kJ/mol is 58", "% lower than this.", "It is not checked.")
+    for named, kept in (("pg-1:l1", 1), ("pg-1:l2", 1), ("pg-1:l3", 0)):
+        item = {**claim("58 %", 58, 0, anchor=named), "stat": "percent_error", "unit": "%"}
+        graph, rejected = run(doc, {**NO_ITEMS, "claims": [item]})
+        assert [c.anchor_id for c in graph.claims] == ["pg-1:l1"] * kept
+        assert rejected == [("claim", "anchor")] * (1 - kept)
+
+
+def test_two_paragraphs_are_not_one_text() -> None:
+    doc = report("The resistance is", "9.30 ohms.")
+    item = claim("The resistance is 9.30 ohms.", 9.3, 2, anchor="p-1")
+    assert run(doc, {**NO_ITEMS, "claims": [item]})[1] == [("claim", "anchor")]
+    gone = claim("The resistance is 9.31 ohms.", 9.31, 2, anchor="pg-1:l1")
+    pdf = printed("The resistance is", "9.30 ohms.")
+    assert run(pdf, {**NO_ITEMS, "claims": [gone]})[1] == [("claim", "anchor")]

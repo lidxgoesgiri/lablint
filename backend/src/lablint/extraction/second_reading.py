@@ -68,6 +68,8 @@ def hide(doc: DocumentModel, flags: list[Flag]) -> tuple[DocumentModel, list[Ask
 
     A number that the table of its flag holds in several cells is left alone: nothing tells which
     of them is meant.
+    shortcut: a number that a PDF line cuts from its power of ten is left alone as well, have the
+    reader keep the two together when a real report trips over it.
     """
     anchors = _Anchors(doc)
     asked: dict[tuple[str, float], Asked] = {}
