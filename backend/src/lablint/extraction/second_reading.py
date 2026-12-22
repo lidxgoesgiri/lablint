@@ -16,7 +16,14 @@ from lablint.engine.flag import Flag
 from lablint.engine.graph import MAX_RECOMPUTATIONS, ClaimGraph, Recomputation
 from lablint.extraction.measured import Measured
 from lablint.extraction.schema import LLMOutput, LLMRecomputation, SecondReading
-from lablint.extraction.validators import _NUMBER, _Anchors, _close, _folded, _recomputation
+from lablint.extraction.validators import (
+    _NUMBER,
+    _Anchors,
+    _close,
+    _folded,
+    _minus_before,
+    _recomputation,
+)
 from lablint.ingestion.document_model import DocumentModel, Table
 
 # Two corrections are the same when they lie this much closer together than to the stated number.
@@ -38,14 +45,14 @@ class Asked:
 def _spans(anchors: _Anchors, place: str, value: float) -> list[tuple[int, int]]:
     """Where the text at ``place`` says ``value``."""
     plain, at = _folded(anchors.texts[place][0])
-    return [
-        (at[m.start()], at[m.end() - 1] + 1)
-        for m in _NUMBER.finditer(plain)
-        if any(
-            _close(n.value, value) and not n.ambiguous
-            for n in anchors.read(place, m[0], anchors.unsettled)
-        )
-    ]
+    spans = []
+    for m in _NUMBER.finditer(plain):
+        minus = _minus_before(plain, m.start()) if value < 0 and not m["sign"] else None
+        start, size = (minus.start(), -value) if minus else (m.start(), value)
+        numbers = anchors.read(place, m[0], anchors.unsettled)
+        if any(_close(n.value, size) and not n.ambiguous for n in numbers):
+            spans.append((at[start], at[m.end() - 1] + 1))
+    return spans
 
 
 def _correction(flag: Flag) -> float | None:

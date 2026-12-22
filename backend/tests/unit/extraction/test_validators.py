@@ -539,6 +539,34 @@ def test_a_recomputation_with_the_wrong_anchor_finds_its_line() -> None:
     assert r.anchor_id == "p-2"
 
 
+TREND = report("The trend line is y = 0.99x − 0.64 and ln V = –0.0187t + 1.78 – 0.5 fits worse.")
+
+
+@pytest.mark.parametrize(
+    ("quote", "value"),
+    [
+        ("y = 0.99x − 0.64", -0.64),
+        ("−0.64", -0.64),
+        ("0.99x - 0.64", 0.64),  # what is taken away may be meant as well
+        ("ln V = –0.0187t", -0.0187),  # a word processor turns a hyphen into a dash
+        ("1.78 – 0.5", -0.5),
+    ],
+)
+def test_a_minus_apart_from_its_number_or_typed_as_a_dash_counts(quote: str, value: float) -> None:
+    decimals = len(str(value).partition(".")[2])
+    item = {**claim(quote, value, decimals, anchor="p-1"), "stat": "intercept"}
+    graph, rejected = run(TREND, {**NO_ITEMS, "claims": [item]})
+    assert (rejected, [c.value for c in graph.claims]) == ([], [value])
+    doc = report("Points 1.0 and 2.0 give 0.35 and 1.34.", TREND.elements[0].model_dump()["text"])
+    expr = "intercept([1.0, 2.0], [0.35, 1.34])"
+    [r] = recomputed(doc, value=value, expr=expr, source_text=quote)
+    assert (r.value, r.anchor_id) == (value, "p-2")
+
+
+def test_a_dash_between_two_numbers_is_no_minus() -> None:
+    assert [n.value for n in read_numbers("15–25 mL, 128 – 132 °C", "en")] == [15, 25, 128, 132]
+
+
 def test_a_repeated_recomputation_is_kept_once() -> None:
     [item] = recomputed(TITRATION)
     raw = item.model_dump(exclude={"decimals", "cells"})

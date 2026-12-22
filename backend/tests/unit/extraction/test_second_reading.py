@@ -150,6 +150,8 @@ def accused(value: float, anchor: str) -> Flag:
         ("A = 4.54 × 10⁻⁷ m²", 4.54e-7, "A = [?1] m²"),
         ("a mean of 1.52 s, so T = 1.52 s", 1.52, "a mean of [?1] s, so T = [?1] s"),
         ("it is −0.59 MPa, not 0.592", -0.59, "it is [?1] MPa, not 0.592"),
+        ("y = 0.99x − 0.64 fits", -0.64, "y = 0.99x [?1] fits"),
+        ("36.74 − 34.01 = 2.73 g", 34.01, "36.74 − [?1] = 2.73 g"),
     ],
 )
 def test_every_copy_of_the_number_in_the_line_is_hidden(
