@@ -6,6 +6,7 @@ import pytest
 
 from lablint.engine import ClaimGraph, Profile, run_checks
 from lablint.engine.graph import MAX_RECOMPUTATIONS, Recomputation
+from lablint.extraction import validators
 from lablint.extraction.schema import LLMOutput, RejectedItem
 from lablint.extraction.validators import validate
 from lablint.ingestion.document_model import DocumentModel, Locale
@@ -341,10 +342,99 @@ def test_one_wrong_step_is_found() -> None:
     assert flag.expected and (flag.anchor.id, flag.expected.value) == ("t-1:r4:c2", 4.8)
 
 
+# The readings in one table and the results in the next.
+CUPS = [
+    ["", "Trial 1", "Trial 2", "Trial 3"],
+    ["Cup and water (g)", "206.3", "203.9", "208.7"],
+    ["With the melted ice (g)", "248.3", "244.8", "247.6"],
+]
+ICE = [["", "Trial 1", "Trial 2", "Trial 3"], ["Melted ice (g)", "42.0", "40.9", "38.9"]]
+
+
+def test_a_formula_over_another_table_moves_along_in_both() -> None:
+    found = filled(CUPS, ICE, t2_r1c1="t-1:r2:c1 - t-1:r1:c1")
+    assert shown(found) == [
+        ("t-2:r1:c1", 42.0, "248.3 - 206.3"),
+        ("t-2:r1:c2", 40.9, "244.8 - 203.9"),
+        ("t-2:r1:c3", 38.9, "247.6 - 208.7"),
+    ]
+    # Also when the formula names one cell, at the same place in both tables.
+    water = [ICE[0], ["Water (g)", "201.7", "199.3", "204.1"]]
+    text = "The cup weighs 4.6 g."
+    assert len(filled(CUPS, water, text=text, t2_r1c1="t-1:r1:c1 - 4.6")) == 3
+    # And down the columns.
+    down = [list(row) for row in zip(*CUPS, strict=True)]
+    melted = [list(row) for row in zip(*ICE, strict=True)]
+    assert len(filled(down, melted, t2_r1c1="t-1:r1:c2 - t-1:r1:c1")) == 3
+
+
+def test_one_wrong_result_beside_another_table_is_found() -> None:
+    rows = [ICE[0], ["Melted ice (g)", "42.0", "40.9", "39.9"]]
+    [flag] = run_flags(filled(CUPS, rows, t2_r1c1="t-1:r2:c1 - t-1:r1:c1"))
+    assert flag.expected and (flag.anchor.id, flag.expected.value) == ("t-2:r1:c3", 38.9)
+
+
+def test_the_tables_may_start_at_another_line() -> None:
+    readings = [
+        ["Table 1"],
+        ["Run", "m (g)", "V (mL)"],
+        ["1", "54.0", "20.0"],
+        ["2", "81.6", "30.0"],
+    ]
+    results = [["Run", "density (g/mL)"], ["1", "2.70"], ["2", "2.72"]]
+    found = filled(readings, results, t2_r1c1="t-1:r2:c1/t-1:r2:c2")
+    assert [r.expr for r in found] == ["54.0/20.0", "81.6/30.0"]
+
+
+def test_a_cell_of_another_table_that_all_results_share_stays_the_same() -> None:
+    settings = [["", "wire"], ["length (m)", "2.00"], ["width (mm)", "0.38"]]
+    rows = [["F (N)", "F/L (N/m)"], ["10.0", "5.00"], ["20.0", "10.00"]]
+    found = filled(settings, rows, t2_r1c1="r1c0/t-1:r1:c1")
+    assert [r.expr for r in found] == ["10.0/2.00", "20.0/2.00"]
+
+
+def test_a_formula_for_every_cell_is_not_tried_on_the_cells_beside_them() -> None:
+    ears = [["", "Ear 1", "Ear 2", "Both"], ["smooth", "245", "231", "476"]]
+    ears += [["wrinkled", "74", "79", "153"]]
+    rows = [["", "Ratio", "Observed"], ["smooth", "3", "476"], ["wrinkled", "1", "153"]]
+    found = filled(ears, rows, t2_r1c2="t-1:r1:c3", t2_r2c2="t-1:r2:c3")
+    assert [r.anchor_id for r in found] == ["t-2:r1:c2", "t-2:r2:c2"]
+
+
+def test_a_formula_that_gives_no_cell_in_either_direction_accuses_none() -> None:
+    # λ = 2ℓ/n, but the model divides by the force in the table of the results.
+    strings = [["m (g)", "n", "ℓ (cm)"], ["50", "4", "154.8"], ["100", "3", "164.6"]]
+    strings += [["150", "2", "134.2"]]
+    waves = [["m (g)", "F (N)", "λ (m)"], ["50", "0.49", "0.774"], ["100", "0.98", "1.097"]]
+    waves += [["150", "1.47", "1.342"]]
+    wrong = {"t2_r1c1": "r1c0/1000*9.8", "t2_r1c2": "2*t-1:r1:c2/100/r1c1"}
+    found, [note] = checked(strings, waves, **wrong)
+    assert ([r.unit for r in found], note.reason) == (["N", "N", "N"], "misfit")
+
+
+def test_a_header_of_numbers_is_no_result() -> None:
+    cores = [["c (M)", "Change (%)"], ["0.15", "8.0"], ["0.15", "7.2"], ["0.30", "2.2"]]
+    cores += [["0.30", "-1.4"]]
+    means = [["c (M)", "0.15", "0.30"], ["Mean change (%)", "7.6", "1.8"]]
+    formulas = {
+        "t2_r1c1": "mean([t-1:r1:c1, t-1:r2:c1])",
+        "t2_r1c2": "mean([t-1:r3:c1, t-1:r4:c1])",
+    }
+    [flag] = run_flags(filled(cores, means, **formulas))
+    assert flag.expected and (flag.anchor.id, flag.expected.value) == ("t-2:r1:c2", 0.4)
+
+
 def test_a_formula_that_moves_up_stops_at_the_header() -> None:
     rows = [["x (cm)", "two steps (cm)"], ["10.2", "9.6"], ["14.9", "9.7"], ["19.8", "9.6"]]
     # Two rows above row 1 there is no row, not the last one of the table.
     assert [r.anchor_id for r in filled(rows, r3c1="r3c0 - r1c0")] == ["t-1:r3:c1"]
+
+
+def test_only_so_many_cells_are_tried(monkeypatch: pytest.MonkeyPatch) -> None:
+    formulas = {"r1c2": "r1c0/(r1c1/1000)", "r1c1": "r1c0/r1c2*1000"}
+    assert len(filled(OHM, **formulas)) == 4
+    monkeypatch.setattr(validators, "MAX_TRIED", 3)
+    assert [r.anchor_id for r in filled(OHM, **formulas)] == ["t-1:r1:c2", "t-1:r2:c2"]
 
 
 def test_a_single_cell_is_judged_without_neighbours() -> None:

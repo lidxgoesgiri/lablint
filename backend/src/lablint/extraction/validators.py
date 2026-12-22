@@ -67,6 +67,7 @@ _NUMBER = re.compile(
 _DATA_FILE = re.compile(r"d\d+:")
 _MIN_QUOTE = 5
 MAX_FORMULAS = 100  # a formula that fits no cell costs time as well
+MAX_TRIED = 6000  # cells, over all ways to fill the formulas
 # A table cell that holds one number and at most its unit. No headers: 1/f, 10T (s), 5 (control).
 _ONE_NUMBER = re.compile(r"[\s≈~=+]*(?!\d+\s*/)[-−]?\d(?:[^(]|(?<=/)\()*")
 _STARTS_WITH_NUMBER = re.compile(r"[-−+]?\d")
@@ -402,9 +403,12 @@ def _line(cells: list[Filled], written: set[float]) -> list[Recomputation]:
     return line
 
 
-def _score(line: list[Recomputation]) -> int:
-    """How far the cells speak for a way to fill their formula."""
-    return sum(1 if agrees(r) else -1 for r in line)
+def _score(line: list[Recomputation]) -> tuple[int, int]:
+    """How far the cells speak for a way to fill their formula, and how many cells they are.
+
+    No way is right when most cells speak against each, and the longest line shows that best.
+    """
+    return max(sum(1 if agrees(r) else -1 for r in line), -1), len(line)
 
 
 def _misfit(line: list[Recomputation]) -> tuple[LLMFormula, Rejected]:
@@ -736,17 +740,20 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
         measured = Measured(anchors)
         named = [f for f in output.table_formulas if f.cell.partition(":r")[0] in anchors.tables]
         sheets = {t.id: anchors.sheet(t) for t in anchors.tables.values()} if named else {}
+        tried = 0
         for ways in lines(named[:MAX_FORMULAS], sheets):
-            if len(recomputations) >= MAX_RECOMPUTATIONS:
+            tried += sum(map(len, ways))
+            if len(recomputations) >= MAX_RECOMPUTATIONS or tried > MAX_TRIED:
                 break
-            # A cell that another formula gave before is not computed again.
-            free = [[f for f in cells if (f.value, f.cell.id) not in taken] for cells in ways]
-            computed = max((_line(cells, written) for cells in free), key=_score)
+            filled = filter(None, (_line(cells, written) for cells in ways))
+            computed = max(filled, key=_score, default=[])
             fits = fitting(measured.line(computed))
-            recomputations += fits
+            # A cell that another formula gave before is not taken again.
+            places = {(r.value, r.anchor_id) for r in computed}
+            recomputations += [r for r in fits if (r.value, r.anchor_id) not in taken]
             if fits:
-                taken |= {(r.value, r.anchor_id) for r in computed}
-            elif computed:  # these cells are not checked, and the user should know
+                taken |= places
+            elif places - taken:  # these cells are not checked, and the user should know
                 reject("formula", *_misfit(computed))
         for raw_r in output.recomputations[:MAX_RECOMPUTATIONS]:
             one = _recomputation(raw_r, anchors, written, taken)

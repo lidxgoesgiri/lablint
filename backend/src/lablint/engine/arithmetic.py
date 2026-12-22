@@ -10,7 +10,7 @@ import contextlib
 import math
 import re
 from collections.abc import Callable, Mapping, Sequence
-from functools import cached_property, partial
+from functools import cached_property, lru_cache, partial
 
 from lark import Lark, Token, Tree
 from lark.exceptions import LarkError
@@ -287,6 +287,7 @@ def _is_conversion(node: object) -> bool:
     return _FACTOR.fullmatch(str(node.children[0])) is not None
 
 
+@lru_cache(maxsize=512)
 def compute(text: str) -> Computed:
     """Compute ``text``. Raises ExprError for anything but arithmetic on written numbers."""
     if len(text) > MAX_LENGTH:
