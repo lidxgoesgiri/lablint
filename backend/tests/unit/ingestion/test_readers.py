@@ -123,6 +123,31 @@ def test_docx_exponent_split_by_a_wrapper(tmp_path: Path, runs: str) -> None:
     assert _text(read_document(path, "docx").elements[0]) == "e = 1,6 × 10^-19 C"
 
 
+def test_docx_merged_cells_keep_the_columns_in_line(tmp_path: Path) -> None:
+    d = docx.Document()
+    texts = [["t (s)", "Trial", "", "Mean"], ["", "1", "2", ""], ["5", "7.1", "7.3", "7.2"]]
+    table = d.add_table(rows=3, cols=4)
+    for row, line in zip(table.rows, texts, strict=True):
+        for cell, text in zip(row.cells, line, strict=True):
+            cell.text = text
+    table.cell(0, 1).merge(table.cell(0, 2))
+    table.cell(0, 0).merge(table.cell(1, 0))
+    # A row that starts under the second column has no cell for the first one.
+    late = parse_xml(
+        f'<w:tr {nsdecls("w")}><w:trPr><w:gridBefore w:val="1"/></w:trPr>'
+        "<w:tc><w:p><w:r><w:t>end</w:t></w:r></w:p></w:tc></w:tr>"
+    )
+    table._tbl.append(late)
+    path = tmp_path / "merged.docx"
+    d.save(str(path))
+
+    found = _table(read_document(path, "docx").elements[0])
+
+    assert [[t.strip() for t in line] for line in _cells(found)] == [*texts, ["", "end"]]
+    assert [c.id for c in found.rows[0]] == ["t-1:r0:c0", "t-1:r0:c1", "t-1:r0:c2", "t-1:r0:c3"]
+    assert found.rows[3][1].id == "t-1:r3:c1"
+
+
 def test_docx_paragraph_of_a_raised_space_is_skipped(tmp_path: Path) -> None:
     d = docx.Document()
     d.add_paragraph("Satu")
