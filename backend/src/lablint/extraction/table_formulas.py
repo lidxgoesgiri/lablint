@@ -218,5 +218,5 @@ def _written(n: "Number", calculated: bool = False) -> str:
         power = int(f"{n.value:e}".partition("e")[2])
         text = f"{n.value:.{max(0, n.decimals + power)}e}"
     else:
-        text = f"{n.value:.{n.decimals}f}"
+        text = f"{n.value:.{max(0, n.decimals)}f}"  # 0 × 10^3 has -3
     return re.sub(r"^(-?\d+)(?!\d*\.)", r"\1.", text) if calculated else text

@@ -1,4 +1,5 @@
 import json
+from random import Random
 from typing import Any
 
 import pytest
@@ -410,10 +411,24 @@ def test_table_of_the_report_itself_keeps_the_style_of_the_report(
         ("E = 6.02e23", "en", [6.02e23]),
         ("Tanggal 29.11.2026, T2 = 3", "id", [3.0]),
         ("x = 1e999", "en", []),  # out of range: skipped, no OverflowError
+        # Lists that are typed without a space.
+        ("the points (0.20,0.81) and (1,4.03)", "en", [0.2, 0.81, 1, 4.03]),
+        ("t = 0.5,1.0,1.5 s", "id", [0.5, 1, 1.5]),
+        ("(1.125,0.250), chi^2 = 8.23,3 degrees", "en", [1.125, 0.25, 8.23, 3]),
+        ("1,250,000.5 or 1.250.000,5 in all", "en", [1250000.5, 1250000.5]),  # no lists
     ],
 )
 def test_read_numbers(text: str, locale: Locale, expected: list[float]) -> None:
     assert [n.value for n in read_numbers(text, locale)] == pytest.approx(expected)
+
+
+def test_no_text_stops_the_reading_of_numbers() -> None:
+    random = Random(1)
+    pieces = [*"0123456789", *"0123456789", *".,.,-−–±()/ ^eE", "×10^", "⁻³", " × 10", "e-", "10^"]
+    for _ in range(3000):
+        text = "".join(random.choices(pieces, k=30))
+        for locale in ("id", "en"):
+            read_numbers(text, locale, mixed=True)
 
 
 def test_grouped_scientific_claim_and_tiny_values_are_validated(doc: DocumentModel) -> None:
@@ -508,6 +523,13 @@ def test_a_recomputation_from_written_numbers_is_kept() -> None:
     [r] = recomputed(TITRATION)
     assert (r.label, r.value, r.expr) == ("Moles", 0.0235, "0.100 * 23.47 / 1000")
     assert (r.decimals, r.anchor_id) == (4, "p-2")  # read from the text, 2.35 × 10^-2
+
+
+def test_points_of_a_graph_without_a_space_count_as_written() -> None:
+    doc = report("The line goes through (0.20,0.81) and (1.00,4.03).", "The slope is 4.03 N/m.")
+    line = {"value": 4.03, "unit": "N/m", "source_text": "The slope is 4.03 N/m"}
+    [r] = recomputed(doc, expr="(4.03 - 0.81) / (1.00 - 0.20)", **line)
+    assert r.anchor_id == "p-2"
 
 
 @pytest.mark.parametrize("expr", ["0.100 * 0.02347", "0.100 * 2.347e-2", "100 * 0.02347 / 1000"])

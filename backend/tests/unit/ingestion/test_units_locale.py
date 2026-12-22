@@ -60,6 +60,7 @@ def test_number_style(token: str, style: Locale | None) -> None:
         (["L = 1.200 m", "T = 2.031 s", "s = 0.014 s", "g = 9.812 m/s^2"], "en"),
         (["L = 1,200 m", "T = 2,031 s", "s = 0,014 s", "g = 9,812 m/s^2"], "id"),
         (["Table 4.1", "s = 0,014 s", "u = 0,002 s"], "id"),  # two decimal commas outvote 4.1
+        (["the points (0.5,2) and (1.5,7)"], "en"),  # lists without a space
         ([], "id"),
     ],
 )
