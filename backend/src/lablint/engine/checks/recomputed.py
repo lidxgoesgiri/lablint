@@ -70,10 +70,10 @@ class _Result:
         return near and value == self.stated.value
 
 
-def agrees(stated: Recomputation) -> bool:
-    """The expression gives the stated number."""
+def agrees(stated: Recomputation, times: float = 1.0) -> bool:
+    """The expression, multiplied by ``times``, gives the stated number."""
     computed = compute(stated.expr)
-    return _Result(stated, computed, computed.value, MARGIN).right
+    return _Result(stated, computed, computed.value * times, MARGIN, times).right
 
 
 def fitting(line: list[Recomputation]) -> list[Recomputation]:
