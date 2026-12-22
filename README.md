@@ -246,7 +246,7 @@ Not measured yet. It adds reports 01 to 04 of each experiment and 4 clean report
 | Backend | Python 3.12+, FastAPI (`>=0.165`), SQLAlchemy 2, Alembic (`>=1.20`), Pydantic 2 (`>=2.14`), Pint (`>=0.24`), SymPy (`>=1.13`), SciPy (`>=1.14`) |
 | Ingestion | `python-docx` (`>=1.1`), `pdfplumber` (`>=0.11`), `openpyxl` (`>=3.1`), `defusedxml` (`>=0.7.1`) |
 | LLM | OpenAI-compatible API (`openai` SDK) via Adaption (default `deepseek-v4-flash`) and OpenRouter (secondary provider / fallback) |
-| Hosting | Free plans: Vercel (web app), Render Docker (API and in-process run executor), Neon (Postgres), cron-job.org (keep-alive ping) |
+| Hosting | Free plans: Vercel (web app), Render Docker (API and in-process run executor), Neon (Postgres) |
 
 **Code boundary:** The check engine (`backend/src/lablint/engine/`) and template explainer (`backend/src/lablint/explain/`) perform no I/O and cannot import `api`, `db`, `services`, `jobs`, `extraction`, `storage`, HTTP clients, or database drivers—enforced in CI by `import-linter`.
 
@@ -265,7 +265,7 @@ Not measured yet. It adds reports 01 to 04 of each experiment and 4 clean report
 3. **Vercel.** Import this repository with root directory `frontend` and set `API_ORIGIN` (for `/api/*` rewrites) and `NEXT_PUBLIC_API_ORIGIN` (for direct browser file uploads).
 4. **Origin secret.** Set `ORIGIN_SECRET` to the same random value (`openssl rand -hex 32`) on Render and on Vercel, then redeploy both. Vercel sends it with every `/api/*` request it proxies ([`frontend/vercel.json`](frontend/vercel.json)), so the API rate limits those per visitor.
 5. **CORS.** Set `FRONTEND_ORIGIN` in [`render.yaml`](render.yaml) to the Vercel URL so only that origin may upload files to the API.
-6. **cron-job.org.** Ping `/api/v1/health` on the Render URL every 10 minutes. Because `/api/v1/health` never touches Postgres, Neon can still sleep between visits.
+6. **Staying awake.** Render's free plan puts a service to sleep after 15 idle minutes, so on Render the API requests its own `/api/v1/health` every 5 minutes (`KEEP_AWAKE_INTERVAL_S`; `0` lets it sleep). Because `/api/v1/health` never touches Postgres, Neon can still sleep between visits. A month awake takes up to 744 of the 750 free hours of a Render workspace, so suspend any other free service in it.
 
 Verify a deployment by opening `/api/v1/health` and `/api/v1/ready` on both the Render URL and the Vercel URL.
 
@@ -293,7 +293,7 @@ Playwright browser tests run with `pnpm test:e2e` in `frontend/` (after `pnpm ex
 See [`backend/.env.example`](backend/.env.example), [`frontend/.env.example`](frontend/.env.example), and [`infra/.env.example`](infra/.env.example) for templates. Never commit `.env` files.
 
 - **Backend & LLM:** `DATABASE_URL`, `LOG_LEVEL`, `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODELS`, `LLM_REASONING_EFFORT`, `LLM_DAILY_QUOTA`, `LLM2_BASE_URL`, `LLM2_API_KEY`, `LLM2_MODELS`, `LLM2_REASONING_EFFORT`, `LLM2_DAILY_QUOTA`
-- **Backend security & retention:** `SESSION_SECRET`, `UPLOAD_TOKEN_SECRET`, `FRONTEND_ORIGIN`, `STORAGE_DIR`, `FILE_RETENTION_HOURS`, `RUN_RETENTION_DAYS`, `CACHE_RETENTION_DAYS`, `CLEANUP_INTERVAL_S`, `SUBMISSIONS_PER_HOUR`, `UPLOADS_PER_HOUR`, `RUN_EDITS_PER_HOUR`, `EDGE_LIMIT_FACTOR`, `ORIGIN_SECRET`
+- **Backend security & retention:** `SESSION_SECRET`, `UPLOAD_TOKEN_SECRET`, `FRONTEND_ORIGIN`, `STORAGE_DIR`, `FILE_RETENTION_HOURS`, `RUN_RETENTION_DAYS`, `CACHE_RETENTION_DAYS`, `CLEANUP_INTERVAL_S`, `KEEP_AWAKE_INTERVAL_S`, `SUBMISSIONS_PER_HOUR`, `UPLOADS_PER_HOUR`, `RUN_EDITS_PER_HOUR`, `EDGE_LIMIT_FACTOR`, `ORIGIN_SECRET`
 - **Frontend:** `API_ORIGIN`, `NEXT_PUBLIC_API_ORIGIN`, `NEXT_PUBLIC_API_MOCK`, and `ORIGIN_SECRET` (read by Vercel's edge, not by the app)
 
 </details>
@@ -320,7 +320,7 @@ CI runs on every push to `main` and every pull request via [`.github/workflows/b
 - **Input formats and scope:** No OCR, so scanned PDFs and handwriting are refused. Images, charts, and photos inside reports are ignored; Word equation-editor objects are flattened to plain text. A whole class cannot be uploaded at once—`/batches/demo` shows one pre-checked synthetic batch of 20 reports.
 - **Checking scope:** LabLint recomputes numbers from the report's own raw data and cannot judge whether the physical measurements themselves are valid. Four lab profiles exist (simple pendulum, Ohm's law, density, and a general physics lab profile for any formula-based experiment; instrument-resolution check `H-01` applies only where a profile specifies resolution). Because the engine only checks extracted and confirmed items—and validators drop ungrounded items, listing them on the confirm screen for manual addition—a report with zero flags is not proof that it has no errors.
 - **Language and benchmark scope:** Interface and explanations are English only. The LLM benchmark uses synthetic reports only: 65 from one generator and 6 varied-layout reports from a second one. It says nothing yet about real student reports.
-- **Free-plan hosting:** Render sleeps after 15 minutes idle and takes roughly a minute to wake if the cron-job.org ping misses (the upload page shows when the API is waking). OpenRouter free models allow 50 requests/day account-wide, and LabLint limits itself to 15 requests/minute by default; when daily quota runs out, claims can still be entered by hand.
+- **Free-plan hosting:** The API keeps itself awake, but Render may restart it at any time and starts it in roughly a minute. If it is asleep, the site wakes it from the visitor's browser and offers a button when Render refuses that. OpenRouter free models allow 50 requests/day account-wide, and LabLint limits itself to 15 requests/minute by default; when daily quota runs out, claims can still be entered by hand.
 
 | External service | Used for |
 |---|---|
@@ -328,7 +328,6 @@ CI runs on every push to `main` and every pull request via [`.github/workflows/b
 | Vercel | Web app hosting |
 | Render | API and in-process run executor |
 | Neon | Postgres database |
-| cron-job.org | Keep-alive ping to Render `/api/v1/health` |
 
 All software dependencies are listed in [`backend/pyproject.toml`](backend/pyproject.toml) and [`frontend/package.json`](frontend/package.json).
 

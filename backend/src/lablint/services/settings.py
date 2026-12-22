@@ -27,6 +27,10 @@ class RunSettings(BaseSettings):
     edge_limit_factor: int = 50
     run_workers: int = 2
     cleanup_interval_s: float = 600.0
+    render_external_url: str = ""  # the API's public address, set by Render itself
+    # Seconds between the API's requests to that address (jobs/lifespan.py). 0 or less lets
+    # Render put it to sleep.
+    keep_awake_interval_s: float = 300.0
 
 
 @lru_cache
