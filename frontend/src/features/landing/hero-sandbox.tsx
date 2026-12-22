@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { Calculator, ScanLine, SearchCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Segmented, type SegmentedOption } from "@/components/motion/segmented";
-import { CHECKS, FINGERPRINTS, formatMeasured, formatStep } from "@/features/flags/format";
+import { CHECKS, FINGERPRINTS, formatMeasured, formatTrace } from "@/features/flags/format";
 import { SEVERITY_ICON, SEVERITY_TEXT, SEVERITY_TINT, SeverityBadge } from "@/features/flags/severity";
 import { StatusPill, issuesLabel, type PillState } from "@/features/run-status/status-pill";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -206,23 +206,20 @@ function Detail({ preset, scanning }: { preset: Preset | null; scanning: boolean
     return (
       <div className="space-y-3 text-xs">
         <ol className="space-y-1.5">
-          {flag.trace.map((step, i) => {
-            const { name, detail } = formatStep(step);
-            return (
-              <motion.li
-                key={i}
-                initial={{ opacity: 0, x: -6 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ ...spring.snappy, delay: i * stagger.editorial * 1.5 }}
-                className="grid grid-cols-[1.25rem_1fr] gap-1"
-              >
-                <span className="tabular text-faint">{i + 1}.</span>
-                <span>
-                  <span className="font-medium">{name}</span> <span className="tabular text-muted-foreground">{detail}</span>
-                </span>
-              </motion.li>
-            );
-          })}
+          {formatTrace(flag).map(({ name, detail }, i) => (
+            <motion.li
+              key={i}
+              initial={{ opacity: 0, x: -6 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ ...spring.snappy, delay: i * stagger.editorial * 1.5 }}
+              className="grid grid-cols-[1.25rem_1fr] gap-1"
+            >
+              <span className="tabular text-faint">{i + 1}.</span>
+              <span>
+                <span className="font-medium">{name}</span> <span className="tabular text-muted-foreground">{detail}</span>
+              </span>
+            </motion.li>
+          ))}
         </ol>
         <p className="tabular border-t border-border pt-3 text-sm">
           {formatMeasured(flag.reported)} reported → {formatMeasured(flag.expected)} expected

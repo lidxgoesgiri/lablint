@@ -429,5 +429,77 @@
       "alternatives": [],
       "explanation": "The uncertainty of g you wrote (0.07) is what the linear sum method gives, which some courses teach. This check uses quadrature, which gives 0.05. Use the method of your course."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 1.86,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 1.86,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "sd",
+      "value": 0.011,
+      "decimals": 4,
+      "unit": "s",
+      "computed": 0.010954451150103331,
+      "exact": true,
+      "anchor": {
+        "id": "p-10",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.004,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.004472135954999583,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 1.967,
+      "decimals": 3,
+      "unit": "cm",
+      "computed": 1.9667159339574882,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "percent_error",
+      "value": 4.7,
+      "decimals": 1,
+      "unit": null,
+      "computed": 4.689092762487248,
+      "exact": true,
+      "anchor": {
+        "id": "p-17",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

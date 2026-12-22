@@ -7,7 +7,7 @@ from typing import Any
 
 from lablint.engine.context import Context, Derivation
 from lablint.engine.fingerprints import Decision, sig
-from lablint.engine.flag import Anchor, Flag, Reading
+from lablint.engine.flag import Anchor, Flag, Match, Reading
 from lablint.engine.graph import Claim, Formula, Quantity, Recomputation, Statement
 from lablint.engine.rounding import place_in, round_decimals, round_sig
 
@@ -126,6 +126,21 @@ def derived_claims(ctx: Context) -> Iterator[tuple[Claim, Derivation]]:
             der = ctx.derivation(claim.quantity, claim.unit)
             if der is not None:
                 yield claim, der
+
+
+def near(a: str, b: str) -> bool:
+    """Two anchors of the same place, or of a table and one of its cells."""
+    return a == b or a.startswith(b + ":") or b.startswith(a + ":")
+
+
+def matches(ctx: Context, flags: Iterable[Flag]) -> list[Match]:
+    """The results that come out as stated, without those that a flag is about."""
+    flagged = [(f.reported.value, f.anchor.id) for f in flags if f.reported]
+    return [
+        m
+        for m in ctx.confirmed.values()
+        if not any(m.value == value and near(m.anchor.id, anchor) for value, anchor in flagged)
+    ]
 
 
 def run_all(ctx: Context) -> list[Flag]:

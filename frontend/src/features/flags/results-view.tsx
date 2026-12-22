@@ -2,14 +2,17 @@
 
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { useMemo, useState } from "react";
-import type { Claims, DocumentModel, Flag } from "@/lib/api/types";
-import { hasResults } from "@/features/claim-review/items";
+import type { Claims, DocumentModel, Flag, Match } from "@/lib/api/types";
 import { LeftOut } from "@/features/claim-review/left-out";
 import { ReportPanel, showAnchor, type Mark } from "@/features/report-viewer/report-viewer";
 import { feedbackOf } from "./feedback-export";
 import { FeedbackActions, PrintableFeedback, usePrinting } from "./feedback-report";
 import { CHECKS, SEVERITY_LABEL } from "./format";
 import { FlagList } from "./flag-list";
+import { MatchList, UncheckedList } from "./match-list";
+import { type Place, placeOf } from "./matches";
+import { noFlags } from "./no-flags";
+import { uncheckedOf } from "./unchecked";
 
 const RANK = { error: 0, warning: 1, info: 2 } as const;
 
@@ -18,16 +21,34 @@ export function ResultsView({
   document,
   flags,
   claims,
+  matches,
 }: {
   document: DocumentModel;
   flags: Flag[];
   /** The claims that were checked, with what the API's validators kept out of them. */
-  claims?: Claims;
+  claims: Claims;
+  /** The results that came out as stated. Null when the API has no list of them. */
+  matches: Match[] | null;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = flags.find((f) => f.id === selectedId) ?? null;
-  const feedback = useMemo(() => feedbackOf(document.source.filename, flags, claims), [document, flags, claims]);
+  const unchecked = useMemo(() => matches && uncheckedOf(document, claims, matches, flags), [document, claims, matches, flags]);
+  const feedback = useMemo(
+    () => feedbackOf(document.source.filename, flags, claims, matches, unchecked),
+    [document, flags, claims, matches, unchecked],
+  );
   const printing = usePrinting();
+  const none = noFlags(claims, matches, unchecked?.length);
+
+  const ticks = useMemo(() => {
+    const t: Record<string, Place[]> = {};
+    for (const m of matches ?? []) {
+      const place = m.exact ? placeOf(document, m) : null;
+      // Two readings may confirm the same number.
+      if (place && !t[place.id]?.some((p) => p.start === place.start)) (t[place.id] ??= []).push(place);
+    }
+    return t;
+  }, [document, matches]);
 
   const marks = useMemo(() => {
     const m: Record<string, Mark> = {};
@@ -61,9 +82,15 @@ export function ResultsView({
         <ReportPanel
           document={document}
           marks={marks}
+          ticks={ticks}
           selectedId={selected?.anchor.id ?? null}
           onSelect={selectFromReport}
-          hint={flags.length ? "Select a highlight to open its flag." : undefined}
+          hint={[
+            flags.length > 0 && "Select a highlight to open its flag.",
+            Object.keys(ticks).length > 0 && "A tick marks a result that came out the same when LabLint recomputed it.",
+          ]
+            .filter(Boolean)
+            .join(" ")}
         />
         <section aria-labelledby="flags-heading" className="min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-1 pt-3 pb-4">
@@ -74,30 +101,17 @@ export function ResultsView({
           </div>
           {flags.length === 0 ? (
             <p className="surface flex items-start gap-3 rounded-3xl p-6 leading-relaxed">
-              {/* No flag is not a pass while items were left out: the engine may have had nothing to recompute. */}
-              {claims && !claims.rejected.length && !hasResults(claims.graph) ? (
-                <>
-                  <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-sev-warning" />
-                  LabLint found no result to check in this report. It recomputes values, statistics, fits and percent errors
-                  that the report states next to its data.
-                </>
-              ) : claims?.rejected.length ? (
-                <>
-                  <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-sev-warning" />
-                  Nothing was flagged in what LabLint could read. Part of the report was not read safely, so this is not an
-                  all-clear. See the list below.
-                </>
+              {none.clear ? (
+                <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-ok" />
               ) : (
-                <>
-                  <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-ok" />
-                  Every claim LabLint could recompute matches what you wrote.
-                </>
+                <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-sev-warning" />
               )}
+              {none.text}
             </p>
           ) : (
             <FlagList
               flags={flags}
-              graph={claims?.graph}
+              graph={claims.graph}
               selectedId={selectedId}
               onSelect={(id) => setSelectedId((cur) => (cur === id ? null : id))}
               onShowInReport={(f) => {
@@ -106,9 +120,19 @@ export function ResultsView({
               }}
             />
           )}
-          {claims && claims.rejected.length > 0 && (
+          {!unchecked && claims.rejected.length > 0 && (
             <div className="mt-4">
               <LeftOut items={claims.rejected} graph={claims.graph} done />
+            </div>
+          )}
+          {unchecked && unchecked.length > 0 && (
+            <div className="mt-4">
+              <UncheckedList items={unchecked} flagged={flags.length > 0} onShow={showAnchor} />
+            </div>
+          )}
+          {matches && matches.length > 0 && (
+            <div className="mt-4">
+              <MatchList document={document} matches={matches} flagged={flags.length > 0} onShow={showAnchor} />
             </div>
           )}
         </section>

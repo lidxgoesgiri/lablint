@@ -488,5 +488,77 @@
       "alternatives": [],
       "explanation": "The uncertainty of g you wrote (0.007) is the relative uncertainty δg/g. The absolute uncertainty is 0.06 m/s^2."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 1.96,
+      "decimals": 2,
+      "unit": "s",
+      "computed": 1.9620000000000002,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "sd",
+      "value": 0.013,
+      "decimals": 4,
+      "unit": "s",
+      "computed": 0.013038404810405309,
+      "exact": true,
+      "anchor": {
+        "id": "p-10",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.006,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.0058309518948453055,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 0.3425,
+      "decimals": 4,
+      "unit": "cm",
+      "computed": 0.34247717174290093,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "percent_error",
+      "value": 5.7,
+      "decimals": 1,
+      "unit": null,
+      "computed": 5.718654434250764,
+      "exact": true,
+      "anchor": {
+        "id": "p-17",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

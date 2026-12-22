@@ -18,7 +18,7 @@ from typing import Any
 
 from lablint.engine import fingerprints as fp
 from lablint.engine.arithmetic import HALF_RANGE, POPULATION, STATS, SWAPPED, Computed, compute
-from lablint.engine.checks import compare_step, make_flag, other_estimate
+from lablint.engine.checks import compare_step, make_flag, near, other_estimate
 from lablint.engine.context import Context
 from lablint.engine.expr import ExprError
 from lablint.engine.flag import Flag, Reading
@@ -67,9 +67,7 @@ class _Result:
 
     def is_at(self, value: float | None, anchor: str) -> bool:
         """The same number at the same place, or in a table and one of its cells."""
-        a, b = anchor, self.stated.anchor_id
-        near = a == b or a.startswith(b + ":") or b.startswith(a + ":")
-        return near and value == self.stated.value
+        return value == self.stated.value and near(anchor, self.stated.anchor_id)
 
 
 def _result(stated: Recomputation, margin: float = MARGIN, times: float = 1.0) -> _Result:
@@ -170,6 +168,9 @@ def merge(ctx: Context, found: list[Flag]) -> list[Flag]:
             kept.append(flag)
         elif not (_named(same) or _gives(same, r.value)) and _distance(flag) < _distance(same):
             kept[kept.index(same)] = flag
+    for r in right:
+        if not any(r.is_at(value, anchor) for value, anchor in ctx.confirmed):
+            ctx.confirm(r.stated, r.value)
     return kept
 
 

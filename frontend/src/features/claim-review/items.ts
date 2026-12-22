@@ -31,6 +31,8 @@ export function summary(item: Item): string {
     case "quantities": {
       const q = item.data;
       if (q.kind === "data_column") return `${q.name}: ${q.values?.length ?? 0} values${q.unit ? ` in ${formatUnit(q.unit)}` : ""}`;
+      // The report's formula gives it. "g = ?" would read as a number that was not found.
+      if (q.kind === "derived" && q.value == null) return `${q.name}: calculated${q.unit ? `, in ${formatUnit(q.unit)}` : ""}`;
       return `${q.name} = ${pm(q.value, q.uncertainty, q.unit)}`;
     }
     case "formulas":

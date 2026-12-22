@@ -1,4 +1,4 @@
-"""Run endpoints: status, document model, claim graph, edits, confirmation, flags (PRD 14)."""
+"""Run endpoints: status, document model, claim graph, edits, confirmation, results (PRD 14)."""
 
 import uuid
 from datetime import datetime
@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from lablint import storage
 from lablint.core.errors import ProblemError
-from lablint.engine import ClaimGraph, Flag
+from lablint.engine import ClaimGraph, Flag, Match
 from lablint.engine.expr import ExprError, parse
 from lablint.extraction import RejectedItem, still_valid
 from lablint.ingestion import DocumentModel
@@ -204,11 +204,18 @@ def confirm(run_id: uuid.UUID) -> RunOut:
 def get_flags(run_id: uuid.UUID) -> list[Flag]:
     """The flags of a completed run, in the engine's order."""
     with session() as s:
-        run = _run(s, run_id)
-        if run.status != "completed":
-            raise ProblemError(409, "not_ready", "The run has not finished computing.")
+        _completed(s, run_id)
         rows = s.scalars(select(FlagRow).where(FlagRow.run_id == run_id).order_by(FlagRow.position))
         return [Flag.model_validate(r.payload) for r in rows]
+
+
+@router.get("/runs/{run_id}/matches")
+def get_matches(run_id: uuid.UUID) -> list[Match] | None:
+    """The results of a completed run that come out as the report states them. Null when the run
+    was computed before these were stored."""
+    with session() as s:
+        matches = _completed(s, run_id).matches
+        return None if matches is None else [Match.model_validate(m) for m in matches]
 
 
 @router.delete("/runs/{run_id}", status_code=204, dependencies=[Depends(_limit_edits)])
@@ -244,6 +251,13 @@ def _run(s: Session, run_id: uuid.UUID) -> CheckRun:
     run = s.get(CheckRun, run_id)
     if run is None:
         raise NOT_FOUND
+    return run
+
+
+def _completed(s: Session, run_id: uuid.UUID) -> CheckRun:
+    run = _run(s, run_id)
+    if run.status != "completed":
+        raise ProblemError(409, "not_ready", "The run has not finished computing.")
     return run
 
 

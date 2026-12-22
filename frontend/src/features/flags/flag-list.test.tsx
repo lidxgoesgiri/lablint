@@ -38,6 +38,13 @@ describe("FlagList", () => {
     expect(within(b01).getByText("9.35 ± 0.05 m/s²")).toBeTruthy();
   });
 
+  it("shows a conclusion next to the reference that it talks about", () => {
+    render(<Harness />);
+    expect(within(card("G-01")).getByText("Reference")).toBeTruthy();
+    expect(within(card("G-01")).getByText("9.81 m/s²")).toBeTruthy();
+    expect(within(card("G-01")).queryByText("Expected")).toBeNull();
+  });
+
   it("shows a dash where the engine gives no expected value, as for an impossible mean", () => {
     // H-03 as the API sends it: the mean that was written, and no single mean to expect in its place.
     const h03 = {
@@ -51,6 +58,21 @@ describe("FlagList", () => {
     render(<FlagList flags={[h03]} selectedId={null} onSelect={() => {}} onShowInReport={() => {}} />);
     expect(within(card("H-03")).getByText("0.025 A")).toBeTruthy();
     expect(within(card("H-03")).getByText("–")).toBeTruthy();
+  });
+
+  it("names the likely mistake on the card before it is opened", async () => {
+    render(<Harness />);
+    expect(within(card("B-01")).getByText("Power factor dropped")).toBeTruthy();
+    // Once open, the detail names it with its confidence, and it is not said twice.
+    fireEvent.click(within(card("B-01")).getByRole("button", { expanded: false }));
+    await within(card("B-01")).findByRole("region", { name: "Error fingerprint" });
+    expect(within(card("B-01")).getAllByText("Power factor dropped")).toHaveLength(1);
+  });
+
+  it("does not present a mistake that is only possible as the cause", () => {
+    const possible = { ...allFlags[0], fingerprint: { code: "M-03", confidence: "possible" as const } };
+    render(<FlagList flags={[possible]} selectedId={null} onSelect={() => {}} onShowInReport={() => {}} />);
+    expect(screen.getByText("Possibly: SD and SE swapped")).toBeTruthy();
   });
 
   it("filters by severity", async () => {
@@ -94,6 +116,14 @@ describe("FlagList", () => {
     expect(await screen.findByText("No known mistake reproduces this number.")).toBeTruthy();
     expect(screen.queryByText("Unknown")).toBeNull();
     expect(traceToText(unknown)).not.toContain("Fingerprint");
+  });
+
+  it("does not speak of a mistake behind a number where the engine looked for none", async () => {
+    const g01 = allFlags.find((f) => f.check === "G-01")!;
+    render(<FlagList flags={[g01]} selectedId={g01.id} onSelect={() => {}} onShowInReport={() => {}} />);
+    expect(await screen.findByRole("region", { name: "Calculation trace" })).toBeTruthy();
+    expect(screen.queryByText("No known mistake reproduces this number.")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Error fingerprint" })).toBeNull();
   });
 
   it("Show in report hands over the anchor", () => {

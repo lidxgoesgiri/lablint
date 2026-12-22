@@ -494,5 +494,77 @@
       "alternatives": [],
       "explanation": "The conclusion says g disagrees with g_ref, but they differ by only 1.49 times the uncertainty, which still counts as agreement. With your own uncertainty the result is tension; with the recomputed uncertainty it is compatible."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 1.671,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 1.6714285714285713,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "sd",
+      "value": 0.0107,
+      "decimals": 4,
+      "unit": "s",
+      "computed": 0.010690449676496985,
+      "exact": true,
+      "anchor": {
+        "id": "p-10",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.004,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.004040610178208846,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 0.2664,
+      "decimals": 4,
+      "unit": "cm",
+      "computed": 0.2663711335778118,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "percent_error",
+      "value": 0.8,
+      "decimals": 1,
+      "unit": null,
+      "computed": 0.8154943934760456,
+      "exact": true,
+      "anchor": {
+        "id": "p-17",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

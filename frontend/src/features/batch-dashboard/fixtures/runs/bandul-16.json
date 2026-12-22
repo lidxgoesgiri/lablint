@@ -497,5 +497,77 @@
       "alternatives": [],
       "explanation": "The uncertainty of h you wrote (0.03) comes out when degrees and radians are swapped. The propagated result is 0.004."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 2.255,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 2.255,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "sd",
+      "value": 0.0105,
+      "decimals": 4,
+      "unit": "s",
+      "computed": 0.010488088481701418,
+      "exact": true,
+      "anchor": {
+        "id": "p-10",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.004,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.004281744192888337,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "value",
+      "value": 9.32,
+      "decimals": 2,
+      "unit": "m/s^2",
+      "computed": 9.316394929273489,
+      "exact": true,
+      "anchor": {
+        "id": "p-13",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "percent_error",
+      "value": 5.0,
+      "decimals": 1,
+      "unit": null,
+      "computed": 4.994903160040776,
+      "exact": true,
+      "anchor": {
+        "id": "p-17",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

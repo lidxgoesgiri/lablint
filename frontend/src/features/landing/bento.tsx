@@ -7,7 +7,7 @@ import { createPortal } from "react-dom";
 import { ReadAlong } from "@/components/motion/read-along";
 import { SpotlightCard } from "@/components/motion/spotlight-card";
 import { FilterPill, FlagDetail } from "@/features/flags/flag-list";
-import { CHECKS, SEVERITIES, formatMeasured, formatStep } from "@/features/flags/format";
+import { CHECKS, SEVERITIES, formatMeasured, formatTrace } from "@/features/flags/format";
 import { SeverityBadge } from "@/features/flags/severity";
 import { useScrub } from "@/hooks/use-scrub";
 import type { Severity } from "@/lib/api/types";
@@ -269,15 +269,14 @@ function TraceCard() {
         </span>
         {/* A glimpse of the real trace; the dialog shows it in full. */}
         <span aria-hidden className="tabular block min-w-0 space-y-1 overflow-hidden text-xs text-faint [mask-image:linear-gradient(black_45%,transparent)]">
-          {flag.trace.slice(0, 5).map((step, i) => {
-            const { name, detail } = formatStep(step);
-            return (
+          {formatTrace(flag)
+            .slice(0, 5)
+            .map(({ name, detail }, i) => (
               <span key={i} className="block truncate">
                 {i + 1}. {name}
                 {detail && `: ${detail}`}
               </span>
-            );
-          })}
+            ))}
         </span>
         <span className="mt-auto inline-flex items-center gap-1 pt-2 text-[0.8125rem] font-medium">
           Open the trace <ArrowUpRight aria-hidden className="size-4" />

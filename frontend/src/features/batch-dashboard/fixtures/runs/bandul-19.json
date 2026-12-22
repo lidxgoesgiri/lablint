@@ -502,5 +502,77 @@
       "alternatives": [],
       "explanation": "The conclusion uses only the percent error. Compare g with the reference using the uncertainty as well."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 1.444,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 1.4440000000000002,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "sd",
+      "value": 0.0089,
+      "decimals": 4,
+      "unit": "s",
+      "computed": 0.008944271909999166,
+      "exact": true,
+      "anchor": {
+        "id": "p-10",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.004,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.0040000000000000036,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 0.1903,
+      "decimals": 4,
+      "unit": "cm",
+      "computed": 0.19026509541272274,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "percent_error",
+      "value": 12.0,
+      "decimals": 1,
+      "unit": null,
+      "computed": 12.028542303771658,
+      "exact": true,
+      "anchor": {
+        "id": "p-17",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

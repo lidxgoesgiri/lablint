@@ -39,16 +39,22 @@ export const FINGERPRINTS: Record<string, string> = {
 export const SEVERITIES: Severity[] = ["error", "warning", "info"];
 export const SEVERITY_LABEL: Record<Severity, string> = { error: "Error", warning: "Warning", info: "Info" };
 
+const RAISED: Record<string, string> = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+const raised = (power: string) => [...power].map((c) => RAISED[c]).join("");
+
 export function formatNumber(value: number): string {
   // Engine floats such as 1.8375000000000001 are shown with 6 significant digits.
-  return String(Number(value.toPrecision(6)));
+  const rounded = Number(value.toPrecision(6));
+  const size = Math.abs(rounded);
+  if (size === 0 || (size >= 1e-5 && size < 1e7)) return String(rounded);
+  const [digits, power] = rounded.toExponential().split("e");
+  return `${digits} × 10${raised(String(Number(power)))}`;
 }
-
-const RAISED: Record<string, string> = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
 
 /** A unit as a report prints it: `m/s^2` reads m/s². Only whole-number exponents; the rest stay as typed. */
 export function formatUnit(unit: string): string {
-  return unit.replace(/\^(-?\d+)(?![\d.])/g, (_, power: string) => [...power].map((c) => RAISED[c]).join(""));
+  if (unit === "percent") return "%";
+  return unit.replace(/\^(-?\d+)(?![\d.])/g, (_, power: string) => raised(power));
 }
 
 export function formatMeasured(m: Measured | null): string {
@@ -70,13 +76,33 @@ function formatValue(value: unknown): string {
   return String(value);
 }
 
-/** One trace step as "name: key = value, …", used on screen and in the copied text. */
-export function formatStep(step: TraceStep): { name: string; detail: string } {
+const spaced = (word: string) => word.replaceAll("_", " ");
+// These hold words of the engine, such as z_score. Other values may be names of the report, such as g_ref.
+const ENGINE_WORDS = new Set(["rule", "method", "kind", "stat"]);
+
+function formatStep(step: TraceStep): { name: string; detail: string } {
   const detail = Object.entries(step)
     .filter(([key]) => key !== "step")
-    .map(([key, value]) => `${key} = ${formatValue(value)}`)
+    .map(([key, value]) => `${key} = ${ENGINE_WORDS.has(key) ? spaced(formatValue(value)) : formatValue(value)}`)
     .join(", ");
-  return { name: step.step.replaceAll("_", " "), detail };
+  return { name: spaced(step.step), detail };
+}
+
+/** The calculation trace as "name: key = value, …", for the screen, the copied text and the export. */
+export function formatTrace(flag: Flag): { name: string; detail: string }[] {
+  // Whether the two verdicts of a conclusion differ is a note of the engine to itself: both are printed.
+  return flag.trace.filter((s) => s.step !== "differ").map(formatStep);
+}
+
+/** What a reported number stands against: what the data give, or the reference that a conclusion is about. */
+export function comparedWith(flag: Flag): { label: "Expected" | "Reference"; value: Measured } | null {
+  const ref = flag.trace.find((s) => s.step === "reference");
+  if (typeof ref?.value === "number") {
+    // The engine writes 0 for a reference without an uncertainty.
+    const uncertainty = typeof ref.uncertainty === "number" && ref.uncertainty > 0 ? ref.uncertainty : null;
+    return { label: "Reference", value: { value: ref.value, uncertainty, unit: flag.reported?.unit ?? null } };
+  }
+  return flag.expected && { label: "Expected", value: flag.expected };
 }
 
 /** The known mistakes that reproduce the reported number, most likely first. Often there is none. */
@@ -89,12 +115,10 @@ export function traceToText(flag: Flag): string {
   const title = [flag.check, CHECKS[flag.check], flag.quantity].filter(Boolean).join(" · ");
   const lines = [`${title} (${flag.severity})`];
   if (flag.reported) lines.push(`Reported: ${formatMeasured(flag.reported)}`);
-  if (flag.expected) lines.push(`Expected: ${formatMeasured(flag.expected)}`);
+  const against = comparedWith(flag);
+  if (against) lines.push(`${against.label}: ${formatMeasured(against.value)}`);
   lines.push("Trace:");
-  flag.trace.forEach((step, i) => {
-    const { name, detail } = formatStep(step);
-    lines.push(`  ${i + 1}. ${name}${detail ? `: ${detail}` : ""}`);
-  });
+  formatTrace(flag).forEach(({ name, detail }, i) => lines.push(`  ${i + 1}. ${name}${detail ? `: ${detail}` : ""}`));
   const [mistake] = namedMistakes(flag);
   if (mistake) lines.push(`Fingerprint: ${mistake.code} ${FINGERPRINTS[mistake.code]} (${mistake.confidence})`);
   lines.push(`Explanation: ${flag.explanation}`);

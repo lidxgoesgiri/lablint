@@ -17,7 +17,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from lablint.db.session import get_engine
-from lablint.engine import ClaimGraph, Profile, run_checks
+from lablint.engine import ClaimGraph, Profile, check_report
 from lablint.extraction import ExtractionError, ExtractionFailed, QuotaExhausted, extract
 from lablint.extraction import client_for as llm_client  # tests swap in a fake LLM
 from lablint.extraction.schema import LLMOutput
@@ -226,7 +226,7 @@ def compute(run_id: uuid.UUID, claim: uuid.UUID) -> None:
         if latest is None:
             raise RunFailed("internal_error")
         graph = ClaimGraph.model_validate(latest.graph)
-    flags = run_checks(graph, lab.profile if lab else Profile())
+    flags, matches = check_report(graph, lab.profile if lab else Profile())
 
     with session() as s:
         _advance(
@@ -237,6 +237,7 @@ def compute(run_id: uuid.UUID, claim: uuid.UUID) -> None:
             claim_id=None,
             attempts=0,
             engine_version=ENGINE_VERSION,
+            matches=[m.model_dump(mode="json") for m in matches],
             finished_at=now(),
         )
         s.execute(delete(FlagRow).where(FlagRow.run_id == run_id))

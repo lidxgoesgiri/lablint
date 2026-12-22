@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { LoaderCircle, TriangleAlert, XCircle } from "lucide-react";
+import { ArrowDown, LoaderCircle, TriangleAlert, XCircle } from "lucide-react";
 import { duration, ease, spring } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 
@@ -16,8 +16,9 @@ export type PillState =
 /**
  * Dynamic status pill (docs/ui-ux.md 5): width and content morph with `layout`,
  * amber pulse when issues were found, a check that wipes in when every number checks out.
+ * `href` makes it lead to what it counts: on a phone that sits below the whole report.
  */
-export function StatusPill({ state, className }: { state: PillState; className?: string }) {
+export function StatusPill({ state, href, className }: { state: PillState; href?: string; className?: string }) {
   return (
     <motion.div
       layout
@@ -38,7 +39,14 @@ export function StatusPill({ state, className }: { state: PillState; className?:
           transition={spring.snappy}
           className="whitespace-nowrap"
         >
-          {state.label}
+          {href ? (
+            <a href={href} className="inline-flex items-center gap-1.5 rounded-sm underline-offset-4 hover:underline">
+              {state.label}
+              <ArrowDown aria-hidden className="size-3.5 text-muted-foreground lg:hidden" />
+            </a>
+          ) : (
+            state.label
+          )}
         </motion.span>
       </AnimatePresence>
     </motion.div>

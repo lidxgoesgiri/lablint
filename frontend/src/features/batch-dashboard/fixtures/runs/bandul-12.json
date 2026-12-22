@@ -433,5 +433,77 @@
       "alternatives": [],
       "explanation": "The sd of T you wrote (0.0027) is the se of the data. The standard error is SD / √n; the sd is 0.0076."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 1.42,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 1.42,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.003,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.002672612419124246,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "value",
+      "value": 9.79,
+      "decimals": 2,
+      "unit": "m/s^2",
+      "computed": 9.789331879676016,
+      "exact": true,
+      "anchor": {
+        "id": "p-13",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 0.76,
+      "decimals": 3,
+      "unit": "cm",
+      "computed": 0.759612349389599,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "percent_error",
+      "value": 0.2,
+      "decimals": 1,
+      "unit": null,
+      "computed": 0.20387359836902497,
+      "exact": true,
+      "anchor": {
+        "id": "p-17",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

@@ -490,5 +490,63 @@
       "alternatives": [],
       "explanation": "The percent error recomputed is 0.275 %. Your 0.003 is the fraction; multiply by a hundred to get percent."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 1.906,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 1.9057142857142857,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "sd",
+      "value": 0.0199,
+      "decimals": 4,
+      "unit": "s",
+      "computed": 0.019880595947760114,
+      "exact": true,
+      "anchor": {
+        "id": "p-10",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.008,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.00751415897050453,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 3.067,
+      "decimals": 3,
+      "unit": "cm",
+      "computed": 3.0666756339838517,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

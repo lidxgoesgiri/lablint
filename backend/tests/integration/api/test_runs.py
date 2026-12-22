@@ -13,13 +13,13 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import text, update
+from sqlalchemy import null, text, update
 
 from lablint import extraction
 from lablint.api.v1.routes import submissions
 from lablint.core.config import get_settings
 from lablint.db.session import get_engine
-from lablint.engine import ClaimGraph, Flag, Profile, run_checks
+from lablint.engine import Checked, ClaimGraph, Profile, check_report
 from lablint.extraction import Offered
 from lablint.extraction.client import LLMClient, ModelError, TransientError
 from lablint.ingestion import DocumentModel, FileKind, RejectedFile, read_document
@@ -139,6 +139,7 @@ def test_full_run_with_fake_llm(client: TestClient, monkeypatch: pytest.MonkeyPa
     claims = client.get(f"{run_url}/claims").json()
     assert claims["version"] == 1 and claims["graph"]["claims"]
     assert client.get(f"{run_url}/flags").status_code == 409
+    assert client.get(f"{run_url}/matches").status_code == 409
 
     edited = client.put(f"{run_url}/claims", json={"graph": claims["graph"]})
     assert edited.status_code == 200 and edited.json()["version"] == 2
@@ -150,11 +151,30 @@ def test_full_run_with_fake_llm(client: TestClient, monkeypatch: pytest.MonkeyPa
     flags = client.get(f"{run_url}/flags").json()
     assert "H-01" in {f["check"] for f in flags}  # resolution from the pendulum lab profile
     assert all(f["explanation"] for f in flags)
+    matches = client.get(f"{run_url}/matches").json()
+    assert {(m["quantity"], m["stat"]) for m in matches} >= {("T", "mean"), ("T", "sd")}
+    assert all(m["exact"] and m["computed"] and m["anchor"]["id"] for m in matches)
     assert client.post(f"{run_url}/confirm").status_code == 409
 
     submission = client.get(f"/api/v1/submissions/{created['submission_id']}").json()
     assert [f["role"] for f in submission["files"]] == ["report", "data"]
     assert submission["runs"][0]["id"] == created["run_id"]
+
+
+def test_a_run_from_before_matches_were_stored_has_none_to_show(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    claims_url, _ = extracted(client, monkeypatch)
+    run_url = claims_url.removesuffix("/claims")
+    assert client.post(f"{run_url}/confirm").status_code == 202
+    assert client.get(f"{run_url}/matches").json()
+    with run_pipeline.session() as s:
+        s.execute(update(CheckRun).values(matches=null()))
+        s.commit()
+
+    old = client.get(f"{run_url}/matches")
+
+    assert old.status_code == 200 and old.json() is None  # not an empty list: nothing is known
 
 
 OFFERED = [Offered("model-a", "a", True), Offered("vendor/model-b:free", "model-b", False)]
@@ -535,11 +555,11 @@ def test_a_worker_drops_a_run_deleted_while_it_computes(
     url, _ = extracted(client, monkeypatch)
     run_url = url.removesuffix("/claims")
 
-    def deleted_meanwhile(graph: ClaimGraph, profile: Profile) -> list[Flag]:
+    def deleted_meanwhile(graph: ClaimGraph, profile: Profile) -> Checked:
         assert client.delete(run_url).status_code == 204
-        return run_checks(graph, profile)
+        return check_report(graph, profile)
 
-    monkeypatch.setattr(run_pipeline, "run_checks", deleted_meanwhile)
+    monkeypatch.setattr(run_pipeline, "check_report", deleted_meanwhile)
 
     assert client.post(f"{run_url}/confirm").status_code == 202  # computed inline
 

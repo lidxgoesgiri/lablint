@@ -1,10 +1,18 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bandul } from "@/features/landing/data";
+import type { RejectedItem } from "@/lib/api/types";
 import { ResultsView } from "./results-view";
 
 const view = () =>
-  render(<ResultsView document={bandul.document} flags={bandul.flags} claims={{ graph: bandul.graph, rejected: [] }} />);
+  render(
+    <ResultsView
+      document={bandul.document}
+      flags={bandul.flags}
+      claims={{ graph: bandul.graph, rejected: [] }}
+      matches={bandul.matches}
+    />,
+  );
 
 beforeEach(() => {
   Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
@@ -12,6 +20,41 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+});
+
+describe("ResultsView with the results that match", () => {
+  it("lists them under the flags and ticks them in the report", () => {
+    view();
+    expect(screen.getByText("4 other results match")).toBeTruthy();
+    const mean = screen.getByRole("row", { name: /^T \(mean\)/ });
+    expect(mean.textContent).toBe("T (mean)1.838 s1.8375");
+    // Behind the number and not behind the sentence, which may hold others that nobody checked.
+    expect(document.getElementById("anchor-p-9")?.textContent).toContain("1.838 (recomputed) s");
+    expect(screen.getByText(/A tick marks a result/)).toBeTruthy();
+  });
+});
+
+describe("ResultsView with results that were not checked", () => {
+  const item = { quantity: "drop", stat: "value", value: 5.9, uncertainty: null, unit: "dB", decimals: 1 };
+  const rejected: RejectedItem[] = [
+    { kind: "claim", reason: "unit", detail: "unit not allowed: 'dB'", item: { ...item, anchor_id: "p-9", source_text: "a drop of 5.9 dB" } },
+    { kind: "quantity", reason: "unit", detail: "unit not allowed", item: { name: "gain", kind: "constant", value: 3, source_text: "gain 3 dB" } },
+  ];
+  const results = (matches: typeof bandul.matches | null) =>
+    render(<ResultsView document={bandul.document} flags={bandul.flags} claims={{ graph: bandul.graph, rejected }} matches={matches} />);
+
+  it("lists the results and not the inputs that were left out", () => {
+    results(bandul.matches);
+    expect(screen.getByText("1 result not checked")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "a drop of 5.9 dB" })).toBeTruthy();
+    expect(screen.queryByRole("region", { name: /left out of the check/ })).toBeNull();
+  });
+
+  it("lists what was left out of a run whose matches were not kept", () => {
+    results(null);
+    expect(screen.getByRole("region", { name: "2 items left out of the check" })).toBeTruthy();
+    expect(screen.queryByText(/not checked$/)).toBeNull();
+  });
 });
 
 describe("ResultsView feedback export", () => {

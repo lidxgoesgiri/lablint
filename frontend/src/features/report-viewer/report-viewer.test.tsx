@@ -49,6 +49,28 @@ describe("ReportViewer", () => {
     expect(screen.queryByRole("button", { name: /Conclusion/ })).toBeNull();
   });
 
+  it("ticks a recomputed number, in plain text, in a mark and in a table cell", () => {
+    const { container } = render(
+      <ReportViewer
+        document={doc}
+        marks={{ "p-1": { label: "Error B-01", severity: "error" } }}
+        ticks={{ "p-1": [{ start: 33, end: 37 }], "t-1:r1:c0": [{ start: 0, end: 4 }] }}
+      />,
+    );
+    expect(screen.getByRole("cell").textContent).toBe("1,82 (recomputed)");
+    expect(screen.getByRole("button").textContent).toMatch(/g = 9\.35 \(recomputed\) ± 0\.03$/);
+    // A mark is still read out with the words of the report.
+    expect(screen.getByRole("button", { name: /^Error B-01: .* g = 9\.35 ± 0\.03$/ })).toBeTruthy();
+    expect(container.querySelectorAll("svg.text-ok")).toHaveLength(2);
+  });
+
+  it("keeps the words only a screen reader hears inside the scroll box of a wide table", () => {
+    render(<ReportViewer document={doc} marks={{}} />);
+    // They are absolutely positioned: unless the box is their frame, a phone page grows as wide as the table.
+    const box = screen.getByRole("table").parentElement!;
+    expect([...box.classList]).toEqual(expect.arrayContaining(["relative", "overflow-x-auto"]));
+  });
+
   it("renders an uncached spreadsheet formula with a single leading equals sign", () => {
     const sheet: DocumentModel = {
       version: 1,

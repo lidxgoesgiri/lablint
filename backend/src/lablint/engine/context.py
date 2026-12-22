@@ -11,7 +11,8 @@ import numpy as np
 import sympy
 
 from lablint.engine.expr import ExprError, evaluate, parse, substitute, symbol
-from lablint.engine.graph import Claim, ClaimGraph, Quantity
+from lablint.engine.flag import Anchor, Match
+from lablint.engine.graph import Claim, ClaimGraph, Quantity, Recomputation
 from lablint.engine.hidden_digits import follows, reach
 from lablint.engine.profile import Profile
 from lablint.engine.propagation import Method, Propagation, PropagationError, propagate
@@ -306,9 +307,25 @@ class Context:
                 self.formula_text[f.target] = f.expr
         self._expanded = self._expand_all()
         self._derivations: dict[tuple[str, str | None], Derivation | None] = {}
-        # (value, anchor) of every number the graph confirms: no other reading may accuse it.
-        self.confirmed: set[tuple[float, str]] = set()
+        # The results that come out as stated, by value and anchor. No other reading accuses them.
+        self.confirmed: dict[tuple[float, str], Match] = {}
         self._results: dict[str, bool] = {}
+
+    def confirm(self, source: Claim | Recomputation, computed: float) -> None:
+        """The data give the number that ``source`` states."""
+        name, stat = (
+            (source.quantity, source.stat) if isinstance(source, Claim) else (source.label, None)
+        )
+        self.confirmed[source.value, source.anchor_id] = Match(
+            quantity=name,
+            stat=stat,
+            value=source.value,
+            decimals=source.decimals,
+            unit=source.unit,
+            computed=computed,
+            exact=consistent(source.value, computed, source.place),
+            anchor=Anchor(id=source.anchor_id),
+        )
 
     def computed_column(self, name: str) -> bool:
         """The table holds the results of a formula, one per row."""

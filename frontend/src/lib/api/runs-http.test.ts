@@ -126,6 +126,30 @@ describe("getClaims", () => {
   });
 });
 
+describe("getMatches", () => {
+  const answer = (body: unknown) =>
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }))));
+
+  it("returns the results that came out as the report states them", async () => {
+    const match = {
+      ...{ quantity: "T", stat: "mean", value: 1.838, decimals: 3, unit: "s", computed: 1.8375, exact: true },
+      anchor: { id: "p-7" },
+    };
+    answer([match]);
+    const { httpRunsApi } = await import("./runs-http");
+
+    expect(await httpRunsApi.getMatches("run-1")).toEqual([match]);
+    expect(fetch).toHaveBeenCalledWith("/api/v1/runs/run-1/matches", expect.anything());
+  });
+
+  it("returns null for a run that was checked before the API kept them", async () => {
+    answer(null);
+    const { httpRunsApi } = await import("./runs-http");
+
+    expect(await httpRunsApi.getMatches("run-1")).toBeNull();
+  });
+});
+
 describe("errors", () => {
   const answer = (body: string, status: number) =>
     vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(new Response(body, { status }))));

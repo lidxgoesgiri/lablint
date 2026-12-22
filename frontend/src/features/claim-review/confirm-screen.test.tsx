@@ -99,6 +99,15 @@ describe("ConfirmScreen", () => {
     expect(onConfirm.mock.calls[0][0]).toEqual(bandul.graph);
   });
 
+  it("says where a calculated quantity without a value comes from, not that it is unknown", () => {
+    const g = { name: "g", kind: "derived" as const, unit: "m/s^2", value: null, anchor_id: "p-1", source_text: "g" };
+    const graph = { version: 1 as const, quantities: [g, { ...g, name: "k", unit: null }], formulas: [], claims: [], statements: [] };
+    render(<ConfirmScreen document={bandul.document} graph={graph} onConfirm={() => {}} />);
+    expect(item(/^g: calculated, in m\/s²/)).toBeTruthy();
+    expect(item(/^k: calculated/)).toBeTruthy();
+    expect(screen.queryByText(/\?/, { selector: "li *" })).toBeNull();
+  });
+
   it("does not offer to check a report with no items", () => {
     const onConfirm = vi.fn();
     const nothing = { version: 1 as const, quantities: [], formulas: [], claims: [], statements: [] };

@@ -97,6 +97,9 @@ export type Flag = {
   explanation: string;
 };
 
+/** A result that comes out as the report states it. `exact` is false when only rounding on the way explains it. */
+export type Match = Schemas["Match"];
+
 export type RunStatus = Schemas["RunOut"]["status"];
 
 export type Problem = { type: string; title: string; status: number; detail?: string; code?: string };

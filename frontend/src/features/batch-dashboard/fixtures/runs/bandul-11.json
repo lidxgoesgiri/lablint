@@ -463,5 +463,49 @@
       "alternatives": [],
       "explanation": "g recomputed with unit conversion is 9.82 m/s^2. Your 982 comes out when the input units are used without converting them, for example a column in cm used as metres."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 2.103,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 2.103333333333333,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.005,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.004944132324730466,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 1.671,
+      "decimals": 3,
+      "unit": "cm",
+      "computed": 1.671147168657118,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

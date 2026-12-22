@@ -1,7 +1,7 @@
 // The result view of every report in the demo batch: engine output written ahead of time by
 // backend/scripts/seed_demo_batch.py, so opening one needs neither the API nor a model.
 
-type SeededRun = { document: unknown; graph: unknown; flags: unknown };
+type SeededRun = { document: unknown; graph: unknown; flags: unknown; matches: unknown };
 
 // One import() per report, spelled out: the bundler then gives each report its own chunk and a
 // result view downloads that one only. import.meta.glob would put all 20 on every page's first load.

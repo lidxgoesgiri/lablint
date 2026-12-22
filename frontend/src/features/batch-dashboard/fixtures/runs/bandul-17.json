@@ -485,5 +485,77 @@
       "alternatives": [],
       "explanation": "The conclusion says g agrees with g_ref, but they differ by 7.01 times the uncertainty, which is too much to agree."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 2.051,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 2.0512499999999996,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.007,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.00666480628804342,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "value",
+      "value": 10.32,
+      "decimals": 2,
+      "unit": "m/s^2",
+      "computed": 10.32084447603427,
+      "exact": true,
+      "anchor": {
+        "id": "p-13",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 2.404,
+      "decimals": 3,
+      "unit": "cm",
+      "computed": 2.4037639192813742,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "percent_error",
+      "value": 5.2,
+      "decimals": 1,
+      "unit": null,
+      "computed": 5.1987767584097835,
+      "exact": true,
+      "anchor": {
+        "id": "p-17",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

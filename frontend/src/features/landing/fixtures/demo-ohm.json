@@ -370,5 +370,35 @@
       "alternatives": [],
       "explanation": "Rows 3 & 4 of the table (I, V) are identical. Check whether a row was copied."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "b",
+      "stat": "intercept",
+      "value": -0.03,
+      "decimals": 2,
+      "unit": "V",
+      "computed": -0.0288211131814311,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "R",
+      "stat": "r2",
+      "value": 0.9998,
+      "decimals": 4,
+      "unit": null,
+      "computed": 0.9998025662045931,
+      "exact": true,
+      "anchor": {
+        "id": "p-10",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

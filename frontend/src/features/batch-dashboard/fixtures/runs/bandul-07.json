@@ -420,5 +420,77 @@
       "alternatives": [],
       "explanation": "g is written without an uncertainty, but its inputs have uncertainties. Propagating them gives 0.05 m/s^2."
     }
+  ],
+  "matches": [
+    {
+      "quantity": "T",
+      "stat": "mean",
+      "value": 2.103,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 2.1025,
+      "exact": true,
+      "anchor": {
+        "id": "p-9",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "sd",
+      "value": 0.0128,
+      "decimals": 4,
+      "unit": "s",
+      "computed": 0.012817398889233103,
+      "exact": true,
+      "anchor": {
+        "id": "p-10",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "T",
+      "stat": "se",
+      "value": 0.005,
+      "decimals": 3,
+      "unit": "s",
+      "computed": 0.004531634835874824,
+      "exact": true,
+      "anchor": {
+        "id": "p-11",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "h",
+      "stat": "value",
+      "value": 1.0705,
+      "decimals": 4,
+      "unit": "cm",
+      "computed": 1.0705124384272604,
+      "exact": true,
+      "anchor": {
+        "id": "p-15",
+        "kind": null,
+        "span": null
+      }
+    },
+    {
+      "quantity": "g",
+      "stat": "percent_error",
+      "value": 0.1,
+      "decimals": 1,
+      "unit": null,
+      "computed": 0.10193679918450342,
+      "exact": true,
+      "anchor": {
+        "id": "p-17",
+        "kind": null,
+        "span": null
+      }
+    }
   ]
 }

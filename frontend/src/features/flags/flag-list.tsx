@@ -6,7 +6,18 @@ import { useEffect, useRef, useState } from "react";
 import type { ClaimGraph, Flag, Severity } from "@/lib/api/types";
 import { duration, spring, stagger } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
-import { CHECKS, FINGERPRINTS, SEVERITIES, SEVERITY_LABEL, countBySeverity, formatMeasured, formatStep, namedMistakes, traceToText } from "./format";
+import {
+  CHECKS,
+  FINGERPRINTS,
+  SEVERITIES,
+  SEVERITY_LABEL,
+  comparedWith,
+  countBySeverity,
+  formatMeasured,
+  formatTrace,
+  namedMistakes,
+  traceToText,
+} from "./format";
 import { FlagVisual } from "./flag-visual";
 import { SEVERITY_ICON, SEVERITY_TEXT, SeverityBadge } from "./severity";
 
@@ -133,6 +144,8 @@ function FlagCard({
 }) {
   const explanationRef = useRef<HTMLParagraphElement>(null);
   const explainPending = useRef(false);
+  const [mistake] = namedMistakes(flag);
+  const against = comparedWith(flag);
 
   useEffect(() => {
     if (selected && explainPending.current) {
@@ -162,10 +175,17 @@ function FlagCard({
               className={cn("mt-0.5 size-4 shrink-0 text-faint transition-transform duration-(--dur-fast)", selected && "rotate-180")}
             />
           </span>
-          {(flag.reported || flag.expected) && (
+          {(flag.reported || against) && (
             <span className="grid grid-cols-2 gap-3">
               <Value label="Reported" value={formatMeasured(flag.reported)} />
-              <Value label="Expected" value={formatMeasured(flag.expected)} />
+              <Value label={against?.label ?? "Expected"} value={formatMeasured(against?.value ?? null)} />
+            </span>
+          )}
+          {/* Open, the detail names it with its confidence and the other candidates. */}
+          {mistake && !selected && (
+            <span className="block text-sm text-sev-warning">
+              {mistake.confidence === "likely" ? "" : "Possibly: "}
+              {FINGERPRINTS[mistake.code]}
             </span>
           )}
         </button>
@@ -303,44 +323,44 @@ export function FlagDetail({
         </p>
       </section>
       <FlagVisual flag={flag} graph={graph} />
-      <section aria-label="Error fingerprint">
-        <p className="mb-1.5 text-xs font-medium text-faint">Error fingerprint</p>
-        {mistakes.length ? (
-          <ul className="space-y-1.5">
-            {mistakes.map((f) => (
-              <li key={f.code} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                <span className="tabular rounded-md border border-sev-warning/40 px-1.5 py-0.5 text-xs text-sev-warning">{f.code}</span>
-                <span>{FINGERPRINTS[f.code]}</span>
-                <span className="text-xs text-muted-foreground">
-                  {f.confidence}
-                  {f.reproduced != null && (
-                    <>
-                      , reproduces <span className="tabular">{f.reproduced}</span>
-                    </>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-muted-foreground">No known mistake reproduces this number.</p>
-        )}
-      </section>
+      {/* Null where the engine looks for no mistake behind the number, as for a conclusion. */}
+      {(flag.fingerprint || mistakes.length > 0) && (
+        <section aria-label="Error fingerprint">
+          <p className="mb-1.5 text-xs font-medium text-faint">Error fingerprint</p>
+          {mistakes.length ? (
+            <ul className="space-y-1.5">
+              {mistakes.map((f) => (
+                <li key={f.code} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <span className="tabular rounded-md border border-sev-warning/40 px-1.5 py-0.5 text-xs text-sev-warning">{f.code}</span>
+                  <span>{FINGERPRINTS[f.code]}</span>
+                  <span className="text-xs text-muted-foreground">
+                    {f.confidence}
+                    {f.reproduced != null && (
+                      <>
+                        , reproduces <span className="tabular">{f.reproduced}</span>
+                      </>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted-foreground">No known mistake reproduces this number.</p>
+          )}
+        </section>
+      )}
       <section aria-label="Calculation trace">
         <p className="mb-1.5 text-xs font-medium text-faint">Calculation trace</p>
         <ol translate="no" className="well space-y-1.5 rounded-xl p-3 text-xs leading-relaxed">
-          {flag.trace.map((step, i) => {
-            const { name, detail } = formatStep(step);
-            return (
-              <li key={i} className="grid grid-cols-[1.5rem_1fr] gap-1">
-                <span className="tabular text-faint">{i + 1}.</span>
-                <span>
-                  <span className={cn("font-medium", step.step === "fingerprint" && "text-sev-warning")}>{name}</span>
-                  {detail && <span className="tabular break-words text-muted-foreground"> {detail}</span>}
-                </span>
-              </li>
-            );
-          })}
+          {formatTrace(flag).map(({ name, detail }, i) => (
+            <li key={i} className="grid grid-cols-[1.5rem_1fr] gap-1">
+              <span className="tabular text-faint">{i + 1}.</span>
+              <span>
+                <span className={cn("font-medium", name === "fingerprint" && "text-sev-warning")}>{name}</span>
+                {detail && <span className="tabular break-words text-muted-foreground"> {detail}</span>}
+              </span>
+            </li>
+          ))}
         </ol>
       </section>
     </div>

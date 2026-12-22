@@ -100,7 +100,7 @@ describe("RunView when the report was read but not extracted", () => {
   });
 });
 
-const ALL_CLEAR = "Every claim LabLint could recompute matches what you wrote.";
+const ALL_CLEAR = "Every result LabLint could recompute matches the report.";
 
 describe("RunView when the check found nothing", () => {
   it("says no mistakes were found when everything in the report was read", async () => {
@@ -114,6 +114,51 @@ describe("RunView when the check found nothing", () => {
 
     expect(await screen.findByText(ALL_CLEAR, {}, SOON)).toBeTruthy();
     await waitFor(() => expect(pill()).toBe("No mistakes found"), SOON);
+  });
+
+  // The report without the two results that are flagged in it.
+  const clean = { ...bandul.graph, claims: bandul.graph.claims.filter((c) => bandul.matches.some((m) => m.value === c.value)) };
+  // `matches` are the results that came out as stated. An API from before they were kept has no such address.
+  const completed = (matches: Answer): Answers => ({
+    "/api/v1/runs/run-1": [200, { id: "run-1", status: "completed", created_at: "2026-12-02T03:00:00Z", error: null, editable: false }],
+    "/api/v1/runs/run-1/document": [200, bandul.document],
+    "/api/v1/runs/run-1/flags": [200, []],
+    "/api/v1/runs/run-1/claims": [200, { version: 1, source: "extracted", confirmed: true, graph: clean, rejected_items: [] }],
+    "/api/v1/runs/run-1/matches": matches,
+  });
+
+  it("counts the results that were recomputed", async () => {
+    show(completed([200, bandul.matches]));
+
+    expect(await screen.findByText("All 4 results LabLint recomputed match the report.", {}, SOON)).toBeTruthy();
+    await waitFor(() => expect(pill()).toBe("No mistakes found"), SOON);
+  });
+
+  it("gives no all-clear when many of the stated results were not recomputed", async () => {
+    const claim = { stat: "value", value: 5.9, uncertainty: null, unit: "dB", decimals: 1, anchor_id: "p-9" };
+    const rejected_items = [5.9, 6.4].map((value) => ({
+      ...{ kind: "claim", reason: "unit", detail: "unit not allowed: 'dB'" },
+      item: { ...claim, quantity: "drop", value, source_text: `a drop of ${value} dB` },
+    }));
+    const claims = { version: 1, source: "extracted", confirmed: true, graph: clean, rejected_items };
+    show({ ...completed([200, bandul.matches]), "/api/v1/runs/run-1/claims": [200, claims] });
+
+    expect(await screen.findByText(/^All 4 results .* but 2 more could not be checked/, {}, SOON)).toBeTruthy();
+    await waitFor(() => expect(pill()).toBe("No issues in what was checked"), SOON);
+  });
+
+  it("gives no all-clear when none of the stated results could be recomputed", async () => {
+    show(completed([200, []]));
+
+    expect(await screen.findByText(/LabLint found no result it could recompute/, {}, SOON)).toBeTruthy();
+    await waitFor(() => expect(pill()).toBe("Nothing to check"), SOON);
+  });
+
+  it("shows the flags of a run whose list of matches does not load", async () => {
+    show(completed([500, { type: "about:blank", title: "Internal Server Error", status: 500 }]));
+
+    expect(await screen.findByText(ALL_CLEAR, {}, SOON)).toBeTruthy();
+    expect(screen.queryByText(/could not be loaded/)).toBeNull();
   });
 
   it("counts a result recomputed from the text as checked", async () => {
@@ -141,7 +186,7 @@ describe("RunView when the check found nothing", () => {
       "/api/v1/runs/run-1/claims": [200, { version: 1, source: "extracted", confirmed: true, graph, rejected_items: [] }],
     });
 
-    expect(await screen.findByText(/LabLint found no result to check/, {}, SOON)).toBeTruthy();
+    expect(await screen.findByText(/LabLint found no result it could recompute/, {}, SOON)).toBeTruthy();
     expect(screen.queryByText(ALL_CLEAR)).toBeNull();
     await waitFor(() => expect(pill()).toBe("Nothing to check"), SOON);
   });
@@ -161,7 +206,7 @@ describe("RunView when the check found nothing", () => {
 
     const leftOut = await screen.findByRole("region", { name: "2 items left out of the check" }, SOON);
     expect(leftOut.textContent).toContain("did not check them");
-    await waitFor(() => expect(pill()).toBe("No issues in what was read"), SOON);
+    await waitFor(() => expect(pill()).toBe("No issues in what was checked"), SOON);
     // The panel must not promise more than the pill: with nothing recomputed, a green tick is false.
     expect(screen.queryByText(ALL_CLEAR)).toBeNull();
     expect(screen.getByText(/so this is not an all-clear/)).toBeTruthy();
@@ -189,8 +234,24 @@ describe("RunView when the check found nothing", () => {
     expect(kept.textContent).toContain("Checked, but without a number");
     expect(screen.queryByRole("region", { name: /left out of the check/ })).toBeNull();
     // One number was still not read, so it is not an all-clear either.
-    await waitFor(() => expect(pill()).toBe("No issues in what was read"), SOON);
+    await waitFor(() => expect(pill()).toBe("No issues in what was checked"), SOON);
     expect(screen.queryByText(ALL_CLEAR)).toBeNull();
+  });
+});
+
+describe("RunView with results", () => {
+  it("leads from the status to the flags, which sit below the whole report on a phone", async () => {
+    show({
+      "/api/v1/runs/run-1": [200, { id: "run-1", status: "completed", created_at: "2026-12-02T03:00:00Z", error: null, editable: false }],
+      "/api/v1/runs/run-1/document": [200, bandul.document],
+      "/api/v1/runs/run-1/flags": [200, bandul.flags],
+      "/api/v1/runs/run-1/claims": [200, { version: 1, source: "extracted", confirmed: true, graph: bandul.graph, rejected_items: [] }],
+    });
+
+    const link = await screen.findByRole("link", { name: `${bandul.flags.length} issues found` }, SOON);
+    const heading = await screen.findByRole("heading", { level: 2, name: "Flags" }, SOON);
+    expect(link.getAttribute("href")).toBe(`#${heading.id}`);
+    expect(screen.getByRole("status").contains(link)).toBe(true);
   });
 });
 
@@ -258,6 +319,7 @@ describe("RunView when the run cannot be loaded", () => {
     ["awaiting_confirmation", "claims", "Check what was read"],
     ["completed", "document", "Results"],
     ["completed", "flags", "Results"],
+    ["completed", "claims", "Results"],
   ])("offers to try again when the %s run's %s does not load, and asks only for that again", async (status, part, next) => {
     const problem = { type: "about:blank", title: "Internal Server Error", status: 500, detail: `The ${part} could not be read.` };
     const answers: Answers = {
