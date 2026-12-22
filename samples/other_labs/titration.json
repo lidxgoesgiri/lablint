@@ -1,0 +1,386 @@
+{
+ "lab": "general",
+ "mistakes": [
+  "moles of NaOH are 2.35e-03, written ten times larger"
+ ],
+ "wrong": [
+  {
+   "written": 0.0235,
+   "right": 0.00235
+  }
+ ],
+ "follows": [],
+ "readings": [
+  {
+   "quantities": [
+    {
+     "name": "C_NaOH",
+     "kind": "constant",
+     "unit": "mol/L",
+     "values": null,
+     "value": 0.1,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "0.100 mol/L"
+    },
+    {
+     "name": "V_HCl",
+     "kind": "constant",
+     "unit": "mL",
+     "values": null,
+     "value": 25.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "25.00 mL"
+    },
+    {
+     "name": "C_HCl_label",
+     "kind": "constant",
+     "unit": "mol/L",
+     "values": null,
+     "value": 0.095,
+     "uncertainty": null,
+     "anchor_id": "p-9",
+     "source_text": "0.0950 mol/L"
+    },
+    {
+     "name": "Titre",
+     "kind": "data_column",
+     "unit": "mL",
+     "values": [
+      23.45,
+      23.5,
+      23.45
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Titre (mL)"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "Titre",
+     "expr": "final_reading - initial_reading",
+     "anchor_id": "t-1",
+     "source_text": "Titre (mL)"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "Titre",
+     "stat": "mean",
+     "value": 23.47,
+     "uncertainty": null,
+     "unit": "mL",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "Average titre = 23.47 mL."
+    },
+    {
+     "quantity": "moles_NaOH",
+     "stat": "value",
+     "value": 0.0235,
+     "uncertainty": null,
+     "unit": "mol",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-6",
+     "source_text": "2.35 × 10⁻² mol"
+    },
+    {
+     "quantity": "C_HCl",
+     "stat": "value",
+     "value": 0.0939,
+     "uncertainty": null,
+     "unit": "mol/L",
+     "decimals": 4,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-8",
+     "source_text": "0.0939 mol/L"
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "Titre Trial 1",
+     "value": 23.45,
+     "unit": "mL",
+     "expr": "23.55 - 0.10",
+     "anchor_id": "t-1",
+     "source_text": "23.45"
+    },
+    {
+     "label": "Titre Trial 2",
+     "value": 23.5,
+     "unit": "mL",
+     "expr": "24.70 - 1.20",
+     "anchor_id": "t-1",
+     "source_text": "23.50"
+    },
+    {
+     "label": "Titre Trial 3",
+     "value": 23.45,
+     "unit": "mL",
+     "expr": "23.75 - 0.30",
+     "anchor_id": "t-1",
+     "source_text": "23.45"
+    },
+    {
+     "label": "Mean titre",
+     "value": 23.47,
+     "unit": "mL",
+     "expr": "mean([23.45, 23.50, 23.45])",
+     "anchor_id": "p-4",
+     "source_text": "Average titre = 23.47 mL."
+    },
+    {
+     "label": "Moles of NaOH",
+     "value": 0.0235,
+     "unit": "mol",
+     "expr": "0.100 * 0.02347",
+     "anchor_id": "p-6",
+     "source_text": "2.35 × 10⁻² mol"
+    },
+    {
+     "label": "Concentration of HCl",
+     "value": 0.0939,
+     "unit": "mol/L",
+     "expr": "0.0235 / 0.2500",
+     "anchor_id": "p-8",
+     "source_text": "0.0939 mol/L"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "V_NaOH",
+     "kind": "constant",
+     "unit": "mol/L",
+     "values": null,
+     "value": 0.1,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "0.100 mol/L sodium hydroxide"
+    },
+    {
+     "name": "V_HCl",
+     "kind": "constant",
+     "unit": "mL",
+     "values": null,
+     "value": 25.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "25.00 mL portions"
+    },
+    {
+     "name": "C_HCl_label",
+     "kind": "constant",
+     "unit": "mol/L",
+     "values": null,
+     "value": 0.095,
+     "uncertainty": null,
+     "anchor_id": "p-9",
+     "source_text": "0.0950 mol/L"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "n_NaOH",
+     "expr": "C_NaOH * V_NaOH",
+     "anchor_id": "p-6",
+     "source_text": "Moles of NaOH = C × V = 0.100 mol/L × 0.02347 L = 2.35 × 10⁻² mol"
+    },
+    {
+     "target": "C_HCl",
+     "expr": "n_NaOH / V_HCl",
+     "anchor_id": "p-8",
+     "source_text": "Concentration of HCl = 0.0939 mol/L"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "titre",
+     "stat": "mean",
+     "value": 23.47,
+     "uncertainty": null,
+     "unit": "mL",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "Average titre = 23.47 mL."
+    },
+    {
+     "quantity": "n_NaOH",
+     "stat": "value",
+     "value": 0.0235,
+     "uncertainty": null,
+     "unit": "mol",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-6",
+     "source_text": "2.35 × 10⁻² mol"
+    },
+    {
+     "quantity": "C_HCl",
+     "stat": "value",
+     "value": 0.0939,
+     "uncertainty": null,
+     "unit": "mol/L",
+     "decimals": 4,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-8",
+     "source_text": "Concentration of HCl = 0.0939 mol/L"
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "Average titre",
+     "value": 23.47,
+     "unit": "mL",
+     "expr": "mean([23.45, 23.50, 23.45])",
+     "anchor_id": "p-4",
+     "source_text": "Average titre = 23.47 mL."
+    },
+    {
+     "label": "Moles of NaOH",
+     "value": 0.0235,
+     "unit": "mol",
+     "expr": "0.100 * (23.47 / 1000)",
+     "anchor_id": "p-6",
+     "source_text": "Moles of NaOH = C × V = 0.100 mol/L × 0.02347 L = 2.35 × 10⁻² mol"
+    },
+    {
+     "label": "Concentration of HCl",
+     "value": 0.0939,
+     "unit": "mol/L",
+     "expr": "(0.100 * (23.47 / 1000)) / (25.00 / 1000)",
+     "anchor_id": "p-8",
+     "source_text": "Concentration of HCl = 0.0939 mol/L"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "V_NaOH",
+     "kind": "constant",
+     "unit": "mol/L",
+     "values": null,
+     "value": 0.1,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "0.100 mol/L sodium hydroxide"
+    },
+    {
+     "name": "V_HCl",
+     "kind": "constant",
+     "unit": "mL",
+     "values": null,
+     "value": 25.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "25.00 mL portions"
+    },
+    {
+     "name": "C_HCl_label",
+     "kind": "constant",
+     "unit": "mol/L",
+     "values": null,
+     "value": 0.095,
+     "uncertainty": null,
+     "anchor_id": "p-9",
+     "source_text": "0.0950 mol/L"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "n_NaOH",
+     "expr": "C_NaOH * V_NaOH",
+     "anchor_id": "p-6",
+     "source_text": "Moles of NaOH = C × V = 0.100 mol/L × 0.02347 L = 2.35 × 10⁻² mol"
+    },
+    {
+     "target": "C_HCl",
+     "expr": "n_NaOH / V_HCl",
+     "anchor_id": "p-8",
+     "source_text": "Concentration of HCl = 0.0939 mol/L"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "titre",
+     "stat": "mean",
+     "value": 23.47,
+     "uncertainty": null,
+     "unit": "mL",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "Average titre = 23.47 mL."
+    },
+    {
+     "quantity": "n_NaOH",
+     "stat": "value",
+     "value": 0.0235,
+     "uncertainty": null,
+     "unit": "mol",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-6",
+     "source_text": "2.35 × 10⁻² mol"
+    },
+    {
+     "quantity": "C_HCl",
+     "stat": "value",
+     "value": 0.0939,
+     "uncertainty": null,
+     "unit": "mol/L",
+     "decimals": 4,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-8",
+     "source_text": "Concentration of HCl = 0.0939 mol/L"
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "Mean titre",
+     "value": 23.47,
+     "unit": "mL",
+     "expr": "mean([23.45, 23.50, 23.45])",
+     "anchor_id": "p-4",
+     "source_text": "Average titre = 23.47 mL."
+    },
+    {
+     "label": "Moles of NaOH",
+     "value": 0.0235,
+     "unit": "mol",
+     "expr": "0.100 * 23.47 / 1000",
+     "anchor_id": "p-6",
+     "source_text": "Moles of NaOH = C × V = 0.100 mol/L × 0.02347 L = 2.35 × 10⁻² mol"
+    },
+    {
+     "label": "Concentration of HCl",
+     "value": 0.0939,
+     "unit": "mol/L",
+     "expr": "(0.100 * 23.47 / 1000) / (25.00 / 1000)",
+     "anchor_id": "p-8",
+     "source_text": "Concentration of HCl = 0.0939 mol/L"
+    }
+   ]
+  }
+ ]
+}

@@ -73,7 +73,8 @@ def test_pendulum_correct_claim_has_no_flags() -> None:
     "stat, value, decimals, expected",
     [
         ("mean", 2.031, 3, ("A-01", None)),
-        ("value", 2.031, 3, ("A-01", None)),  # a plain value on a data column means its mean
+        # a plain value on a data column means its mean, unless it is one of the readings
+        ("value", 2.029, 3, ("A-01", None)),
         ("sd", 0.0025, 4, ("A-01", "M-03")),  # wrote the standard error as SD
         ("se", 0.0044, 4, ("A-01", "M-03")),  # wrote the SD as standard error
         ("sd", 0.0036, 4, ("A-01", "M-04")),  # population SD (ddof = 0)
@@ -103,6 +104,36 @@ def test_a01_correct_statistics(stat: str, value: float, decimals: int) -> None:
     assert (
         flags_of(graph(column("T", T_COL, "s"), claim("T", stat, value, decimals, unit="s"))) == []
     )
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "T = 2.026 s, with uncertainty taken as half the range, 0.004 s.",
+        "Ketidakpastian T diambil dari setengah rentang data, yaitu 0,004 s.",
+        "The largest deviation from the mean, 0.004 s, was used.",
+        "Simpangan rata-rata T = 0,004 s",
+    ],
+)
+def test_a01_another_estimate_of_the_spread_is_no_wrong_sd(text: str) -> None:
+    g = graph(column("T", T_COL, "s"), claim("T", "se", 0.004, 3, unit="s", text=text))
+    assert flags_of(g) == []
+
+
+def test_a01_half_the_range_that_is_called_the_standard_error_is_found() -> None:
+    text = "The readings have a range of 0.008 s and a standard error of 0.0040 s."
+    g = graph(column("T", T_COL, "s"), claim("T", "se", 0.0040, 4, unit="s", text=text))
+    assert summary(flags_of(g)) == [("A-01", "M-10")]
+
+
+def test_a01_the_total_of_a_column_is_no_wrong_mean() -> None:
+    # 8.6 + 41.3 + 84.9 = 134.8, and 134800 mg
+    masses = column("m", [8.6, 41.3, 84.9], "g")
+    assert flags_of(graph(masses, claim("m", "value", 134.8, 1, unit="g"))) == []
+    assert flags_of(graph(masses, claim("m", "value", 134800, 0, unit="mg"))) == []
+    # Called the mean, it was not divided by the number of readings.
+    [flag] = flags_of(graph(masses, claim("m", "mean", 134.8, 1, unit="g")))
+    assert flag.check == "A-01"
 
 
 def test_a01_converts_claim_units() -> None:
@@ -569,6 +600,16 @@ def test_g02_disagrees_but_data_agree() -> None:
     assert flags[0].severity == "info"
 
 
+def test_g02_a_difference_outside_the_ranges_may_be_called_a_disagreement() -> None:
+    # 204 ± 3 against 200 is 1.3 times the uncertainty, and 200 lies outside 201 to 207.
+    g = graph(
+        const("E_ref", 200.0, "GPa"),
+        claim("E", "value", 204.0, 0, u=3.0, unit="GPa", text="E = 204 ± 3 GPa"),
+        statement("disagrees", "E", "E_ref"),
+    )
+    assert flags_of(g) == []
+
+
 def test_g_statements_that_match_the_data() -> None:
     assert flags_of(_with_ref(9.70, "agrees")) == []
     assert flags_of(_with_ref(9.95, "disagrees")) == []
@@ -593,7 +634,7 @@ def test_g_range_overlap_rule() -> None:
 
 
 def test_g03_percent_error_only() -> None:
-    g = graph(const("g", 9.62), statement("percent_error_only", "g"))
+    g = graph(const("g", 9.62, u=0.05), statement("percent_error_only", "g"))
     assert summary(flags_of(g)) == [("G-03", None)]
     assert flags_of(g, Profile(require_uncertainty_with_percent_error=False)) == []
 
@@ -621,6 +662,37 @@ def test_g04_percent_error(
     assert summary(flags) == expected
 
 
+@pytest.mark.parametrize(
+    "spread",
+    [
+        claim("E", "value", 204.0, 0, u=3.0, unit="GPa"),
+        claim("E", "sd", 3.0, 0, unit="GPa"),
+        claim("E", "se", 3000.0, 0, unit="MPa"),
+    ],
+)
+def test_g04_a_relative_uncertainty_is_no_percent_error(spread: Claim) -> None:
+    # 3/204 is 1.5 %; the percent error of 204 against 200 is 2.0 %.
+    g = graph(
+        const("E_ref", 200.0, "GPa"),
+        spread,
+        claim("E", "value", 204.0, 0, unit="GPa"),
+        claim("E", "percent_error", 1.5, 1, unit="%"),
+    )
+    assert [f.check for f in flags_of(g) if f.check == "G-04"] == []
+
+
+@pytest.mark.parametrize("kind", ["agrees", "disagrees"])
+def test_g_does_not_compare_quantities_of_two_kinds(kind: str) -> None:
+    # A mass per length neither agrees with a mass nor has a percent error against it.
+    g = graph(
+        const("m", 0.82, "g"),
+        claim("mu", "value", 0.000328, 6, u=0.000002, unit="kg/m"),
+        claim("mu", "percent_error", 7.9, 1, unit="%"),
+        statement(kind, "mu", "m"),
+    )
+    assert flags_of(g) == []
+
+
 # --- H: data quality -------------------------------------------------------------------------
 
 
@@ -643,6 +715,17 @@ def test_h02_duplicate_rows() -> None:
     assert flags[0].severity == "info"
     single = graph(column("T", [1.42, 1.42, 1.55], "s", anchor="t1"))  # repeated trials are normal
     assert flags_of(single) == []
+
+
+def test_h02_equal_results_are_no_copied_rows() -> None:
+    # Two trials with the same rise in temperature have the same heat and the same enthalpy.
+    g = graph(
+        column("q", [2801.0, 2801.0, 2842.0], "J", anchor="t1"),
+        column("dH", [-56.0, -56.0, -56.8], "kJ/mol", anchor="t1"),
+        const("n", 0.05, "mol"),
+        formula("dH", "-q/n"),
+    )
+    assert flags_of(g) == []
 
 
 def test_h03_grim_impossible_mean() -> None:
@@ -742,3 +825,37 @@ def test_d01_column_statistic_in_wrong_dimension() -> None:
     assert summary(
         flags_of(graph(column("T", T_COL, "s"), claim("T", "mean", 2.026, 3, unit="m")))
     ) == [("D-01", None)]
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        # the standard error of the slope of T against L, with and without its unit
+        claim("T", "se", 0.0021, 4, unit="s/m", x="L", y="T"),
+        claim("T", "se", 0.0021, 4, x="L", y="T"),
+        # the sum of the squared deviations
+        claim("T", "value", 0.063, 4, unit="s^2"),
+    ],
+)
+def test_a_number_that_is_no_statistic_of_the_column_accuses_nobody(other: Claim) -> None:
+    assert flags_of(graph(column("T", T_COL, "s"), other)) == []
+
+
+@pytest.mark.parametrize(
+    "value, decimals, unit, wrong",
+    [
+        (2.70, 2, "g/cm^2", True),  # 27.0 g in 10.0 mL is 2.70 g/cm^3: only the unit is wrong
+        (2700.0, 0, "kg/m^2", True),
+        (5.31, 2, "g/cm^2", False),  # another result that was given the name rho
+    ],
+)
+def test_d01_needs_the_number_that_the_formula_gives(
+    value: float, decimals: int, unit: str, wrong: bool
+) -> None:
+    g = graph(
+        const("m", 27.0, "g"),
+        const("V", 10.0, "mL"),
+        formula("rho", "m/V"),
+        claim("rho", "value", value, decimals, unit=unit),
+    )
+    assert summary(flags_of(g)) == ([("D-01", None)] if wrong else [])

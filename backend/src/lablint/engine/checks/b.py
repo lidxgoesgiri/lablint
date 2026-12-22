@@ -22,7 +22,8 @@ def run(ctx: Context) -> list[Flag]:
             continue  # varied: the uncertainty of an average over settings is the student's choice
         prop = der.recomputed(method)
         if claim.uncertainty is None:
-            if any(der.raw_u.values()):
+            # A step such as t = √(2h/g) only leads to the result that carries the uncertainty.
+            if any(der.raw_u.values()) and not ctx.is_step(claim.quantity):
                 flags.append(
                     make_flag(
                         "B-02",
@@ -38,7 +39,11 @@ def run(ctx: Context) -> list[Flag]:
         if prop is None or not prop.uncertainty:
             continue  # an input, or every input, has no stated uncertainty: δ cannot be verified
         place = written(claim.uncertainty, claim.source_text).place
-        if consistent(claim.uncertainty, prop.uncertainty, place):
+        # Some courses round an uncertainty up: 0.053 becomes 0.06.
+        if (
+            consistent(claim.uncertainty, prop.uncertainty, place)
+            or 0 <= claim.uncertainty - prop.uncertainty < 10.0**-place
+        ):
             continue
         relative = prop.uncertainty / abs(prop.value) if prop.value else None
         trace = [

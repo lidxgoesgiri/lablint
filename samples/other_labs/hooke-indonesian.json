@@ -1,0 +1,378 @@
+{
+ "lab": "general",
+ "mistakes": [
+  "mean k is 30.42 N/m, written 31.42"
+ ],
+ "wrong": [
+  {
+   "written": 31.42,
+   "right": 30.42
+  }
+ ],
+ "follows": [],
+ "readings": [
+  {
+   "quantities": [
+    {
+     "name": "g",
+     "kind": "constant",
+     "unit": "m/s^2",
+     "values": null,
+     "value": 9.8,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "g = 9,8 m/s²"
+    },
+    {
+     "name": "m",
+     "kind": "data_column",
+     "unit": "gram",
+     "values": [
+      50.0,
+      100.0,
+      150.0,
+      200.0,
+      250.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "m (gram)"
+    },
+    {
+     "name": "x",
+     "kind": "data_column",
+     "unit": "cm",
+     "values": [
+      1.6,
+      3.2,
+      4.9,
+      6.4,
+      8.1
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "x (cm)"
+    },
+    {
+     "name": "F",
+     "kind": "data_column",
+     "unit": "N",
+     "values": [
+      0.49,
+      0.98,
+      1.47,
+      1.96,
+      2.45
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "F (N)"
+    },
+    {
+     "name": "k",
+     "kind": "data_column",
+     "unit": "N/m",
+     "values": [
+      30.62,
+      30.62,
+      30.0,
+      30.62,
+      30.25
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "k (N/m)"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "F",
+     "expr": "m * g",
+     "anchor_id": "p-3",
+     "source_text": "F = m·g"
+    },
+    {
+     "target": "k",
+     "expr": "F / x",
+     "anchor_id": "p-3",
+     "source_text": "k = F/x"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "k",
+     "stat": "mean",
+     "value": 31.42,
+     "uncertainty": null,
+     "unit": "N/m",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "k = 31,42 N/m"
+    }
+   ],
+   "statements": [
+    {
+     "kind": "agrees",
+     "quantity": "k",
+     "reference": null,
+     "anchor_id": "p-5",
+     "source_text": "pegas memenuhi hukum Hooke karena nilai k pada setiap beban hampir sama"
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Mean of k",
+     "value": 31.42,
+     "unit": "N/m",
+     "expr": "mean([30.62, 30.62, 30.00, 30.62, 30.25])",
+     "anchor_id": "p-4",
+     "source_text": "k = 31,42 N/m"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "m",
+     "kind": "data_column",
+     "unit": "gram",
+     "values": [
+      50.0,
+      100.0,
+      150.0,
+      200.0,
+      250.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "m (gram)"
+    },
+    {
+     "name": "x",
+     "kind": "data_column",
+     "unit": "cm",
+     "values": [
+      1.6,
+      3.2,
+      4.9,
+      6.4,
+      8.1
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "x (cm)"
+    },
+    {
+     "name": "F",
+     "kind": "derived",
+     "unit": "N",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "F (N)"
+    },
+    {
+     "name": "k",
+     "kind": "derived",
+     "unit": "N/m",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "k (N/m)"
+    },
+    {
+     "name": "g",
+     "kind": "constant",
+     "unit": "m/s^2",
+     "values": null,
+     "value": 9.8,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "g = 9,8 m/s²"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "F",
+     "expr": "m * g",
+     "anchor_id": "p-3",
+     "source_text": "F = m·g"
+    },
+    {
+     "target": "k",
+     "expr": "F / x",
+     "anchor_id": "p-3",
+     "source_text": "k = F/x"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "k",
+     "stat": "mean",
+     "value": 31.42,
+     "uncertainty": null,
+     "unit": "N/m",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "k = 31,42 N/m"
+    }
+   ],
+   "statements": [
+    {
+     "kind": "agrees",
+     "quantity": "k",
+     "reference": null,
+     "anchor_id": "p-5",
+     "source_text": "pegas memenuhi hukum Hooke karena nilai k pada setiap beban hampir sama"
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Mean of k",
+     "value": 31.42,
+     "unit": "N/m",
+     "expr": "mean([30.62, 30.62, 30.00, 30.62, 30.25])",
+     "anchor_id": "p-4",
+     "source_text": "k = 31,42 N/m"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "g",
+     "kind": "constant",
+     "unit": "m/s^2",
+     "values": null,
+     "value": 9.8,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "g = 9,8 m/s²"
+    },
+    {
+     "name": "m",
+     "kind": "data_column",
+     "unit": "gram",
+     "values": [
+      50.0,
+      100.0,
+      150.0,
+      200.0,
+      250.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "m (gram)"
+    },
+    {
+     "name": "x",
+     "kind": "data_column",
+     "unit": "cm",
+     "values": [
+      1.6,
+      3.2,
+      4.9,
+      6.4,
+      8.1
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "x (cm)"
+    },
+    {
+     "name": "F",
+     "kind": "data_column",
+     "unit": "N",
+     "values": [
+      0.49,
+      0.98,
+      1.47,
+      1.96,
+      2.45
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "F (N)"
+    },
+    {
+     "name": "k",
+     "kind": "data_column",
+     "unit": "N/m",
+     "values": [
+      30.62,
+      30.62,
+      30.0,
+      30.62,
+      30.25
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "k (N/m)"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "F",
+     "expr": "m * g / 1000",
+     "anchor_id": "p-3",
+     "source_text": "F = m·g"
+    },
+    {
+     "target": "k",
+     "expr": "F / (x / 100)",
+     "anchor_id": "p-3",
+     "source_text": "k = F/x"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "k",
+     "stat": "mean",
+     "value": 31.42,
+     "uncertainty": null,
+     "unit": "N/m",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "k = 31,42 N/m"
+    }
+   ],
+   "statements": [
+    {
+     "kind": "agrees",
+     "quantity": ":k",
+     "reference": null,
+     "anchor_id": "p-5",
+     "source_text": "pegas memenuhi hukum Hooke karena nilai k pada setiap beban hampir sama."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Mean of k",
+     "value": 31.42,
+     "unit": "N/m",
+     "expr": "mean([30.62, 30.62, 30.00, 30.62, 30.25])",
+     "anchor_id": "p-4",
+     "source_text": "k = 31,42 N/m"
+    }
+   ]
+  }
+ ]
+}

@@ -1,22 +1,34 @@
 """Check groups A, B, D, E, F, G, H (PRD 10.2). Each module has ``run(ctx) -> list[Flag]``."""
 
 import hashlib
+import re
 from collections.abc import Iterable, Iterator
 from typing import Any
 
 from lablint.engine.context import Context, Derivation
 from lablint.engine.fingerprints import Decision, sig
 from lablint.engine.flag import Anchor, Flag, Reading
-from lablint.engine.graph import Claim, Formula, Quantity, Statement
+from lablint.engine.graph import Claim, Formula, Quantity, Recomputation, Statement
 from lablint.engine.rounding import place_in, round_decimals, round_sig
 
 ASSUMPTION = {"step": "assumption", "text": "inputs are independent (no covariance)"}
+_OTHER_ESTIMATE = re.compile(
+    r"\brange\b|rentang|jangkauan|(?:average|mean|largest|maximum|absolute) deviation"
+    r"|(?:simpangan|deviasi) (?:rata|maks|terbesar)|least count|smallest division|skala terkecil",
+    re.I,
+)
+_SD_OR_SE = re.compile(r"[Ss]tandar|[Bb]aku|\bS\.?[DE]\b|\bSEM\b")
+
+
+def other_estimate(text: str) -> bool:
+    """``text`` calls an uncertainty something else than an SD or SE, such as half the range."""
+    return bool(_OTHER_ESTIMATE.search(text)) and not _SD_OR_SE.search(text)
 
 
 def make_flag(
     check: str,
     severity: str,
-    source: Claim | Quantity | Formula | Statement,
+    source: Claim | Quantity | Formula | Statement | Recomputation,
     *,
     quantity: str | None = None,
     reported: Reading | None = None,
@@ -117,9 +129,10 @@ def derived_claims(ctx: Context) -> Iterator[tuple[Claim, Derivation]]:
 
 
 def run_all(ctx: Context) -> list[Flag]:
-    from lablint.engine.checks import a, b, d, e, f, g, h
+    from lablint.engine.checks import a, b, d, e, f, g, h, recomputed
 
     flags = [flag for module in (a, b, d, e, f, g, h) for flag in module.run(ctx)]
+    flags = recomputed.merge(ctx, flags)
     seen: dict[str, int] = {}
     for flag in flags:  # ids stay unique and stable when one source raises the same check twice
         seen[flag.id] = seen.get(flag.id, 0) + 1

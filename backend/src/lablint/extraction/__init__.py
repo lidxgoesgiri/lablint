@@ -12,6 +12,8 @@ from typing import Any, Literal
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from lablint.core.config import get_settings
+from lablint.engine import ClaimGraph, run_checks
+from lablint.engine.checks.recomputed import doubtful
 from lablint.extraction.cache import ExtractionCache, MemoryCache, cache_key
 from lablint.extraction.client import (
     DailyQuota,
@@ -22,8 +24,15 @@ from lablint.extraction.client import (
     QuotaExhausted,
     RateLimiter,
 )
-from lablint.extraction.schema import ExtractionResult, LLMOutput, RejectedItem, output_schema
-from lablint.extraction.validators import validate
+from lablint.extraction.schema import (
+    ExtractionResult,
+    LLMOutput,
+    RejectedItem,
+    SecondReading,
+    output_schema,
+)
+from lablint.extraction.second_reading import as_output, hide, settled
+from lablint.extraction.validators import still_valid, validate
 from lablint.ingestion.document_model import DocumentModel, Table
 
 __all__ = [
@@ -42,9 +51,11 @@ __all__ = [
     "default_client",
     "extract",
     "offered",
+    "still_valid",
 ]
 
-PROMPT_VERSION = "v4"
+PROMPT_VERSION = "v6"
+SECOND_PROMPT_VERSION = "second-v1"
 _PROMPTS = Path(__file__).parent / "prompts"
 
 
@@ -144,6 +155,9 @@ class FallbackClient:
             raise quota_error
         raise ExtractionFailed("; ".join(errors))
 
+    def only(self, model: str) -> LLMClient:
+        return next(c for c in self._clients if model in c.models).only(model)
+
 
 def default_client() -> LLMClient:
     """The first provider with all its models, tried in order."""
@@ -175,8 +189,8 @@ def client_for(model: str | None = None) -> LLMClient | FallbackClient:
     raise ExtractionFailed(f"model {model!r} is not offered")
 
 
-def messages(doc: DocumentModel) -> list[dict[str, str]]:
-    system = (_PROMPTS / f"{PROMPT_VERSION}.md").read_text(encoding="utf-8")
+def messages(doc: DocumentModel, prompt: str = PROMPT_VERSION) -> list[dict[str, str]]:
+    system = (_PROMPTS / f"{prompt}.md").read_text(encoding="utf-8")
     return [{"role": "system", "content": system}, {"role": "user", "content": _user(doc)}]
 
 
@@ -216,17 +230,48 @@ def extract(
     Raises ExtractionFailed when every model fails, QuotaExhausted when the daily quota is used.
     A cache hit costs no quota. The cache holds what the model returned, and the validators run
     on it as on a fresh answer, so a hit gives the same graph and the same rejected items.
+    A reading by a later model only counts when no model answers: it may be a worse one.
     """
     client = client or default_client()
-    for model in client.models:
-        output = cache.get(cache_key(doc, PROMPT_VERSION, model))
-        if output is not None:
-            break
-    else:
-        model, output = client.run(messages(doc), output_schema())
-        if _storable(output):
-            cache.put(cache_key(doc, PROMPT_VERSION, model), output)
+    model, *others = client.models
+    output = cache.get(cache_key(doc, PROMPT_VERSION, model))
+    if output is None:
+        try:
+            model, output = client.run(messages(doc), output_schema())
+        except ExtractionError:
+            stored = ((m, cache.get(cache_key(doc, PROMPT_VERSION, m))) for m in others)
+            found = next(((m, o) for m, o in stored if o is not None), None)
+            if found is None:
+                raise
+            model, output = found
+        else:
+            if _storable(output):
+                cache.put(cache_key(doc, PROMPT_VERSION, model), output)
     graph, rejected = validate(doc, output)
+    graph = _read_again(doc, graph, cache=cache, client=client.only(model))
     return ExtractionResult(
         graph=graph, rejected_items=rejected, model=model, prompt_version=PROMPT_VERSION
     )
+
+
+def _read_again(
+    doc: DocumentModel, graph: ClaimGraph, *, cache: ExtractionCache, client: LLMClient
+) -> ClaimGraph:
+    """``graph`` after a second look at the numbers that it makes look wrong.
+
+    Without an answer they stay as the first reading has them.
+    """
+    hidden, asked = hide(doc, doubtful(run_checks(graph)))
+    if not asked:
+        return graph
+    key = cache_key(hidden, SECOND_PROMPT_VERSION, client.models[0])
+    output = cache.get(key)
+    if output is None:
+        question = messages(hidden, SECOND_PROMPT_VERSION)
+        try:
+            _, reading = client.ask(question, output_schema(SecondReading), SecondReading)
+        except ExtractionError:
+            return graph
+        output = as_output(asked, reading)
+        cache.put(key, output)
+    return settled(doc, graph, asked, output)

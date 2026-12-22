@@ -15,6 +15,7 @@ Real reports, if any, go in `private/`. That folder is ignored by git, never com
 | `synthetic/demo/` | 2 showcase reports for the landing page and demo video (see below) |
 | `synthetic/manifest.json` | Every report with its planted errors, plus the 20-report demo batch |
 | `varied/` | 6 varied-layout synthetic reports across 6 additional physics experiments (spring oscillation, projectile range, thin-lens optics, copper calorimetry, RC capacitor decay, static Hooke's law) under the `General physics lab` profile |
+| `other_labs/` | 15 ordinary course reports from other labs, such as a titration, an enzyme and a half-life, 3 of them without a mistake (see below) |
 
 Each report comes as `<id>.docx`, `<id>.pdf` (same text), `<id>.xlsx` and `<id>.csv` (the data table), and `<id>.json` with the ground truth:
 
@@ -29,6 +30,12 @@ The showcase reports are not part of the benchmark count:
 
 - `demo-bandul`: g = 9,35 ± 0,03 m/s² reported as agreeing with 9,81. The uncertainty drops the factor 2 of T² (M-01), the standard deviation uses n instead of n − 1 (M-04), and the conclusion is wrong even with the correct uncertainty (G-01).
 - `demo-ohm`: the slope is reported in V/mA as if it were ohm (M-05), and one row of the table is duplicated (H-02).
+
+The reports in `other_labs/` are fictional too, but written one by one in the style of a course report, and their text does not say that they are test data. Each comes as `<id>.docx` and `<id>.json`:
+
+- `lab`: the lab a student would pick for it.
+- `mistakes`: the planted mistakes in words, and `wrong`: the numbers written and the right ones. `follows` lists numbers that are wrong only because of these.
+- `readings`: three readings of the report as the extraction model gave them. `backend/tests/golden/test_other_labs.py` runs the validators and the engine on them: every mistake must be found and no other number accused. No model is called.
 
 ## Regenerating
 

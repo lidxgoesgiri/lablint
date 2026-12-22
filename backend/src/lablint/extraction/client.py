@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 import openai
 from openai.types.chat import ChatCompletionMessageParam
 from openai.types.shared_params import ResponseFormatJSONSchema
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from lablint.extraction.schema import LLMOutput
 
@@ -221,6 +221,12 @@ class LLMClient:
 
     def run(self, messages: list[dict[str, str]], schema: dict[str, Any]) -> tuple[str, LLMOutput]:
         """Return the model that answered and its schema-valid output."""
+        return self.ask(messages, schema, LLMOutput)
+
+    def ask[M: BaseModel](
+        self, messages: list[dict[str, str]], schema: dict[str, Any], answer: type[M]
+    ) -> tuple[str, M]:
+        """As ``run``, for an output of another kind."""
         errors: list[str] = []
         for model in self.models:
             wait = 0.0
@@ -247,7 +253,7 @@ class LLMClient:
                     errors.append(f"{model}: output cut off (finish_reason=length)")
                     continue
                 try:
-                    return model, LLMOutput.model_validate_json(reply.content or "")
+                    return model, answer.model_validate_json(reply.content or "")
                 except ValidationError as exc:
                     errors.append(f"{model}: output fails the schema ({exc.error_count()} errors)")
         raise ExtractionFailed("; ".join(errors))

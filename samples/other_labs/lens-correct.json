@@ -1,0 +1,340 @@
+{
+ "lab": "general",
+ "mistakes": [],
+ "wrong": [],
+ "follows": [],
+ "readings": [
+  {
+   "quantities": [
+    {
+     "name": "u",
+     "kind": "data_column",
+     "unit": "cm",
+     "values": [
+      25.0,
+      30.0,
+      35.0,
+      40.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "u (cm)"
+    },
+    {
+     "name": "v",
+     "kind": "data_column",
+     "unit": "cm",
+     "values": [
+      16.7,
+      15.0,
+      14.0,
+      13.4
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "v (cm)"
+    },
+    {
+     "name": "f",
+     "kind": "data_column",
+     "unit": "cm",
+     "values": [
+      10.0,
+      10.0,
+      10.0,
+      10.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "f (cm)"
+    },
+    {
+     "name": "f_ref",
+     "kind": "constant",
+     "unit": "cm",
+     "values": null,
+     "value": 10.0,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "The value printed on the lens is 10.0 cm."
+    }
+   ],
+   "formulas": [
+    {
+     "target": "f",
+     "expr": "1/(1/u + 1/v)",
+     "anchor_id": "p-2",
+     "source_text": "1/f = 1/u + 1/v"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "f",
+     "stat": "mean",
+     "value": 10.0,
+     "uncertainty": null,
+     "unit": "cm",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "The average focal length is 10.0 cm."
+    }
+   ],
+   "statements": [
+    {
+     "kind": "agrees",
+     "quantity": "f",
+     "reference": "f_ref",
+     "anchor_id": "p-3",
+     "source_text": "The average focal length is 10.0 cm. The value printed on the lens is 10.0 cm."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "f row 1",
+     "value": 10.0,
+     "unit": "cm",
+     "expr": "1/(1/25.0 + 1/16.7)",
+     "anchor_id": "t-1",
+     "source_text": "10.0"
+    },
+    {
+     "label": "f row 2",
+     "value": 10.0,
+     "unit": "cm",
+     "expr": "1/(1/30.0 + 1/15.0)",
+     "anchor_id": "t-1",
+     "source_text": "10.0"
+    },
+    {
+     "label": "f row 3",
+     "value": 10.0,
+     "unit": "cm",
+     "expr": "1/(1/35.0 + 1/14.0)",
+     "anchor_id": "t-1",
+     "source_text": "10.0"
+    },
+    {
+     "label": "f row 4",
+     "value": 10.0,
+     "unit": "cm",
+     "expr": "1/(1/40.0 + 1/13.4)",
+     "anchor_id": "t-1",
+     "source_text": "10.0"
+    },
+    {
+     "label": "Mean of f",
+     "value": 10.0,
+     "unit": "cm",
+     "expr": "mean([10.0, 10.0, 10.0, 10.0])",
+     "anchor_id": "p-3",
+     "source_text": "The average focal length is 10.0 cm."
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "u",
+     "kind": "data_column",
+     "unit": "cm",
+     "values": [
+      25.0,
+      30.0,
+      35.0,
+      40.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "u (cm)"
+    },
+    {
+     "name": "v",
+     "kind": "data_column",
+     "unit": "cm",
+     "values": [
+      16.7,
+      15.0,
+      14.0,
+      13.4
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "v (cm)"
+    },
+    {
+     "name": "f",
+     "kind": "data_column",
+     "unit": "cm",
+     "values": [
+      10.0,
+      10.0,
+      10.0,
+      10.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "f (cm)"
+    },
+    {
+     "name": "f_ref",
+     "kind": "constant",
+     "unit": "cm",
+     "values": null,
+     "value": 10.0,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "The value printed on the lens is 10.0 cm."
+    }
+   ],
+   "formulas": [
+    {
+     "target": "f",
+     "expr": "1/(1/u + 1/v)",
+     "anchor_id": "p-2",
+     "source_text": "1/f = 1/u + 1/v"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "f",
+     "stat": "mean",
+     "value": 10.0,
+     "uncertainty": null,
+     "unit": "cm",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "The average focal length is 10.0 cm."
+    }
+   ],
+   "statements": [
+    {
+     "kind": "agrees",
+     "quantity": "f",
+     "reference": "f_ref",
+     "anchor_id": "p-3",
+     "source_text": "The average focal length is 10.0 cm. The value printed on the lens is 10.0 cm."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Mean of f",
+     "value": 10.0,
+     "unit": "cm",
+     "expr": "mean([10.0, 10.0, 10.0, 10.0])",
+     "anchor_id": "p-3",
+     "source_text": "The average focal length is 10.0 cm."
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "u",
+     "kind": "data_column",
+     "unit": "cm",
+     "values": [
+      25.0,
+      30.0,
+      35.0,
+      40.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "u (cm)"
+    },
+    {
+     "name": "v",
+     "kind": "data_column",
+     "unit": "cm",
+     "values": [
+      16.7,
+      15.0,
+      14.0,
+      13.4
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "v (cm)"
+    },
+    {
+     "name": "f",
+     "kind": "data_column",
+     "unit": "cm",
+     "values": [
+      10.0,
+      10.0,
+      10.0,
+      10.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "f (cm)"
+    },
+    {
+     "name": "f_ref",
+     "kind": "constant",
+     "unit": "cm",
+     "values": null,
+     "value": 10.0,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "The value printed on the lens is 10.0 cm."
+    }
+   ],
+   "formulas": [
+    {
+     "target": "f",
+     "expr": "1/(1/u + 1/v)",
+     "anchor_id": "p-2",
+     "source_text": "1/f = 1/u + 1/v"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "f",
+     "stat": "mean",
+     "value": 10.0,
+     "uncertainty": null,
+     "unit": "cm",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "The average focal length is 10.0 cm."
+    }
+   ],
+   "statements": [
+    {
+     "kind": "agrees",
+     "quantity": "f",
+     "reference": "f_ref",
+     "anchor_id": "p-3",
+     "source_text": "The average focal length is 10.0 cm. The value printed on the lens is 10.0 cm."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Mean of f",
+     "value": 10.0,
+     "unit": "cm",
+     "expr": "mean([10.0, 10.0, 10.0, 10.0])",
+     "anchor_id": "p-3",
+     "source_text": "The average focal length is 10.0 cm."
+    }
+   ]
+  }
+ ]
+}

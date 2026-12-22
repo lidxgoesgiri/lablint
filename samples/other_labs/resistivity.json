@@ -1,0 +1,437 @@
+{
+ "lab": "general",
+ "mistakes": [
+  "area is 1.13e-07 m^2 (diameter used as radius), written 4.54e-07"
+ ],
+ "wrong": [
+  {
+   "written": 4.54e-07,
+   "right": 1.13e-07
+  }
+ ],
+ "follows": [
+  4.22e-06
+ ],
+ "readings": [
+  {
+   "quantities": [
+    {
+     "name": "L",
+     "kind": "constant",
+     "unit": "m",
+     "values": null,
+     "value": 1.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "1.00 m"
+    },
+    {
+     "name": "d",
+     "kind": "constant",
+     "unit": "mm",
+     "values": null,
+     "value": 0.38,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "0.38 mm"
+    },
+    {
+     "name": "V",
+     "kind": "constant",
+     "unit": "V",
+     "values": null,
+     "value": 2.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "2.00 V"
+    },
+    {
+     "name": "I",
+     "kind": "constant",
+     "unit": "A",
+     "values": null,
+     "value": 0.215,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "0.215 A"
+    },
+    {
+     "name": "R",
+     "kind": "derived",
+     "unit": "ohms",
+     "values": null,
+     "value": 9.3,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "9.30 ohms"
+    },
+    {
+     "name": "A",
+     "kind": "derived",
+     "unit": "m^2",
+     "values": null,
+     "value": 4.54e-07,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "4.54 x 10^-7 m^2"
+    },
+    {
+     "name": "rho",
+     "kind": "derived",
+     "unit": "ohm m",
+     "values": null,
+     "value": 4.22e-06,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "4.22 x 10^-6 ohm m"
+    },
+    {
+     "name": "rho_ref",
+     "kind": "constant",
+     "unit": "ohm m",
+     "values": null,
+     "value": 1.1e-06,
+     "uncertainty": null,
+     "anchor_id": "p-5",
+     "source_text": "1.10 x 10^-6 ohm m"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "R",
+     "expr": "V/I",
+     "anchor_id": "p-3",
+     "source_text": "V/I"
+    },
+    {
+     "target": "A",
+     "expr": "pi*r^2",
+     "anchor_id": "p-3",
+     "source_text": "pi x r^2"
+    },
+    {
+     "target": "rho",
+     "expr": "R*A/L",
+     "anchor_id": "p-4",
+     "source_text": "R x A / L"
+    }
+   ],
+   "claims": [],
+   "statements": [
+    {
+     "kind": "disagrees",
+     "quantity": "rho",
+     "reference": "rho_ref",
+     "anchor_id": "p-5",
+     "source_text": "ours is quite far off"
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Resistance",
+     "value": 9.3,
+     "unit": "ohms",
+     "expr": "2.00/0.215",
+     "anchor_id": "p-3",
+     "source_text": "the resistance is V/I = 9.30 ohms"
+    },
+    {
+     "label": "Cross-sectional area",
+     "value": 4.54e-07,
+     "unit": "m^2",
+     "expr": "pi*(0.38/1000/2)^2",
+     "anchor_id": "p-3",
+     "source_text": "A = pi x r^2 = 4.54 x 10^-7 m^2"
+    },
+    {
+     "label": "Resistivity",
+     "value": 4.22e-06,
+     "unit": "ohm m",
+     "expr": "(2.00/0.215)*pi*(0.38/1000/2)^2/1.00",
+     "anchor_id": "p-4",
+     "source_text": "Resistivity = R x A / L = 4.22 x 10^-6 ohm m"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "L",
+     "kind": "constant",
+     "unit": "m",
+     "values": null,
+     "value": 1.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "1.00 m"
+    },
+    {
+     "name": "d",
+     "kind": "constant",
+     "unit": "mm",
+     "values": null,
+     "value": 0.38,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "on average the diameter is about 0.38 mm"
+    },
+    {
+     "name": "V",
+     "kind": "constant",
+     "unit": "V",
+     "values": null,
+     "value": 2.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "The voltmeter said 2.00 V"
+    },
+    {
+     "name": "I",
+     "kind": "constant",
+     "unit": "A",
+     "values": null,
+     "value": 0.215,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "the ammeter said 0.215 A"
+    },
+    {
+     "name": "R",
+     "kind": "derived",
+     "unit": "ohms",
+     "values": null,
+     "value": 9.3,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "the resistance is V/I = 9.30 ohms"
+    },
+    {
+     "name": "A",
+     "kind": "derived",
+     "unit": "m^2",
+     "values": null,
+     "value": 4.54e-07,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "A = pi x r^2 = 4.54 x 10^-7 m^2"
+    },
+    {
+     "name": "rho",
+     "kind": "derived",
+     "unit": "ohm m",
+     "values": null,
+     "value": 4.22e-06,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "Resistivity = R x A / L = 4.22 x 10^-6 ohm m"
+    },
+    {
+     "name": "rho_ref",
+     "kind": "constant",
+     "unit": "ohm m",
+     "values": null,
+     "value": 1.1e-06,
+     "uncertainty": null,
+     "anchor_id": "p-5",
+     "source_text": "nichrome is around 1.10 x 10^-6 ohm m"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "R",
+     "expr": "V / I",
+     "anchor_id": "p-3",
+     "source_text": "V/I"
+    },
+    {
+     "target": "A",
+     "expr": "pi * r^2",
+     "anchor_id": "p-3",
+     "source_text": "pi x r^2"
+    },
+    {
+     "target": "rho",
+     "expr": "R * A / L",
+     "anchor_id": "p-4",
+     "source_text": "R x A / L"
+    }
+   ],
+   "claims": [],
+   "statements": [
+    {
+     "kind": "disagrees",
+     "quantity": "rho",
+     "reference": "rho_ref",
+     "anchor_id": "p-5",
+     "source_text": "nichrome is around 1.10 x 10^-6 ohm m so ours is quite far off"
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Resistance",
+     "value": 9.3,
+     "unit": "ohms",
+     "expr": "2.00 / 0.215",
+     "anchor_id": "p-3",
+     "source_text": "the resistance is V/I = 9.30 ohms"
+    },
+    {
+     "label": "Cross-sectional area",
+     "value": 4.54e-07,
+     "unit": "m^2",
+     "expr": "pi * (0.38 / 2 / 1000)^2",
+     "anchor_id": "p-3",
+     "source_text": "A = pi x r^2 = 4.54 x 10^-7 m^2"
+    },
+    {
+     "label": "Resistivity",
+     "value": 4.22e-06,
+     "unit": "ohm m",
+     "expr": "(2.00 / 0.215) * (pi * (0.38 / 2 / 1000)^2) / 1.00",
+     "anchor_id": "p-4",
+     "source_text": "Resistivity = R x A / L = 4.22 x 10^-6 ohm m"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "L",
+     "kind": "constant",
+     "unit": "m",
+     "values": null,
+     "value": 1.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "1.00 m"
+    },
+    {
+     "name": "d",
+     "kind": "constant",
+     "unit": "mm",
+     "values": null,
+     "value": 0.38,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "0.38 mm"
+    },
+    {
+     "name": "V",
+     "kind": "constant",
+     "unit": "V",
+     "values": null,
+     "value": 2.0,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "2.00 V"
+    },
+    {
+     "name": "I",
+     "kind": "constant",
+     "unit": "A",
+     "values": null,
+     "value": 0.215,
+     "uncertainty": null,
+     "anchor_id": "p-2",
+     "source_text": "0.215 A"
+    },
+    {
+     "name": "R",
+     "kind": "derived",
+     "unit": "ohms",
+     "values": null,
+     "value": 9.3,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "9.30 ohms"
+    },
+    {
+     "name": "A",
+     "kind": "derived",
+     "unit": "m^2",
+     "values": null,
+     "value": 4.54e-07,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "4.54 x 10^-7 m^2"
+    },
+    {
+     "name": "rho",
+     "kind": "derived",
+     "unit": "ohm m",
+     "values": null,
+     "value": 4.22e-06,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "4.22 x 10^-6 ohm m"
+    },
+    {
+     "name": "rho_ref",
+     "kind": "constant",
+     "unit": "ohm m",
+     "values": null,
+     "value": 1.1e-06,
+     "uncertainty": null,
+     "anchor_id": "p-5",
+     "source_text": "1.10 x 10^-6 ohm m"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "R",
+     "expr": "V / I",
+     "anchor_id": "p-3",
+     "source_text": "V/I"
+    },
+    {
+     "target": "A",
+     "expr": "pi * r^2",
+     "anchor_id": "p-3",
+     "source_text": "pi x r^2"
+    },
+    {
+     "target": "rho",
+     "expr": "R * A / L",
+     "anchor_id": "p-4",
+     "source_text": "R x A / L"
+    }
+   ],
+   "claims": [],
+   "statements": [
+    {
+     "kind": "disagrees",
+     "quantity": "rho",
+     "reference": "rho_ref",
+     "anchor_id": "p-5",
+     "source_text": "ours is quite far off"
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Resistance R",
+     "value": 9.3,
+     "unit": "ohms",
+     "expr": "2.00 / 0.215",
+     "anchor_id": "p-3",
+     "source_text": "the resistance is V/I = 9.30 ohms"
+    },
+    {
+     "label": "Cross-sectional area A",
+     "value": 4.54e-07,
+     "unit": "m^2",
+     "expr": "pi * (0.38 / 2 / 1000)^2",
+     "anchor_id": "p-3",
+     "source_text": "The cross sectional area is A = pi x r^2 = 4.54 x 10^-7 m^2."
+    },
+    {
+     "label": "Resistivity rho",
+     "value": 4.22e-06,
+     "unit": "ohm m",
+     "expr": "9.30 * 4.54e-7 / 1.00",
+     "anchor_id": "p-4",
+     "source_text": "Resistivity = R x A / L = 4.22 x 10^-6 ohm m"
+    }
+   ]
+  }
+ ]
+}

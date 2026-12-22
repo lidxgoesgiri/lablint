@@ -29,7 +29,7 @@ class LabProfile(_Model):
 
 class Profile(_Model):
     propagation: Literal["quadrature", "linear_sum", "max_min"] = "quadrature"
-    uncertainty_sig_figs: Literal["one", "one_or_two_if_leading_one", "two"] = (
+    uncertainty_sig_figs: Literal["one", "one_or_two_if_leading_one", "one_or_two", "two"] = (
         "one_or_two_if_leading_one"
     )
     value_rounding: Literal["match_uncertainty_decimals"] = "match_uncertainty_decimals"

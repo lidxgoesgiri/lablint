@@ -62,10 +62,39 @@ def test_extract_validates_and_caches(doc: DocumentModel, reply: dict[str, Any])
     assert again == result  # the rejected item too
 
 
-def test_cached_report_is_validated_by_the_validators_of_today(
-    doc: DocumentModel, reply: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+def test_a_reading_by_another_model_does_not_stand_in_for_the_first_one(
+    doc: DocumentModel, sound: dict[str, Any]
 ) -> None:
-    client, provider = make_client([ok(reply), ok(reply)])
+    cache = MemoryCache()
+    worse = {**sound, "claims": []}
+    client, provider = make_client([ok(worse), ok(sound)])
+    assert extract(doc, cache=cache, client=client.only("model-b")).graph.claims == []
+
+    result = extract(doc, cache=cache, client=client)  # no model picked: model-a comes first
+    assert provider.calls == ["model-b", "model-a"]
+    assert (result.model, len(result.graph.claims)) == ("model-a", 1)
+
+
+def test_a_stored_reading_by_another_model_helps_when_none_answers(
+    doc: DocumentModel, sound: dict[str, Any]
+) -> None:
+    cache = MemoryCache()
+    client, _ = make_client([ok(sound), ModelError("gone"), ModelError("gone")])
+    extract(doc, cache=cache, client=client.only("model-b"))
+    assert extract(doc, cache=cache, client=client).model == "model-b"
+
+
+def test_the_schema_sent_to_the_model_requires_every_list() -> None:
+    schema = output_schema()
+    assert schema["required"] == list(schema["properties"])
+    assert "recomputations" in schema["required"]
+    assert "default" not in json.dumps(schema)
+
+
+def test_cached_report_is_validated_by_the_validators_of_today(
+    doc: DocumentModel, sound: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    client, provider = make_client([ok(sound), ok(sound)])
     fresh = extract(doc, cache=MemoryCache(), client=client)
     assert fresh.graph.claims
 
@@ -78,7 +107,7 @@ def test_cached_report_is_validated_by_the_validators_of_today(
 
 
 def test_entry_from_when_the_cache_held_graphs_is_read_again(
-    tmp_path: Path, doc: DocumentModel, reply: dict[str, Any]
+    tmp_path: Path, doc: DocumentModel, sound: dict[str, Any]
 ) -> None:
     payload = {
         "doc": doc.model_dump(mode="json", exclude_none=True),
@@ -87,7 +116,7 @@ def test_entry_from_when_the_cache_held_graphs_is_read_again(
     }
     old_key = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
     (tmp_path / f"{old_key}.json").write_text(ClaimGraph().model_dump_json(), "utf-8")
-    client, provider = make_client([ok(reply)])
+    client, provider = make_client([ok(sound)])
 
     result = extract(doc, cache=FileCache(tmp_path), client=client)
     assert provider.calls == ["model-a"]  # the old entry has no rejected items to give back
@@ -398,8 +427,8 @@ def test_benchmark_accepts_synthetic_samples() -> None:
     ensure_not_private(Path("samples/synthetic/private-ish.docx"))
 
 
-def test_benchmark_score_and_summary(doc: DocumentModel, reply: dict[str, Any]) -> None:
-    client, _ = make_client([ok(reply)])
+def test_benchmark_score_and_summary(doc: DocumentModel, sound: dict[str, Any]) -> None:
+    client, _ = make_client([ok(sound)])
     found = extract(doc, cache=MemoryCache(), client=client).graph.claims
     assert score(found, found) == (1, 0, 0)
     assert score(found, []) == (0, 1, 0)

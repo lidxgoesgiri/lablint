@@ -1,0 +1,512 @@
+{
+ "lab": "general",
+ "mistakes": [
+  "c is 821 J/kg°C (aluminum cooled by 68.4 °C), written 739"
+ ],
+ "wrong": [
+  {
+   "written": 739,
+   "right": 821
+  }
+ ],
+ "follows": [],
+ "readings": [
+  {
+   "quantities": [
+    {
+     "name": "m_Al",
+     "kind": "constant",
+     "unit": "g",
+     "values": null,
+     "value": 85.0,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "85.0 g"
+    },
+    {
+     "name": "m_w",
+     "kind": "constant",
+     "unit": "g",
+     "values": null,
+     "value": 150.0,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "150.0 g"
+    },
+    {
+     "name": "T_Al_i",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 98.0,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "98.0 °C"
+    },
+    {
+     "name": "T_w_i",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 22.0,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "22.0 °C"
+    },
+    {
+     "name": "T_f",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 29.6,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "29.6 °C"
+    },
+    {
+     "name": "c_w",
+     "kind": "constant",
+     "unit": "J/kg°C",
+     "values": null,
+     "value": 4186.0,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "4186 J/kg°C"
+    },
+    {
+     "name": "Q",
+     "kind": "derived",
+     "unit": "J",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "4772 J"
+    },
+    {
+     "name": "c_Al",
+     "kind": "derived",
+     "unit": "J/kg°C",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-6",
+     "source_text": "739 J/kg°C"
+    },
+    {
+     "name": "c_Al_ref",
+     "kind": "constant",
+     "unit": "J/kg°C",
+     "values": null,
+     "value": 897.0,
+     "uncertainty": null,
+     "anchor_id": "p-7",
+     "source_text": "897 J/kg°C"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "Q",
+     "expr": "m_w * c_w * (T_f - T_w_i)",
+     "anchor_id": "p-4",
+     "source_text": "Q = m c ΔT = (0.150 kg)(4186 J/kg°C)(29.6 °C − 22.0 °C) = 4772 J"
+    },
+    {
+     "target": "c_Al",
+     "expr": "Q / (m_Al * (T_Al_i - T_f))",
+     "anchor_id": "p-6",
+     "source_text": "c = Q / (m ΔT) = 739 J/kg°C, where ΔT is the temperature change of the aluminum."
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "c_Al",
+     "stat": "value",
+     "value": 739.0,
+     "uncertainty": null,
+     "unit": "J/kg°C",
+     "decimals": 0,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-6",
+     "source_text": "739 J/kg°C"
+    },
+    {
+     "quantity": "c_Al",
+     "stat": "percent_error",
+     "value": 17.6,
+     "uncertainty": null,
+     "unit": "percent",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-7",
+     "source_text": "17.6%"
+    }
+   ],
+   "statements": [
+    {
+     "kind": "percent_error_only",
+     "quantity": "c_Al",
+     "reference": "c_Al_ref",
+     "anchor_id": "p-7",
+     "source_text": "The accepted specific heat of aluminum is 897 J/kg°C, so our percent error was 17.6%."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Heat gained by water",
+     "value": 4772.0,
+     "unit": "J",
+     "expr": "(150.0/1000) * 4186 * (29.6 - 22.0)",
+     "anchor_id": "p-4",
+     "source_text": "Q = m c ΔT = (0.150 kg)(4186 J/kg°C)(29.6 °C − 22.0 °C) = 4772 J"
+    },
+    {
+     "label": "Specific heat of aluminum",
+     "value": 739.0,
+     "unit": "J/kg°C",
+     "expr": "4772 / ((85.0/1000) * (98.0 - 29.6))",
+     "anchor_id": "p-6",
+     "source_text": "c = Q / (m ΔT) = 739 J/kg°C, where ΔT is the temperature change of the aluminum."
+    },
+    {
+     "label": "Percent error",
+     "value": 17.6,
+     "unit": "percent",
+     "expr": "abs(739 - 897)/897*100",
+     "anchor_id": "p-7",
+     "source_text": "The accepted specific heat of aluminum is 897 J/kg°C, so our percent error was 17.6%."
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "m_Al",
+     "kind": "constant",
+     "unit": "g",
+     "values": null,
+     "value": 85.0,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "85.0 g"
+    },
+    {
+     "name": "m_w",
+     "kind": "constant",
+     "unit": "g",
+     "values": null,
+     "value": 150.0,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "150.0 g"
+    },
+    {
+     "name": "T_Al_i",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 98.0,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "98.0 °C"
+    },
+    {
+     "name": "T_w_i",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 22.0,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "22.0 °C"
+    },
+    {
+     "name": "T_f",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 29.6,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "29.6 °C"
+    },
+    {
+     "name": "c_w",
+     "kind": "constant",
+     "unit": "J/kg°C",
+     "values": null,
+     "value": 4186.0,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "4186 J/kg°C"
+    },
+    {
+     "name": "Q",
+     "kind": "derived",
+     "unit": "J",
+     "values": null,
+     "value": 4772.0,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "4772 J"
+    },
+    {
+     "name": "c_Al",
+     "kind": "derived",
+     "unit": "J/kg°C",
+     "values": null,
+     "value": 739.0,
+     "uncertainty": null,
+     "anchor_id": "p-6",
+     "source_text": "739 J/kg°C"
+    },
+    {
+     "name": "c_Al_ref",
+     "kind": "constant",
+     "unit": "J/kg°C",
+     "values": null,
+     "value": 897.0,
+     "uncertainty": null,
+     "anchor_id": "p-7",
+     "source_text": "897 J/kg°C"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "Q",
+     "expr": "m_w * c_w * (T_f - T_w_i)",
+     "anchor_id": "p-4",
+     "source_text": "Q = m c ΔT = (0.150 kg)(4186 J/kg°C)(29.6 °C − 22.0 °C) = 4772 J"
+    },
+    {
+     "target": "c_Al",
+     "expr": "Q / (m_Al * (T_Al_i - T_f))",
+     "anchor_id": "p-6",
+     "source_text": "c = Q / (m ΔT) = 739 J/kg°C, where ΔT is the temperature change of the aluminum."
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "percent_error",
+     "stat": "percent_error",
+     "value": 17.6,
+     "uncertainty": null,
+     "unit": "percent",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-7",
+     "source_text": "our percent error was 17.6%"
+    }
+   ],
+   "statements": [
+    {
+     "kind": "percent_error_only",
+     "quantity": "c_Al",
+     "reference": "c_Al_ref",
+     "anchor_id": "p-7",
+     "source_text": "The accepted specific heat of aluminum is 897 J/kg°C, so our percent error was 17.6%."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Heat gained by water",
+     "value": 4772.0,
+     "unit": "J",
+     "expr": "(150.0/1000) * 4186 * (29.6 - 22.0)",
+     "anchor_id": "p-4",
+     "source_text": "Q = m c ΔT = (0.150 kg)(4186 J/kg°C)(29.6 °C − 22.0 °C) = 4772 J"
+    },
+    {
+     "label": "Specific heat of aluminum",
+     "value": 739.0,
+     "unit": "J/kg°C",
+     "expr": "4772 / ((85.0/1000) * (98.0 - 29.6))",
+     "anchor_id": "p-6",
+     "source_text": "c = Q / (m ΔT) = 739 J/kg°C, where ΔT is the temperature change of the aluminum."
+    },
+    {
+     "label": "Percent error",
+     "value": 17.6,
+     "unit": "percent",
+     "expr": "abs(739 - 897)/897*100",
+     "anchor_id": "p-7",
+     "source_text": "our percent error was 17.6%"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "m_Al",
+     "kind": "constant",
+     "unit": "g",
+     "values": null,
+     "value": 85.0,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "85.0 g"
+    },
+    {
+     "name": "m_w",
+     "kind": "constant",
+     "unit": "g",
+     "values": null,
+     "value": 150.0,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "150.0 g"
+    },
+    {
+     "name": "T_Al_i",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 98.0,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "98.0 °C"
+    },
+    {
+     "name": "T_w_i",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 22.0,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "22.0 °C"
+    },
+    {
+     "name": "T_f",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 29.6,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "29.6 °C"
+    },
+    {
+     "name": "c_Al_ref",
+     "kind": "constant",
+     "unit": "J/kg°C",
+     "values": null,
+     "value": 897.0,
+     "uncertainty": null,
+     "anchor_id": "p-7",
+     "source_text": "897 J/kg°C"
+    },
+    {
+     "name": "Q",
+     "kind": "derived",
+     "unit": "J",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "4772 J"
+    },
+    {
+     "name": "c_Al",
+     "kind": "derived",
+     "unit": "J/kg°C",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-6",
+     "source_text": "739 J/kg°C"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "Q",
+     "expr": "m_w * c_w * (T_f - T_w_i)",
+     "anchor_id": "p-4",
+     "source_text": "Q = m c ΔT = (0.150 kg)(4186 J/kg°C)(29.6 °C − 22.0 °C) = 4772 J"
+    },
+    {
+     "target": "c_Al",
+     "expr": "Q / (m_Al * (T_Al_i - T_f))",
+     "anchor_id": "p-6",
+     "source_text": "c = Q / (m ΔT) = 739 J/kg°C, where ΔT is the temperature change of the aluminum."
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "Q",
+     "stat": "value",
+     "value": 4772.0,
+     "uncertainty": null,
+     "unit": "J",
+     "decimals": 0,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "4772 J"
+    },
+    {
+     "quantity": "c_Al",
+     "stat": "value",
+     "value": 739.0,
+     "uncertainty": null,
+     "unit": "J/kg°C",
+     "decimals": 0,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-6",
+     "source_text": "739 J/kg°C"
+    },
+    {
+     "quantity": "percent_error",
+     "stat": "percent_error",
+     "value": 17.6,
+     "uncertainty": null,
+     "unit": "percent",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-7",
+     "source_text": "17.6%"
+    }
+   ],
+   "statements": [
+    {
+     "kind": "percent_error_only",
+     "quantity": "c_Al",
+     "reference": "c_Al_ref",
+     "anchor_id": "p-7",
+     "source_text": "The accepted specific heat of aluminum is 897 J/kg°C, so our percent error was 17.6%."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "Q",
+     "value": 4772.0,
+     "unit": "J",
+     "expr": "(150.0/1000) * 4186 * (29.6 - 22.0)",
+     "anchor_id": "p-4",
+     "source_text": "Q = m c ΔT = (0.150 kg)(4186 J/kg°C)(29.6 °C − 22.0 °C) = 4772 J"
+    },
+    {
+     "label": "c_Al",
+     "value": 739.0,
+     "unit": "J/kg°C",
+     "expr": "4772 / ((85.0/1000) * (98.0 - 29.6))",
+     "anchor_id": "p-6",
+     "source_text": "c = Q / (m ΔT) = 739 J/kg°C, where ΔT is the temperature change of the aluminum."
+    },
+    {
+     "label": "percent_error",
+     "value": 17.6,
+     "unit": "percent",
+     "expr": "abs(739 - 897) / 897 * 100",
+     "anchor_id": "p-7",
+     "source_text": "The accepted specific heat of aluminum is 897 J/kg°C, so our percent error was 17.6%."
+    }
+   ]
+  }
+ ]
+}

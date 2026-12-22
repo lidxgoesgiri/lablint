@@ -14,7 +14,7 @@ from lablint import storage
 from lablint.core.errors import ProblemError
 from lablint.engine import ClaimGraph, Flag
 from lablint.engine.expr import ExprError, parse
-from lablint.extraction import RejectedItem
+from lablint.extraction import RejectedItem, still_valid
 from lablint.ingestion import DocumentModel
 from lablint.jobs.executor import enqueue
 from lablint.models.runs import (
@@ -137,7 +137,8 @@ def get_claims(run_id: uuid.UUID) -> ClaimsOut:
 def save_claims(run_id: uuid.UUID, body: ClaimsIn) -> ClaimsOut:
     """Save the user's edits as a new version. Allowed while the run awaits confirmation, or
     after extraction failed, so claims can be entered by hand (PRD 8.4). A formula that cannot
-    be parsed or that uses an undefined name is refused: the engine would skip it without a word."""
+    be parsed or that uses an undefined name is refused: the engine would skip it without a word.
+    Recomputations cannot be edited: the stored ones stay as far as the edited numbers allow."""
     with session() as s:
         run = _run(s, run_id)
         if not _editable(run):
@@ -155,10 +156,12 @@ def save_claims(run_id: uuid.UUID, body: ClaimsIn) -> ClaimsOut:
         unusable = _unusable_formulas(body.graph)
         if unusable:
             raise ProblemError(422, "invalid_formula", "; ".join(unusable))
+        before = ClaimGraph.model_validate(latest.graph) if latest else ClaimGraph()
+        checks = still_valid(before, body.graph)
         row = ClaimGraphVersion(
             run_id=run_id,
             version=latest.version + 1 if latest else 1,
-            graph=body.graph.model_dump(mode="json"),
+            graph=body.graph.model_copy(update={"recomputations": checks}).model_dump(mode="json"),
             source="edited",
             rejected=latest.rejected if latest else [],
         )

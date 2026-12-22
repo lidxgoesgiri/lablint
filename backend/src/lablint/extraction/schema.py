@@ -55,15 +55,50 @@ class LLMStatement(_Strict):
     source_text: str
 
 
+class LLMRecomputation(_Strict):
+    label: str
+    value: float
+    unit: str | None
+    expr: str
+    anchor_id: str
+    source_text: str
+
+
+class LLMTableFormula(_Strict):
+    cell: str
+    expr: str
+
+
 class LLMOutput(_Strict):
     quantities: list[LLMQuantity]
     formulas: list[LLMFormula]
     claims: list[LLMClaim]
     statements: list[LLMStatement]
+    # Both are empty in a stored reading of an older prompt.
+    table_formulas: list[LLMTableFormula] = []
+    recomputations: list[LLMRecomputation] = []
 
 
-def output_schema() -> dict[str, Any]:
-    return LLMOutput.model_json_schema()
+class LLMAnswer(_Strict):
+    mark: int
+    meaning: str  # before the arithmetic, so that the model works it out first
+    unit: str | None
+    expr: str | None
+
+
+class SecondReading(_Strict):
+    """How the hidden numbers of a report are computed (second_reading.py)."""
+
+    answers: list[LLMAnswer]
+
+
+def output_schema(of: type[BaseModel] = LLMOutput) -> dict[str, Any]:
+    schema = of.model_json_schema()
+    # Strict structured outputs want every field listed as required, and no defaults.
+    for field in schema["properties"].values():
+        field.pop("default", None)
+    schema["required"] = list(schema["properties"])
+    return schema
 
 
 ItemKind = Literal["quantity", "formula", "claim", "statement"]
@@ -73,6 +108,7 @@ RejectReason = Literal[
     "number",  # a number is not written in the document at that anchor
     "ambiguous_number",  # the number is there, but 1.250 could be read two ways
     "formula",  # outside the formula grammar, or uses an undefined variable
+    "misfit",  # it does not give the numbers of the table cells it was read for
     "unit",  # not a whitelisted unit
     "duplicate",  # a second quantity with the same name
 ]

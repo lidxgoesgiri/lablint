@@ -1,0 +1,504 @@
+{
+ "lab": "general",
+ "mistakes": [
+  "efficiency is 92.3%, written 108.4% (ratio upside down)"
+ ],
+ "wrong": [
+  {
+   "written": 108.4,
+   "right": 92.3
+  }
+ ],
+ "follows": [],
+ "readings": [
+  {
+   "quantities": [
+    {
+     "name": "P",
+     "kind": "constant",
+     "unit": "W",
+     "values": null,
+     "value": 2200.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r0:c1",
+     "source_text": "2200 W"
+    },
+    {
+     "name": "t",
+     "kind": "constant",
+     "unit": "s",
+     "values": null,
+     "value": 165.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r1:c1",
+     "source_text": "165 s"
+    },
+    {
+     "name": "m",
+     "kind": "constant",
+     "unit": "kg",
+     "values": null,
+     "value": 1.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r2:c1",
+     "source_text": "1.00 kg"
+    },
+    {
+     "name": "T_initial",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 18.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r3:c1",
+     "source_text": "18.0 °C"
+    },
+    {
+     "name": "T_final",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 98.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r4:c1",
+     "source_text": "98.0 °C"
+    },
+    {
+     "name": "c",
+     "kind": "constant",
+     "unit": "J/(kg·°C)",
+     "values": null,
+     "value": 4186.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r5:c1",
+     "source_text": "4186 J/(kg·°C)"
+    },
+    {
+     "name": "E",
+     "kind": "derived",
+     "unit": "kJ",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "Electrical energy in: E = P t = 363 kJ"
+    },
+    {
+     "name": "Q",
+     "kind": "derived",
+     "unit": "kJ",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "Heat gained by the water: Q = m c ΔT = 335 kJ"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "E",
+     "expr": "P * t",
+     "anchor_id": "p-3",
+     "source_text": "Electrical energy in: E = P t = 363 kJ"
+    },
+    {
+     "target": "Q",
+     "expr": "m * c * (T_final - T_initial)",
+     "anchor_id": "p-4",
+     "source_text": "Heat gained by the water: Q = m c ΔT = 335 kJ"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "E",
+     "stat": "value",
+     "value": 363.0,
+     "uncertainty": null,
+     "unit": "kJ",
+     "decimals": 0,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "Electrical energy in: E = P t = 363 kJ"
+    },
+    {
+     "quantity": "Q",
+     "stat": "value",
+     "value": 335.0,
+     "uncertainty": null,
+     "unit": "kJ",
+     "decimals": 0,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "Heat gained by the water: Q = m c ΔT = 335 kJ"
+    },
+    {
+     "quantity": "efficiency",
+     "stat": "value",
+     "value": 108.4,
+     "uncertainty": null,
+     "unit": "percent",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-5",
+     "source_text": "Efficiency = 108.4%"
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "Electrical energy E",
+     "value": 363.0,
+     "unit": "kJ",
+     "expr": "2200 * 165 / 1000",
+     "anchor_id": "p-3",
+     "source_text": "Electrical energy in: E = P t = 363 kJ"
+    },
+    {
+     "label": "Heat gained by water Q",
+     "value": 335.0,
+     "unit": "kJ",
+     "expr": "1.00 * 4186 * (98.0 - 18.0) / 1000",
+     "anchor_id": "p-4",
+     "source_text": "Heat gained by the water: Q = m c ΔT = 335 kJ"
+    },
+    {
+     "label": "Efficiency",
+     "value": 108.4,
+     "unit": "percent",
+     "expr": "335 / 363 * 100",
+     "anchor_id": "p-5",
+     "source_text": "Efficiency = 108.4%"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "P",
+     "kind": "constant",
+     "unit": "W",
+     "values": null,
+     "value": 2200.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r0:c1",
+     "source_text": "2200 W"
+    },
+    {
+     "name": "t",
+     "kind": "constant",
+     "unit": "s",
+     "values": null,
+     "value": 165.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r1:c1",
+     "source_text": "165 s"
+    },
+    {
+     "name": "m",
+     "kind": "constant",
+     "unit": "kg",
+     "values": null,
+     "value": 1.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r2:c1",
+     "source_text": "1.00 kg"
+    },
+    {
+     "name": "T_initial",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 18.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r3:c1",
+     "source_text": "18.0 °C"
+    },
+    {
+     "name": "T_final",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 98.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r4:c1",
+     "source_text": "98.0 °C"
+    },
+    {
+     "name": "c",
+     "kind": "constant",
+     "unit": "J/(kg·°C)",
+     "values": null,
+     "value": 4186.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r5:c1",
+     "source_text": "4186 J/(kg·°C)"
+    },
+    {
+     "name": "E",
+     "kind": "derived",
+     "unit": "kJ",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "Electrical energy in: E = P t = 363 kJ"
+    },
+    {
+     "name": "Q",
+     "kind": "derived",
+     "unit": "kJ",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "Heat gained by the water: Q = m c ΔT = 335 kJ"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "E",
+     "expr": "P * t",
+     "anchor_id": "p-3",
+     "source_text": "Electrical energy in: E = P t = 363 kJ"
+    },
+    {
+     "target": "Q",
+     "expr": "m * c * (T_final - T_initial)",
+     "anchor_id": "p-4",
+     "source_text": "Heat gained by the water: Q = m c ΔT = 335 kJ"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "E",
+     "stat": "value",
+     "value": 363.0,
+     "uncertainty": null,
+     "unit": "kJ",
+     "decimals": 0,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "Electrical energy in: E = P t = 363 kJ"
+    },
+    {
+     "quantity": "Q",
+     "stat": "value",
+     "value": 335.0,
+     "uncertainty": null,
+     "unit": "kJ",
+     "decimals": 0,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "Heat gained by the water: Q = m c ΔT = 335 kJ"
+    },
+    {
+     "quantity": "efficiency",
+     "stat": "value",
+     "value": 108.4,
+     "uncertainty": null,
+     "unit": "percent",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-5",
+     "source_text": "Efficiency = 108.4%"
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "Electrical energy E",
+     "value": 363.0,
+     "unit": "kJ",
+     "expr": "2200 * 165 / 1000",
+     "anchor_id": "p-3",
+     "source_text": "Electrical energy in: E = P t = 363 kJ"
+    },
+    {
+     "label": "Heat gained Q",
+     "value": 335.0,
+     "unit": "kJ",
+     "expr": "1.00 * 4186 * (98.0 - 18.0) / 1000",
+     "anchor_id": "p-4",
+     "source_text": "Heat gained by the water: Q = m c ΔT = 335 kJ"
+    },
+    {
+     "label": "Efficiency",
+     "value": 108.4,
+     "unit": "percent",
+     "expr": "335 / 363 * 100",
+     "anchor_id": "p-5",
+     "source_text": "Efficiency = 108.4%"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "P",
+     "kind": "constant",
+     "unit": "W",
+     "values": null,
+     "value": 2200.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r0:c1",
+     "source_text": "2200 W"
+    },
+    {
+     "name": "t",
+     "kind": "constant",
+     "unit": "s",
+     "values": null,
+     "value": 165.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r1:c1",
+     "source_text": "165 s"
+    },
+    {
+     "name": "m",
+     "kind": "constant",
+     "unit": "kg",
+     "values": null,
+     "value": 1.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r2:c1",
+     "source_text": "1.00 kg"
+    },
+    {
+     "name": "T_initial",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 18.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r3:c1",
+     "source_text": "18.0 °C"
+    },
+    {
+     "name": "T_final",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 98.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r4:c1",
+     "source_text": "98.0 °C"
+    },
+    {
+     "name": "c",
+     "kind": "constant",
+     "unit": "J/(kg·°C)",
+     "values": null,
+     "value": 4186.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r5:c1",
+     "source_text": "4186 J/(kg·°C)"
+    },
+    {
+     "name": "E",
+     "kind": "derived",
+     "unit": "kJ",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "Electrical energy in: E = P t = 363 kJ"
+    },
+    {
+     "name": "Q",
+     "kind": "derived",
+     "unit": "kJ",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "Heat gained by the water: Q = m c ΔT = 335 kJ"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "E",
+     "expr": "P * t",
+     "anchor_id": "p-3",
+     "source_text": "Electrical energy in: E = P t = 363 kJ"
+    },
+    {
+     "target": "Q",
+     "expr": "m * c * (T_final - T_initial)",
+     "anchor_id": "p-4",
+     "source_text": "Heat gained by the water: Q = m c ΔT = 335 kJ"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "E",
+     "stat": "value",
+     "value": 363.0,
+     "uncertainty": null,
+     "unit": "kJ",
+     "decimals": 0,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "Electrical energy in: E = P t = 363 kJ"
+    },
+    {
+     "quantity": "Q",
+     "stat": "value",
+     "value": 335.0,
+     "uncertainty": null,
+     "unit": "kJ",
+     "decimals": 0,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "Heat gained by the water: Q = m c ΔT = 335 kJ"
+    },
+    {
+     "quantity": "efficiency",
+     "stat": "value",
+     "value": 108.4,
+     "uncertainty": null,
+     "unit": "percent",
+     "decimals": 1,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-5",
+     "source_text": "Efficiency = 108.4%"
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "Electrical energy E",
+     "value": 363.0,
+     "unit": "kJ",
+     "expr": "2200 * 165 / 1000",
+     "anchor_id": "p-3",
+     "source_text": "Electrical energy in: E = P t = 363 kJ"
+    },
+    {
+     "label": "Heat gained Q",
+     "value": 335.0,
+     "unit": "kJ",
+     "expr": "1.00 * 4186 * (98.0 - 18.0) / 1000",
+     "anchor_id": "p-4",
+     "source_text": "Heat gained by the water: Q = m c ΔT = 335 kJ"
+    },
+    {
+     "label": "Efficiency",
+     "value": 108.4,
+     "unit": "percent",
+     "expr": "335 / 363 * 100",
+     "anchor_id": "p-5",
+     "source_text": "Efficiency = 108.4%"
+    }
+   ]
+  }
+ ]
+}

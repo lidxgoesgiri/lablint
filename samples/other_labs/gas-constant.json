@@ -1,0 +1,304 @@
+{
+ "lab": "general",
+ "mistakes": [
+  "R is 0.0813 L·atm/(mol·K), written 1.05 (°C used as kelvin)"
+ ],
+ "wrong": [
+  {
+   "written": 1.05,
+   "right": 0.0813
+  }
+ ],
+ "follows": [],
+ "readings": [
+  {
+   "quantities": [
+    {
+     "name": "n",
+     "kind": "constant",
+     "unit": "mol",
+     "values": null,
+     "value": 0.00185,
+     "uncertainty": null,
+     "anchor_id": "t-1:r0:c1",
+     "source_text": "1.85 × 10⁻³ mol"
+    },
+    {
+     "name": "P",
+     "kind": "constant",
+     "unit": "atm",
+     "values": null,
+     "value": 0.985,
+     "uncertainty": null,
+     "anchor_id": "t-1:r1:c1",
+     "source_text": "0.985 atm"
+    },
+    {
+     "name": "V",
+     "kind": "constant",
+     "unit": "mL",
+     "values": null,
+     "value": 45.2,
+     "uncertainty": null,
+     "anchor_id": "t-1:r2:c1",
+     "source_text": "45.2 mL"
+    },
+    {
+     "name": "T",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 23.0,
+     "uncertainty": null,
+     "anchor_id": "t-1:r3:c1",
+     "source_text": "23.0 °C"
+    },
+    {
+     "name": "R",
+     "kind": "derived",
+     "unit": "L·atm/(mol·K)",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "R = PV / nT = 1.05 L·atm/(mol·K)"
+    },
+    {
+     "name": "R_ref",
+     "kind": "constant",
+     "unit": "L·atm/(mol·K)",
+     "values": null,
+     "value": 0.0821,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "0.0821 L·atm/(mol·K)"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "R",
+     "expr": "P*V/(n*T)",
+     "anchor_id": "p-3",
+     "source_text": "R = PV / nT"
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "R",
+     "stat": "value",
+     "value": 1.05,
+     "uncertainty": null,
+     "unit": "L·atm/(mol·K)",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "R = PV / nT = 1.05 L·atm/(mol·K)"
+    }
+   ],
+   "statements": [
+    {
+     "kind": "disagrees",
+     "quantity": "R",
+     "reference": "R_ref",
+     "anchor_id": "p-4",
+     "source_text": "The accepted value is 0.0821 L·atm/(mol·K), so there must have been a leak in the tubing."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "R",
+     "value": 1.05,
+     "unit": "L·atm/(mol·K)",
+     "expr": "0.985*(45.2/1000)/(0.00185*(23.0+273.15))",
+     "anchor_id": "p-3",
+     "source_text": "R = PV / nT = 1.05 L·atm/(mol·K)"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "n",
+     "kind": "constant",
+     "unit": "mol",
+     "values": null,
+     "value": 0.00185,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "1.85 × 10⁻³ mol"
+    },
+    {
+     "name": "P",
+     "kind": "constant",
+     "unit": "atm",
+     "values": null,
+     "value": 0.985,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "0.985 atm"
+    },
+    {
+     "name": "V",
+     "kind": "constant",
+     "unit": "mL",
+     "values": null,
+     "value": 45.2,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "45.2 mL"
+    },
+    {
+     "name": "T",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 23.0,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "23.0 °C"
+    },
+    {
+     "name": "R",
+     "kind": "derived",
+     "unit": "L·atm/(mol·K)",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "R = PV / nT = 1.05 L·atm/(mol·K)"
+    },
+    {
+     "name": "R_ref",
+     "kind": "constant",
+     "unit": "L·atm/(mol·K)",
+     "values": null,
+     "value": 0.0821,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "0.0821 L·atm/(mol·K)"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "R",
+     "expr": "P*V/(n*T)",
+     "anchor_id": "p-3",
+     "source_text": "R = PV / nT"
+    }
+   ],
+   "claims": [],
+   "statements": [
+    {
+     "kind": "disagrees",
+     "quantity": "R",
+     "reference": "R_ref",
+     "anchor_id": "p-4",
+     "source_text": "The accepted value is 0.0821 L·atm/(mol·K), so there must have been a leak in the tubing."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "R",
+     "value": 1.05,
+     "unit": "L·atm/(mol·K)",
+     "expr": "0.985*(45.2/1000)/(0.00185*(23.0+273.15))",
+     "anchor_id": "p-3",
+     "source_text": "R = PV / nT = 1.05 L·atm/(mol·K)"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "n",
+     "kind": "constant",
+     "unit": "mol",
+     "values": null,
+     "value": 0.00185,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "1.85 × 10⁻³ mol"
+    },
+    {
+     "name": "P",
+     "kind": "constant",
+     "unit": "atm",
+     "values": null,
+     "value": 0.985,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "0.985 atm"
+    },
+    {
+     "name": "V",
+     "kind": "constant",
+     "unit": "mL",
+     "values": null,
+     "value": 45.2,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "45.2 mL"
+    },
+    {
+     "name": "T",
+     "kind": "constant",
+     "unit": "°C",
+     "values": null,
+     "value": 23.0,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "23.0 °C"
+    },
+    {
+     "name": "R",
+     "kind": "derived",
+     "unit": "L·atm/(mol·K)",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "R = PV / nT = 1.05 L·atm/(mol·K)"
+    },
+    {
+     "name": "R_ref",
+     "kind": "constant",
+     "unit": "L·atm/(mol·K)",
+     "values": null,
+     "value": 0.0821,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "0.0821 L·atm/(mol·K)"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "R",
+     "expr": "P*V/(n*T)",
+     "anchor_id": "p-3",
+     "source_text": "R = PV / nT"
+    }
+   ],
+   "claims": [],
+   "statements": [
+    {
+     "kind": "disagrees",
+     "quantity": "R",
+     "reference": "R_ref",
+     "anchor_id": "p-4",
+     "source_text": "The accepted value is 0.0821 L·atm/(mol·K), so there must have been a leak in the tubing."
+    }
+   ],
+   "recomputations": [
+    {
+     "label": "R",
+     "value": 1.05,
+     "unit": "L·atm/(mol·K)",
+     "expr": "0.985*(45.2/1000)/(0.00185*(23.0+273.15))",
+     "anchor_id": "p-3",
+     "source_text": "R = PV / nT = 1.05 L·atm/(mol·K)"
+    }
+   ]
+  }
+ ]
+}

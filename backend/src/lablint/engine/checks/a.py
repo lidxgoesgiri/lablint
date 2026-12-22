@@ -12,13 +12,14 @@ from lablint.engine.checks import (
     derived_expected,
     formula_steps,
     make_flag,
+    other_estimate,
     reported,
 )
 from lablint.engine.context import Context, Derivation, conversion, dimensional, incompatible
 from lablint.engine.expr import ExprError
 from lablint.engine.flag import Flag, Reading
 from lablint.engine.graph import Claim, Quantity
-from lablint.engine.rounding import consistent, decimals_of, round_decimals
+from lablint.engine.rounding import MARGIN, consistent, decimals_of, is_round, round_decimals
 
 DESCRIPTIVE = {"mean", "value", "sd", "se", "n"}
 
@@ -31,7 +32,8 @@ def run(ctx: Context) -> list[Flag]:
             q
             and q.kind == "data_column"
             and claim.stat in DESCRIPTIVE
-            and not (ctx.computed_column(q.name) and _quotes_a_cell(claim, q))
+            and not claim.of_line
+            and not _quotes_a_cell(claim, q)
         ):
             flags += _descriptive(ctx, claim, q)
     for claim, der in derived_claims(ctx):
@@ -59,6 +61,7 @@ def _descriptive(ctx: Context, claim: Claim, q: Quantity) -> list[Flag]:
     unit = claim.unit or q.unit
     if stat == "n":
         if claim.value == n:
+            ctx.confirmed.add((claim.value, claim.anchor_id))
             return []
         correct, factor, candidates = float(n), 1.0, []
     else:
@@ -67,8 +70,22 @@ def _descriptive(ctx: Context, claim: Claim, q: Quantity) -> list[Flag]:
         sd = float(np.std(values, ddof=1)) if n > 1 else 0.0
         factor = (conversion(q.unit, claim.unit) if claim.unit and q.unit else None) or 1.0
         correct = {"mean": float(np.mean(values)), "sd": sd, "se": sd / np.sqrt(n)}[stat] * factor
-        if consistent(claim.value, correct, claim.place):
+        if consistent(claim.value, correct, claim.place, ctx.hidden(stat, q.name) * factor):
+            ctx.confirmed.add((claim.value, claim.anchor_id))
             return []
+        total, reach = float(np.sum(values)) * factor, n * ctx.hidden("mean", q.name) * factor
+        if claim.stat == "value" and consistent(claim.value, total, claim.place, reach):
+            ctx.confirmed.add((claim.value, claim.anchor_id))
+            return []
+        if stat in ("sd", "se") and other_estimate(claim.source_text):
+            return []
+        if any(
+            (c.quantity, c.stat, c.unit) == (claim.quantity, claim.stat, claim.unit)
+            and not consistent(c.value, claim.value, min(c.place, claim.place))
+            and not consistent(c.value, correct, c.place)
+            for c in ctx.graph.claims
+        ):
+            return []  # several different numbers: each is the statistic of a part of the column
         candidates = fp.scaled(correct, dimensional(unit)) + fp.descriptive(stat, values, factor)
     trace: list[dict[str, Any]] = [
         {"step": "data", "quantity": q.name, "n": n, "unit": q.unit},
@@ -98,10 +115,14 @@ def _descriptive(ctx: Context, claim: Claim, q: Quantity) -> list[Flag]:
 
 def _derived(ctx: Context, claim: Claim, der: Derivation) -> list[Flag]:
     if der.agrees(claim):
+        if not der.any_prefix:
+            ctx.confirmed.add((claim.value, claim.anchor_id))
         return []
     decision = fp.decide(
         claim.value, claim.place, fp.derived_value(ctx, der, dimensional(der.unit))
     )
+    if not decision.fingerprint.code and abs(claim.value - der.value) <= MARGIN * abs(der.value):
+        return []
     trace = [
         *formula_steps(ctx, der),
         {"step": "evaluate", "result": fp.sig(der.value), "unit": der.unit},
@@ -126,11 +147,44 @@ def _rounding(der: Derivation, row: dict[str, float], value: float, place: int) 
     slack = 0.5 * 10.0**-place + 0.01 * abs(value)
     for name, column in der.columns.items():
         x = row[name]
-        if len(f"{abs(x):.12g}".replace(".", "").strip("0")) < 2:
-            continue  # a round setting such as 0.4 m: its missing zeros are not a rounding
+        if is_round(x):
+            continue
         half = 0.5 * 10.0 ** -max(map(decimals_of, column))
         slack += abs(der.at({**row, name: x + half}) - value)
     return slack
+
+
+def _misfits(
+    der: Derivation, cells: list[float], place: int
+) -> tuple[int, list[tuple[int, dict[str, float], float, float]]]:
+    """How many cells the formula gives from their own row, and row, inputs, cell and value of
+    those it does not."""
+    fits, wrong = 0, []
+    for n, (row, cell, value) in enumerate(
+        zip(der.rows, cells, der.row_values(), strict=True), start=1
+    ):
+        if value is None:
+            continue
+        try:
+            slack = _rounding(der, row, value, place)
+        except ExprError:
+            continue
+        fits += abs(cell - value) <= slack
+        if abs(cell - value) > 2 * slack:
+            wrong.append((n, row, cell, value))
+    return fits, wrong
+
+
+def _other_setting(wrong: list[tuple[int, dict[str, float], float, float]]) -> bool:
+    """Several rows are off by one factor: they were taken at a setting that the reading missed.
+
+    A power of ten is a slip of the unit, in however many rows.
+    """
+    factors = sorted(cell / value if value else 0.0 for _, _, cell, value in wrong)
+    if len(factors) < 2 or factors[0] <= 0 or factors[-1] / factors[0] > 1.01:
+        return False
+    power = math.log10(factors[0])
+    return abs(power - round(power)) > 0.005
 
 
 def _cells(ctx: Context, q: Quantity) -> list[Flag]:
@@ -139,27 +193,17 @@ def _cells(ctx: Context, q: Quantity) -> list[Flag]:
     Only a formula that fits at least half of the rows says anything about the others: one that
     fits none was read wrong, or uses an input the table does not show.
     """
-    der, cells = ctx.derivation(q.name, q.unit), q.values or []
-    if der is None or der.dims_error or len(der.rows) != len(cells):
-        return []
-    if any(ctx.quantities[n].anchor_id != q.anchor_id for n in der.columns):
-        return []
+    cells = q.values or []
     place = max(map(decimals_of, cells))
-    fits, wrong = 0, []
-    for n, (row, cell, value) in enumerate(
-        zip(der.rows, cells, der.row_values(), strict=True), start=1
-    ):
-        try:
-            slack = _rounding(der, row, value, place) if value is not None else math.inf
-        except ExprError:
-            continue
-        if value is None:
-            continue
-        off = abs(cell - value)
-        fits += off <= slack
-        if off > 2 * slack:
-            wrong.append((n, row, cell, value))
-    if fits < 2 or fits < len(cells) / 2:
+    readings = [
+        (*_misfits(der, cells, place), der)
+        for der in ctx.readings(q.name, q.unit)
+        if not der.dims_error
+        and len(der.rows) == len(cells)
+        and all(ctx.quantities[n].anchor_id == q.anchor_id for n in der.columns)
+    ]
+    fits, wrong, der = max(readings, key=lambda r: r[0], default=(0, [], None))
+    if der is None or fits < 2 or fits < len(cells) / 2 or _other_setting(wrong):
         return []
     return [
         make_flag(

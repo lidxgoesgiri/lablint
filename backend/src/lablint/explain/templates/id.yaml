@@ -16,14 +16,19 @@ mistakes:
 
 # Nama yang dipakai engine di dalam, dalam bahasa pembaca.
 labels:
+  percent: "%"
+  "10^1": "10"
+  "10^-1": "0.1"
   quadrature: kuadratur
   linear_sum: jumlah linear
   max_min: maks-min
   one: satu angka penting
   one_or_two_if_leading_one: "satu angka penting, atau dua kalau angka pertamanya 1"
+  one_or_two: satu atau dua angka penting
   two: dua angka penting
 
 _rows: "Rumus diterapkan ke setiap {rows_n} baris, lalu hasilnya dirata-rata."
+_line: "{line_n} sel di tabel ini punya kesalahan yang sama, jadi periksa rumus yang kamu pakai."
 _possible: "Beberapa kesalahan bisa mereproduksi angkamu: {mistakes}."
 _differ: "Dengan ketidakpastianmu sendiri hasilnya {with_reported_result}; dengan ketidakpastian hasil hitung ulang hasilnya {with_recomputed_result}."
 
@@ -75,3 +80,13 @@ G-04.M-08: "Persen error yang dihitung ulang adalah {expected_value} %. Angkamu 
 H-01: "{quantity} punya nilai dengan angka desimal lebih banyak daripada resolusi alat ({resolution_value} {resolution_unit}): {values_too_precise}. Ini wajar kalau beberapa diukur sekaligus lalu dibagi."
 H-02: "Baris {rows_duplicates} di tabel ({rows_columns}) identik. Cek apakah ada baris yang tersalin."
 H-03: "Rata-rata {reported_value} mustahil untuk {grim_n} nilai bilangan bulat. Rata-rata terdekat yang mungkin adalah {grim_nearest}."
+
+# Hasil yang dihitung ulang dari angka di laporan, tanpa claim graph (A-01, A-02).
+recomputed: "{quantity} yang dihitung ulang dari angka di laporan adalah {expected_value} {expected_unit}, tetapi kamu menulis {reported_value} {reported_unit}. Periksa: {formula_expr}."
+recomputed.M-03: "{quantity} yang kamu tulis ({reported_value}) keluar kalau simpangan baku dan galat baku tertukar. Data memberi {expected_value} {expected_unit}."
+recomputed.M-04: "{quantity} yang kamu tulis ({reported_value}) memakai rumus populasi (dibagi n). Untuk sampel, bagi dengan n − 1, hasilnya {expected_value} {expected_unit}."
+recomputed.M-05: "{quantity} yang dihitung ulang dari angka di laporan adalah {expected_value} {expected_unit}. Angkamu ({reported_value}) berbeda faktor {fingerprint_factor}. Periksa satuan dan pangkat sepuluhnya: {formula_expr}."
+recomputed.M-08: "{quantity} yang dihitung ulang dari angka di laporan adalah {expected_value} {expected_unit}. Angkamu ({reported_value}) berbeda faktor {fingerprint_factor}: persen dan fraksi tertukar."
+recomputed.M-10: "{quantity} yang kamu tulis ({reported_value}) adalah setengah rentang data. Data memberi {expected_value} {expected_unit}."
+recomputed.M-11: "{quantity} yang dihitung ulang dari angka di laporan adalah {expected_value} {expected_unit}. Angkamu {reported_value} keluar kalau derajat dan radian tertukar. Periksa mode sudut kalkulator."
+recomputed.without: "{quantity} yang kamu tulis ({reported_value}) adalah rata-rata tanpa {without_reading}. Kalau pembacaan itu sengaja dibuang, tulis alasannya di laporan. Dengan semua pembacaan rata-ratanya {expected_value} {expected_unit}."

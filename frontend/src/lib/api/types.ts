@@ -62,12 +62,17 @@ export type Statement = {
   source_text: string;
 };
 
+/** A result with the arithmetic on the report's own numbers that gives it, for the engine to compute. */
+export type Recomputation = Schemas["Recomputation"];
+
 export type ClaimGraph = {
   version: number;
   quantities: Quantity[];
   formulas: Formula[];
   claims: Claim[];
   statements: Statement[];
+  /** Missing in graphs that are written by hand. */
+  recomputations?: Recomputation[];
 };
 
 export type Severity = "error" | "warning" | "info";

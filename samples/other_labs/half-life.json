@@ -1,0 +1,292 @@
+{
+ "lab": "general",
+ "mistakes": [
+  "half-life is 6.24 min, written 9.01 (1/λ)"
+ ],
+ "wrong": [
+  {
+   "written": 9.01,
+   "right": 6.24
+  }
+ ],
+ "follows": [],
+ "readings": [
+  {
+   "quantities": [
+    {
+     "name": "Time",
+     "kind": "data_column",
+     "unit": "min",
+     "values": [
+      0.0,
+      2.0,
+      4.0,
+      6.0,
+      8.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Time (min)"
+    },
+    {
+     "name": "Count_rate",
+     "kind": "data_column",
+     "unit": "counts/min",
+     "values": [
+      800.0,
+      640.0,
+      512.0,
+      410.0,
+      328.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Count rate (counts/min)"
+    },
+    {
+     "name": "lambda",
+     "kind": "derived",
+     "unit": "min^-1",
+     "values": null,
+     "value": 0.111,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "λ = ln(N₀/N)/t = 0.111 min⁻¹."
+    },
+    {
+     "name": "T_half",
+     "kind": "derived",
+     "unit": "min",
+     "values": null,
+     "value": 9.01,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "The half-life is therefore T½ = 9.01 min."
+    }
+   ],
+   "formulas": [
+    {
+     "target": "lambda",
+     "expr": "ln(N0/N)/t",
+     "anchor_id": "p-3",
+     "source_text": "λ = ln(N₀/N)/t = 0.111 min⁻¹."
+    }
+   ],
+   "claims": [],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "lambda",
+     "value": 0.111,
+     "unit": "min^-1",
+     "expr": "ln(800/328)/8",
+     "anchor_id": "p-3",
+     "source_text": "λ = ln(N₀/N)/t = 0.111 min⁻¹."
+    },
+    {
+     "label": "T_half",
+     "value": 9.01,
+     "unit": "min",
+     "expr": "ln(2)/0.111",
+     "anchor_id": "p-4",
+     "source_text": "The half-life is therefore T½ = 9.01 min."
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "Time",
+     "kind": "data_column",
+     "unit": "min",
+     "values": [
+      0.0,
+      2.0,
+      4.0,
+      6.0,
+      8.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Time (min)"
+    },
+    {
+     "name": "Count_rate",
+     "kind": "data_column",
+     "unit": "counts/min",
+     "values": [
+      800.0,
+      640.0,
+      512.0,
+      410.0,
+      328.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Count rate (counts/min)"
+    },
+    {
+     "name": "lambda",
+     "kind": "derived",
+     "unit": "min^-1",
+     "values": null,
+     "value": 0.111,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "λ = ln(N₀/N)/t = 0.111 min⁻¹"
+    },
+    {
+     "name": "T_half",
+     "kind": "derived",
+     "unit": "min",
+     "values": null,
+     "value": 9.01,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "T½ = 9.01 min"
+    }
+   ],
+   "formulas": [
+    {
+     "target": "lambda",
+     "expr": "ln(N0/N)/t",
+     "anchor_id": "p-3",
+     "source_text": "λ = ln(N₀/N)/t = 0.111 min⁻¹"
+    }
+   ],
+   "claims": [],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "lambda",
+     "value": 0.111,
+     "unit": "min^-1",
+     "expr": "ln(800/328)/8",
+     "anchor_id": "p-3",
+     "source_text": "λ = ln(N₀/N)/t = 0.111 min⁻¹"
+    },
+    {
+     "label": "T_half",
+     "value": 9.01,
+     "unit": "min",
+     "expr": "ln(2)/0.111",
+     "anchor_id": "p-4",
+     "source_text": "T½ = 9.01 min"
+    }
+   ]
+  },
+  {
+   "quantities": [
+    {
+     "name": "Time",
+     "kind": "data_column",
+     "unit": "min",
+     "values": [
+      0.0,
+      2.0,
+      4.0,
+      6.0,
+      8.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Time (min)"
+    },
+    {
+     "name": "Count_rate",
+     "kind": "data_column",
+     "unit": "counts/min",
+     "values": [
+      800.0,
+      640.0,
+      512.0,
+      410.0,
+      328.0
+     ],
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "t-1",
+     "source_text": "Count rate (counts/min)"
+    },
+    {
+     "name": "lambda",
+     "kind": "derived",
+     "unit": "min^-1",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-3",
+     "source_text": "λ = ln(N₀/N)/t = 0.111 min⁻¹."
+    },
+    {
+     "name": "T_half",
+     "kind": "derived",
+     "unit": "min",
+     "values": null,
+     "value": null,
+     "uncertainty": null,
+     "anchor_id": "p-4",
+     "source_text": "T½ = 9.01 min."
+    }
+   ],
+   "formulas": [
+    {
+     "target": "lambda",
+     "expr": "ln(N0/N)/t",
+     "anchor_id": "p-3",
+     "source_text": "λ = ln(N₀/N)/t = 0.111 min⁻¹."
+    }
+   ],
+   "claims": [
+    {
+     "quantity": "lambda",
+     "stat": "value",
+     "value": 0.111,
+     "uncertainty": null,
+     "unit": "min^-1",
+     "decimals": 3,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-3",
+     "source_text": "λ = ln(N₀/N)/t = 0.111 min⁻¹."
+    },
+    {
+     "quantity": "T_half",
+     "stat": "value",
+     "value": 9.01,
+     "uncertainty": null,
+     "unit": "min",
+     "decimals": 2,
+     "x": null,
+     "y": null,
+     "anchor_id": "p-4",
+     "source_text": "T½ = 9.01 min."
+    }
+   ],
+   "statements": [],
+   "recomputations": [
+    {
+     "label": "lambda",
+     "value": 0.111,
+     "unit": "min^-1",
+     "expr": "ln(800/328)/8",
+     "anchor_id": "p-3",
+     "source_text": "λ = ln(N₀/N)/t = 0.111 min⁻¹."
+    },
+    {
+     "label": "T_half",
+     "value": 9.01,
+     "unit": "min",
+     "expr": "ln(2)/0.111",
+     "anchor_id": "p-4",
+     "source_text": "T½ = 9.01 min."
+    }
+   ]
+  }
+ ]
+}

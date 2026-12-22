@@ -1,0 +1,188 @@
+"""The power of ten of a recomputed result, as the units of the report give it."""
+
+from typing import Any
+
+import pytest
+
+from lablint.engine import ClaimGraph, Profile, run_checks
+from lablint.engine.arithmetic import compute
+from lablint.engine.flag import Flag
+from lablint.engine.graph import Recomputation
+from lablint.ingestion.document_model import DocumentModel
+from tests.unit.extraction.test_table_formulas import checked, filled
+from tests.unit.extraction.test_validators import recomputed, report
+
+
+def one(doc: DocumentModel, line: str, value: float, unit: str | None, expr: str) -> list[Any]:
+    """What stays of a recomputation of ``value`` in the last ``line`` of ``doc``."""
+    return recomputed(doc, value=value, unit=unit, expr=expr, source_text=line)
+
+
+def flags(found: list[Recomputation]) -> list[Flag]:
+    return run_checks(ClaimGraph(recomputations=found), Profile())
+
+
+BEAM = "The slope is 35.19 N/mm, the span 400 mm and I = 229.7 mm⁴. E = kL³/(48I)."
+
+
+def test_a_conversion_that_the_expression_lacks_is_added() -> None:
+    # 35.19 N/mm × (400 mm)³ / (48 × 229.7 mm⁴) = 204 266 N/mm² = 204.27 GPa
+    expr = "35.19*400^3/(48*229.7)"
+    [r] = one(report(BEAM, "E = 204 GPa"), "E = 204 GPa", 204, "GPa", expr)
+    assert r.expr == f"({expr})/1000"
+    assert flags([r]) == []
+
+
+def test_the_unit_that_the_report_writes_counts_and_not_the_one_of_the_model() -> None:
+    doc = report(BEAM, "E = (204 ± 3) GPa")
+    [r] = one(doc, "E = (204 ± 3) GPa", 204, "MPa", "35.19*400^3/(48*229.7)")
+    assert compute(r.expr).value == pytest.approx(204.27, abs=0.01)
+
+
+# v = Q / (π/4 × (0.0160 m)²): 2.109, 1.666 and 0.885 m/s
+VENTURI = [
+    ["Q (m³/s)", "v (m/s)"],
+    ["4.24 × 10⁻⁴", "2.11"],
+    ["3.35 × 10⁻⁴", "1.67"],
+    ["1.78 × 10⁻⁴", "0.89"],
+]
+THROAT = "The throat is 0.0160 m wide."
+TOO_SMALL = "r1c0/((pi/4)*(0.0160/1000)^2)"  # as if it were 0.0160 mm
+
+
+def test_a_conversion_too_many_is_taken_out_of_a_whole_column() -> None:
+    found = filled(VENTURI, text=THROAT, r1c1=TOO_SMALL)
+    assert [r.value for r in found] == [2.11, 1.67, 0.89]
+    assert found[0].expr == "(4.24e-04/((pi/4)*(0.0160/1000)^2))/1000000"
+    assert flags(found) == []
+
+
+def test_a_wrong_number_is_corrected_in_its_own_unit() -> None:
+    rows = [*VENTURI[:2], ["3.35 × 10⁻⁴", "1.76"], VENTURI[3]]
+    [flag] = flags(filled(rows, text=THROAT, r1c1=TOO_SMALL))
+    assert flag.reported and flag.expected
+    assert (flag.reported.value, flag.expected.value) == (1.76, 1.67)
+
+
+def test_a_result_with_its_units_not_converted_stays_wrong() -> None:
+    # 0.100 mol/L × 23.47 mL = 2.347 mmol
+    titre = "The titre was 23.47 mL of 0.100 M NaOH."
+    [r] = one(report(titre, "n = 2.35 mol"), "n = 2.35 mol", 2.35, "mol", "0.100*23.47/1000")
+    [flag] = flags([r])
+    assert flag.fingerprint and flag.fingerprint.code == "M-05"
+    assert flag.expected and flag.expected.value == 0.00235
+    # In mmol it is right.
+    [r] = one(report(titre, "n = 2.35 mmol"), "n = 2.35 mmol", 2.35, "mmol", "0.100*23.47/1000")
+    assert flags([r]) == []
+
+
+def test_a_power_of_ten_that_no_unit_explains_accuses_nobody() -> None:
+    doc = report("A dose of 12.5 IU in 2.50 mL.", "c = 5000 IU/L")
+    assert one(doc, "c = 5000 IU/L", 5000, "IU/L", "12.5/2.50") == []
+    # Other digits are no matter of units.
+    doc = report("A dose of 12.5 IU in 2.50 mL.", "c = 5600 IU/L")
+    assert len(one(doc, "c = 5600 IU/L", 5600, "IU/L", "12.5/2.50*1000")) == 1
+
+
+def test_a_column_that_no_unit_explains_is_listed_as_not_checked() -> None:
+    rows = [["dose (IU)", "V (mL)", "c (IU/L)"], ["12.5", "2.50", "5000"], ["10.0", "4.00", "2500"]]
+    found, [note] = checked(rows, r1c2="r1c0/r1c1")
+    assert found == []
+    assert (note.reason, note.detail) == ("misfit", "12.5/2.50 is 5, but the table says 5000")
+
+
+def test_a_column_without_any_unit_confirms_nobody() -> None:
+    # 23.47 may be in mL, and then 2.347 is wrong.
+    rows = [["c", "V", "n"], ["0.100", "23.47", "2.347"], ["0.100", "24.01", "2.401"]]
+    found, [note] = checked(rows, r1c2="r1c0*r1c1/1000")
+    assert (found, note.reason) == ([], "misfit")
+
+
+def test_units_that_cancel_settle_a_result_without_one() -> None:
+    doc = report("The pipe is 0.0160 m wide, ν = 1.004 × 10⁻⁶ m²/s.", "v = 2.11 m/s", "Re = 33600")
+    [r] = one(doc, "Re = 33600", 33600, None, "2.11*(0.0160/1000)/1.004e-6")
+    assert r.expr == "(2.11*(0.0160/1000)/1.004e-6)*1000"
+    assert flags([r]) == []
+
+
+@pytest.mark.parametrize(
+    "way", ["The bubble moved 1.47 m in 4.90 min.", "Waktu 4.90 menit untuk 1.47 m."]
+)
+def test_minutes_become_seconds(way: str) -> None:
+    # 1.47 m / 294 s
+    doc = report(way, "v = 0.00500 m/s")
+    [r] = one(doc, "v = 0.00500 m/s", 0.005, "m/s", "1.47/4.90")
+    assert r.expr == "(1.47/4.90)/60"
+    assert flags([r]) == []
+
+
+def test_a_term_of_another_kind_shows_however_small_it_is() -> None:
+    # π/4 × (0.0160 m)² = 2.01 × 10⁻⁴ m², but nothing is 1 − (0.0160 m)⁸ or 1 − 1/(1.60 m)¹⁶.
+    doc = report("The pipe is 0.0160 m wide and 21.60 km long.", "A = 2.11 × 10⁻⁴ m²")
+    area = "(pi/4)*(0.0160/1000)^2"
+    for term in ("(0.0160/1000)^8", "1/(21.60*1000)^2"):
+        found = one(doc, "A = 2.11 × 10⁻⁴ m²", 2.11e-4, "m^2", f"{area}/(1 - {term})")
+        assert flags(found) == []
+
+
+def test_a_number_that_is_written_in_two_units_decides_nothing() -> None:
+    doc = report("The cart moves 2.00 m in 4.00 s on a rail 2.00 mm wide.", "v = 0.000500 m/s")
+    assert one(doc, "v = 0.000500 m/s", 0.0005, "m/s", "2.00/4.00") == []
+
+
+def test_an_expression_that_converts_the_same_unit_elsewhere_did_not_overlook_it() -> None:
+    # 2.00 is also an extension in mm, but the extension in the expression is converted.
+    readings = "It got 2.00 mm longer with 39.24 N and 2.49 mm with 49.05 N."
+    wire = "The wire is 2.00 m long, A = 1.96 × 10⁻⁷ m²."
+    doc = report(wire, readings, "E = 2.01 × 10⁸ N/m²")
+    expr = "49.05*2.00/(1.96e-7*(2.49/1000))"
+    [r] = one(doc, "E = 2.01 × 10⁸ N/m²", 2.01e8, "N/m^2", expr)
+    [flag] = flags([r])
+    assert flag.fingerprint and (r.expr, flag.fingerprint.code) == (expr, "M-05")
+
+
+def test_ten_swings_are_no_conversion() -> None:
+    # 4π² × 1.00 m / (2.01 s)² = 9.77 m/s². Without the division by ten it is 0.0977.
+    doc = report("10 swings of a 1.00 m pendulum took 20.1 s.", "g = 0.0977 m/s²")
+    [r] = one(doc, "g = 0.0977 m/s²", 0.0977, "m/s^2", "4*pi^2*1.00/(20.1/10)^2")
+    [flag] = flags([r])
+    assert flag.expected and flag.expected.value == 9.77
+
+
+@pytest.mark.parametrize(
+    "stated, value, expr, code",
+    [
+        # |9.62 − 9.81| / 9.81 = 1.94 %
+        ("The error is 0.0194 %", 0.0194, "abs(9.62 - 9.81)/9.81*100", "M-08"),
+        ("The error is 1.94 %", 1.94, "abs(9.62 - 9.81)/9.81", None),
+    ],
+)
+@pytest.mark.parametrize("measured", ["g = 9.62 m/s²", "g = 9.62"])
+def test_a_percentage_is_a_hundred_times_the_ratio(
+    stated: str, value: float, expr: str, code: str | None, measured: str
+) -> None:
+    found = one(report(measured, stated), stated, value, "%", expr)
+    assert [f.fingerprint and f.fingerprint.code for f in flags(found)] == ([code] if code else [])
+
+
+def test_a_constant_needs_no_unit_in_the_report() -> None:
+    # 0.250 kg × 9.81 m/s² = 2.45 N
+    doc = report("A load of 250 g.", "F = 2.45 N")
+    [r] = one(doc, "F = 2.45 N", 2.45, "N", "250*9.81")
+    assert flags([r]) == []
+
+
+def test_celsius_and_the_gas_constant() -> None:
+    # 1.00 mol × 8.314 J/(mol K) × 298.15 K / 0.0245 m³ = 101.2 kPa
+    doc = report("1.00 mol at 25.0 °C fills 24.5 L.", "p = 101.2 kPa")
+    [r] = one(doc, "p = 101.2 kPa", 101.2, "kPa", "1.00*8.314*(25.0+273.15)/24.5*1000")
+    assert flags([r]) == []
+
+
+def test_an_expression_with_very_many_ways_to_read_it_is_not_searched() -> None:
+    # Each number is written in seven units.
+    units = ["mm", "cm", "m", "km", "g", "kg", "s"]
+    numbers = [f"{i}.7" for i in range(13, 25)]  # 230.4 together
+    text = " ".join(f"{n} {u}," for n in numbers for u in units)
+    doc = report(text, "L = 2.304 m")
+    assert one(doc, "L = 2.304 m", 2.304, "m", " + ".join(numbers)) == []

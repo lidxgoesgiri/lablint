@@ -6,6 +6,8 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from lablint.engine.rounding import trailing_zeros, written
 
+MAX_RECOMPUTATIONS = 300
+
 Name = Field(pattern=r"^[A-Za-z][A-Za-z0-9_]*$", max_length=64)
 
 
@@ -56,6 +58,11 @@ class Claim(_Model):
     y: str | None = None
 
     @property
+    def of_line(self) -> bool:
+        """It belongs to a line through two columns, as the standard error of a slope does."""
+        return bool(self.x and self.y)
+
+    @property
     def place(self) -> int:
         """Decimal place the value was written to; below zero from the tens up.
 
@@ -65,14 +72,39 @@ class Claim(_Model):
         uncertainty reaches (2680 ± 5 ends at the units); without an uncertainty they may all
         hold a place. A count is exact.
         """
-        if self.decimals or self.stat == "n":
+        if self.stat == "n":
             return self.decimals
-        if (w := written(self.value, self.source_text)).scientific:
-            return w.place
-        zeros = trailing_zeros(self.value)
-        if self.uncertainty:
-            zeros = min(zeros, max(0, -written(self.uncertainty, self.source_text).place))
-        return -zeros
+        return _place(self.value, self.uncertainty, self.decimals, self.source_text)
+
+
+def _place(value: float, uncertainty: float | None, decimals: int, text: str) -> int:
+    if decimals:
+        return decimals
+    if (w := written(value, text)).scientific:
+        return w.place
+    zeros = trailing_zeros(value)
+    if uncertainty:
+        zeros = min(zeros, max(0, -written(uncertainty, text).place))
+    return -zeros
+
+
+class Recomputation(_Model):
+    """A result of the report, and the arithmetic on the report's own numbers that gives it."""
+
+    label: str = Field(min_length=1, max_length=120)
+    value: float
+    decimals: int = Field(ge=0, le=15)
+    unit: str | None = Field(default=None, max_length=40)
+    expr: str = Field(max_length=1500)
+    anchor_id: str
+    source_text: str
+    # Table cells computed with the same wrong formula. The first stands for all of them.
+    cells: int = Field(default=1, ge=1)
+
+    @property
+    def place(self) -> int:
+        """Decimal place the value was written to, as for a claim."""
+        return _place(self.value, None, self.decimals, self.source_text)
 
 
 class Statement(_Model):
@@ -89,3 +121,5 @@ class ClaimGraph(_Model):
     formulas: list[Formula] = []
     claims: list[Claim] = []
     statements: list[Statement] = []
+    # Results recomputed without the graph, each from numbers written in the report.
+    recomputations: list[Recomputation] = Field(default=[], max_length=MAX_RECOMPUTATIONS)

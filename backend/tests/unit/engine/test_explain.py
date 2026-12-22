@@ -6,6 +6,7 @@ import re
 import pytest
 
 from lablint.engine import ClaimGraph, Flag, Profile, run_checks
+from lablint.engine.graph import Recomputation
 from lablint.engine.profile import LabProfile
 from lablint.explain import TEMPLATES, render
 from tests.unit.engine.builders import claim, column, const, formula, graph, pendulum, statement
@@ -13,6 +14,18 @@ from tests.unit.engine.builders import claim, column, const, formula, graph, pen
 T_COL = [2.031, 2.024, 2.023]
 I_COL, V_COL = [0.1, 0.2, 0.3, 0.4, 0.5], [0.52, 0.98, 1.55, 2.03, 2.49]
 DENSITY = (const("m", 50.0, "g", 0.2), const("V", 20.0, "cm^3", 0.2), formula("rho", "m/V"))
+
+
+def _recomputed(value: float, decimals: int, unit: str, expr: str) -> Recomputation:
+    return Recomputation(
+        label="x",
+        value=value,
+        decimals=decimals,
+        unit=unit,
+        expr=expr,
+        anchor_id="p-1",
+        source_text=f"x = {value} {unit}",
+    )
 
 
 def _scenarios() -> list[tuple[ClaimGraph, Profile | None]]:
@@ -98,11 +111,10 @@ def _scenarios() -> list[tuple[ClaimGraph, Profile | None]]:
         (graph(*ohm, claim("R", "slope", 0.200, 3, x="I", y="V")), None),
         (
             graph(
-                const("g", 9.62, "m/s^2"),
+                const("g", 9.62, "m/s^2", 0.5),
                 const("g_ref", 9.81, "m/s^2"),
                 claim("g", "value", 9.62, 2, unit="m/s^2"),
                 claim("g", "percent_error", 0.019, 3, unit="%"),
-                statement("agrees", "g", "g_ref"),
                 statement("percent_error_only", "g"),
             ),
             None,
@@ -143,6 +155,20 @@ def _scenarios() -> list[tuple[ClaimGraph, Profile | None]]:
             ),
             None,
         ),
+        *[
+            (ClaimGraph(recomputations=[_recomputed(value, places, unit, expr)]), None)
+            for value, places, unit, expr in [
+                (739.0, 0, "J", "0.150*4186*(29.6 - 22.0)/(0.0850*(98.0 - 29.6))"),
+                (0.20, 2, "mL", "sd([12.4, 13.1, 12.8])"),
+                (0.29, 2, "mL", "sd([12.4, 13.1, 12.8])"),
+                (0.35, 2, "mL", "sd([12.4, 13.1, 12.9])"),
+                (0.0235, 4, "mol", "0.100*23.47/1000"),
+                (0.92, 2, "%", "46.0/50.0*100"),
+                (4.0, 1, "s", "sd([1.0, 5.0, 9.0, 5.0])"),
+                (-1.98, 2, "m", "2.0*sin(30*pi/180)"),
+                (23.47, 2, "mL", "mean([24.10, 23.45, 23.50, 23.45])"),
+            ]
+        ],
     ]
 
 

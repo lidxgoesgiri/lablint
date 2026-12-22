@@ -21,6 +21,8 @@ def _files(root: Path) -> list[Path]:
 
 
 SYNTHETIC = [p for p in _files(SAMPLES) if PRIVATE not in p.parents]
+# Reports that give their readings in the text only.
+NO_TABLE = {"other_labs/density.docx", "other_labs/resistivity.docx"}
 
 
 @pytest.mark.parametrize("path", SYNTHETIC, ids=lambda p: p.relative_to(SAMPLES).as_posix())
@@ -28,7 +30,8 @@ def test_synthetic_sample_is_read(path: Path) -> None:
     doc = read_document(path, KINDS[path.suffix.lower()])
 
     if doc.source.kind in ("docx", "pdf"):
-        assert any(el.type == "table" for el in doc.elements)
+        has_table = any(el.type == "table" for el in doc.elements)
+        assert has_table is (path.relative_to(SAMPLES).as_posix() not in NO_TABLE)
 
 
 @pytest.mark.local

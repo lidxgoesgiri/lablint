@@ -11,6 +11,7 @@ import { ApiError } from "@/lib/api/runs-http";
 import { EXAMPLE_RUN_ID } from "@/lib/api/runs-mock";
 import type { ClaimGraph, Claims, RunStatus } from "@/lib/api/types";
 import { ConfirmScreen } from "@/features/claim-review/confirm-screen";
+import { hasResults } from "@/features/claim-review/items";
 import { ResultsView } from "@/features/flags/results-view";
 import { duration, spring } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
@@ -79,7 +80,7 @@ export function RunView() {
   // Nothing flagged is not an all-clear while part of the report was never read.
   if (status === "completed" && flags.data?.length === 0 && claims.data?.rejected.length) {
     pill = { kind: "review", label: "No issues in what was read" };
-  } else if (status === "completed" && flags.data?.length === 0 && claims.data && !claims.data.graph.claims.length) {
+  } else if (status === "completed" && flags.data?.length === 0 && claims.data && !hasResults(claims.data.graph)) {
     pill = { kind: "review", label: "Nothing to check" };
   }
   // A poll that fails keeps the last state on screen: the next one may well succeed.
