@@ -717,6 +717,17 @@ def test_h02_duplicate_rows() -> None:
     assert flags_of(single) == []
 
 
+def test_h02_equal_results_are_no_copied_rows() -> None:
+    # Two trials with the same rise in temperature have the same heat and the same enthalpy.
+    g = graph(
+        column("q", [2801.0, 2801.0, 2842.0], "J", anchor="t1"),
+        column("dH", [-56.0, -56.0, -56.8], "kJ/mol", anchor="t1"),
+        const("n", 0.05, "mol"),
+        formula("dH", "-q/n"),
+    )
+    assert flags_of(g) == []
+
+
 def test_h03_grim_impossible_mean() -> None:
     # Three integer counts can only average to x.00, x.33 or x.67.
     flags = flags_of(graph(column("N", [3, 4, 4]), claim("N", "mean", 3.65, 2)))
