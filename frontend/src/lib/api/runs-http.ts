@@ -9,6 +9,9 @@ const BASE = "/api/v1";
 // proxies cap the size of a request body. Without it, the upload takes the rewrite like the rest.
 const UPLOAD_ORIGIN = (process.env.NEXT_PUBLIC_API_ORIGIN ?? "").replace(/\/$/, "");
 
+/** The API's own address, past the rewrite: asking for it wakes an API that is asleep (see WakeServer). */
+export const HEALTH_URL = `${UPLOAD_ORIGIN}${BASE}/health`;
+
 // Browsers report no type for some files (a CSV on Windows, for one). The API needs one, and
 // the same one for the slot and for the file.
 const TYPES: Record<string, string> = {
@@ -26,9 +29,15 @@ export class ApiError extends Error {
   }
 }
 
+/** Whether the API's host refused the request because the API is asleep (see WakeServer). */
+export const isAsleep = (error: unknown) => error instanceof ApiError && error.problem.code === "server_asleep";
+
 // A proxy in front of a sleeping or failing API answers with a page, and a dropped connection with
 // nothing at all. Neither carries words for the visitor, so these stand in. Status 0: no answer.
 function unworded(status: number): Problem {
+  // The API words its own limits. A bare 429 is its host, which refused to wake it for this request.
+  if (status === 429)
+    return { type: "about:blank", title: "The server is asleep. Try again once it is awake.", status, code: "server_asleep" };
   const title =
     status === 0
       ? "The server could not be reached. Check your connection and try again."
@@ -83,7 +92,20 @@ function put(url: string, file: File, type: string, onProgress?: (f: number) => 
 
 const run = (id: string, rest = "") => `/runs/${encodeURIComponent(id)}${rest}`;
 
+let waking: Promise<boolean> | undefined;
+
 export const httpRunsApi: RunsApi = {
+  // Straight from the browser: the API's host limits wake-ups per caller, and the rewrite calls for
+  // many sites from one address. One request at a time, as a second one would count against the first.
+  wake: () =>
+    (waking ??= fetch(HEALTH_URL)
+      .then(
+        (res) => res.ok,
+        () => false,
+      )
+      .finally(() => {
+        waking = undefined;
+      })),
   listLabs: () => call("/labs"),
   listModels: () => call("/models"),
   async upload(file, onProgress) {

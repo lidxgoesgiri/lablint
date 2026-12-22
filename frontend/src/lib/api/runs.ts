@@ -5,6 +5,8 @@ import type { ClaimGraph, Claims, CreatedSubmission, DocumentModel, Flag, Lab, M
 export type UploadProgress = (fraction: number) => void;
 
 export interface RunsApi {
+  /** Asks an API that is asleep to start. Resolves when it answers (true) or its host refuses (false). */
+  wake(): Promise<boolean>;
   listLabs(): Promise<Lab[]>;
   /** Models to pick from, the recommended one first. Empty when the API offers no choice. */
   listModels(): Promise<Model[]>;

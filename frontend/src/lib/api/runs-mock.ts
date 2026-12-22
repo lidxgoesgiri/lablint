@@ -98,6 +98,9 @@ function mutate(id: string, change: (r: MockRun) => void): MockRun {
 }
 
 export const mockRunsApi: RunsApi = {
+  async wake() {
+    return true;
+  },
   async listLabs() {
     return LABS;
   },
