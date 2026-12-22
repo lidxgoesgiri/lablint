@@ -196,7 +196,7 @@ def confirm(run_id: uuid.UUID) -> RunOut:
         s.commit()
         s.refresh(run)
         out = RunOut.of(run)
-    enqueue(process, run_id)
+    enqueue(process, run_id, quick=True)
     return out
 
 

@@ -21,6 +21,9 @@ from pydantic import BaseModel, ValidationError
 from lablint.extraction.schema import LLMOutput
 
 OPENROUTER_PROVIDER = {"require_parameters": True}  # only endpoints that enforce the schema
+# shortcut: a limit on the silence between two bytes, not on the whole answer. Adaption sends
+# nothing until its answer is complete. Give the call a deadline of its own before using a
+# provider that sends blank bytes in the meantime.
 REQUEST_TIMEOUT_S = 90.0
 # OpenRouter's free-model limits reset within a minute or at 00:00 UTC, so a reset further away
 # than this is the daily one. The margin over a minute is for clock skew.
@@ -50,11 +53,15 @@ class Reply:
 
 
 class TransientError(Exception):
-    """Worth retrying on the same model: rate limit (429), timeout, connection, 5xx."""
+    """Worth retrying on the same model: rate limit (429), connection, 5xx."""
 
 
 class RateLimited(TransientError):
     """HTTP 429. Free models are rate limited upstream for 15 to 30 s at a time."""
+
+
+class TimedOut(TransientError):
+    """No answer within REQUEST_TIMEOUT_S. The next model, if any, is the better retry."""
 
 
 class ModelError(Exception):
@@ -106,9 +113,9 @@ class OpenRouterProvider:
             if self.openrouter and _daily_limit(exc):
                 raise QuotaExhausted(str(exc)) from exc
             raise RateLimited(str(exc)) from exc
-        except (openai.APITimeoutError, openai.InternalServerError) as exc:
-            raise TransientError(str(exc)) from exc
-        except openai.APIConnectionError as exc:
+        except openai.APITimeoutError as exc:
+            raise TimedOut(str(exc)) from exc
+        except (openai.APIConnectionError, openai.InternalServerError) as exc:
             raise TransientError(str(exc)) from exc
         except openai.APIStatusError as exc:
             raise ModelError(f"HTTP {exc.status_code}: {exc.message}") from exc
@@ -192,6 +199,7 @@ class LLMClient:
     """Tries each model in order, retrying transient failures with exponential backoff.
 
     A 429 is retried after ``rate_limit_wait`` seconds instead, long enough to outlast the burst.
+    A model that timed out is only asked again when it is the only one.
     """
 
     def __init__(
@@ -243,6 +251,8 @@ class LLMClient:
                     raise
                 except TransientError as exc:
                     errors.append(f"{model}: {exc}")
+                    if isinstance(exc, TimedOut) and len(self.models) > 1:
+                        break
                     if isinstance(exc, RateLimited):
                         wait = self.rate_limit_wait  # a retry inside the burst only fails again
                     continue

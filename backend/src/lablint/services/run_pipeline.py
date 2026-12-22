@@ -145,7 +145,7 @@ def process(run_id: uuid.UUID) -> None:
             with session() as s:
                 _advance(s, run_id, claim, status=back, claim_id=None)
                 s.commit()
-            enqueue(process, run_id)
+            enqueue(process, run_id, quick=back == "computing")
         else:
             _fail(run_id, claim, "internal_error", MESSAGES["internal_error"])
     finally:
@@ -269,13 +269,15 @@ def recover_runs() -> None:
             .values(status="uploaded", claim_id=None)
         )
         s.execute(update(CheckRun).where(CheckRun.claim_id.is_not(None)).values(claim_id=None))
-        waiting = s.scalars(
-            select(CheckRun.id).where(CheckRun.status.in_(QUEUED)).order_by(CheckRun.created_at)
+        waiting = s.execute(
+            select(CheckRun.id, CheckRun.status)
+            .where(CheckRun.status.in_(QUEUED))
+            .order_by(CheckRun.created_at)
         ).all()
         s.commit()
     log.info("runs_recovered", count=len(waiting))
-    for run_id in waiting:
-        enqueue(process, run_id)
+    for run_id, status in waiting:
+        enqueue(process, run_id, quick=status == "computing")
 
 
 def latest_graph(s: Session, run_id: uuid.UUID) -> ClaimGraphVersion | None:

@@ -2,9 +2,10 @@
 
 import json
 import os
+import threading
 import time
 import uuid
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -21,7 +22,7 @@ from lablint.core.config import get_settings
 from lablint.db.session import get_engine
 from lablint.engine import Checked, ClaimGraph, Profile, check_report
 from lablint.extraction import Offered
-from lablint.extraction.client import LLMClient, ModelError, TransientError
+from lablint.extraction.client import LLMClient, ModelError, Reply, TimedOut, TransientError
 from lablint.ingestion import DocumentModel, FileKind, RejectedFile, read_document
 from lablint.main import create_app
 from lablint.models.runs import CheckRun, File
@@ -297,7 +298,7 @@ def test_a_failed_extraction_logs_what_each_attempt_ran_into(
     fake_llm(
         monkeypatch,
         [
-            TransientError("Request timed out."),
+            TimedOut("Request timed out."),
             TransientError(f"Error code: 429 - {quoted}"),
             ModelError(f"HTTP 403: Error code: 403 - {quoted}"),
         ],
@@ -309,7 +310,7 @@ def test_a_failed_extraction_logs_what_each_attempt_ran_into(
     [failed] = [e for e in events if e["event"] == "run_failed"]
     assert failed["reason"] == [
         "model-a: Request timed out",
-        "model-a: Error code: 429",
+        "model-b: Error code: 429",
         "model-b: HTTP 403",
     ]
     assert "Panjang tali" not in str(failed)
@@ -631,6 +632,77 @@ def test_restart_recovers_stuck_run_once(
         run_pipeline.process(uuid.UUID(run_id))  # a second worker finds nothing to do
 
     assert len(provider.calls) == 1
+
+
+def test_a_check_that_crashes_is_tried_again_by_the_workers_for_quick_work(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_url = extracted(client, monkeypatch)[0].removesuffix("/claims")
+    crashes, queued = [RuntimeError("connection lost")], []
+
+    def check(graph: ClaimGraph, profile: Profile) -> Checked:
+        if crashes:
+            raise crashes.pop()
+        return check_report(graph, profile)
+
+    def enqueue(fn: Callable[..., None], *args: Any, quick: bool = False) -> None:
+        queued.append(quick)
+        fn(*args)
+
+    monkeypatch.setattr(run_pipeline, "check_report", check)
+    monkeypatch.setattr(run_pipeline, "enqueue", enqueue)
+    assert client.post(f"{run_url}/confirm").status_code == 202
+
+    assert client.get(run_url).json()["status"] == "completed"
+    assert queued == [True]
+
+
+def test_a_confirmed_run_does_not_wait_for_reports_that_wait_for_the_model(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def awaiting_confirmation() -> str:
+        return extracted(client, monkeypatch)[0].split("/")[-2]
+
+    def wait_for(run_id: str, wanted: str) -> None:
+        deadline = time.monotonic() + 20
+        while (status := client.get(f"/api/v1/runs/{run_id}").json()["status"]) != wanted:
+            assert time.monotonic() < deadline, f"still {status}, not {wanted}"
+            time.sleep(0.05)
+
+    asked, answer = threading.Semaphore(0), threading.Event()
+
+    def hang(*_: object) -> Reply:
+        asked.release()
+        answer.wait(60)
+        return ok(sample_reply())
+
+    confirmed_now = awaiting_confirmation()
+    with monkeypatch.context() as m:
+        m.setattr(run_pipeline, "enqueue", lambda *_: None)  # queued, never processed
+        reports = [
+            submit(client, [upload(client, SAMPLE.with_name(f"bandul-0{i}.docx"), DOCX)])["run_id"]
+            for i in range(2, 2 + get_run_settings().run_workers)
+        ]
+    confirmed_before = awaiting_confirmation()  # the last in the queue after a restart
+    with get_engine().begin() as conn:
+        conn.execute(
+            update(CheckRun)
+            .where(CheckRun.id == uuid.UUID(confirmed_before))
+            .values(status="computing")
+        )
+    monkeypatch.setattr(fake_llm(monkeypatch, []), "complete", hang)
+
+    with TestClient(create_app()):  # lifespan: executor plus recovery
+        try:
+            for _ in reports:
+                assert asked.acquire(timeout=20)  # every reader waits for the model
+            wait_for(confirmed_before, "completed")
+            assert client.post(f"/api/v1/runs/{confirmed_now}/confirm").status_code == 202
+            wait_for(confirmed_now, "completed")
+        finally:
+            answer.set()
+        for run_id in reports:
+            wait_for(run_id, "awaiting_confirmation")
 
 
 def test_upload_token_is_single_use_and_expires(
