@@ -153,6 +153,31 @@ def test_a_correct_result_is_not_flagged(value: float, decimals: int, expr: str)
     assert check(result("x", value, expr, decimals=decimals)) == []
 
 
+@pytest.mark.parametrize(
+    "value, expr",
+    [
+        # sd = 0.950, which the report gives as 1.0: 1.0/289.4 = 0.35 %. Unrounded it is 0.33 %.
+        (0.35, "sd([290.3, 288.4, 289.4])/289.4*100"),
+        # sd = 0.577, given as 0.6: 0.6/103.6 = 0.58 %. Unrounded it is 0.56 %.
+        (0.58, "sd([103.3, 104.3, 103.3])/mean([103.3, 104.3, 103.3])*100"),
+        # sd = 0.209, given as 0.2: 0.2/12.4 = 1.61 %. Unrounded it is 1.68 %.
+        (1.61, "sd([12.16, 12.54, 12.50])/12.4*100"),
+        # sd = 1.544, given as 1.5: 1.5/16.6 = 9.04 %. Unrounded it is 9.30 %.
+        (9.04, "sd([15.16, 18.24, 16.50])/16.6*100"),
+        # T = 0.5333 s, given as 0.53: 4π²·0.0700/0.53² = 9.84. Unrounded it is 9.72.
+        (9.84, "4*pi^2*0.0700/mean([0.52, 0.55, 0.53])^2"),
+    ],
+)
+def test_a_statistic_may_be_rounded_before_it_is_used(value: float, expr: str) -> None:
+    assert check(result("x", value, expr, decimals=2)) == []
+
+
+def test_a_wrong_result_of_a_rounded_statistic_is_still_found() -> None:
+    # 0.95/289.4 = 0.33 %, and 0.35 % with 1.0
+    [flag] = check(result("RSD", 0.42, "sd([290.3, 288.4, 289.4])/289.4*100", decimals=2, unit="%"))
+    assert flag.expected is not None and flag.expected.value == 0.33
+
+
 def test_an_average_that_leaves_one_reading_out_is_a_note() -> None:
     titres = "mean([24.10, 23.45, 23.50, 23.45])"
     [flag] = check(result("Average titre", 23.47, titres, decimals=2, unit="mL"))
