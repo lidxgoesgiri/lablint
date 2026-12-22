@@ -22,7 +22,8 @@ MAX_XML_BYTES = 4 * 1024 * 1024
 MAX_ZIP_ENTRIES = 1000
 MAX_COMPRESSION_RATIO = 100
 RATIO_MIN_BYTES = 1024 * 1024  # small entries cannot do harm, whatever their ratio
-PARSE_TIMEOUT_S = 30.0
+# The server has a tenth of a CPU: 14 pages of dense text took it 19 s, and a PDF may have 30.
+PARSE_TIMEOUT_S = 120.0
 # Table cells, paragraphs, lines and equations of one file. Reading a document and building
 # the prompt from it takes 1.2 to 1.5 kB of memory per item, and two runs of six files each
 # must fit in 512 MB next to the 200 MB of an idle server.
