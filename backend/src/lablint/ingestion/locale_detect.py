@@ -6,7 +6,18 @@ from collections.abc import Iterable
 from lablint.ingestion.document_model import Locale
 
 _NUMBER = re.compile(r"(?<![\d.,])\d+(?:[.,]\d+)+")
+_GROUPED = re.compile(r"[1-9]\d{0,2}(?:(?:,\d{3})+\.\d+|(?:\.\d{3})+,\d+)")
 _HEADING = re.compile(r"\s+[A-Z]")  # "2.1 Dasar Teori" is a section number, not a decimal
+
+
+def split_lists(text: str) -> str:
+    """``text`` with a space after each comma of a list such as 1.5,2.3, which is no number."""
+
+    def split(m: re.Match[str]) -> str:
+        listed = "." in m[0] and "," in m[0] and not _GROUPED.fullmatch(m[0])
+        return m[0].replace(",", ", ") if listed else m[0]
+
+    return _NUMBER.sub(split, text)
 
 
 def number_style(token: str) -> Locale | None:
@@ -31,7 +42,7 @@ def number_style(token: str) -> Locale | None:
 
 def detect_locale(texts: Iterable[str]) -> Locale:
     votes = {"id": 0, "en": 0}
-    for text in texts:
+    for text in map(split_lists, texts):
         for m in _NUMBER.finditer(text):
             if not text[: m.start()].strip() and _HEADING.match(text, m.end()):
                 continue

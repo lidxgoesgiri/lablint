@@ -156,6 +156,12 @@ def test_numbers_are_filled_in_as_they_are_written() -> None:
     assert (r.value, r.decimals) == (-3.2e-19, 15)
 
 
+def test_a_zero_with_a_power_of_ten_is_a_number() -> None:
+    rows = [["V (V)", "N"], ["0", "0 × 10^3"], ["2", "8 × 10^3"]]
+    found = filled(rows, r2c1="r2c0*4000", text="Results 4000")
+    assert shown(found) == [("t-1:r1:c1", 0, "0*4000"), ("t-1:r2:c1", 8000, "2*4000")]
+
+
 def test_a_decimal_comma_is_read_as_the_report_writes_it() -> None:
     rows = [["d (mm)", "r (mm)"], ["0,38", "0,19"], ["0,40", "0,20"]]
     found = filled(rows, r1c1="r1c0/2", locale="id", text="g = 9,81")
