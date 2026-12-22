@@ -143,17 +143,18 @@ function Row({ name, match, onShow, inGroup }: { name: string; match: Match; onS
           type="button"
           title="Show in report"
           onClick={() => onShow(match)}
-          className="hover-wash rounded-lg px-2 py-1.5 text-left break-words"
+          className="hover-wash rounded-lg px-2 py-1.5 text-left wrap-anywhere"
         >
           {name}
         </button>
       </td>
-      <td className="tabular px-2 py-2 text-right whitespace-nowrap">
+      {/* On a phone a value may take two lines: kept on one, it pushes the last column off the screen. */}
+      <td className="tabular px-2 py-2 text-right sm:whitespace-nowrap">
         {/* With the decimals of the report, unless they take a row of zeros to write. */}
         {power.includes("×") ? power : writtenValue(match.value, match.decimals)}
         {unit && ` ${formatUnit(unit)}`}
       </td>
-      <td className="tabular px-3 py-2 text-right whitespace-nowrap text-muted-foreground">
+      <td className="tabular px-3 py-2 text-right sm:whitespace-nowrap text-muted-foreground">
         {match.exact ? "" : "≈ "}
         {formatNumber(match.computed)}
       </td>
