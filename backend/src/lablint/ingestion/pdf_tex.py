@@ -15,6 +15,8 @@ from pdfminer.pdfinterp import PDFResourceManager
 from pdfplumber._typing import T_obj
 from pdfplumber.page import Page
 
+from lablint.ingestion.pdf_layout import WORD_GAP
+
 # CMEX10, LMMathExtension10, txexs, Kp--M-Ex-Regular. A tag of six letters stands before the name.
 _LARGE_SIGNS = re.compile(r"(^|\+)(\w+EX\d+$|txex|.*(Extension|-Ex-))")
 # The signs by their place in these fonts, 16 on a line. Before each run of signs stands how far
@@ -41,6 +43,8 @@ _PLACE = re.compile(r"\(cid:(\d{1,3})\)")
 _ACCENTS = dict(
     zip("¯ˆ˜˙¨´`ˇ⃗", "\u0304\u0302\u0303\u0307\u0308\u0301\u0300\u030c\u20d7", strict=True)
 )
+
+_SLANTED = re.compile(r"MI|TI\d|SL\d|Ital|Obli")  # CMMI10, CMTI10, CMSL10, LMMathItalic10
 
 
 class TexFonts(PDFResourceManager):
@@ -99,4 +103,25 @@ def read_tex(page: Page) -> Page:
         if accent["text"] in _ACCENTS and letter["x0"] < middle < letter["x1"]:
             letter["text"] = unicodedata.normalize("NFC", letter["text"] + _ACCENTS[accent["text"]])
             covered.add(id(accent))
+    if not any(c["text"].isspace() for c in chars):  # TeX writes none
+        for a, b in pairwise(chars):
+            if _thin_space(a, b):
+                b["x0"] = a["x1"] + 1.01 * WORD_GAP * a["size"]
     return page.filter(lambda o: id(o) not in covered) if covered else page
+
+
+def _thin_space(a: T_obj, b: T_obj) -> bool:
+    """TeX puts less room between a number and its unit than between two words.
+
+    The same room inside a number groups its digits, and after a slanted letter it is no space.
+    """
+    size = a["size"]
+    return (
+        0.1 * size < b["x0"] - a["x1"] <= WORD_GAP * size
+        and abs(a["matrix"][5] - b["matrix"][5]) < 0.1 * size
+        and (a["text"] in ")]%" or a["text"].isalnum())
+        and b["text"].isalnum()
+        and max(a["text"], b["text"]) < "\U0001d400"  # write_formulas takes care of these letters
+        and _SLANTED.search(a["fontname"]) is None
+        and not (a["text"].isdigit() and b["text"].isdigit())
+    )
