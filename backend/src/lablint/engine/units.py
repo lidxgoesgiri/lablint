@@ -20,6 +20,7 @@ BASE_UNITS = frozenset(
         "hour",
         "ampere",
         "kelvin",
+        "delta_degree_Celsius",  # °C within a unit, as in J/(kg·°C); on its own it has an offset
         "mole",
         "newton",
         "joule",
