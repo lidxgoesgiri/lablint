@@ -30,6 +30,7 @@ def run(ctx: Context) -> list[Flag]:
             q
             and q.kind == "data_column"
             and claim.stat in DESCRIPTIVE
+            and not claim.of_line
             and not _quotes_a_cell(claim, q)
         ):
             flags += _descriptive(ctx, claim, q)

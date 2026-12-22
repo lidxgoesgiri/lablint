@@ -514,8 +514,9 @@ class Context:
             broken = dims_error is not None and "reason" in dims_error
             both = [plain] if broken else [read(True), plain]
             return _any_prefix(both, stated) if dims_error else _computable(*both)
-        converted = read(True, dims_error)
-        return [converted] if dims_error else _computable(converted)
+        if dims_error:
+            return _any_prefix([read(True, dims_error), read(False, dims_error)], stated)
+        return _computable(read(True))
 
     def _stated(self, target: str, unit_text: str | None) -> float | None:
         """The number the report gives for ``target``, or the average of its column."""

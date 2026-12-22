@@ -523,7 +523,7 @@ def _stated_se(q: Quantity, claims: list[Claim]) -> list[float]:
     return [
         c.value
         for c in claims
-        if c.stat == "se" and c.quantity == q.name and _same_unit(c.unit, q.unit)
+        if (c.stat, c.quantity, c.of_line) == ("se", q.name, False) and _same_unit(c.unit, q.unit)
     ]
 
 

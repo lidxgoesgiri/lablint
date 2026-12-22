@@ -58,6 +58,11 @@ class Claim(_Model):
     y: str | None = None
 
     @property
+    def of_line(self) -> bool:
+        """It belongs to a line through two columns, as the standard error of a slope does."""
+        return bool(self.x and self.y)
+
+    @property
     def place(self) -> int:
         """Decimal place the value was written to; below zero from the tens up.
 

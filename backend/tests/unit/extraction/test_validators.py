@@ -97,6 +97,7 @@ def test_column_uncertainty_may_come_from_its_se_claim(
         (0.011, {"quantity": "L"}),  # the standard error of another column
         (0.011, {"stat": "sd"}),
         (0.011, {"unit": "ms"}),  # 0,011 ms is not 0.011 in the unit of the column
+        (0.011, {"unit": None, "x": "L", "y": "T"}),  # the standard error of a slope
     ],
 )
 def test_column_uncertainty_needs_a_validated_se_claim_of_that_column(
