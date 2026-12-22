@@ -1,5 +1,7 @@
 """G: conclusions compared with the data (G-01 to G-04, PRD 10.6)."""
 
+import math
+
 from lablint.engine import fingerprints as fp
 from lablint.engine.checks import compare_step, expected, make_flag, reported
 from lablint.engine.compatibility import assess
@@ -146,11 +148,10 @@ def _percent_errors(ctx: Context) -> list[Flag]:
         correct = abs(value_claim.value - ref[1]) / abs(ref[1]) * 100
         exact = _unrounded(ctx, value_claim)  # the percent error may come from the calculator
         stated = abs(claim.value)  # some courses keep the sign: -1.9 % is below the reference
-        if consistent(stated, correct, claim.place) or (
-            exact is not None
-            and consistent(stated, abs(exact - ref[1]) / abs(ref[1]) * 100, claim.place)
-        ):
-            ctx.confirmed.add((claim.value, claim.anchor_id))
+        unrounded = correct if exact is None else abs(exact - ref[1]) / abs(ref[1]) * 100
+        same = next((p for p in (correct, unrounded) if consistent(stated, p, claim.place)), None)
+        if same is not None:
+            ctx.confirm(claim, math.copysign(same, claim.value))
             continue
         trace = [
             {

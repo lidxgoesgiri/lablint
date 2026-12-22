@@ -61,13 +61,13 @@ def run(ctx: Context) -> list[Flag]:
         slack_u = ctx.hidden(f"{claim.stat}_u", claim.x, claim.y) * factor if u else 0.0
         value_ok = consistent(claim.value, value, claim.place, slack)
         if value_ok:
-            ctx.confirmed.add((claim.value, claim.anchor_id))
+            ctx.confirm(claim, value)
         elif claim.stat == "slope":
             # Many labs fit a proportional law, such as F = k·x, through the origin.
             xs, ys = qx.values, qy.values
             origin = sum(a * b for a, b in zip(xs, ys, strict=True)) / sum(a * a for a in xs)
             if consistent(claim.value, origin * factor, claim.place):
-                ctx.confirmed.add((claim.value, claim.anchor_id))
+                ctx.confirm(claim, origin * factor)
                 continue
         u_ok = (
             claim.uncertainty is None

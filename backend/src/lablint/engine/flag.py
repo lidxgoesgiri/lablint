@@ -29,6 +29,19 @@ class Fingerprint(_Model):
     reproduced: float | None = None
 
 
+class Match(_Model):
+    """A result that comes out of the recomputation as the report states it."""
+
+    quantity: str
+    stat: str | None = None  # of a claim; a recomputed result says it in its name
+    value: float
+    decimals: int
+    unit: str | None = None
+    computed: float
+    exact: bool  # in every digit of the report; else rounding on the way explains the difference
+    anchor: Anchor
+
+
 class Flag(_Model):
     id: str
     check: str

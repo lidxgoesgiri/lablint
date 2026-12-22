@@ -11,11 +11,11 @@ decides. Hand-computed reference numbers:
 
 import pytest
 
-from lablint.engine import ClaimGraph, Flag, run_checks
+from lablint.engine import ClaimGraph, Flag, Match, check_report, run_checks
 from lablint.engine.arithmetic import compute
 from lablint.engine.expr import ExprError
 from lablint.engine.graph import Recomputation
-from tests.unit.engine.builders import claim, column, const, formula, graph
+from tests.unit.engine.builders import claim, column, const, formula, graph, pendulum
 
 
 def result(
@@ -396,3 +396,42 @@ def test_a_fit_only_the_recomputation_shows_is_a_regression_flag() -> None:
     [flag] = check(result("Slope", 2.5, "slope([1, 2, 3], [3, 5, 7])", decimals=1))
     assert flag.check == "F-01"
     assert flag.expected is not None and flag.expected.value == 2.0
+
+
+# --- results that come out as the report states them ---------------------------------------------
+
+
+def matches(*results: Recomputation, base: ClaimGraph | None = None) -> list[Match]:
+    g = (base or ClaimGraph()).model_copy(update={"recomputations": list(results)})
+    return check_report(g).matches
+
+
+def test_each_result_that_comes_out_as_stated_is_listed_once() -> None:
+    mean = claim("T", "mean", 2.026, 3, unit="s")
+    base = graph(column("T", [2.031, 2.024, 2.023], "s"), mean)
+    again = result(
+        "Mean of T", 2.026, "mean([2.031, 2.024, 2.023])", decimals=3, anchor=mean.anchor_id
+    )
+    moles = result("Moles", 0.00235, "0.100*23.47/1000", decimals=5, unit="mol")
+    wrong = result("Volume", 30.0, "2*10.0", decimals=1)
+    found = matches(again, moles, wrong, base=base)
+    assert [(m.quantity, m.stat, m.value, m.decimals, m.unit, m.anchor.id) for m in found] == [
+        ("T", "mean", 2.026, 3, "s", mean.anchor_id),
+        ("Moles", None, 0.00235, 5, "mol", "p-1"),
+    ]
+    assert [m.computed for m in found] == pytest.approx([2.026, 0.002347])
+    assert all(m.exact for m in found)
+
+
+def test_a_result_with_a_flag_of_its_own_is_not_listed() -> None:
+    # 9.62 is right, but its uncertainty is not: 0.11 with the power of T.
+    base = pendulum(claim("g", "value", 9.62, 2, u=0.06, unit="m/s^2"))
+    assert [f.check for f in run_checks(base)] == ["B-01"]
+    assert matches(base=base) == []
+    fine = pendulum(claim("g", "value", 9.62, 2, u=0.11, unit="m/s^2"))
+    assert [(m.quantity, m.stat) for m in matches(base=fine)] == [("g", "value")]
+
+
+def test_a_result_that_rounding_on_the_way_explains_is_not_called_exact() -> None:
+    [close] = matches(result("c", 818, "0.150*4186*7.6/(0.0850*68.4)"))
+    assert (close.exact, round(close.computed, 1)) == (False, 820.8)
