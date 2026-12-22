@@ -85,9 +85,9 @@ def conversion(source: str | Unit | None, target_text: str | None) -> float | No
     return float(ureg.Quantity(1.0, src).to(dst).magnitude)
 
 
-def incompatible(a: str | None, b: str | None) -> bool:
+def incompatible(a: str | Unit | None, b: str | None) -> bool:
     """Both units are known and measure different dimensions."""
-    ua, ub = unit_or_none(a), unit_or_none(b)
+    ua, ub = unit_or_none(a) if isinstance(a, str) else a, unit_or_none(b)
     return ua is not None and ub is not None and ua.dimensionality != ub.dimensionality
 
 

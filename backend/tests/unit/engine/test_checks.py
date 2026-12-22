@@ -582,6 +582,17 @@ def test_f01_is_skipped_when_the_fit_leaves_the_float_range() -> None:
     assert flags_of(g) == []
 
 
+def test_f01_a_line_through_another_column_accuses_nobody() -> None:
+    # The report fits the weight, and its table only holds the mass: 48.7 g/cm is no 47.8 N/m.
+    g = graph(
+        column("x", [2.05, 4.10, 6.15, 8.21], "cm"),
+        column("m", [100.0, 200.0, 300.0, 400.0], "g"),
+        claim("k", "slope", 47.8, 1, u=0.7, unit="N/m", x="x", y="m"),
+        claim("k", "intercept", 0.67, 2, unit="N", x="x", y="m"),
+    )
+    assert flags_of(g) == []
+
+
 # --- G: conclusions --------------------------------------------------------------------------
 
 
