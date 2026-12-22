@@ -3,6 +3,7 @@ import { LogoMark } from "@/components/layout/logo-mark";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { buttonVariants } from "@/components/ui/button";
 import { DemoBanner } from "@/features/run-status/demo-banner";
+import { WakeServer } from "@/features/run-status/wake-server";
 import { cn } from "@/lib/utils";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
@@ -33,6 +34,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
           </nav>
         </div>
       </header>
+      <WakeServer />
       <DemoBanner />
       <main id="main" className="flex-1">
         {children}
