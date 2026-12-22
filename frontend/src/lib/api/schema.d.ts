@@ -223,8 +223,9 @@ export interface paths {
         /**
          * Save Claims
          * @description Save the user's edits as a new version. Allowed while the run awaits confirmation, or
-         *     after extraction failed, so claims can be entered by hand (PRD 8.4). A formula that cannot
-         *     be parsed or that uses an undefined name is refused: the engine would skip it without a word.
+         *     after extraction failed, so claims can be entered by hand (PRD 8.4). An edit after which a
+         *     formula cannot be parsed or uses an undefined name is refused: the engine would skip it
+         *     without a word.
          *     Recomputations cannot be edited: the stored ones stay as far as the edited numbers allow.
          */
         put: operations["save_claims_api_v1_runs__run_id__claims_put"];
