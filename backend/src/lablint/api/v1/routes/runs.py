@@ -136,8 +136,9 @@ def get_claims(run_id: uuid.UUID) -> ClaimsOut:
 @router.put("/runs/{run_id}/claims", dependencies=[Depends(_limit_edits)])
 def save_claims(run_id: uuid.UUID, body: ClaimsIn) -> ClaimsOut:
     """Save the user's edits as a new version. Allowed while the run awaits confirmation, or
-    after extraction failed, so claims can be entered by hand (PRD 8.4). A formula that cannot
-    be parsed or that uses an undefined name is refused: the engine would skip it without a word.
+    after extraction failed, so claims can be entered by hand (PRD 8.4). An edit after which a
+    formula cannot be parsed or uses an undefined name is refused: the engine would skip it
+    without a word.
     Recomputations cannot be edited: the stored ones stay as far as the edited numbers allow."""
     with session() as s:
         run = _run(s, run_id)
@@ -153,10 +154,14 @@ def save_claims(run_id: uuid.UUID, body: ClaimsIn) -> ClaimsOut:
         if len(body.graph.formulas) > MAX_FORMULAS:
             detail = f"At most {MAX_FORMULAS} formulas can be saved."
             raise ProblemError(422, "too_many_formulas", detail)
-        unusable = _unusable_formulas(body.graph)
-        if unusable:
-            raise ProblemError(422, "invalid_formula", "; ".join(unusable))
         before = ClaimGraph.model_validate(latest.graph) if latest else ClaimGraph()
+        unusable = _unusable_formulas(body.graph)
+        # One that was read like this stays: it may start from a formula that was left out, and
+        # it still tells the engine that its column was computed.
+        as_read = _unusable_formulas(before) if unusable else {}
+        refused = [why for key, why in unusable.items() if as_read.get(key) != why]
+        if refused:
+            raise ProblemError(422, "invalid_formula", "; ".join(refused))
         checks = still_valid(before, body.graph)
         row = ClaimGraphVersion(
             run_id=run_id,
@@ -270,14 +275,14 @@ def _editable(run: CheckRun) -> bool:
     return run.status == "failed" and error.get("code") in MANUAL_ENTRY_CODES
 
 
-def _unusable_formulas(graph: ClaimGraph) -> list[str]:
+def _unusable_formulas(graph: ClaimGraph) -> dict[tuple[str, str], str]:
     """Each formula that cannot be parsed or uses a name nothing defines, with the reason.
 
     The two formula checks of ``extraction.validators``. Its anchor and number checks are left
     out on purpose: a value typed by hand is not written in the report.
     """
     defined = {q.name for q in graph.quantities} | {f.target for f in graph.formulas}
-    unusable = []
+    unusable = {}
     for f in graph.formulas:
         try:
             missing = sorted({s.name for s in parse(f.expr).free_symbols} - defined)
@@ -285,7 +290,7 @@ def _unusable_formulas(graph: ClaimGraph) -> list[str]:
         except ExprError as exc:
             reason = str(exc)
         if reason:
-            unusable.append(f"Formula {f.target}: {reason}")
+            unusable[f.target, f.expr] = f"Formula {f.target}: {reason}"
     return unusable
 
 

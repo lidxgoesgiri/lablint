@@ -325,6 +325,35 @@ def extracted(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> tuple[str,
     return url, graph
 
 
+def test_a_report_can_be_confirmed_as_it_was_read(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The formula of h uses an angle that was not read, so it is left out. E starts from h.
+    reply = sample_reply()
+    [h] = [f for f in reply["formulas"] if f["target"] == "h"]
+    h["expr"] = "L*(1-cos(phi))"
+    reply["formulas"].append({**h, "target": "E", "expr": "g*h"})
+    fake_llm(monkeypatch, [ok(reply)])
+    run_id = submit(client, [upload(client, SAMPLE.with_suffix(".docx"), DOCX)])["run_id"]
+    url = f"/api/v1/runs/{run_id}"
+    graph = client.get(f"{url}/claims").json()["graph"]
+    assert [f["target"] for f in graph["formulas"]] == ["g", "E"]
+
+    # What the visitor breaks is still refused: E rewritten, and g without its L.
+    rewritten = [{**f, "expr": "2*h"} if f["target"] == "E" else f for f in graph["formulas"]]
+    without_l = [q for q in graph["quantities"] if q["name"] != "L"]
+    for change, detail in (
+        ({"formulas": rewritten}, "Formula E: undefined: h"),
+        ({"quantities": without_l}, "Formula g: undefined: L"),
+    ):
+        refused = client.put(f"{url}/claims", json={"graph": {**graph, **change}})
+        assert (refused.status_code, refused.json()["detail"]) == (422, detail)
+
+    saved = client.put(f"{url}/claims", json={"graph": graph})
+    assert saved.status_code == 200, saved.text
+    assert client.post(f"{url}/confirm").status_code == 202
+
+
 @pytest.mark.parametrize(
     ("expr", "reason"),
     [
