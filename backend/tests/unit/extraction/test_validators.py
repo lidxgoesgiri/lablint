@@ -479,18 +479,19 @@ def report(*lines: str, rows: list[list[str]] | None = None) -> DocumentModel:
     return DocumentModel.model_validate({"source": source, "locale": "en", "elements": elements})
 
 
+MOLES = {
+    "label": "Moles",
+    "value": 0.0235,
+    "unit": "mol",
+    "expr": "0.100 * 23.47 / 1000",
+    "anchor_id": "p-2",
+    "source_text": "= 2.35 × 10⁻² mol",
+}
+
+
 def recomputed(doc: DocumentModel, **changes: Any) -> list[Any]:
-    item = {
-        "label": "Moles",
-        "value": 0.0235,
-        "unit": "mol",
-        "expr": "0.100 * 23.47 / 1000",
-        "anchor_id": "p-2",
-        "source_text": "= 2.35 × 10⁻² mol",
-        **changes,
-    }
     graph, rejected = validate(
-        doc, LLMOutput.model_validate({**NO_ITEMS, "recomputations": [item]})
+        doc, LLMOutput.model_validate({**NO_ITEMS, "recomputations": [{**MOLES, **changes}]})
     )
     assert rejected == []  # it is no part of the report, so nothing is "left out" of it
     return graph.recomputations
@@ -792,7 +793,75 @@ def test_what_a_recomputation_checks_is_not_listed_as_left_out() -> None:
         doc, LLMOutput.model_validate({**NO_ITEMS, **items, "recomputations": [check]})
     )
     assert len(graph.recomputations) == 1
-    assert [r.item["name"] for r in rejected] == ["room"]
+    assert rejected == []  # no result of the report needs the temperature of the room
+
+
+def test_an_input_is_left_out_as_long_as_a_result_needs_it() -> None:
+    doc = report("The mean of T is 21.5.", "k = T/2 = 10.75", rows=[["T (°C)"], ["21.4"], ["21.6"]])
+    column = {"kind": "data_column", "unit": "°C", "value": None, "uncertainty": None}
+    here = {"anchor_id": "t-1", "source_text": "T (°C)"}
+    items = {
+        "quantities": [{**column, **here, "name": "T", "values": [21.4, 21.6]}],
+        "formulas": [{"target": "k", "expr": "T/2", "anchor_id": "p-2", "source_text": "k = T/2"}],
+        "claims": [
+            {**claim("T is 21.5", 21.5, 1, anchor="p-1"), "quantity": "T", "stat": "mean"},
+            {**claim("10.75", 10.75, 2, anchor="p-2"), "quantity": "k"},
+        ],
+    }
+    mean = {**MOLES, "value": 21.5, "expr": "mean([21.4, 21.6])", "anchor_id": "p-1"}
+    half = {**MOLES, "value": 10.75, "expr": "21.5/2", "anchor_id": "p-2"}
+    mean["source_text"], half["source_text"] = "T is 21.5", "10.75"
+
+    def left_out(*recomputations: dict[str, Any]) -> list[str]:
+        output = {**NO_ITEMS, **items, "recomputations": list(recomputations)}
+        _, rejected = validate(doc, LLMOutput.model_validate(output))
+        return [r.item["name"] if r.kind == "quantity" else r.item["target"] for r in rejected]
+
+    assert left_out(half) == ["T"]  # the mean is not checked, and T is why
+    assert left_out(mean) == ["k"]  # T is, but k = T/2 cannot use it
+    assert left_out(mean, half) == []
+
+
+def test_a_reference_is_left_out_as_long_as_a_conclusion_needs_it() -> None:
+    doc = report("T = (21.4 + 21.6)/2 = 21.5", "This agrees with the 21.0 °C of the label.")
+    reference = {
+        "name": "T_ref", "kind": "constant", "unit": "°C", "values": None, "value": 21.0,
+        "uncertainty": None, "anchor_id": "p-2", "source_text": "21.0 °C",
+    }  # fmt: skip
+    agrees = {
+        "kind": "agrees", "quantity": "T", "reference": "T_ref",
+        "anchor_id": "p-2", "source_text": "This agrees with",
+    }  # fmt: skip
+    mean = {**MOLES, "value": 21.5, "expr": "(21.4 + 21.6)/2", "anchor_id": "p-1"}
+    items = {"quantities": [reference], "recomputations": [{**mean, "source_text": "= 21.5"}]}
+    assert run(doc, {**NO_ITEMS, **items, "statements": [agrees]})[1] == [("quantity", "unit")]
+    assert run(doc, {**NO_ITEMS, **items})[1] == []
+
+
+def test_a_result_is_left_out_until_it_and_its_uncertainty_are_recomputed() -> None:
+    rows = [["Run", "T (°C)"], ["1", "21.4"], ["2", "21.6"], ["mean", "21.5"]]
+    doc = report("The mean is 21.5 ± 0.2 °C, half the range of 0.2 °C.", rows=rows)
+    lone = {**claim("T (°C)", 21.5, 1, anchor="t-1"), "unit": "°C"}  # quoted by its header
+    both = {**claim("21.5 ± 0.2 °C", 21.5, 1, anchor="p-1"), "unit": "°C", "uncertainty": 0.2}
+    slope = {
+        "name": "x", "kind": "derived", "unit": "°C", "values": None, "value": 21.5,
+        "uncertainty": None, "anchor_id": "p-1", "source_text": "21.5 ± 0.2 °C",
+    }  # fmt: skip
+    items = {"quantities": [slope], "claims": [lone, both]}
+
+    def left_out(*recomputations: tuple[float, str, str, str]) -> list[tuple[str, str]]:
+        checks = [
+            {**MOLES, "value": value, "expr": expr, "anchor_id": place, "source_text": text}
+            for value, expr, place, text in recomputations
+        ]
+        return run(doc, {**NO_ITEMS, **items, "recomputations": checks})[1]
+
+    cell = (21.5, "mean([21.4, 21.6])", "t-1:r3:c1", "21.5")
+    line = (21.5, "mean([21.4, 21.6])", "p-1", "The mean is 21.5")
+    half = (0.2, "21.6 - 21.4", "p-1", "range of 0.2")
+    assert left_out(cell) == [("claim", "unit")]  # the one in the text, and once
+    assert left_out(cell, line) == [("claim", "unit")]
+    assert left_out(cell, line, half) == []
 
 
 def test_a_line_that_only_gives_the_percent_error_is_no_conclusion() -> None:

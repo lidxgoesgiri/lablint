@@ -242,6 +242,11 @@ def test_one_wrong_cell_is_found_and_what_follows_from_it_is_not_blamed() -> Non
     assert (flag.reported.value, flag.expected.value) == (45.8, 44.8)
 
 
+def test_a_line_that_two_formulas_miss_is_listed_once() -> None:
+    _, notes = checked(LENGTHS, r1c2="r1c1 + r1c0", r2c2="r2c1 + r2c0")
+    assert len(notes) == 1
+
+
 def test_a_formula_that_gives_few_of_its_cells_is_listed_as_not_checked() -> None:
     found, [note] = checked(LENGTHS, r1c2="r1c1 + r1c0")
     assert found == []
