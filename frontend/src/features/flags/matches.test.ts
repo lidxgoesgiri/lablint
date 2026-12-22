@@ -51,6 +51,11 @@ describe("placeOf", () => {
     expect(shown(match("Volume", 4, 1, "t-1"))).toBeNull();
   });
 
+  it("does not take the last row number for the number of readings", () => {
+    expect(shown(match("Mass", 2, 0, "t-1"))).toBe("t-1:r2:c0 [2]");
+    expect(shown(match("Mass", 2, 0, "t-1", { stat: "n" }))).toBeNull();
+  });
+
   it("gives no place when the number stands there twice, only within another one, or not at all", () => {
     expect(shown(match("g", 9.6, 1, "p-2"))).toBeNull();
     expect(shown(match("x", 43, 0, "p-1"))).toBeNull();
