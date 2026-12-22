@@ -23,6 +23,10 @@ WORD_GAP = 0.2
 _MAX_PIECES = 3000
 _NUMBER = re.compile(r"[±+\-−–~≈<>]?\s*\d|[✓✗]")  # or a tick
 _CAPTION = re.compile(r"(?i:table|tabel)(\s+[\dA-Z]|$)")
+_DECIMAL = re.compile(r"[-−+]?\d*[.,]\d*([eE][-−+]?\d+)?")
+_GOES_ON = re.compile(r"([±×]|\d[-−–])$")  # 28.4 ±, 3.0 × or 128 –
+# Word leaves 5.4 pt free at both sides of the text in a cell.
+_PADDING = 12.0
 
 
 def find_tables(page: Page) -> list[Table]:
@@ -262,18 +266,27 @@ def _reach(xs: list[float], edge: float, lines: list[list[T_obj]], row_height: f
 
 def _rows_apart(table: Table) -> list[T_bbox]:
     """The cells of ``table``, cut where one of them holds the numbers of several rows."""
-    words = table.page.extract_words(x_tolerance_ratio=WORD_GAP)
+    words = table.page.extract_words(x_tolerance_ratio=WORD_GAP, return_chars=True)
+    lines = {cell: _lines_in(words, cell) for cell in table.cells}
+    if any(c["text"].isspace() for c in table.page.chars):  # TeX writes none, and cuts no number
+        for row in table.rows:
+            for cell in _with_cut_number([c for c in row.cells if c], lines, table.page):
+                [first], *others = lines[cell]
+                for [word] in others:
+                    _write_behind(first, word)
+                    words.remove(word)
+                lines[cell] = [[first]]
     tops = sorted({cell[1] for cell in table.cells})
     cells: list[T_bbox] = []
     for cell in table.cells:
         # Next to rows that only their shade tells apart, a cell reaches down over two of them.
-        first, *others = _lines_in(words, cell) or [[]]
         cuts = [
             top
             for top, below in pairwise([*tops, cell[3]])
             if cell[1] < top < cell[3]
             and any(
-                top < _middle(line[0]) < below and is_number(line[0]["text"]) for line in others
+                top < _middle(line[0]) < below and is_number(line[0]["text"])
+                for line in lines[cell][1:]
             )
         ]
         cells += _cut(cell, cuts)
@@ -288,15 +301,61 @@ def _rows_apart(table: Table) -> list[T_bbox]:
     return apart
 
 
+def _with_cut_number(
+    row: list[T_bbox], lines: dict[T_bbox, list[list[T_obj]]], page: Page
+) -> list[T_bbox]:
+    """The cells of ``row`` that are too narrow for their number: Word writes 0.41 above 25."""
+    cut = []
+    for cell in row:
+        if len(lines[cell]) > 1:
+            first, second, *_ = lines[cell]
+            named = len(lines[row[0]]) > 1  # both lines have a name in the first column
+            if _is_one_number(lines[cell], cell, page):
+                cut.append(cell)
+            elif named and is_number(first[0]["text"]) and _is_new(second[0], first):
+                return []  # two rows, with no rule between them
+    return cut
+
+
+def _is_one_number(lines: list[list[T_obj]], cell: T_bbox, page: Page) -> bool:
+    """Whether the ``lines`` of ``cell`` make one decimal number, and none had room for more."""
+    x0, top, x1, bottom = cell
+    if not all(len(line) == 1 for line in lines) or not _DECIMAL.fullmatch(
+        "".join(line[0]["text"] for line in lines)
+    ):
+        return False
+    for [above], [below] in pairwise(lines):
+        # A line can also end at a hyphen. Then there was no room for all of the rest.
+        rest = below["chars"] if above["text"][-1] in "-−" else below["chars"][:1]
+        if above["x1"] - above["x0"] + sum(c["width"] for c in rest) < x1 - x0 - _PADDING:
+            return False
+    borders = [e["x0"] for e in page.edges if e["top"] < (top + bottom) / 2 < e["bottom"]]
+    return all(any(abs(x - b) < _NEAR for b in borders) for x in (x0, x1))
+
+
+def _write_behind(first: T_obj, word: T_obj) -> None:
+    for char in word["chars"]:
+        char["x0"] = char["x1"] = first["x1"]
+        char["doctop"] += first["top"] - char["top"]
+        char["top"], char["bottom"] = first["top"], first["bottom"]
+
+
 def _row_starts(words: list[T_obj], cells: list[T_bbox], box: T_bbox) -> list[float]:
     """Where a new row begins in a row of ``cells``: at a line with numbers of its own."""
     starts = []
     for above, line in pairwise(_lines_in(words, box)):
         firsts = [next((w for w in line if c[0] <= w["x0"] < c[2]), None) for c in cells]
-        numbers = [w is not None and is_number(w["text"]) for w in firsts]
+        lasts = [[w for w in above if c[0] <= w["x0"] < c[2]] for c in cells]
+        numbers = [_is_new(w, last) for w, last in zip(firsts, lasts, strict=True)]
         if (firsts[0] is not None and any(numbers[1:])) or 2 * sum(numbers) >= len(cells):
             starts.append((max(w["bottom"] for w in above) + min(w["top"] for w in line)) / 2)
     return starts
+
+
+def _is_new(word: T_obj | None, above: list[T_obj]) -> bool:
+    """Whether ``word`` is a number that does not go on from the line ``above`` in its cell."""
+    before = "".join(w["text"] for w in above)
+    return word is not None and is_number(word["text"]) and not _GOES_ON.search(before)
 
 
 def _lines_in(words: list[T_obj], box: T_bbox) -> list[list[T_obj]]:

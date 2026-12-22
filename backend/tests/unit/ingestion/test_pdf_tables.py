@@ -249,6 +249,87 @@ def test_a_page_between_two_rules_is_no_table(pdf: WordPdf, tmp_path: Path) -> N
     ]
 
 
+@pytest.mark.parametrize(
+    ("width", "rows"),
+    [
+        (30.3, [["1", "0.4125", "22.42"], ["2", "0.6940", "1,19\n7.6"]]),
+        # There is room for one more digit in these cells, so the lines are rows.
+        (45.0, [["1", "0.41", "22."], ["", "25", "42"], ["2", "0.69", "1,19"], ["", "40", "7.6"]]),
+    ],
+    ids=["narrow cells", "wide cells"],
+)
+def test_a_number_too_long_for_its_cell_is_one_number(
+    pdf: WordPdf, tmp_path: Path, width: float, rows: list[list[str]]
+) -> None:
+    # Word goes on with the last digits on the next line of the cell.
+    xs = [60.0, 60 + width, 60 + 2 * width, 60 + 3 * width]
+    pdf.text(60, 80, "Table 1. Both runs")
+    pdf.grid(100, xs, ("n", "x", "y"))
+    for y, first, second in (
+        (115, ("1", "0.41", "22."), ("", "25", "42")),
+        (141, ("2", "0.69", "1,19"), ("", "40", "7.6")),
+    ):
+        pdf.row(y, xs, *first)
+        pdf.row(y + 12, xs, *second)
+        pdf.rule(y + 25, *xs)
+    for x in xs:
+        pdf.border(x, 100, 166)
+
+    assert tables(pdf.read(tmp_path)) == [[["n", "x", "y"], *rows]]
+
+
+def test_a_number_can_go_on_in_the_next_line_of_its_cell(pdf: WordPdf, tmp_path: Path) -> None:
+    # Word also ends a line at a space and after a hyphen, when the rest does not fit in the cell.
+    xs = [60.0, 100.0, 145.0, 175.0]
+    pdf.text(60, 80, "Table 1. Both runs")
+    pdf.grid(100, xs, ("Run", "Q", "%"))
+    pdf.row(115, xs, "Tube", "4.24E-", "-")
+    pdf.row(127, xs, "one", "04", "14.9")
+    pdf.rule(140, *xs)
+    pdf.row(141, xs, "Tube", "28.4 \xb1", "+18.")
+    pdf.row(153, xs, "two", "1.0", "0")
+    pdf.rule(166, *xs)
+    pdf.row(167, xs, "Tube", "128 -", "2.5")
+    pdf.row(179, xs, "three", "130")
+    pdf.rule(192, *xs)
+    for x in xs:
+        pdf.border(x, 100, 192)
+
+    assert tables(pdf.read(tmp_path)) == [
+        [
+            ["Run", "Q", "%"],
+            ["Tube\none", "4.24E-04", "-14.9"],
+            ["Tube\ntwo", "28.4 ±\n1.0", "+18.0"],
+            ["Tube\nthree", "128 -\n130", "2.5"],
+        ]
+    ]
+
+
+@pytest.mark.parametrize(
+    ("caption", "runs", "borders"),
+    [
+        # TeX makes a column as wide as its longest number, and cuts none.
+        ("Runs", ("A", "B"), True),
+        ("Table 1. Both runs", ("1", "2"), True),
+        ("Table 1. Both runs", ("A", "B"), False),
+    ],
+    ids=["TeX", "numbered rows", "no borders"],
+)
+def test_rows_without_a_rule_between_them_are_two_rows(
+    pdf: WordPdf, tmp_path: Path, caption: str, runs: tuple[str, str], borders: bool
+) -> None:
+    xs = [60.0, 78.0, 110.0]
+    pdf.text(60, 80, caption)
+    pdf.grid(100, xs, ("n", "x"))
+    pdf.row(115, xs, runs[0], "10.5")
+    pdf.row(127, xs, runs[1], "3")
+    pdf.rule(140, *xs)
+    for x in xs if borders else ():
+        pdf.border(x, 100, 140)
+
+    assert tables(pdf.read(tmp_path)) == [[["n", "x"], [runs[0], "10.5"], [runs[1], "3"]]]
+
+
 def test_a_gap_in_the_text_of_a_cell_is_no_border(pdf: WordPdf, tmp_path: Path) -> None:
     pdf.grid(100, [60.0, 200.0, 340.0], ("t (s)", "V (V)"), ("0", "9.00     (twice)"))
 
