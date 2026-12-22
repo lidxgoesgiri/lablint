@@ -16,7 +16,8 @@ from bisect import bisect_left, bisect_right
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from functools import lru_cache
-from itertools import zip_longest
+from itertools import groupby, zip_longest
+from operator import attrgetter
 from typing import Any, get_args
 
 from pydantic import BaseModel, ValidationError
@@ -68,7 +69,7 @@ _NUMBER = re.compile(
 # A word processor turns the hyphen of -0.5 into a dash. The one in 15–25 or 128 –132 is no minus.
 _DASH = re.compile(r"(?<![\w.,)%°])(?<!\d )–(?=\d)")
 _MINUS_BEFORE = re.compile(r"[-−–]\s*$")
-_DIVIDED = re.compile(r"[^\W\d_]- $")  # a word that goes on in the next line
+_DIVIDED = re.compile(r"([^\W\d_]+)- $")  # a word that goes on in the next line
 # The run pipeline gives the tables of the data files the IDs d1:t-1, d2:t-1 and so on.
 _DATA_FILE = re.compile(r"d\d+:")
 _MIN_QUOTE = 5
@@ -127,7 +128,9 @@ def _folded(text: str) -> tuple[str, list[int]]:
 def _quote(source_text: str) -> re.Pattern[str]:
     needle = re.escape(_folded(source_text)[0].strip())
     # A model that quotes the intercept of y = 0.99x − 0.64 writes -0.64. An empty quote is nowhere.
-    return re.compile(needle.replace(r"\-", r"\- ?") or "(?!)")
+    needle = needle.replace(r"\-", r"\- ?") or "(?!)"
+    # The hyphen of half-life is gone in the running text when a line ended there.
+    return re.compile(re.sub(r"(?<=[^\W\d_])\\- \?(?=[^\W\d_])", r"(?:\\- ?)?", needle))
 
 
 def _found(source_text: str, folded: tuple[str, list[int]]) -> Iterator[tuple[int, int]]:
@@ -241,6 +244,20 @@ def _check_number(value: float, numbers: list[Number], what: str) -> list[Number
     return [n for n in found if not n.ambiguous]
 
 
+def _without_margins(lines: list[Line]) -> list[Line]:
+    """``lines`` without the header, footer and page number, which cut a text in two."""
+    pages = [list(page) for _, page in groupby(lines, attrgetter("page"))]
+    for end in (0, -1):
+        while True:
+            texts = [re.sub(r"\d+", "#", page[end].text) if page else "" for page in pages]
+            repeated = [n for n, text in enumerate(texts) if text and texts.count(text) > 1]
+            if not repeated:
+                break
+            for n in repeated:
+                del pages[n][end]
+    return [line for page in pages for line in page]
+
+
 class _Anchors:
     """Text of every element and cell, by ID, for the anchor and number checks."""
 
@@ -260,16 +277,16 @@ class _Anchors:
         self.folded = {i: [_folded(t) for t in texts] for i, texts in self.texts.items()}
         # A paragraph of a PDF is one element per printed line, so its text is joined for quotes
         # that run on into the next line.
-        # shortcut: the header or footer between two pages cuts such a quote, leave out the lines
-        # that every page repeats when a real report trips over it.
         running, self.line_ids, self.line_starts = "", list[str](), list[int]()
-        for el in doc.elements:
-            if isinstance(el, Line):
-                if _DIVIDED.search(running[-3:]) and el.text[:1].islower():
-                    running = running[:-2]
-                self.line_ids.append(el.id)
-                self.line_starts.append(len(running))
-                running += f"{el.text} "
+        for el in _without_margins([el for el in doc.elements if isinstance(el, Line)]):
+            word = _DIVIDED.search(running[-40:])
+            if word and el.text[:1].islower():
+                # differ- and ence are difference, but rata- and rata are rata-rata.
+                twice = word[1].endswith(re.split(r"\W", el.text, maxsplit=1)[0])
+                running = running[: -1 if twice else -2]
+            self.line_ids.append(el.id)
+            self.line_starts.append(len(running))
+            running += f"{el.text} "
         self.running, self.folded_running = running, _folded(running)
         # In an Indonesian report 1.250 is 1250. In an English report it is 1.25 only when the
         # report shows decimal points and never a decimal comma; otherwise it stays ambiguous.
