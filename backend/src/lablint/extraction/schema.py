@@ -79,8 +79,21 @@ class LLMOutput(_Strict):
     recomputations: list[LLMRecomputation] = []
 
 
-def output_schema() -> dict[str, Any]:
-    schema = LLMOutput.model_json_schema()
+class LLMAnswer(_Strict):
+    mark: int
+    meaning: str  # before the arithmetic, so that the model works it out first
+    unit: str | None
+    expr: str | None
+
+
+class SecondReading(_Strict):
+    """How the hidden numbers of a report are computed (second_reading.py)."""
+
+    answers: list[LLMAnswer]
+
+
+def output_schema(of: type[BaseModel] = LLMOutput) -> dict[str, Any]:
+    schema = of.model_json_schema()
     # Strict structured outputs want every field listed as required, and no defaults.
     for field in schema["properties"].values():
         field.pop("default", None)

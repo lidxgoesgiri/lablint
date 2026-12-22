@@ -72,7 +72,8 @@ def _is_computed(ctx: Context, q: Quantity) -> bool:
 def _duplicates(ctx: Context) -> list[Flag]:
     tables = defaultdict(list)
     for q in _columns(ctx):
-        tables[q.anchor_id].append(q)
+        if not ctx.computed_column(q.name):  # equal readings give equal results
+            tables[q.anchor_id].append(q)
     flags = []
     for cols in tables.values():
         if len(cols) < 2 or len({len(c.values or []) for c in cols}) != 1:

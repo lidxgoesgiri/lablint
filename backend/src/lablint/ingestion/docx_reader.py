@@ -18,6 +18,8 @@ _P, _TBL, _TR, _TC = qn("w:p"), qn("w:tbl"), qn("w:tr"), qn("w:tc")
 _R = qn("w:r")
 _VERT_ALIGN, _VAL = f"{qn('w:rPr')}/{qn('w:vertAlign')}", qn("w:val")
 _OMATH, _OMATH_PARA = qn("m:oMath"), qn("m:oMathPara")
+_SPAN, _BEFORE = f"{qn('w:tcPr')}/{qn('w:gridSpan')}", f"{qn('w:trPr')}/{qn('w:gridBefore')}"
+_MAX_COLUMNS = 63  # of a table in Word
 # Inline wrappers whose runs are part of the visible text. w:del and w:moveFrom are not.
 _INLINE_CONTAINERS = {
     qn(t)
@@ -76,16 +78,25 @@ def _table(tbl: etree._Element, table_id: str, deadline: Deadline) -> Table:
     # Direct children only: a nested table stays inside its cell's text.
     rows = []
     for r, tr in enumerate(tbl.iterchildren(_TR)):
-        cells = [
-            Cell(id=f"{table_id}:r{r}:c{c}", text="\n".join(_inline_text(p) for p in tc.iter(_P)))
-            for c, tc in enumerate(tr.iterchildren(_TC))
-        ]
-        deadline.count(len(cells))
-        rows.append(cells)
+        # The text of a merged cell stands in the first column that it covers. The others stay
+        # empty, so that the cells after it are still below their own header.
+        texts = [""] * _columns(tr, _BEFORE)
+        for tc in tr.iterchildren(_TC):
+            texts.append("\n".join(_inline_text(p) for p in tc.iter(_P)))
+            texts += [""] * (_columns(tc, _SPAN) - 1)
+        deadline.count(len(texts))
+        rows.append([Cell(id=f"{table_id}:r{r}:c{c}", text=t) for c, t in enumerate(texts)])
     if rows:
         for cell in rows[0]:
             cell.unit = header_unit(cell.text)
     return Table(id=table_id, rows=rows)
+
+
+def _columns(el: etree._Element, path: str) -> int:
+    """A number of columns that Word wrote for a row or a cell, 0 when there is none."""
+    node = el.find(path)
+    count = node.get(_VAL, "") if node is not None else ""
+    return min(int(count), _MAX_COLUMNS) if count.isdecimal() else 0
 
 
 def _inline_text(el: etree._Element, equations: list[str] | None = None) -> str:

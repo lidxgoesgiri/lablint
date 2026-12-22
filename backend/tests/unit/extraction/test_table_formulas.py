@@ -242,6 +242,11 @@ def test_one_wrong_cell_is_found_and_what_follows_from_it_is_not_blamed() -> Non
     assert (flag.reported.value, flag.expected.value) == (45.8, 44.8)
 
 
+def test_a_line_that_two_formulas_miss_is_listed_once() -> None:
+    _, notes = checked(LENGTHS, r1c2="r1c1 + r1c0", r2c2="r2c1 + r2c0")
+    assert len(notes) == 1
+
+
 def test_a_formula_that_gives_few_of_its_cells_is_listed_as_not_checked() -> None:
     found, [note] = checked(LENGTHS, r1c2="r1c1 + r1c0")
     assert found == []
@@ -410,6 +415,32 @@ def test_a_formula_that_gives_no_cell_in_either_direction_accuses_none() -> None
     wrong = {"t2_r1c1": "r1c0/1000*9.8", "t2_r1c2": "2*t-1:r1:c2/100/r1c1"}
     found, [note] = checked(strings, waves, **wrong)
     assert ([r.unit for r in found], note.reason) == (["N", "N", "N"], "misfit")
+
+
+# One distance for three orders: the cell is merged, or left blank below its number.
+GRATING = [
+    ["L (cm)", "m", "x (cm)", "tan"],
+    ["100.0", "1", "19.50", "0.1950"],
+    ["", "2", "41.25", "0.4125"],
+    ["75.0", "1", "14.40", "0.1920"],
+    ["", "2", "30.90", "0.4120"],
+]
+
+
+def test_a_blank_cell_goes_on_with_the_number_above_it() -> None:
+    assert [r.expr for r in filled(GRATING, r1c3="r1c2/r1c0")] == [
+        "19.50/100.0",
+        "41.25/100.0",
+        "14.40/75.0",
+        "30.90/75.0",
+    ]
+    along = [list(line) for line in zip(*GRATING, strict=True)]
+    assert [r.expr for r in filled(along, r3c1="r2c1/r0c1")][1::2] == ["41.25/100.0", "30.90/75.0"]
+
+
+def test_a_blank_cell_below_a_label_has_no_number() -> None:
+    rows = [["L (cm)", "x (cm)", "tan"], ["", "19.50", "0.1950"], ["100.0", "41.25", "0.4125"]]
+    assert [r.anchor_id for r in filled(rows, r2c2="r2c1/r2c0")] == ["t-1:r2:c2"]
 
 
 def test_a_header_of_numbers_is_no_result() -> None:

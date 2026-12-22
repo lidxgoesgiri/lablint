@@ -63,6 +63,9 @@ _NUMBER = re.compile(
     r"(?<![\w.,^])(?<!\^[-−])(?P<sign>[-−]?)(?P<digits>\d+(?:[.,]\d+)*)"
     r"(?:\s*(?:[eE]|[×x·*]\s*10\s*\^)\s*(?P<exp>[-−+]?\d+))?"
 )
+# A word processor turns the hyphen of -0.5 into a dash. The one in 15–25 or 128 –132 is no minus.
+_DASH = re.compile(r"(?<![\w.,)%°])(?<!\d )–(?=\d)")
+_MINUS_BEFORE = re.compile(r"[-−–]\s*$")
 # The run pipeline gives the tables of the data files the IDs d1:t-1, d2:t-1 and so on.
 _DATA_FILE = re.compile(r"d\d+:")
 _MIN_QUOTE = 5
@@ -85,6 +88,10 @@ class Number:
     scientific: bool
     mantissa_decimals: int  # digits after the separator: 0 for 6 × 10^-3, 2 for 2,70 × 10^3
     after: str = ""  # the text that follows it and may start with its unit
+    subtracted: bool = False  # the 0.64 of y = 0.99x − 0.64, where the intercept is -0.64
+
+    def says(self, value: float) -> bool:
+        return _close(value, self.value) or (self.subtracted and _close(value, -self.value))
 
 
 class Rejected(Exception):
@@ -117,7 +124,7 @@ def _prep(text: str) -> str:
     # 10⁻³ becomes 10^-3, so the exponent cannot run into the digits before it.
     normalized = _SUPERSCRIPT_RUN.sub(lambda m: "^" + m[0].translate(_SUPERSCRIPT), text)
     return _GROUPED_SCI.sub(
-        lambda m: f"{m['a']} {m['pow']} {m['pm']} {m['b']} {m['pow']}", normalized
+        lambda m: f"{m['a']} {m['pow']} {m['pm']} {m['b']} {m['pow']}", _DASH.sub("−", normalized)
     )
 
 
@@ -158,6 +165,7 @@ def read_numbers(
     text = _prep(text)
     for m in _NUMBER.finditer(text):
         digits, after = m["digits"], text[m.end() : m.end() + 60]
+        subtracted = not m["sign"] and _minus_before(text, m.start()) is not None
         exp = int(m["exp"].replace("−", "-")) if m["exp"] else 0
         if abs(exp) > 300:
             continue
@@ -178,11 +186,23 @@ def read_numbers(
             decimal_sep, group_sep = (",", ".") if style == "id" else (".", ",")
             whole, _, frac = digits.replace(group_sep, "").partition(decimal_sep)
             value = float(f"{whole}.{frac or 0}") * 10.0**exp
-            sign = -1 if m["sign"] else 1
+            sign, decimals = -1 if m["sign"] else 1, len(frac)
             numbers.append(
-                Number(sign * value, len(frac) - exp, ambiguous, bool(m["exp"]), len(frac), after)
+                Number(
+                    sign * value,
+                    decimals - exp,
+                    ambiguous,
+                    bool(m["exp"]),
+                    decimals,
+                    after,
+                    subtracted,
+                )
             )
     return numbers
+
+
+def _minus_before(text: str, start: int) -> re.Match[str] | None:
+    return _MINUS_BEFORE.search(text, max(start - 3, 0), start)
 
 
 def _close(a: float, b: float) -> bool:
@@ -190,7 +210,7 @@ def _close(a: float, b: float) -> bool:
 
 
 def _check_number(value: float, numbers: list[Number], what: str) -> list[Number]:
-    found = [n for n in numbers if _close(value, n.value)]
+    found = [n for n in numbers if n.says(value)]
     if not found:
         raise Rejected("number", f"{what} {value} is not written at the anchor")
     if all(n.ambiguous for n in found):
@@ -227,17 +247,17 @@ class _Anchors:
         needle = _folded(source_text)[0].strip()
         if not needle:
             return None
+        # A model that quotes the intercept of y = 0.99x − 0.64 writes -0.64.
+        quote = re.compile(re.escape(needle).replace(r"\-", r"\- ?"))
         texts = zip(self.texts[anchor_id], self.folded[anchor_id], strict=True)
         for text, (plain, at) in texts:
-            start = plain.find(needle)
-            while start >= 0:
-                end = start + len(needle)
+            for found in quote.finditer(plain):
+                start, end = found.span()
                 cut = (plain[start].isdigit() and re.search(r"\d[.,]?$", plain[:start])) or (
                     plain[end - 1].isdigit() and _REST_OF_NUMBER.match(plain, end)
                 )
                 if not cut:
                     return text[at[start] : at[end - 1] + 1]
-                start = plain.find(needle, start + 1)
         return None
 
     def check(self, anchor_id: str, source_text: str) -> str:
@@ -437,7 +457,7 @@ def _recomputation(
             n
             for i, part in enumerate([first, *rest])
             for n in anchors.read(place, part, anchors.unsettled)[1 if i else 0 :]
-            if _close(n.value, raw.value) and not n.ambiguous
+            if n.says(raw.value) and not n.ambiguous
         ]
         if not results or (raw.value, place) in taken:
             continue
@@ -455,23 +475,56 @@ def _recomputation(
     return None
 
 
-def _not_recomputed(
-    rejected: list[RejectedItem], recomputations: list[Recomputation]
-) -> list[RejectedItem]:
-    """``rejected`` without the items that a recomputation checks or computes with."""
-    used = {mantissa(n) for r in recomputations for n in compute(r.expr).numbers}
-    results = {(r.anchor_id, r.value) for r in recomputations}
-    lines = {r.anchor_id for r in recomputations}
+def _element(anchor_id: str) -> str:
+    return anchor_id.partition(":r")[0]  # the table of a cell
 
-    def covered(r: RejectedItem) -> bool:
+
+def _left_out(rejected: list[RejectedItem], graph: ClaimGraph) -> list[RejectedItem]:
+    """``rejected`` without the items whose loss leaves no result of the report unchecked.
+
+    What stays is a result that is not recomputed, what the claim graph needs to check such a
+    result, and the reference of a conclusion.
+    """
+    if not graph.recomputations:
+        return rejected
+    used = {mantissa(n) for r in graph.recomputations for n in compute(r.expr).numbers}
+    lines = {r.anchor_id for r in graph.recomputations}
+    results = {(_element(r.anchor_id), mantissa(r.value)) for r in graph.recomputations}
+    numbers = {number for _, number in results}
+
+    def unchecked(anchor_id: str, value: float, uncertainty: float | None = None) -> bool:
+        return (_element(anchor_id), mantissa(value)) not in results or (
+            bool(uncertainty) and mantissa(uncertainty or 0) not in numbers
+        )
+
+    missing = [c for c in graph.claims if unchecked(c.anchor_id, c.value)]
+    needed = {name for c in missing for name in (c.quantity, c.x, c.y)}
+    formulas = [(f.target, f.expr) for f in graph.formulas]
+    formulas += [(r.item["target"], r.item["expr"]) for r in rejected if r.kind == "formula"]
+    names = [(target, _NAME.findall(expr)) for target, expr in formulas]
+    for _ in names:  # a formula can start from the result of another one
+        needed |= {name for target, inputs in names if target in needed for name in inputs}
+    needed |= {name for s in graph.statements for name in (s.reference, f"{s.quantity}_ref")}
+    claimed = {(r.item["quantity"], r.item["value"]) for r in rejected if r.kind == "claim"}
+
+    def stays(r: RejectedItem) -> bool:
         item = r.item
         if r.kind == "claim":
-            return (item["anchor_id"], item["value"]) in results
-        if r.kind == "quantity" and item["kind"] != "derived":
-            return bool(item["value"]) and mantissa(item["value"]) in used
-        return r.kind != "statement" and item["anchor_id"] in lines
+            return unchecked(item["anchor_id"], item["value"], item["uncertainty"])
+        if r.kind == "formula":
+            wanted = r.reason == "misfit" or item["target"] in needed
+            return wanted and item["anchor_id"] not in lines
+        if r.kind == "statement":
+            return True
+        if item["kind"] == "derived":
+            if item["value"] is None:
+                return item["name"] in needed and item["anchor_id"] not in lines
+            listed = (item["name"], item["value"]) in claimed
+            return not listed and unchecked(item["anchor_id"], item["value"])
+        given = [mantissa(n) for n in item["values"] or [item["value"]] if n is not None]
+        return item["name"] in needed and not (given and used.issuperset(given))
 
-    return [r for r in rejected if not covered(r)]
+    return [r for r in rejected if stays(r)]
 
 
 def _numbers(graph: ClaimGraph) -> set[float]:
@@ -736,7 +789,8 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
 
     recomputations: list[Recomputation] = []
     if output.table_formulas or output.recomputations:
-        written, taken = anchors.written(), set[tuple[float, str]]()
+        written = anchors.written()
+        taken, noted = set[tuple[float, str]](), set[tuple[float, str]]()
         measured = Measured(anchors)
         named = [f for f in output.table_formulas if f.cell.partition(":r")[0] in anchors.tables]
         sheets = {t.id: anchors.sheet(t) for t in anchors.tables.values()} if named else {}
@@ -753,8 +807,9 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
             recomputations += [r for r in fits if (r.value, r.anchor_id) not in taken]
             if fits:
                 taken |= places
-            elif places - taken:  # these cells are not checked, and the user should know
+            elif places - taken - noted:  # not checked, and the user should know, once
                 reject("formula", *_misfit(computed))
+                noted |= places
         for raw_r in output.recomputations[:MAX_RECOMPUTATIONS]:
             one = _recomputation(raw_r, anchors, written, taken)
             if one and (one := measured.settled(one)):
@@ -768,7 +823,7 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
         statements=statements,
         recomputations=recomputations[:MAX_RECOMPUTATIONS],
     )
-    rejected = _not_recomputed(rejected, graph.recomputations)
+    rejected = _left_out(rejected, graph)
     kinds = get_args(ItemKind)
     rejected.sort(key=lambda r: kinds.index(r.kind))  # stable: listed in the order of the graph
     return graph, rejected

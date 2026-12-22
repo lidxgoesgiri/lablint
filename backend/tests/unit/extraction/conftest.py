@@ -20,9 +20,11 @@ class FakeProvider:
     def __init__(self, script: Script) -> None:
         self.script = list(script)
         self.calls: list[str] = []
+        self.messages: list[list[dict[str, str]]] = []
 
     def complete(self, model: str, messages: list[dict[str, str]], schema: dict[str, Any]) -> Reply:
         self.calls.append(model)
+        self.messages.append(messages)
         step = self.script.pop(0)
         if isinstance(step, Exception):
             raise step
@@ -56,3 +58,9 @@ def doc() -> DocumentModel:
 def reply() -> dict[str, Any]:
     data: dict[str, Any] = json.loads((FIXTURES / "bandul_reply.json").read_text("utf-8"))
     return copy.deepcopy(data)
+
+
+@pytest.fixture
+def sound(reply: dict[str, Any]) -> dict[str, Any]:
+    """A reading that makes no number look wrong, so nothing is asked a second time."""
+    return {**reply, "formulas": []}

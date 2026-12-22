@@ -34,6 +34,10 @@ from lablint.engine.units import UnitError, parse_unit, ureg
         ("K", "kelvin"),
         ("mL", "milliliter"),
         ("%", "percent"),
+        ("menit", "minute"),
+        ("m/detik^2", "meter / second ** 2"),
+        ("jam^-1", "1 / hour"),
+        ("derajat", "degree"),
     ],
 )
 def test_whitelisted_units(text: str, expected: str) -> None:

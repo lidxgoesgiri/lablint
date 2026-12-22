@@ -5,6 +5,8 @@ from typing import cast
 import pint
 
 ureg = pint.UnitRegistry()  # no cache folder: pint only reads its bundled definitions
+for _words in ("minute = menit", "second = detik = sekon", "hour = jam", "degree = derajat"):
+    ureg.define(f"@alias {_words}")  # as Indonesian reports write them
 Unit = pint.Unit
 
 MAX_LENGTH = 40

@@ -192,6 +192,21 @@ def _named(flag: Flag) -> bool:
     return flag.fingerprint is not None and flag.fingerprint.confidence == "likely"
 
 
+def doubtful(flags: list[Flag]) -> list[Flag]:
+    """The flags on a stated number that a wrong formula of the model may have caused.
+
+    A named mistake gives the very number of the student, so it leaves no doubt. Only a power of
+    ten also comes out when the model forgets a conversion.
+    """
+    return [
+        f
+        for f in flags
+        if f.check in VALUE_CHECKS
+        and f.severity != "info"
+        and (not _named(f) or (f.fingerprint and f.fingerprint.code == "M-05"))
+    ]
+
+
 def _results(ctx: Context) -> list[_Result]:
     results = []
     for stated in ctx.graph.recomputations:
