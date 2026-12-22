@@ -993,6 +993,13 @@ def test_a_number_cut_by_the_end_of_a_line_is_read_whole() -> None:
     assert [q.anchor_id for q in graph.quantities] == ["pg-1:l1", "pg-1:l2"]
 
 
+def test_a_number_can_be_cut_at_the_hyphen_of_its_power() -> None:
+    doc = printed("The area of the wire is A = 1.13E-", "07 m^2.")
+    graph, rejected = run(doc, {**NO_ITEMS, "claims": [claim("A = 1.13E-07 m^2", 1.13e-7, 9)]})
+    assert rejected == []
+    assert graph.claims[0].anchor_id == "pg-1:l1"
+
+
 def test_measurements_over_two_lines_of_a_pdf_are_read() -> None:
     values = [0.38, 0.37, 0.39, 0.36, 0.40]
     column = {

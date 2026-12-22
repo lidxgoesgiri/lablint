@@ -285,6 +285,8 @@ class _Anchors:
                 # differ- and ence are difference, but rata- and rata are rata-rata.
                 twice = word[1].endswith(re.split(r"\W", el.text, maxsplit=1)[0])
                 running = running[: -1 if twice else -2]
+            elif re.search(r"\d[eE][-−] $", running[-4:]) and el.text[:1].isdigit():
+                running = running[:-1]  # 7.5E- and 05 are 7.5E-05
             self.line_ids.append(el.id)
             self.line_starts.append(len(running))
             running += f"{el.text} "
