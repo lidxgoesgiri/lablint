@@ -404,6 +404,28 @@ def test_cells_computed_from_unrounded_inputs_are_not_flagged() -> None:
     assert run_checks(report) == []
 
 
+@pytest.mark.parametrize(
+    "name, cells, unit, expr, right",
+    [
+        ("F", [0.49, 0.98, 1.74, 1.96], "N", "m/1000*9.8", 1.47),
+        ("F", [0.49, 0.98, 1.74, 1.96], "N", "m*9.8", 1.47),
+        ("n", [5.0, 10.0, 51.0, 20.0], None, "m/10", 15.0),
+    ],
+    ids=["converted in the formula", "converted beside it", "no unit"],
+)
+def test_a_wrong_cell_is_found_by_a_formula_with_numbers_in_it(
+    name: str, cells: list[float], unit: str | None, expr: str, right: float
+) -> None:
+    report = graph(
+        column("m", [50.0, 100.0, 150.0, 200.0], "g", anchor="t-1"),
+        column(name, cells, unit, anchor="t-1"),
+        formula(name, expr),
+    )
+    [flag] = run_checks(report)
+    assert flag.explanation_key == "A-02.row"
+    assert flag.expected is not None and flag.expected.value == right
+
+
 def test_a_formula_that_fits_no_row_accuses_no_cell() -> None:
     # The formula was read wrong: it says nothing about the student's numbers.
     report = graph(
@@ -459,6 +481,17 @@ def test_pi_taken_as_3_14_is_not_flagged() -> None:
     assert run_checks(report) == []
 
 
+@pytest.mark.parametrize("value, flagged", [(9.65, []), (9.71, ["A-02"])])
+def test_a_difference_that_rounding_on_the_way_explains_accuses_nobody(
+    value: float, flagged: list[str]
+) -> None:
+    # 9.6178 is recomputed: 9.65 is 0.3 % away, as from L and T rounded before they are used
+    result = claim("g", "value", value, 2, unit="m/s^2")
+    report = graph(const("L", 1.000, "m"), const("T", 2.026, "s"), formula("g", "4*pi^2*L/T^2"))
+    report = report.model_copy(update={"claims": [result]})
+    assert [f.check for f in run_checks(report)] == flagged
+
+
 def test_a_period_from_ten_swings_may_have_one_more_decimal() -> None:
     lab = Profile.model_validate({"lab": {"resolution": {"T": 0.01}}})
     swings = column("t10", [12.72, 14.19, 15.58, 16.79, 17.99, 19.05], "s", anchor="t-1")
@@ -473,6 +506,18 @@ def test_another_propagation_convention_is_a_note_not_an_error() -> None:
         pendulum(claim("g", "value", 9.62, 2, u=0.12, unit="m/s^2", text="g = 9,62 ± 0,12 m/s²"))
     )
     assert [(f.check, f.severity) for f in flags] == [("B-01", "info")]
+
+
+@pytest.mark.parametrize("u, flagged", [(50.0, []), (60.0, []), (40.0, ["B-01"]), (70.0, ["B-01"])])
+def test_an_uncertainty_may_be_rounded_up(u: float, flagged: list[str]) -> None:
+    # 53.3 ohm: some courses round an uncertainty up, never down
+    report = graph(
+        const("V", 9.42, "V", 0.05),
+        const("I", 2.00, "mA", 0.02),
+        formula("R", "V/I"),
+        claim("R", "value", 4710.0, 0, u=u, unit="ohm", text=f"R = 4710 ± {u:.0f} ohm"),
+    )
+    assert [f.check for f in run_checks(report)] == flagged
 
 
 def test_a_step_on_the_way_to_a_result_needs_no_uncertainty() -> None:
@@ -586,3 +631,165 @@ def test_readings_have_no_hidden_digits() -> None:
     # 1.272, 1.419, 1.558, 1.679, 1.799 and 1.905 average to 1.6053
     report = _squares(claim("T", "mean", 1.609, 3, unit="s"))
     assert [f.check for f in run_checks(report)] == ["A-01"]
+
+
+# --- formulas that prove less than they seem to ---------------------------------------------------
+#
+# Spring: k = 4π²·0.200/0.569² = 24.387 N/m. Heat: 0.150·4186·7.6 = 4772 J.
+# Vinegar: 51.2 g in 1 dm³ is 5.12 g in 100 cm³. Range: 12.4²·sin(2·35°)/9.8 = 14.74 m.
+# Glycerine: Re = 1260·0.0290·0.00317/1.23 = 0.0942. Cube: 23.1³ mm³ = 12 326 mm³ = 12.3 cm³.
+
+
+def test_a_sample_calculation_is_not_the_formula_of_an_average() -> None:
+    # One burette reading worked out in numbers gives 21.65, the average of all three is 21.60.
+    report = graph(
+        formula("titre", "21.80 - 0.15"),
+        claim("titre", "mean", 21.60, 2, unit="cm^3"),
+    )
+    assert run_checks(report) == []
+
+
+SPRING = (const("m", 200.0, "g"), const("T", 0.569, "s"), formula("k", "4*pi^2*m/1000/T^2"))
+
+
+@pytest.mark.parametrize(
+    "report",
+    [
+        graph(*SPRING, claim("k", "value", 24.4, 1, unit="N/m")),
+        graph(
+            const("m", 150.0, "g"),
+            const("dT", 7.6, "K"),
+            formula("Q", "m*4186*dT"),
+            claim("Q", "value", 4772.0, 0, unit="J"),
+        ),
+        graph(
+            const("c", 51.2, "g/dm^3"),
+            formula("acidity", "c/10"),
+            claim("acidity", "value", 5.12, 2, unit="%"),
+        ),
+        graph(
+            const("v", 12.4, "m/s"),
+            const("theta", 35.0, "deg"),
+            formula("R", "v^2*sin(2*theta)/9.8"),
+            claim("R", "value", 14.7, 1, unit="m"),
+        ),
+    ],
+    ids=["grams to kilograms", "specific heat of water", "grams per 100 cm3", "g as a number"],
+)
+def test_a_number_in_a_formula_may_carry_a_unit(report: ClaimGraph) -> None:
+    assert run_checks(report) == []
+
+
+def test_a_formula_with_a_conversion_in_it_accuses_nobody() -> None:
+    # Whether the model or the student converted twice cannot be told from the formula.
+    assert run_checks(graph(*SPRING, claim("k", "value", 26.1, 1, unit="N/m"))) == []
+
+
+def test_a_wrong_uncertainty_is_found_next_to_a_conversion_in_the_formula() -> None:
+    # u = 24.387·√(0.005² + (2·0.002/0.569)²) = 0.21
+    report = graph(
+        const("m", 200.0, "g", 1.0),
+        const("T", 0.569, "s", 0.002),
+        formula("k", "4*pi^2*m/1000/T^2"),
+        claim("k", "value", 24.4, 1, u=0.9, unit="N/m", text="k = 24.4 ± 0.9 N/m"),
+    )
+    [flag] = run_checks(report)
+    assert flag.check == "B-01"
+    assert flag.expected is not None and flag.expected.uncertainty == 0.2
+
+
+def _reynolds(value: float) -> ClaimGraph:
+    return graph(
+        const("rho", 1260.0, "kg/m^3"),
+        const("v", 0.0290, "m/s"),
+        const("d", 3.17, "mm"),
+        const("eta", 1.23, "Pa*s"),
+        formula("Re", "rho*v*d/eta"),
+        claim("Re", "value", value, 3),
+    )
+
+
+def test_a_ratio_without_a_unit_is_computed_with_converted_inputs() -> None:
+    assert run_checks(_reynolds(0.094)) == []
+
+
+def test_a_wrong_ratio_without_a_unit_is_still_found() -> None:
+    [flag] = run_checks(_reynolds(0.118))
+    assert flag.check == "A-02"
+    assert flag.expected is not None and flag.expected.value == 0.094
+
+
+def test_a_result_without_a_unit_may_be_in_any_prefix() -> None:
+    cube = (const("a", 23.1, "mm"), formula("V", "a^3"))
+    assert run_checks(graph(*cube, claim("V", "value", 12.3, 1))) == []
+    assert [f.check for f in run_checks(graph(*cube, claim("V", "value", 14.3, 1)))] == ["A-02"]
+
+
+# --- statistics of a part of a column ------------------------------------------------------------
+#
+# Three groups of three in one column: means 18.0, 8.1 and 1.5; the whole column has mean 9.2.
+
+GROUPS = [18.0, 18.9, 17.0, 8.0, 9.0, 7.2, 2.1, 1.4, 1.0]
+
+
+@pytest.mark.parametrize("means", [[18.0, 8.1, 1.5], [18.0, 8.1, 1.5, 9.2]])
+def test_means_of_the_groups_in_a_column_are_not_held_to_all_of_it(means: list[float]) -> None:
+    claims = [claim("change", "mean", m, 1, unit="%") for m in means]
+    assert run_checks(graph(column("change", GROUPS, "%"), *claims)) == []
+
+
+def test_one_wrong_mean_stated_twice_is_still_found() -> None:
+    whole = column("change", GROUPS, "%")
+    twice = [
+        claim("change", "mean", 9.92, 2, unit="%"),
+        claim("change", "mean", 9.9, 1, unit="%"),
+    ]
+    assert [f.check for f in run_checks(graph(whole, *twice))] == ["A-01", "A-01"]
+
+
+def test_a_reading_quoted_from_its_column_is_not_taken_for_the_mean() -> None:
+    quoted = claim("T", "value", 1.419, 3, unit="s", text="at 50 cm the period was 1.419 s")
+    assert run_checks(graph(column("T", PERIODS, "s"), quoted)) == []
+
+
+# --- conclusions ---------------------------------------------------------------------------------
+
+
+def test_a_percent_error_next_to_a_judged_agreement_is_no_shortcut() -> None:
+    # The same quantity is compared with its uncertainty as well.
+    report = pendulum(
+        const("g_ref", 9.81, "m/s^2"),
+        claim("g", "value", 9.62, 2, u=0.11, unit="m/s^2", text="g = 9,62 ± 0,11 m/s^2"),
+        statement("percent_error_only", "g", "g_ref"),
+        statement("agrees", "g", "g_ref"),
+    )
+    assert run_checks(report) == []
+
+
+def test_two_figures_of_uncertainty_are_accepted_where_the_course_has_no_rule() -> None:
+    lenient = Profile(uncertainty_sig_figs="one_or_two")
+    rho = claim("rho", "value", 2.684, 3, u=0.022, unit="g/cm^3", text="2.684 ± 0.022 g/cm^3")
+    assert [f.check for f in run_checks(_cylinder(rho))] == ["E-01", "E-02"]
+    assert run_checks(_cylinder(rho), lenient) == []
+    g = claim("g", "value", 9.62, 2, u=0.106, unit="m/s^2", text="g = 9.62 ± 0.106 m/s^2")
+    assert [f.check for f in run_checks(pendulum(g), lenient)] == ["E-01"]
+
+
+@pytest.mark.parametrize(
+    "value, u, unit, flagged",
+    [
+        ("2.684", "0.022", "g/cm^3", []),
+        ("2.68", "0.022", "g/cm^3", []),
+        ("2.7", "0.022", "g/cm^3", ["E-02"]),
+        ("2684", "22", "kg/m^3", []),
+        ("2680", "22", "kg/m^3", []),
+    ],
+)
+def test_a_value_may_end_at_either_figure_of_its_uncertainty(
+    value: str, u: str, unit: str, flagged: list[str]
+) -> None:
+    decimals = len(value.partition(".")[2])
+    text = f"rho = {value} ± {u} {unit}"
+    rho = claim("rho", "value", float(value), decimals, u=float(u), unit=unit, text=text)
+    lenient = Profile(uncertainty_sig_figs="one_or_two")
+    assert [f.check for f in run_checks(_cylinder(rho), lenient)] == flagged

@@ -1,6 +1,11 @@
-"""D: units and dimensions. D-01 dimension mismatch, D-02 units not converted."""
+"""D: units and dimensions. D-01 dimension mismatch, D-02 units not converted.
+
+D-01 asks for the number that the formula or the column gives, in any prefix. A number that is
+neither belongs to another result, or the formula was misread, and then its unit proves nothing.
+"""
 
 from lablint.engine import fingerprints as fp
+from lablint.engine.arithmetic import STATS
 from lablint.engine.checks import (
     compare_step,
     derived_claims,
@@ -10,13 +15,27 @@ from lablint.engine.checks import (
     reported,
 )
 from lablint.engine.context import Context, incompatible, unit_or_none
+from lablint.engine.expr import ExprError
 from lablint.engine.flag import Flag
+from lablint.engine.graph import Claim, Quantity
+from lablint.engine.rounding import consistent
+
+
+def _is_statistic(ctx: Context, claim: Claim, q: Quantity) -> bool:
+    stat = "mean" if claim.stat == "value" else claim.stat
+    try:
+        value = STATS[stat](q.values or [])
+    except ExprError:  # the SD of a single reading
+        return False
+    return consistent(claim.value, value, claim.place, ctx.hidden(stat, q.name))
 
 
 def run(ctx: Context) -> list[Flag]:
     flags = []
     for claim, der in derived_claims(ctx):
         if der.dims_error:
+            if not der.agrees(claim):
+                continue
             flags.append(
                 make_flag(
                     "D-01",
@@ -66,7 +85,7 @@ def run(ctx: Context) -> list[Flag]:
             or claim.stat not in ("mean", "value", "sd", "se")
         ):
             continue
-        if incompatible(q.unit, claim.unit):
+        if incompatible(q.unit, claim.unit) and _is_statistic(ctx, claim, q):
             src, dst = unit_or_none(q.unit), unit_or_none(claim.unit)
             assert src is not None and dst is not None  # incompatible() parsed both
             flags.append(

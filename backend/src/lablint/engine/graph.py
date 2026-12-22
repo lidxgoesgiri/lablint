@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from lablint.engine.rounding import trailing_zeros, written
 
-MAX_RECOMPUTATIONS = 100
+MAX_RECOMPUTATIONS = 300
 
 Name = Field(pattern=r"^[A-Za-z][A-Za-z0-9_]*$", max_length=64)
 
@@ -58,6 +58,11 @@ class Claim(_Model):
     y: str | None = None
 
     @property
+    def of_line(self) -> bool:
+        """It belongs to a line through two columns, as the standard error of a slope does."""
+        return bool(self.x and self.y)
+
+    @property
     def place(self) -> int:
         """Decimal place the value was written to; below zero from the tens up.
 
@@ -93,6 +98,8 @@ class Recomputation(_Model):
     expr: str = Field(max_length=1500)
     anchor_id: str
     source_text: str
+    # Table cells computed with the same wrong formula. The first stands for all of them.
+    cells: int = Field(default=1, ge=1)
 
     @property
     def place(self) -> int:

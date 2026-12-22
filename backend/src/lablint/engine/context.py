@@ -1,6 +1,7 @@
 """Resolve a claim graph into the numbers, units and expanded formulas the checks use."""
 
 import contextlib
+import math
 import re
 from dataclasses import dataclass, field
 from functools import cached_property
@@ -20,9 +21,11 @@ from lablint.engine.units import Unit, UnitError, parse_unit, ureg
 _TRIG = (sympy.sin, sympy.cos, sympy.tan)
 _INVERSE = (sympy.asin, sympy.acos, sympy.atan)
 DEGREE = sympy.pi / 180
-# shortcut: the percent factor is found as a literal 100 in the formula text, so 1e2 or 10^2
-# is missed; compare both readings with the claim if such formulas show up.
-_HUNDRED = re.compile(r"(?<![\w.])100(?:\.0*)?(?![\w.])")
+# The numbers written in a formula, exponents aside. A small whole number or a simple fraction
+# belongs to the formula itself. Any other, as 1000, 9.8 or 4186, may stand for a quantity with a
+# unit or convert one, and the text does not say which.
+_NUMBER = re.compile(r"(?<![\w.^])(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?")
+PURE = {0.25, 0.5, 0.75, 1.5, *map(float, range(10))}
 
 
 # A formula written out down to its measured inputs is not checked beyond this size. Real reports
@@ -100,6 +103,11 @@ def _is_angle_unit(unit_text: str | None) -> bool:
     return unit is not None and unit in (ureg.degree, ureg.radian)
 
 
+def _to_base(unit: Unit | None) -> float:
+    assert unit is not None  # only asked for units that were parsed
+    return float(ureg.Quantity(1.0, unit).to_base_units().magnitude)
+
+
 @dataclass
 class Derivation:
     """A derived quantity: its formula expanded down to measured inputs, ready to evaluate."""
@@ -117,6 +125,8 @@ class Derivation:
     unit: str | None
     si: bool
     dims_error: dict[str, str] | None = None
+    certain: bool = True  # it may call a claim wrong, and not only confirm one
+    any_prefix: bool = False  # it says nothing about the power of ten of a claim
     _props: dict[Method, Propagation | None] = field(default_factory=dict, repr=False)
 
     def env(self, raw: dict[str, float] | None = None) -> dict[str, float]:
@@ -253,6 +263,30 @@ class Derivation:
         )
 
 
+def _computable(*readings: Derivation) -> list[Derivation]:
+    """The readings that give a number."""
+    good = []
+    for reading in readings:
+        with contextlib.suppress(ExprError):
+            _ = reading.value  # evaluated now, so no check meets an ExprError later
+            good.append(reading)
+    return good
+
+
+def _any_prefix(readings: list[Derivation], stated: float | None) -> list[Derivation]:
+    """The readings of a result of unknown unit, each in the prefix that is nearest to it."""
+    good = _computable(*readings)
+    for reading in good:
+        if not (reading.value and stated):
+            continue
+        steps = math.log10(abs(reading.value)) - math.log10(abs(stated))
+        if 0.9 < abs(steps) < 100:  # further apart than any prefix, nothing is compared
+            reading.out_factor *= 10.0 ** round(steps)
+            reading.any_prefix = True
+            del reading.value  # cached with the factor before
+    return good
+
+
 class Context:
     def __init__(self, graph: ClaimGraph, profile: Profile) -> None:
         self.graph = graph
@@ -264,10 +298,12 @@ class Context:
             if f.target in self.formulas:
                 continue
             try:
-                self.formulas[f.target] = parse(f.expr)
-                self.formula_text[f.target] = f.expr
+                expr = parse(f.expr)
             except ExprError:
-                pass  # extraction validates formulas; an invalid one is skipped, not fatal
+                continue  # extraction validates formulas; an invalid one is skipped, not fatal
+            if expr.free_symbols:  # else it is one row worked out in numbers, not a formula
+                self.formulas[f.target] = expr
+                self.formula_text[f.target] = f.expr
         self._expanded = self._expand_all()
         self._derivations: dict[tuple[str, str | None], Derivation | None] = {}
         # (value, anchor) of every number the graph confirms: no other reading may accuse it.
@@ -369,78 +405,125 @@ class Context:
         return self._expanded.get(target)
 
     def derivation(self, target: str, unit_text: str | None) -> Derivation | None:
+        """The formula as a claim confirms it, or else as it may call the claim wrong."""
         key = (target, unit_text)
         if key not in self._derivations:
-            self._derivations[key] = self._derive(target, unit_text)
+            readings = self.readings(target, unit_text)
+            claims = self._claims(target, unit_text) if len(readings) > 1 else []
+            self._derivations[key] = next(
+                (r for r in readings if any(map(r.agrees, claims))),
+                next((r for r in readings if r.certain), None),
+            )
         return self._derivations[key]
 
-    def _derive(self, target: str, unit_text: str | None) -> Derivation | None:
+    def _claims(self, target: str, unit_text: str | None) -> list[Claim]:
+        return [
+            c
+            for c in self.graph.claims
+            if c.quantity == target and c.unit == unit_text and c.stat in ("value", "mean")
+        ]
+
+    def _numbers(self, target: str) -> set[float]:
+        """The numbers written in the formula and in those it builds on."""
+        found: set[float] = set()
+        todo, seen = {target}, set()
+        while todo:
+            name = todo.pop()
+            seen.add(name)
+            found |= {float(x) for x in _NUMBER.findall(self.formula_text[name])}
+            inputs = {s.name for s in self.formulas[name].free_symbols}
+            todo |= (inputs & self.formulas.keys()) - seen
+        return found
+
+    def readings(self, target: str, unit_text: str | None) -> list[Derivation]:
+        """The ways to read the formula: with its inputs converted, or with the written numbers.
+
+        One of them where the units leave no doubt. Both when no unit is written for the result, or
+        when a number in the formula may carry a unit.
+        """
         expr = self.expanded(target)
         if expr is None:
-            return None
+            return []
         names = sorted(s.name for s in expr.free_symbols)
         raw, raw_u, units, columns = {}, {}, {}, {}
         for name in names:
             base = self.base(name)
             if base is None:
-                return None
+                return []
             raw[name], raw_u[name] = base
             units[name] = self.quantities[name].unit
             if len(self.quantities[name].values or []) > 1:
                 columns[name] = list(self.quantities[name].values or [])
+        stated = self._stated(target, unit_text)
         if unit_text is None and target in self.quantities:
             unit_text = self.quantities[target].unit
         # An input with no unit written is read as a plain number (a count, a ratio).
-        unitless = any(units[n] is None for n in names)
+        unitless = [n for n in names if units[n] is None]
         in_units = {
             n: ureg.dimensionless if units[n] is None else unit_or_none(units[n]) for n in names
         }
         out_unit = unit_or_none(unit_text)
-        dims_error = None
-        si = out_unit is not None and all(u is not None for u in in_units.values())
-        if si and out_unit is not None:  # si implies out_unit; restated for the type checker
-            dims_error = self._dimensions(expr, raw, in_units, out_unit)
-            if dims_error and "reason" in dims_error and columns:
-                # The formula may only fail at the means, as 1/x does for settings around zero.
-                last = {**raw, **{n: v[-1] for n, v in columns.items()}}
-                dims_error = self._dimensions(expr, last, in_units, out_unit)
-            # shortcut: an angle without a unit under a degree profile keeps the written numbers,
-            # so nothing else in that formula is converted; give such angles a unit if it matters.
-            degrees = self.profile.angle_unit == "deg" and has_angles(expr)
-            if unitless and (dims_error or degrees):
-                si, dims_error = False, None  # the plain-number reading does not fit: no proof
-        if si and out_unit is not None:
-            factor = {
-                n: float(ureg.Quantity(1.0, in_units[n]).to_base_units().magnitude) for n in names
-            }
-            out_factor = float(ureg.Quantity(1.0, out_unit).to_base_units().magnitude)
-            if out_unit == ureg.percent and _HUNDRED.search(self.formula_text[target]):
-                out_factor = 1.0  # the formula multiplies by 100 itself: its result is in percent
-        else:
-            factor, out_factor = dict.fromkeys(names, 1.0), 1.0
-            if self.profile.angle_unit == "deg":
-                expr = scale_angles(expr, DEGREE)
         tables = {(self.quantities[n].anchor_id, len(v)) for n, v in columns.items()}
-        der = Derivation(
-            target,
-            expr,
-            raw,
-            raw_u,
-            units,
-            columns,
-            len(tables) == 1,
-            factor,
-            out_factor,
-            unit_text,
-            si,
-            dims_error,
+        numbers = self._numbers(target)
+        # A formula that multiplies by 100 itself gives its result in percent.
+        hundred = (
+            out_unit == ureg.percent and 100.0 in numbers and ureg.percent not in in_units.values()
         )
-        if dims_error is None:
-            try:
-                _ = der.value  # evaluate now so an ExprError rejects the derivation
-            except ExprError:
-                return None
-        return der
+
+        def read(si: bool, dims_error: dict[str, str] | None = None) -> Derivation:
+            factor, out_factor = dict.fromkeys(names, 1.0), 1.0
+            if si:
+                factor = {n: _to_base(in_units[n]) for n in names}
+                out_factor = 1.0 if hundred or out_unit is None else _to_base(out_unit)
+            degrees = not si and self.profile.angle_unit == "deg"
+            return Derivation(
+                target,
+                scale_angles(expr, DEGREE) if degrees else expr,
+                raw,
+                raw_u,
+                units,
+                columns,
+                len(tables) == 1,
+                factor,
+                out_factor,
+                unit_text,
+                si,
+                dims_error,
+            )
+
+        plain = read(False)
+        if None in in_units.values() or (out_unit is None and (unit_text or unitless == names)):
+            return _computable(plain)
+        target_unit = out_unit or ureg.dimensionless
+        dims_error = self._dimensions(expr, raw, in_units, target_unit)
+        if dims_error and "reason" in dims_error and columns:
+            # The formula may only fail at the means, as 1/x does for settings around zero.
+            last = {**raw, **{n: v[-1] for n, v in columns.items()}}
+            dims_error = self._dimensions(expr, last, in_units, target_unit)
+        if numbers - PURE - ({100.0} if hundred else set()):
+            both = _computable(read(True), plain)
+            for reading in both:
+                reading.certain = False
+            return both
+        # shortcut: an angle without a unit under a degree profile keeps the written numbers,
+        # so nothing else in that formula is converted; give such angles a unit if it matters.
+        degrees = self.profile.angle_unit == "deg" and has_angles(expr)
+        if unitless and (dims_error or degrees):
+            return _any_prefix([plain], stated)  # the unit that is missing may hide a prefix
+        if out_unit is None:
+            broken = dims_error is not None and "reason" in dims_error
+            both = [plain] if broken else [read(True), plain]
+            return _any_prefix(both, stated) if dims_error else _computable(*both)
+        if dims_error:
+            return _any_prefix([read(True, dims_error), read(False, dims_error)], stated)
+        return _computable(read(True))
+
+    def _stated(self, target: str, unit_text: str | None) -> float | None:
+        """The number the report gives for ``target``, or the average of its column."""
+        q = self.quantities.get(target)
+        if q is not None and q.values:
+            return float(np.mean(q.values))
+        return next((c.value for c in self._claims(target, unit_text)), None)
 
     @staticmethod
     def _dimensions(

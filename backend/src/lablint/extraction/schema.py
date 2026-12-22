@@ -64,18 +64,26 @@ class LLMRecomputation(_Strict):
     source_text: str
 
 
+class LLMTableFormula(_Strict):
+    cell: str
+    expr: str
+
+
 class LLMOutput(_Strict):
     quantities: list[LLMQuantity]
     formulas: list[LLMFormula]
     claims: list[LLMClaim]
     statements: list[LLMStatement]
-    recomputations: list[LLMRecomputation] = []  # none in a reading of prompt v4 or older
+    # Both are empty in a stored reading of an older prompt.
+    table_formulas: list[LLMTableFormula] = []
+    recomputations: list[LLMRecomputation] = []
 
 
 def output_schema() -> dict[str, Any]:
     schema = LLMOutput.model_json_schema()
     # Strict structured outputs want every field listed as required, and no defaults.
-    schema["properties"]["recomputations"].pop("default")
+    for field in schema["properties"].values():
+        field.pop("default", None)
     schema["required"] = list(schema["properties"])
     return schema
 
@@ -87,6 +95,7 @@ RejectReason = Literal[
     "number",  # a number is not written in the document at that anchor
     "ambiguous_number",  # the number is there, but 1.250 could be read two ways
     "formula",  # outside the formula grammar, or uses an undefined variable
+    "misfit",  # it does not give the numbers of the table cells it was read for
     "unit",  # not a whitelisted unit
     "duplicate",  # a second quantity with the same name
 ]

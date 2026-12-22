@@ -49,12 +49,23 @@ def _uses_uncertainty(ctx: Context) -> bool:
     return any(q.uncertainty for q in graph.quantities) or any(c.uncertainty for c in graph.claims)
 
 
+def _judged(ctx: Context, quantity: str) -> bool:
+    """The report also says whether the quantity agrees with a reference."""
+    return any(
+        s.quantity == quantity and s.kind in ("agrees", "disagrees") for s in ctx.graph.statements
+    )
+
+
 def run(ctx: Context) -> list[Flag]:
     flags = []
     profile = ctx.profile
     for st in ctx.graph.statements:
         if st.kind == "percent_error_only":
-            if profile.require_uncertainty_with_percent_error and _uses_uncertainty(ctx):
+            if (
+                profile.require_uncertainty_with_percent_error
+                and _uses_uncertainty(ctx)
+                and not _judged(ctx, st.quantity)
+            ):
                 flags.append(
                     make_flag(
                         "G-03",

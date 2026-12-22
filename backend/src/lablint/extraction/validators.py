@@ -14,11 +14,13 @@ import math
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
+from itertools import zip_longest
 from typing import Any, get_args
 
 from pydantic import BaseModel, ValidationError
 
 from lablint.engine.arithmetic import compute
+from lablint.engine.checks.recomputed import agrees, fitting
 from lablint.engine.expr import ExprError, parse
 from lablint.engine.graph import (
     MAX_RECOMPUTATIONS,
@@ -29,15 +31,18 @@ from lablint.engine.graph import (
     Recomputation,
     Statement,
 )
+from lablint.engine.rounding import mantissa
 from lablint.engine.units import UnitError, parse_unit
 from lablint.extraction.schema import (
     ItemKind,
+    LLMFormula,
     LLMOutput,
     LLMQuantity,
     LLMRecomputation,
     RejectedItem,
     RejectReason,
 )
+from lablint.extraction.table_formulas import SUMMARY, Filled, Sheet, lines
 from lablint.ingestion.document_model import Cell, DocumentModel, Locale, Table
 from lablint.ingestion.locale_detect import number_style
 
@@ -60,12 +65,9 @@ _NUMBER = re.compile(
 # The run pipeline gives the tables of the data files the IDs d1:t-1, d2:t-1 and so on.
 _DATA_FILE = re.compile(r"d\d+:")
 _MIN_QUOTE = 5
-# The label of a row that sums up the ones above it.
-_SUMMARY = re.compile(
-    r"\b(?:mean|average|avg|rata|rataan|rerata|sd|se|sem|std\w*|dev|deviation|deviasi|simpangan"
-    r"|uncertainty|ketidakpastian|total|jumlah|sum)\b|x̄",
-    re.I,
-)
+MAX_FORMULAS = 100  # a formula that fits no cell costs time as well
+# A table cell that holds one number and at most its unit. No headers: 1/f, 10T (s), 5 (control).
+_ONE_NUMBER = re.compile(r"[\s≈~=+]*(?!\d+\s*/)[-−]?\d(?:[^(]|(?<=/)\()*")
 _STARTS_WITH_NUMBER = re.compile(r"[-−+]?\d")
 # A line such as "Percent error: 2.8 %" states a number and judges nothing.
 _ONLY_A_PERCENT = re.compile(r"[^:=]*[:=]\s*[-−]?\d+(?:[.,]\d+)?\s*(?:%|percent|persen)\s*\.?")
@@ -310,7 +312,7 @@ class _Anchors:
             line[col].text
             for line, label in zip(lines, labels, strict=True)
             if col < len(line)
-            and not _SUMMARY.search(label)
+            and not SUMMARY.search(label)
             and (not numbered or not label or _STARTS_WITH_NUMBER.match(label))
         ]
 
@@ -333,11 +335,25 @@ class _Anchors:
                         return [n[0].value for n in found]
         return None
 
+    def sheet(self, table: Table) -> Sheet:
+        """``table`` with the number of each cell, where a cell holds one that can be read."""
+        mixed = self.unsettled or _mixed(self.texts[table.id])
+
+        def number(cell: Cell | None) -> Number | None:
+            text = _AFTER_PLUS_MINUS.split(_prep(cell.text))[0] if cell else ""
+            if not cell or not _ONE_NUMBER.fullmatch(text):
+                return None
+            found = self.read(cell.id, text, mixed)
+            return found[0] if len(found) == 1 else None
+
+        rows = list(zip(*zip_longest(*table.rows), strict=True))  # all as long as the longest
+        return Sheet(rows, [[number(cell) for cell in row] for row in rows])
+
     def written(self) -> set[float]:
         """Every number of the document without its power of ten: 23.47 mL and 0.02347 L agree."""
         ids = {i for i in self.texts if i not in self.tables}  # a table repeats its cells
         numbers = [n for i in ids for t in self.texts[i] for n in self.read(i, t, True)]
-        return {_mantissa(n.value) for n in numbers if n.value}
+        return {mantissa(n.value) for n in numbers if n.value}
 
     def places_of(self, anchor_id: str, source_text: str) -> list[str]:
         """Elements and cells that hold ``source_text``, the one the model named first."""
@@ -354,11 +370,50 @@ _CONSTANTS = (273.15, 273.0, 9.8, 9.81, 8.314, 8.31, 6.022, 6.626, 1.381, 1.602,
 _AFTER_PLUS_MINUS = re.compile(r"±|\+/-|\+-")
 
 
-def _mantissa(x: float) -> float:
-    return float(f"{abs(x):.9e}".partition("e")[0])
+_KNOWN = {mantissa(c) for c in (1.0, *_CONSTANTS)}  # 1.0 stands for every power of ten
 
 
-_KNOWN = {_mantissa(c) for c in (1.0, *_CONSTANTS)}  # 1.0 stands for every power of ten
+def _computed_from(expr: str, written: set[float]) -> list[float] | None:
+    """The numbers of the report behind ``expr``. None when it holds one that is not written."""
+    try:
+        numbers = compute(expr).numbers
+    except ExprError:
+        return None
+    data = [n for n in numbers if abs(n) not in _PLAIN and mantissa(n) not in _KNOWN]
+    return data if all(mantissa(n) in written for n in data) else None
+
+
+def _line(cells: list[Filled], written: set[float]) -> list[Recomputation]:
+    """The cells of one table formula that the numbers of the report can compute."""
+    line = []
+    for f in cells:
+        if _computed_from(f.expr, written) is None:
+            continue
+        with contextlib.suppress(ValidationError):
+            line.append(
+                Recomputation(
+                    label=f.label[:120],
+                    value=f.value,
+                    decimals=min(max(f.decimals, 0), 15),
+                    unit=f.unit if f.unit and len(f.unit) <= 40 else None,
+                    expr=f.expr,
+                    anchor_id=f.cell.id,
+                    source_text=f.cell.text,
+                )
+            )
+    return line
+
+
+def _score(line: list[Recomputation]) -> int:
+    """How far the cells speak for a way to fill their formula."""
+    return sum(1 if agrees(r) else -1 for r in line)
+
+
+def _misfit(line: list[Recomputation]) -> tuple[LLMFormula, Rejected]:
+    r = next(r for r in line if not agrees(r))
+    item = LLMFormula(target=r.label, expr=r.expr, anchor_id=r.anchor_id, source_text=r.label)
+    detail = f"{r.expr} is {compute(r.expr).value:.4g}, but the table says {r.value:g}"
+    return item, Rejected("misfit", detail)
 
 
 def _recomputation(
@@ -369,15 +424,9 @@ def _recomputation(
     A dropped one is not listed as left out: it is the model's way to check a result, not a part
     of the report.
     """
-    try:
-        numbers = compute(raw.expr).numbers
-    except ExprError:
-        return None
-    data = [n for n in numbers if abs(n) not in _PLAIN and _mantissa(n) not in _KNOWN]
-    if not all(_mantissa(n) in written for n in data):
-        return None
-    if all(_mantissa(n) == _mantissa(raw.value) for n in data):
-        return None  # the result restated: it would confirm itself
+    data = _computed_from(raw.expr, written)
+    if data is None or all(mantissa(n) == mantissa(raw.value) for n in data):
+        return None  # not from the report, or the result restated: it would confirm itself
     for place in anchors.places_of(raw.anchor_id, raw.source_text):
         text = anchors.check(place, raw.source_text)
         # The number right after a ± is an uncertainty, which the claim graph propagates.
@@ -408,7 +457,7 @@ def _not_recomputed(
     rejected: list[RejectedItem], recomputations: list[Recomputation]
 ) -> list[RejectedItem]:
     """``rejected`` without the items that a recomputation checks or computes with."""
-    used = {_mantissa(n) for r in recomputations for n in compute(r.expr).numbers}
+    used = {mantissa(n) for r in recomputations for n in compute(r.expr).numbers}
     results = {(r.anchor_id, r.value) for r in recomputations}
     lines = {r.anchor_id for r in recomputations}
 
@@ -417,7 +466,7 @@ def _not_recomputed(
         if r.kind == "claim":
             return (item["anchor_id"], item["value"]) in results
         if r.kind == "quantity" and item["kind"] != "derived":
-            return bool(item["value"]) and _mantissa(item["value"]) in used
+            return bool(item["value"]) and mantissa(item["value"]) in used
         return r.kind != "statement" and item["anchor_id"] in lines
 
     return [r for r in rejected if not covered(r)]
@@ -426,7 +475,7 @@ def _not_recomputed(
 def _numbers(graph: ClaimGraph) -> set[float]:
     columns = [v for q in graph.quantities for v in q.values or []]
     single = [q.value for q in graph.quantities] + [c.value for c in graph.claims]
-    return {_mantissa(v) for v in [*columns, *single] if v is not None}
+    return {mantissa(v) for v in [*columns, *single] if v is not None}
 
 
 def still_valid(before: ClaimGraph, edited: ClaimGraph) -> list[Recomputation]:
@@ -438,7 +487,7 @@ def still_valid(before: ClaimGraph, edited: ClaimGraph) -> list[Recomputation]:
     return [
         r
         for r in before.recomputations
-        if gone.isdisjoint(map(_mantissa, (r.value, *compute(r.expr).numbers)))
+        if gone.isdisjoint(map(mantissa, (r.value, *compute(r.expr).numbers)))
     ]
 
 
@@ -523,7 +572,7 @@ def _stated_se(q: Quantity, claims: list[Claim]) -> list[float]:
     return [
         c.value
         for c in claims
-        if c.stat == "se" and c.quantity == q.name and _same_unit(c.unit, q.unit)
+        if (c.stat, c.quantity, c.of_line) == ("se", q.name, False) and _same_unit(c.unit, q.unit)
     ]
 
 
@@ -684,22 +733,36 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
             reject("statement", raw_s, exc)
 
     recomputations: list[Recomputation] = []
-    if output.recomputations:
+    if output.table_formulas or output.recomputations:
         written, taken = anchors.written(), set[tuple[float, str]]()
+        named = [f for f in output.table_formulas if f.cell.partition(":r")[0] in anchors.tables]
+        sheets = {t.id: anchors.sheet(t) for t in anchors.tables.values()} if named else {}
+        for ways in lines(named[:MAX_FORMULAS], sheets):
+            if len(recomputations) >= MAX_RECOMPUTATIONS:
+                break
+            # A cell that another formula gave before is not computed again.
+            free = [[f for f in cells if (f.value, f.cell.id) not in taken] for cells in ways]
+            computed = max((_line(cells, written) for cells in free), key=_score)
+            fits = fitting(computed)
+            recomputations += fits
+            if fits:
+                taken |= {(r.value, r.anchor_id) for r in computed}
+            elif computed:  # these cells are not checked, and the user should know
+                reject("formula", *_misfit(computed))
         for raw_r in output.recomputations[:MAX_RECOMPUTATIONS]:
-            r = _recomputation(raw_r, anchors, written, taken)
-            if r:
-                recomputations.append(r)
-                taken.add((r.value, r.anchor_id))
+            one = _recomputation(raw_r, anchors, written, taken)
+            if one:
+                recomputations.append(one)
+                taken.add((one.value, one.anchor_id))
 
     graph = ClaimGraph(
         quantities=quantities,
         formulas=formulas,
         claims=claims,
         statements=statements,
-        recomputations=recomputations,
+        recomputations=recomputations[:MAX_RECOMPUTATIONS],
     )
-    rejected = _not_recomputed(rejected, recomputations)
+    rejected = _not_recomputed(rejected, graph.recomputations)
     kinds = get_args(ItemKind)
     rejected.sort(key=lambda r: kinds.index(r.kind))  # stable: listed in the order of the graph
     return graph, rejected

@@ -182,13 +182,14 @@ class Computed:
         slack = 0.0
         for i, token in enumerate(self._tokens):
             mantissa, _, exponent = token.lower().partition("e")
-            decimals = len(mantissa.partition(".")[2])
-            # A whole number is a count, a power or a factor, and a reading in a list is the data
-            # itself. Any other number may have been rounded before the student went on with it.
-            if not decimals or token.start_pos in readings:
+            _, point, decimals = mantissa.partition(".")
+            # A whole number is a count, a power or a factor, 0.5 is one half, and a reading in a
+            # list is the data itself. Any other number may have been rounded before the student
+            # went on with it, also a whole one that is written with its point: 24.
+            if not point or token == "0.5" or token.start_pos in readings:
                 continue
             moved = list(self.numbers)
-            moved[i] += 0.5 * 10.0 ** (int(exponent or 0) - decimals)
+            moved[i] += 0.5 * 10.0 ** (int(exponent or 0) - len(decimals))
             try:
                 slack += abs(self.again(moved) - self.value)
             except ExprError:
@@ -202,9 +203,11 @@ class Computed:
 
     @property
     def average_of(self) -> tuple[float, ...]:
-        """The readings, when the expression is one plain average."""
-        plain = self._tree.data == "stat" and self._tree.children[0] == "mean"
-        return self.numbers if plain else ()
+        """The readings with their signs, when the expression is one plain average."""
+        if self.statistic is None or self._tree.data != "stat" or self.statistic[0] != "mean":
+            return ()
+        [readings] = self.statistic[1]
+        return tuple(readings)
 
     @property
     def statistic(self) -> tuple[str, list[list[float]]] | None:

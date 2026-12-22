@@ -115,7 +115,6 @@ def _scenarios() -> list[tuple[ClaimGraph, Profile | None]]:
                 const("g_ref", 9.81, "m/s^2"),
                 claim("g", "value", 9.62, 2, unit="m/s^2"),
                 claim("g", "percent_error", 0.019, 3, unit="%"),
-                statement("agrees", "g", "g_ref"),
                 statement("percent_error_only", "g"),
             ),
             None,

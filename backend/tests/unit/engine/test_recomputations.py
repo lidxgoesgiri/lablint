@@ -160,6 +160,36 @@ def test_an_average_that_leaves_one_reading_out_is_a_note() -> None:
     assert flag.explanation is not None and "without 24.1" in flag.explanation
 
 
+def test_an_average_without_its_minus_signs_is_an_error() -> None:
+    # (2.1 − 1.4 + 1.0)/3 = 0.57. Without the sign it is 1.5, which 2.1 and 1.0 alone give as well.
+    [flag] = check(result("Mean change", 1.5, "mean([2.1, -1.4, 1.0])", decimals=1, unit="%"))
+    assert flag.severity == "error"
+    assert flag.expected is not None and flag.expected.value == 0.57
+
+
+def test_a_negative_reading_that_is_left_out_keeps_its_sign() -> None:
+    # (2.0 + 2.2)/2 = 2.1
+    [flag] = check(result("Mean change", 2.1, "mean([2.0, -7.0, 2.2])", decimals=1, unit="%"))
+    assert flag.severity == "info"
+    assert flag.explanation is not None and "without -7" in flag.explanation
+
+
+def test_the_half_in_a_formula_is_exact() -> None:
+    # 0.5 is no reading that was rounded from anything between 0.45 and 0.55.
+    assert check(result("KE", 0.0758, "0.5*0.503*0.549^2", decimals=4)) == []
+    [flag] = check(result("KE", 0.0798, "0.5*0.503*0.549^2", decimals=4))
+    assert flag.check == "A-02"
+
+
+def test_numbers_at_the_ends_of_the_float_range_do_not_stop_the_run() -> None:
+    far = [
+        result("a", 1e300, "2.5e-300*3"),
+        result("b", 1e-300, "2.5e300*3", anchor="p-2"),
+        result("c", 3.0, "1e300/7", anchor="p-3"),
+    ]
+    assert check(*far) == []
+
+
 def test_an_expression_the_engine_cannot_compute_is_skipped() -> None:
     assert check(result("x", 3.0, "m/V")) == []
 
@@ -228,6 +258,12 @@ def test_a_result_is_not_blamed_for_a_mistake_in_its_input() -> None:
     moles = result("Moles", 0.0235, "0.100*0.02347", decimals=4, unit="mol", text="2.35 × 10^-2")
     c = result("c", 0.0939, "0.0235/(25.00/1000)", decimals=4, unit="mol/L", anchor="p-2")
     assert [f.quantity for f in check(moles, c)] == ["Moles"]
+
+
+def test_a_negative_result_that_is_wrong_is_put_right_as_well() -> None:
+    cooled = result("Change of temperature", -8.2, "20.4 - 29.4", decimals=1, anchor="p-1")
+    heat = result("Heat", -36.0, "4.0 * -8.2", decimals=1, anchor="p-2")
+    assert [f.quantity for f in check(cooled, heat)] == ["Change of temperature"]
 
 
 def test_a_needless_unit_conversion_does_not_blow_up_the_correction() -> None:

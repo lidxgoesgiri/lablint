@@ -27,9 +27,11 @@ labels:
   max_min: max-min
   one: one significant figure
   one_or_two_if_leading_one: "one significant figure, or two when the first digit is 1"
+  one_or_two: one or two significant figures
   two: two significant figures
 
 _rows: "The formula was applied to each of the {rows_n} rows and the results averaged."
+_line: "{line_n} cells of this table share the mistake, so look at the formula you used for them."
 _possible: "Several mistakes reproduce your number: {mistakes}."
 _differ: "With your own uncertainty the result is {with_reported_result}; with the recomputed uncertainty it is {with_recomputed_result}."
 

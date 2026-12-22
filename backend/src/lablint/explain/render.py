@@ -76,6 +76,8 @@ def render(flag: Flag, locale: str = "en") -> str:
         parts.append(templates["_rows"])
     if any(step.get("step") == "differ" and step.get("value") for step in flag.trace):
         parts.append(templates["_differ"])
+    if any(step.get("step") == "line" for step in flag.trace):
+        parts.append(templates["_line"])
     text = " ".join(p.format_map(ctx) for p in parts if p)
     text = re.sub(r"\s+", " ", text)
     return re.sub(r"\s+([.,;:)])", r"\1", text).strip()

@@ -47,7 +47,9 @@ def run(ctx: Context) -> list[Flag]:
         # passed. A value that ends left of where its uncertainty ends is flagged as well; one
         # that ends right of it in a whole number, as 2684 ± 20, stays accepted.
         coarse = claim.decimals == decimals and claim.place < place
-        if claim.decimals != decimals or coarse:
+        # Without a rule of the course, 2.68 ± 0.022 ends where the first figure of 0.022 does.
+        first = rule == "one_or_two" and w.sig_figs == 2 and claim.place == place - 1
+        if (claim.decimals != decimals or coarse) and not first:
             target = place if coarse else decimals
             value = round_decimals(claim.value, target)
             flag = make_flag(

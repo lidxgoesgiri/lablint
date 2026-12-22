@@ -73,7 +73,8 @@ def test_pendulum_correct_claim_has_no_flags() -> None:
     "stat, value, decimals, expected",
     [
         ("mean", 2.031, 3, ("A-01", None)),
-        ("value", 2.031, 3, ("A-01", None)),  # a plain value on a data column means its mean
+        # a plain value on a data column means its mean, unless it is one of the readings
+        ("value", 2.029, 3, ("A-01", None)),
         ("sd", 0.0025, 4, ("A-01", "M-03")),  # wrote the standard error as SD
         ("se", 0.0044, 4, ("A-01", "M-03")),  # wrote the SD as standard error
         ("sd", 0.0036, 4, ("A-01", "M-04")),  # population SD (ddof = 0)
@@ -742,3 +743,37 @@ def test_d01_column_statistic_in_wrong_dimension() -> None:
     assert summary(
         flags_of(graph(column("T", T_COL, "s"), claim("T", "mean", 2.026, 3, unit="m")))
     ) == [("D-01", None)]
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        # the standard error of the slope of T against L, with and without its unit
+        claim("T", "se", 0.0021, 4, unit="s/m", x="L", y="T"),
+        claim("T", "se", 0.0021, 4, x="L", y="T"),
+        # the sum of the squared deviations
+        claim("T", "value", 0.063, 4, unit="s^2"),
+    ],
+)
+def test_a_number_that_is_no_statistic_of_the_column_accuses_nobody(other: Claim) -> None:
+    assert flags_of(graph(column("T", T_COL, "s"), other)) == []
+
+
+@pytest.mark.parametrize(
+    "value, decimals, unit, wrong",
+    [
+        (2.70, 2, "g/cm^2", True),  # 27.0 g in 10.0 mL is 2.70 g/cm^3: only the unit is wrong
+        (2700.0, 0, "kg/m^2", True),
+        (5.31, 2, "g/cm^2", False),  # another result that was given the name rho
+    ],
+)
+def test_d01_needs_the_number_that_the_formula_gives(
+    value: float, decimals: int, unit: str, wrong: bool
+) -> None:
+    g = graph(
+        const("m", 27.0, "g"),
+        const("V", 10.0, "mL"),
+        formula("rho", "m/V"),
+        claim("rho", "value", value, decimals, unit=unit),
+    )
+    assert summary(flags_of(g)) == ([("D-01", None)] if wrong else [])

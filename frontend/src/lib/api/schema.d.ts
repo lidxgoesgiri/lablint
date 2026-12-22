@@ -627,6 +627,11 @@ export interface components {
             anchor_id: string;
             /** Source Text */
             source_text: string;
+            /**
+             * Cells
+             * @default 1
+             */
+            cells: number;
         };
         /**
          * RejectedItem
@@ -642,7 +647,7 @@ export interface components {
              * Reason
              * @enum {string}
              */
-            reason: "schema" | "anchor" | "number" | "ambiguous_number" | "formula" | "unit" | "duplicate";
+            reason: "schema" | "anchor" | "number" | "ambiguous_number" | "formula" | "misfit" | "unit" | "duplicate";
             /** Detail */
             detail: string;
             /** Item */
