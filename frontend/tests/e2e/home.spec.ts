@@ -324,6 +324,24 @@ for (const device of ["iPhone 13", "Galaxy S8"]) {
   });
 }
 
+test("a long result fits the list of matches on a phone", async ({ browser }) => {
+  const context = await browser.newContext({ ...devices["Galaxy S8"] });
+  const page = await context.newPage();
+  await page.goto("/runs/example-pendulum");
+  await page.getByText(/ other results match$/).click();
+  const table = page.getByRole("table").filter({ has: page.getByRole("columnheader", { name: "Recomputed" }) });
+  // The example has short results only, so one of its rows gets the text of a chemistry report.
+  const past = await table.evaluate((t: HTMLTableElement) => {
+    const [name, report, recomputed] = t.rows[1].cells;
+    name.firstElementChild!.textContent = "Concentration_stock (mean)";
+    report.textContent = "3.614 × 10⁻⁶ mol dm⁻³";
+    recomputed.textContent = "≈ 3.61298 × 10⁻⁶";
+    return t.getBoundingClientRect().right - t.closest("details")!.getBoundingClientRect().right;
+  });
+  expect(past).toBeLessThanOrEqual(0);
+  await context.close();
+});
+
 test("no page scrolls sideways on desktop and tablet viewports", async ({ page }) => {
   for (const viewport of [
     { width: 1280, height: 800 },
