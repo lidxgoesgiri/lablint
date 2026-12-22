@@ -12,6 +12,7 @@ from docx.oxml import parse_xml
 from fpdf import FPDF
 
 from lablint.ingestion import child
+from tests.unit.ingestion.word_pdf import WordPdf
 
 M_NS = 'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"'
 # g = 4π^2 L / T^2
@@ -23,6 +24,11 @@ OMML_PENDULUM = (
     "</m:f></m:oMath></m:oMathPara>"
 )
 TABLE_ROWS = [("L (m)", "T (s)"), ("1,000", "2,031"), ("0,800", "1,795")]
+
+
+@pytest.fixture
+def pdf() -> WordPdf:
+    return WordPdf()
 
 
 @pytest.fixture
