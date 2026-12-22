@@ -155,6 +155,27 @@ describe("UploadForm on a server that was asleep", () => {
     expect(screen.queryByText(/waking up/)).toBeNull();
     expect(screen.getByRole("radio", { name: "Simple pendulum" })).toBeTruthy();
   });
+
+  it("does not ask again, nor speak of waking up, when the host refuses to wake it", async () => {
+    vi.useFakeTimers();
+    const labs = vi.fn(() => Promise.resolve(new Response("<title>Just a moment...</title>", { status: 429 })));
+    form({ labs });
+
+    await act(() => vi.advanceTimersByTimeAsync(20_000));
+    expect(labs).toHaveBeenCalledOnce();
+    expect(screen.getByText("The labs load once the server is awake.")).toBeTruthy();
+    expect(screen.queryByText(/waking up|could not be loaded/)).toBeNull();
+  });
+
+  it("still tries a few times when the server fails for another reason", async () => {
+    vi.useFakeTimers();
+    const labs = vi.fn(() => json({ type: "about:blank", title: "Bad Gateway", status: 502 }, 502));
+    form({ labs });
+
+    await act(() => vi.advanceTimersByTimeAsync(20_000));
+    expect(labs).toHaveBeenCalledTimes(4);
+    expect(screen.getByText("Labs could not be loaded. Reload the page to try again.")).toBeTruthy();
+  });
 });
 
 describe("UploadForm sample report", () => {

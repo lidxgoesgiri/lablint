@@ -112,6 +112,26 @@ describe("upload", () => {
   });
 });
 
+describe("wake", () => {
+  it("asks the API at its own address, one request at a time", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_ORIGIN", "https://api.example.com");
+    const fetch = vi.fn(() => Promise.resolve(new Response("{}")));
+    vi.stubGlobal("fetch", fetch);
+    const { httpRunsApi } = await import("./runs-http");
+
+    expect(await Promise.all([httpRunsApi.wake(), httpRunsApi.wake()])).toEqual([true, true]);
+    expect(fetch.mock.calls).toEqual([["https://api.example.com/api/v1/health"]]);
+    await httpRunsApi.wake();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("says so when its host refuses", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))));
+    const { httpRunsApi } = await import("./runs-http");
+    expect(await httpRunsApi.wake()).toBe(false);
+  });
+});
+
 describe("getClaims", () => {
   it("returns the graph together with the items the API left out of it", async () => {
     const graph = { version: 1, quantities: [], formulas: [], claims: [], statements: [] };

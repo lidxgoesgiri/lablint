@@ -232,6 +232,10 @@
     @apply font-sans;
     /* Keep focused elements and anchor targets clear of the sticky header and the sticky action bar (WCAG 2.4.11). */
     scroll-padding-block: 5.5rem 6.5rem;
+    /* The notice of a sleeping server (WakeServer) sticks below the header, down to 16rem on the narrowest phone. */
+    &:has([data-wake-server]) {
+      scroll-padding-top: 17rem;
+    }
     /* Press feedback is drawn by the controls themselves. */
     -webkit-tap-highlight-color: transparent;
   }

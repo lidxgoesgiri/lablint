@@ -8,6 +8,7 @@ import { useEffect, useId, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { AI_PROVIDERS } from "@/config/providers";
 import { runsApi } from "@/lib/api/runs";
+import { isAsleep } from "@/lib/api/runs-http";
 import { spring } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
 import { labsQuery, modelsQuery } from "./queries";
@@ -199,9 +200,12 @@ export function UploadForm() {
               </label>
             );
           })}
-          {labs.isError && (
-            <p className="px-2 text-sm text-sev-error">Labs could not be loaded. Reload the page to try again.</p>
-          )}
+          {labs.isError &&
+            (isAsleep(labs.error) ? (
+              <p className="px-2 text-sm text-muted-foreground sm:col-span-2">The labs load once the server is awake.</p>
+            ) : (
+              <p className="px-2 text-sm text-sev-error">Labs could not be loaded. Reload the page to try again.</p>
+            ))}
         </div>
       </Step>
 
