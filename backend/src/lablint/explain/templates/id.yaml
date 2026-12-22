@@ -67,6 +67,7 @@ E-02: "Nilai ditulis dengan {decimals_value} angka di belakang koma, tetapi keti
 E-02.place: "Nilai dan ketidakpastiannya berakhir di digit yang berbeda: bulatkan nilai di digit terakhir ketidakpastiannya. Tulis {decimals_write}."
 
 F-01: "{result_stat} {fit_y} terhadap {fit_x} hasil hitung ulang adalah {result_value} (ketidakpastian {result_uncertainty}), tetapi kamu menulis {reported_value}."
+F-01.uncertainty: "{result_stat} {fit_y} terhadap {fit_x} benar, tetapi ketidakpastiannya tidak: regresi memberi {expected_u} dan kamu menulis {reported_u}."
 F-01.M-05: "{result_stat} {fit_y} terhadap {fit_x} adalah {result_value}. Angkamu ({reported_value}) berbeda faktor {fingerprint_factor}; cek prefiks satuan kolomnya."
 F-01.M-08: "{result_stat} {fit_y} terhadap {fit_x} adalah {result_value}. Angkamu ({reported_value}) berbeda faktor {fingerprint_factor}: persen dan fraksi tertukar."
 F-01.M-12: "{result_stat} {fit_y} terhadap {fit_x} adalah {result_value}. Angkamu ({reported_value}) muncul kalau {fit_x} diregresikan terhadap {fit_y}, jadi sumbunya tertukar."

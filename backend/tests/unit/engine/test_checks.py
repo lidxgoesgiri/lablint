@@ -487,6 +487,10 @@ def test_f01_wrong_slope_uncertainty() -> None:
         )
     )
     assert summary(flags) == [("F-01", None)]
+    assert flags[0].explanation == (
+        "The slope of V against I is right, but its uncertainty is not:"
+        " the fit gives 0.11 and you wrote 0.15."
+    )
 
 
 def test_f01_swapped_axes_m12() -> None:

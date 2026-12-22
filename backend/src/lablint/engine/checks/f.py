@@ -121,6 +121,7 @@ def run(ctx: Context) -> list[Flag]:
                 trace=trace,
                 decision=decision,
                 key=(claim.stat,),
+                variant="uncertainty" if value_ok else None,
             )
         )
     return flags
