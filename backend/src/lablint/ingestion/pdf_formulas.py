@@ -283,7 +283,7 @@ def _level_scripts(chars: Iterable[T_obj]) -> None:
         x0, x1 = char["x0"], char["x1"]
         script = base and _is_script(char, base, end)
         up = bool(script and base["bottom"] - char["bottom"] > _RAISED * base["size"])
-        if raised and not up:
+        if raised and (not up or char["text"] in "◦∘"):  # g^-1 °C is no g^-1°
             _write_exponent(raised, base)
             raised = []
         if not script:
