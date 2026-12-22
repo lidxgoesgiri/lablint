@@ -332,6 +332,33 @@ def test_formula_cycle_is_skipped() -> None:
     assert flags_of(g) == []
 
 
+def test_a_measured_column_is_not_computed_from_its_own_result() -> None:
+    # T = 2π√(L/g) is where g = 4π²L/T² comes from. Without T there is no g to compute T with.
+    swings = [1.60, 1.62, 1.61, 1.59, 1.61, 1.60, 1.62, 1.61]
+    flags = flags_of(
+        pendulum(
+            formula("T", "2*pi*sqrt(L/g)"),
+            claim("T", "sd", 0.0097, 4, unit="s"),  # population SD, n − 1 gives 0.0104
+            claim("g", "value", 9.17, 2, u=0.04, unit="m/s^2"),  # T counted once, not twice
+            L=const("L", 0.600, "m", 0.002),
+            T=column("T", swings, "s", 0.004),
+        )
+    )
+    assert summary(flags) == [("A-01", "M-04"), ("B-01", "M-01")]
+
+
+def test_a_column_of_settings_keeps_its_formula() -> None:
+    # Next to V = I·R the value of R may well be a slope: 4.88, while the mean of V/I is 6.3.
+    g = graph(
+        column("I", [0.1, 0.2, 0.3, 0.4, 0.5], "A", anchor="t-1"),
+        column("V", [0.80, 1.28, 1.77, 2.26, 2.75], "V", anchor="t-1"),
+        formula("V", "I*R"),
+        formula("R", "V/I"),
+        claim("R", "value", 4.88, 2, unit="ohm"),
+    )
+    assert flags_of(g) == []
+
+
 # --- D: units and dimensions -----------------------------------------------------------------
 
 

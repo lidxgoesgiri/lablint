@@ -42,6 +42,10 @@ MAX_SOURCES = 20
 VARIED = 0.3
 
 
+def _varies(column: list[float]) -> bool:
+    return bool(np.ptp(column) > VARIED * abs(np.mean(column)))
+
+
 def _shape(expr: sympy.Expr, known: dict[sympy.Expr, tuple[int, int]]) -> tuple[int, int]:
     """Nodes and depth of ``expr`` written out as a tree; ``known`` holds parts measured before."""
     if expr not in known:
@@ -157,7 +161,7 @@ class Derivation:
     @cached_property
     def varied(self) -> bool:
         """Every row is another setting, so the formula belongs to the rows, not to their means."""
-        spread = any(np.ptp(v) > VARIED * abs(np.mean(v)) for v in self.columns.values())
+        spread = any(map(_varies, self.columns.values()))
         return spread and sum(v is not None for v in self.row_values()) > 1
 
     def _average(self, expr: sympy.Expr | None = None) -> float:
@@ -305,6 +309,8 @@ class Context:
             if expr.free_symbols:  # else it is one row worked out in numbers, not a formula
                 self.formulas[f.target] = expr
                 self.formula_text[f.target] = f.expr
+        for name in [n for n in self.formulas if self._is_theory(n)]:
+            del self.formulas[name], self.formula_text[name]
         self._expanded = self._expand_all()
         self._derivations: dict[tuple[str, str | None], Derivation | None] = {}
         # The results that come out as stated, by value and anchor. No other reading accuses them.
@@ -440,17 +446,35 @@ class Context:
             if c.quantity == target and c.unit == unit_text and c.stat in ("value", "mean")
         ]
 
-    def _numbers(self, target: str) -> set[float]:
-        """The numbers written in the formula and in those it builds on."""
-        found: set[float] = set()
-        todo, seen = {target}, set()
+    def _chain(self, target: str) -> set[str]:
+        """The target and the quantities it builds on, as far as they have a formula."""
+        todo, seen = {target} & self.formulas.keys(), set()
         while todo:
             name = todo.pop()
             seen.add(name)
-            found |= {float(x) for x in _NUMBER.findall(self.formula_text[name])}
             inputs = {s.name for s in self.formulas[name].free_symbols}
             todo |= (inputs & self.formulas.keys()) - seen
-        return found
+        return seen
+
+    def _is_theory(self, name: str) -> bool:
+        """The formula gives a measured quantity from a result that is computed from it.
+
+        A pendulum report writes T = 2π√(L/g) next to g = 4π²L/T². Nothing but T gives g, so the
+        readings of T did not come from the first formula. In a table of settings, such as V and I
+        next to V = I·R, the result may as well be a slope, so there both formulas stay unused.
+        """
+        q = self.quantities.get(name)
+        if q is None or self.base(name) is None or (q.values and _varies(q.values)):
+            return False
+        return any(
+            self.base(s.name) is None and name in self._chain(s.name)
+            for s in self.formulas[name].free_symbols
+        )
+
+    def _numbers(self, target: str) -> set[float]:
+        """The numbers written in the formula and in those it builds on."""
+        texts = [self.formula_text[name] for name in self._chain(target)]
+        return {float(x) for text in texts for x in _NUMBER.findall(text)}
 
     def readings(self, target: str, unit_text: str | None) -> list[Derivation]:
         """The ways to read the formula: with its inputs converted, or with the written numbers.
