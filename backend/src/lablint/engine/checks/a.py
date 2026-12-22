@@ -1,5 +1,6 @@
 """A: numerical consistency. A-01 descriptive statistics, A-02 derived values."""
 
+import math
 from typing import Any
 
 import numpy as np
@@ -174,6 +175,18 @@ def _misfits(
     return fits, wrong
 
 
+def _other_setting(wrong: list[tuple[int, dict[str, float], float, float]]) -> bool:
+    """Several rows are off by one factor: they were taken at a setting that the reading missed.
+
+    A power of ten is a slip of the unit, in however many rows.
+    """
+    factors = sorted(cell / value if value else 0.0 for _, _, cell, value in wrong)
+    if len(factors) < 2 or factors[0] <= 0 or factors[-1] / factors[0] > 1.01:
+        return False
+    power = math.log10(factors[0])
+    return abs(power - round(power)) > 0.005
+
+
 def _cells(ctx: Context, q: Quantity) -> list[Flag]:
     """Cells of a computed column that the formula does not give from their own row.
 
@@ -190,7 +203,7 @@ def _cells(ctx: Context, q: Quantity) -> list[Flag]:
         and all(ctx.quantities[n].anchor_id == q.anchor_id for n in der.columns)
     ]
     fits, wrong, der = max(readings, key=lambda r: r[0], default=(0, [], None))
-    if der is None or fits < 2 or fits < len(cells) / 2:
+    if der is None or fits < 2 or fits < len(cells) / 2 or _other_setting(wrong):
         return []
     return [
         make_flag(

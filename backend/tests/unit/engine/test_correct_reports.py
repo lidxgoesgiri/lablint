@@ -426,6 +426,20 @@ def test_a_wrong_cell_is_found_by_a_formula_with_numbers_in_it(
     assert flag.expected is not None and flag.expected.value == right
 
 
+def test_rows_that_share_one_factor_were_taken_at_another_setting() -> None:
+    # The screen stood at 100 cm for three orders and at 75 cm for the others. The reading has
+    # the first distance only.
+    x = [19.50, 41.25, 69.40, 14.40, 30.90, 52.15]
+    tangents = [0.1950, 0.4125, 0.6940, 0.1920, 0.4120, 0.6953]
+    screen = [const("L", 100.0, "cm"), formula("t", "x/L"), column("x", x, "cm", anchor="t-1")]
+    assert run_checks(graph(*screen, column("t", tangents, anchor="t-1"))) == []
+
+    # A slip of the unit is still one, also when it was made in more than one row.
+    slips = [0.1950, 0.4125, 0.6940, 0.1440, 3.090, 5.215]
+    flags = run_checks(graph(*screen, column("t", slips, anchor="t-1")))
+    assert [f.reported.value for f in flags if f.reported] == [3.090, 5.215]
+
+
 def test_a_formula_that_fits_no_row_accuses_no_cell() -> None:
     # The formula was read wrong: it says nothing about the student's numbers.
     report = graph(
