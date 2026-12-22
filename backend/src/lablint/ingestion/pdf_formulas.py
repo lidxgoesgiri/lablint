@@ -21,6 +21,8 @@ from lablint.ingestion.pdf_layout import WORD_GAP
 # An index is this much smaller than its letter, and an exponent stands this much higher. Small
 # print on the same line stands about 0.1 higher.
 _SMALL, _RAISED = 0.9, 0.2
+# An exponent starts this close to its letter. LaTeX leaves 0.22 after a V, which leans over.
+_NEXT = 0.25
 # The bar of a fraction is this close to the letters over and under it, and about as far from both.
 # An underline is at least 0.27 closer to its own letters than to the next line.
 _CLOSE, _UNEVEN = 0.4, 0.22
@@ -91,11 +93,13 @@ def write_formulas(page: Page) -> Page:
     for formula in found:
         for part in (formula.over, formula.under):
             part.sort(key=lambda c: drawn[id(c)])
+            _level_signs(part)
             _level_scripts(part)
         if id(formula.bar) in signs:
             _write_root(formula)
         else:
             _write_fraction(formula, around(formula.bar))
+    _level_signs(chars)
     _level_scripts(page.chars)
     written = {id(f.bar) for f in found}
     return page.filter(lambda o: id(o) not in written) if written else page
@@ -104,10 +108,9 @@ def write_formulas(page: Page) -> Page:
 def _bar_of(sign: T_obj, bars: list[T_obj]) -> T_obj | None:
     """The bar that goes on from the top of a root ``sign``."""
     size = sign["size"]
+    lowest = sign["top"] + (0.1 if "hangs" in sign else -0.05) * size
     above = [
-        bar
-        for bar in bars
-        if abs(bar["x0"] - sign["x1"]) < 0.05 * size and bar["top"] < sign["top"] - 0.05 * size
+        bar for bar in bars if abs(bar["x0"] - sign["x1"]) < 0.05 * size and bar["top"] < lowest
     ]
     return max(above, key=itemgetter("top"), default=None)  # others belong to the line before
 
@@ -118,7 +121,7 @@ def _root(
     top, size = bar["top"], sign["size"]
     # The box of a high sign ends early. The bar of a fraction below the sign ends the root too.
     ends = [b["top"] for b in bars if _spans(b, sign) and b["top"] > _middle(sign)]
-    bottom = min([sign["bottom"] + 0.5 * size, *ends])
+    bottom = min([sign["bottom"] + (0 if "hangs" in sign else 0.5 * size), *ends])
     under = {id(c): c for c in around if _spans(bar, c) and top < _middle(c) < bottom}
     for f in inner:
         if _spans(bar, f.bar) and top < f.bar["top"] < bottom:
@@ -213,7 +216,7 @@ def _write_fraction(formula: _Formula, around: list[T_obj]) -> None:
     bar, over, under = formula
     size = max(c["size"] for c in (*over, *under))
     top, bottom = _middle(bar) - size / 2, _middle(bar) + size / 2
-    letters = (c for c in around if c["size"] > _SMALL * size)
+    letters = (c for c in around if c["size"] > _SMALL * size and "hangs" not in c)
     beside = min(letters, key=lambda c: abs(_middle(c) - _middle(bar)) / c["size"])
     if abs(_middle(beside) - _middle(bar)) < 0.15 * beside["size"]:
         top, bottom = beside["top"], beside["bottom"]
@@ -248,6 +251,21 @@ def _write_root(formula: _Formula) -> None:
         degree[-1]["text"] += ")"
 
 
+def _level_signs(chars: list[T_obj]) -> None:
+    """Put each sign that TeX hung from the line on the line of the letters at its middle."""
+    letters = sorted((c for c in chars if "hangs" not in c), key=_middle)
+    middles = [_middle(c) for c in letters]
+    for sign in chars:
+        at, reach = _middle(sign), 0.15 * sign["size"]  # an index is 0.19 lower
+        if "hangs" in sign and (
+            beside := letters[bisect(middles, at - reach) : bisect(middles, at + reach)]
+        ):
+            letter = min(beside, key=lambda c: _gap(sign, c))
+            _move(sign, letter["top"], letter["bottom"])
+            sign["size"] = max(sign["size"], letter["size"])
+            del sign["hangs"]
+
+
 def _level_scripts(chars: Iterable[T_obj]) -> None:
     """Put each index and exponent on the line of its letter, an exponent after a ``^``.
 
@@ -256,25 +274,41 @@ def _level_scripts(chars: Iterable[T_obj]) -> None:
     base: T_obj = {}
     end = 0.0
     raised: list[T_obj] = []
+    ahead: list[T_obj] = []  # small characters in a row: raised, they can belong to the next letter
+    before = exponent = base
+    stacked: bool | None = None  # over the index that was drawn first, or under the exponent
     for char in chars:
         if char["text"].isspace() or not char["upright"]:
             continue
         x0, x1 = char["x0"], char["x1"]
         script = base and _is_script(char, base, end)
-        up = script and base["bottom"] - char["bottom"] > _RAISED * base["size"]
+        up = bool(script and base["bottom"] - char["bottom"] > _RAISED * base["size"])
         if raised and not up:
             _write_exponent(raised, base)
             raised = []
         if not script:
-            base, end = char, x1
+            if ahead and not _goes_on(ahead[-1], char):
+                if _is_ahead(ahead[-1], char):
+                    _write_exponent(ahead, char)
+                ahead = []
+            ahead.append(char)
+            base, end, stacked = char, x1, None
             continue
-        if x0 < end - 1.5:  # above or below the other script: the index goes first
-            char["x0"] = char["x1"] = end if up else base["x1"] - 0.01
+        ahead = []
+        if end == base["x1"]:
+            char["x0"] = min(x0, end)  # no space in between
+        elif x0 < end - 1.5:
+            stacked, exponent = up, before
+        if stacked and up:
+            char["x0"], char["x1"] = end, max(end, x1)
+        elif stacked is False and not up:  # the index goes first
+            char["x0"] = char["x1"] = base["x1"] - 0.01
+            exponent["x1"] = max(exponent["x1"], x1)
         if up:
             raised.append(char)
         else:
             _move(char, base["top"], base["bottom"])
-        end = max(end, x1)
+        end, before = max(end, x1), char
     if raised:
         _write_exponent(raised, base)
 
@@ -284,7 +318,10 @@ def _write_exponent(chars: list[T_obj], base: T_obj) -> None:
     # e^(-kt) and e^(-(0.12)(4.0)), but 10^-7 and Ca^2+
     text = "".join(c["text"] for c in chars)
     brackets = re.search(r"\w[^\w.,]+\w|^[-−–+]\d*[^\W\d]", text)
-    chars[0]["text"] = ("^(" if brackets else "^") + chars[0]["text"]
+    if text[0] in "◦∘":  # LaTeX has no other degree sign in a formula
+        chars[0]["text"], brackets = "°", None
+    else:
+        chars[0]["text"] = ("^(" if brackets else "^") + chars[0]["text"]
     if brackets:
         chars[-1]["text"] += ")"
     for char in chars:
@@ -297,9 +334,29 @@ def _is_script(char: T_obj, base: T_obj, end: float) -> bool:
     raised = _RAISED * size < base["bottom"] - char["bottom"] < 0.5 * size
     return bool(
         (char["size"] < _SMALL * size or raised)
-        and min(abs(char["x0"] - end), abs(char["x0"] - base["x1"])) < 0.2 * size
+        and min(abs(char["x0"] - end), abs(char["x0"] - base["x1"])) < _NEXT * size
         # A bracket can be as high as a fraction, with the exponent on top.
         and base["top"] - 1.2 * size < _middle(char) < base["bottom"] + 0.3 * size
+    )
+
+
+def _goes_on(char: T_obj, after: T_obj) -> bool:
+    """Whether ``after`` stands right after ``char`` in the same line of small characters."""
+    size = char["size"]
+    return bool(
+        abs(size - after["size"]) < 0.1
+        and abs(char["bottom"] - after["bottom"]) < 0.1
+        and abs(after["x0"] - char["x1"]) < 0.2 * size
+    )
+
+
+def _is_ahead(char: T_obj, letter: T_obj) -> bool:
+    """Whether ``char`` is raised right before its ``letter``, as in ^137Cs and °C."""
+    size = letter["size"]
+    return bool(
+        char["size"] < _SMALL * size
+        and _RAISED * size < letter["bottom"] - char["bottom"] < 0.6 * size
+        and abs(letter["x0"] - char["x1"]) < 0.2 * size
     )
 
 

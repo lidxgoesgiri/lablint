@@ -21,7 +21,8 @@ _NEAR = 3.0
 WORD_GAP = 0.2
 # A drawing can have thousands of strokes. Tables have far fewer pieces of rules.
 _MAX_PIECES = 3000
-_NUMBER = re.compile(r"[±+\-−–~≈<>]?\s*\d")
+_NUMBER = re.compile(r"[±+\-−–~≈<>]?\s*\d|[✓✗]")  # or a tick
+_CAPTION = re.compile(r"(?i:table|tabel)(\s+[\dA-Z]|$)")
 
 
 def find_tables(page: Page) -> list[Table]:
@@ -102,6 +103,8 @@ def _borders_at(
         between = [line for line in between if line]
         if any(w["x0"] + 1 < x < w["x1"] - 1 for line in between for w in line):
             continue
+        if any(len(line) == 1 and _CAPTION.match(line[0]["text"]) for line in between):
+            continue
         one_line = len(between) == 1 and bottom - top < 1.7 * _height(between[0][0])
         if one_line or any(len(line) > 1 for line in between):
             yield {
@@ -124,7 +127,7 @@ def _gaps_in_text(
     TeX draws a rule once for the whole table, so only the gaps in the text show the columns.
     """
     rules = [p for p in pieces if p["ends_row"] and p["starts_row"]]
-    upright = [e["x0"] for e in page.edges if e["orientation"] == "v"]
+    upright = [e for e in page.edges if e["orientation"] == "v"]
     for left in cluster_objects(rules, itemgetter("x0"), _NEAR):
         for same in cluster_objects(left, itemgetter("x1"), _NEAR):
             x0, x1 = same[0]["x0"] - _NEAR, same[0]["x1"] + _NEAR
@@ -138,10 +141,11 @@ def _gaps_in_text(
                 if not columns or any(_touch(p, rule) for rule in same for p in rules):
                     continue
                 tops, bottoms, texts, _ = zip(*table, strict=True)
-                own = [p for p in own if tops[0] - _NEAR < p["y"] < bottoms[-1] + _NEAR]
-                drawn = [*upright, *(p[side] for p in own for side in ("x0", "x1"))]
+                parts = [p for p in own if tops[0] - _NEAR < p["y"] < bottoms[-1] + _NEAR]
+                drawn = [e["x0"] for e in upright if tops[0] < _middle(e) < bottoms[-1]]
+                drawn += [p[side] for p in parts for side in ("x0", "x1")]
                 for start, end in _gaps([line for rows in texts for line in rows]):
-                    yield next((x for x in drawn if start < x < end), (start + end) / 2), own
+                    yield next((x for x in drawn if start < x < end), (start + end) / 2), parts
 
 
 def _is_open_table(
@@ -205,7 +209,8 @@ def _text_lines(page: Page) -> list[list[T_obj]]:
         line: list[T_obj] = []
         for word in sorted(words, key=itemgetter("x0")):
             if line and word["x0"] - line[-1]["x1"] < 0.6 * _height(word):
-                line[-1] = {**line[-1], "x1": max(line[-1]["x1"], word["x1"])}
+                text = f"{line[-1]['text']} {word['text']}"
+                line[-1] = {**line[-1], "x1": max(line[-1]["x1"], word["x1"]), "text": text}
             else:
                 line.append(word)
         lines.append(line)
@@ -219,11 +224,14 @@ def _with_open_rows(table: Table, pieces: list[T_obj], lines: list[list[T_obj]])
     ys = sorted({cell[1] for cell in table.cells} | {bottom})
     inside = (w for line in lines for w in line if left < w["x0"] < right)
     if len(xs) > 2 and any(top < _middle(word) < bottom for word in inside):
-        ys.insert(0, _reach(xs, top, [li for li in reversed(lines) if _middle(li[0]) < top]))
+        row_height = min(y1 - y0 for y0, y1 in pairwise(ys))
+        above = [li for li in reversed(lines) if _middle(li[0]) < top]
+        ys.insert(0, _reach(xs, top, above, row_height))
         if not any(
             p["ends_row"] and p["starts_row"] and abs(p["y"] - bottom) < _NEAR for p in pieces
         ):
-            ys.append(_reach(xs, bottom, [li for li in lines if _middle(li[0]) > bottom]))
+            below = [li for li in lines if _middle(li[0]) > bottom]
+            ys.append(_reach(xs, bottom, below, row_height))
     cells = list(table.cells)
     for y0, y1 in pairwise(ys):
         row = [cell for cell in table.cells if cell[1] < (y0 + y1) / 2 < cell[3]]
@@ -233,15 +241,15 @@ def _with_open_rows(table: Table, pieces: list[T_obj], lines: list[list[T_obj]])
     return cells
 
 
-def _reach(xs: list[float], edge: float, lines: list[list[T_obj]]) -> float:
+def _reach(xs: list[float], edge: float, lines: list[list[T_obj]], row_height: float) -> float:
     """Where the row next to ``edge`` ends: ``lines``, nearest first, in the columns ``xs``."""
     end = at = edge
     for line in lines:
         first, last = line[0], line[-1]
         near, far = sorted((first["top"], first["bottom"]), key=lambda y: abs(y - edge))
         if (
-            abs(near - at) > abs(far - near)
-            or first["text"].lower() in ("table", "tabel")
+            abs(far - at) > max(2 * abs(far - near), row_height + _NEAR)
+            or _CAPTION.match(first["text"])
             or not xs[0] - _NEAR < first["x0"] < last["x1"] < xs[-1] + _NEAR
             or any(w["x0"] + 1 < x < w["x1"] - 1 for w in line for x in xs)
         ):

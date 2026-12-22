@@ -200,6 +200,31 @@ def test_a_rule_in_one_piece_leaves_the_columns_to_the_text(pdf: WordPdf, tmp_pa
     assert lines(doc) == ["The rule below ends the page."]
 
 
+def test_the_borders_of_one_table_do_not_cut_the_next(pdf: WordPdf, tmp_path: Path) -> None:
+    # LaTeX draws a rule in one piece here too, and the vertical lines row by row.
+    rows = [("Run", "V (V)"), ("1", "2.01"), ("2", "4.02")]
+    for top, xs in ((100, [60.0, 144.0, 300.0]), (200, [60.0, 150.0, 340.0])):
+        for n, row in enumerate(rows):
+            pdf.row(top + 14 * n + 1, xs, *row)
+            for x in xs:
+                pdf.line(x, top + 14 * n, x, top + 14 * n + 14)
+        for n in range(4):
+            pdf.line(60, top + 14 * n, xs[-1], top + 14 * n)
+
+    assert tables(pdf.read(tmp_path)) == [[[*row] for row in rows]] * 2
+
+
+def test_two_tables_of_the_same_width_are_both_read(pdf: WordPdf, tmp_path: Path) -> None:
+    rows = [("Trial", "t (s)"), ("1", "5.32"), ("2", "5.43")]
+    for top in (100, 200):
+        for y in (top, top + 14, top + 42):
+            pdf.rect(60, y, 280, 0.5, style="F")
+        for n, row in enumerate(rows):
+            pdf.row(top + 1 + 14 * n, [60.0, 200.0], *row)
+
+    assert tables(pdf.read(tmp_path)) == [[[*row] for row in rows]] * 2
+
+
 def test_a_page_between_two_rules_is_no_table(pdf: WordPdf, tmp_path: Path) -> None:
     # The rules below the header, below the title and above the footer, and a table in between.
     pdf.text(60, 50, "Physics 1")
@@ -244,6 +269,51 @@ def test_two_tables_with_a_caption_between_stay_two(pdf: WordPdf, tmp_path: Path
 
     assert tables(doc) == [[["V (V)", "I (A)"], ["2.0", "0.31"]]] * 2
     assert lines(doc) == ["Table 2"]
+
+
+def _notebook_table(pdf: WordPdf, top: float, *rows: tuple[str, ...]) -> None:
+    """As a browser prints it: high rows, a rule below the header, every other row shaded."""
+    xs = [60.0, 160.0, 260.0]
+    pdf.rule(top + 23, *xs)
+    for n, row in enumerate(rows):
+        if n and n % 2 == 0:
+            for x0, x1 in pairwise(xs):
+                pdf.shade(x0, top + 23 * n, x1, top + 23 * n + 23)
+        pdf.row(top + 23 * n + 10, xs, *row)
+
+
+def test_an_open_last_row_can_be_as_high_as_the_others(pdf: WordPdf, tmp_path: Path) -> None:
+    rows = [("V (V)", "I (A)"), ("2.0", "0.31"), ("4.0", "0.62"), ("6.0", "0.93")]
+    _notebook_table(pdf, 100, *rows)
+    pdf.text(65.4, 215, "The current grows with the voltage.")
+
+    doc = pdf.read(tmp_path)
+
+    assert tables(doc) == [[[*row] for row in rows]]
+    assert lines(doc) == ["The current grows with the voltage."]
+
+
+def test_a_caption_is_no_row_between_two_open_tables(pdf: WordPdf, tmp_path: Path) -> None:
+    rows = [("V (V)", "I (A)"), ("2.0", "0.31"), ("4.0", "0.62"), ("6.0", "0.93")]
+    _notebook_table(pdf, 100, *rows)
+    pdf.text(65.4, 215, "Table 2")
+    _notebook_table(pdf, 220, *rows)
+
+    doc = pdf.read(tmp_path)
+
+    assert tables(doc) == [[[*row] for row in rows]] * 2
+    assert lines(doc) == ["Table 2"]
+
+
+def test_a_sentence_beside_a_table_is_no_caption(pdf: WordPdf, tmp_path: Path) -> None:
+    xs = [300.0, 400.0, 500.0]
+    for y in (100, 114, 142):
+        pdf.rect(300, y, 200, 0.5, style="F")
+    for n, row in enumerate([("V (V)", "I (A)"), ("2.0", "0.31"), ("4.0", "0.62")]):
+        pdf.row(101 + 14 * n, xs, *row)
+    pdf.text(60, 131, "table lists the readings.")
+
+    assert tables(pdf.read(tmp_path)) == [[["V (V)", "I (A)"], ["2.0", "0.31"], ["4.0", "0.62"]]]
 
 
 def test_text_between_two_rules_is_no_table(pdf: WordPdf, tmp_path: Path) -> None:

@@ -14,8 +14,10 @@ from pdfplumber.utils.geometry import get_bbox_overlap
 
 from lablint.ingestion.document_model import BBox, Cell, Element, Line, Table
 from lablint.ingestion.limits import Deadline, RejectedFile, unsupported
+from lablint.ingestion.pdf_columns import columns
 from lablint.ingestion.pdf_formulas import write_formulas
 from lablint.ingestion.pdf_layout import WORD_GAP, find_tables, is_number
+from lablint.ingestion.pdf_tex import TexFonts, read_tex
 from lablint.ingestion.units import header_unit
 
 MAX_PDF_PAGES = 30
@@ -40,6 +42,7 @@ def read_pdf(data: bytes, deadline: Deadline) -> tuple[list[Element], int]:
 def _read(pdf: PDF, deadline: Deadline) -> tuple[list[Element], int]:
     if pdf.doc.encryption is not None:
         raise _encrypted()
+    pdf.rsrcmgr = TexFonts()
     pages = pdf.pages
     if len(pages) > MAX_PDF_PAGES:
         raise RejectedFile("pdf_too_many_pages", f"The PDF has more than {MAX_PDF_PAGES} pages.")
@@ -51,9 +54,11 @@ def _read(pdf: PDF, deadline: Deadline) -> tuple[list[Element], int]:
     elements: list[Element] = []
     for page in pages:
         deadline.check()
-        found = _page_elements(page, deadline)
-        _join_cut_table(elements, found)
-        elements.extend(found)
+        counts = [0, 0]
+        for part in columns(write_formulas(read_tex(page))):
+            found = _part_elements(part, counts, deadline)
+            _join_cut_table(elements, found)
+            elements.extend(found)
         page.close()  # or pdfplumber keeps the characters of every page until the file is closed
     return elements, len(pages)
 
@@ -63,9 +68,9 @@ def _has_chars(page: Page, deadline: Deadline) -> bool:
     return bool(page.chars)
 
 
-def _page_elements(page: Page, deadline: Deadline) -> list[Element]:
+def _part_elements(page: Page, counts: list[int], deadline: Deadline) -> list[Element]:
+    """What stands in one part of a page. ``counts`` holds the tables and lines of the page."""
     p = page.page_number
-    page = write_formulas(page)
     tables: list[Table] = []
     rest = page
     for found in find_tables(page):
@@ -73,7 +78,7 @@ def _page_elements(page: Page, deadline: Deadline) -> list[Element]:
         texts = found.extract(x_tolerance_ratio=WORD_GAP)
         if not any(any(row) for row in texts):
             continue  # the gridlines of a chart, read as a table of empty cells
-        table_id = f"pg-{p}:t{len(tables) + 1}"
+        table_id = f"pg-{p}:t{counts[0] + len(tables) + 1}"
         rows = [
             [Cell(id=f"{table_id}:r{r}:c{c}", text=text or "") for c, text in enumerate(row)]
             for r, row in enumerate(texts)
@@ -97,18 +102,20 @@ def _page_elements(page: Page, deadline: Deadline) -> list[Element]:
             bbox=_bbox((line["x0"], line["top"], line["x1"], line["bottom"])),
         )
         for n, line in enumerate(
-            rest.extract_text_lines(return_chars=False, x_tolerance_ratio=WORD_GAP), start=1
+            rest.extract_text_lines(return_chars=False, x_tolerance_ratio=WORD_GAP), counts[1] + 1
         )
     ]
     deadline.count(len(lines))
-    # Reading order on the page: top to bottom, tables placed where they start.
+    counts[0] += len(tables)
+    counts[1] += len(lines)
+    # Reading order: top to bottom, tables placed where they start.
     placed: list[Line | Table] = [*lines, *tables]
     ordered = sorted(placed, key=lambda el: _box(el)[1])
     return [*ordered]
 
 
 def _join_cut_table(before: list[Element], page: list[Element]) -> None:
-    """Move the first table of ``page`` to the table that the page break cut it from."""
+    """Move the first table of ``page``, or of a column, to the table that it was cut from."""
     last = max((n for n, el in enumerate(before) if isinstance(el, Table)), default=None)
     first = next((n for n, el in enumerate(page) if isinstance(el, Table)), None)
     if last is None or first is None:
@@ -117,7 +124,7 @@ def _join_cut_table(before: list[Element], page: list[Element]) -> None:
     assert isinstance(table, Table) and isinstance(rest, Table)
     if (
         len(table.rows[0]) != len(rest.rows[0])
-        or any(abs(_box(table)[side] - _box(rest)[side]) > 3 for side in (0, 2))
+        or abs(_width(table) - _width(rest)) > 3
         or not _running(before[last + 1 :]) <= _running(page)
         or not _running(page[:first]) <= _running(before)
     ):
@@ -148,6 +155,10 @@ def _running(elements: list[Element]) -> set[tuple[str, int]]:
 def _box(el: Line | Table) -> BBox:
     assert el.bbox is not None  # every PDF table gets a bbox above
     return el.bbox
+
+
+def _width(el: Table) -> float:
+    return _box(el)[2] - _box(el)[0]
 
 
 def _bbox(box: Iterable[float]) -> BBox:
