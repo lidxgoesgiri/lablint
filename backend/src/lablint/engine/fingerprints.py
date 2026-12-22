@@ -51,7 +51,9 @@ class Decision:
     fingerprint: Fingerprint
     alternatives: list[Fingerprint]
     steps: list[dict[str, Any]]
-    severity: str | None = None  # "info" when the mismatch is only intermediate rounding (M-06)
+    # "info" when the number is right by another accepted way: rounding on the way (M-06), or
+    # another propagation convention (M-09)
+    severity: str | None = None
 
 
 def sig(x: float) -> float:
@@ -93,7 +95,8 @@ def decide(reported: float, decimals: int, candidates: Sequence[Candidate]) -> D
         return Decision(Fingerprint(confidence="unclassified"), [], [])
     confidence = "likely" if len(hits) == 1 else "possible"
     found = [fingerprint(c, confidence) for c in hits.values()]
-    return Decision(found[0], found[1:], [step(c) for c in hits.values()])
+    severity = "info" if list(hits) == ["M-09"] else None
+    return Decision(found[0], found[1:], [step(c) for c in hits.values()], severity)
 
 
 def unclassified() -> Decision:

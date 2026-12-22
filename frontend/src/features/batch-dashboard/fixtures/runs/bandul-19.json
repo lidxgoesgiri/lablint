@@ -405,7 +405,7 @@
     {
       "id": "flg_fa3df6fb",
       "check": "B-01",
-      "severity": "error",
+      "severity": "info",
       "anchor": {
         "id": "p-13",
         "kind": null,
@@ -476,7 +476,7 @@
       },
       "explanation_key": "B-01.M-09",
       "alternatives": [],
-      "explanation": "The uncertainty of g you wrote (0.09) follows the linear_sum convention, but this course uses quadrature, which gives 0.06."
+      "explanation": "The uncertainty of g you wrote (0.09) is what the linear sum method gives, which some courses teach. This check uses quadrature, which gives 0.06. Use the method of your course."
     },
     {
       "id": "flg_45ef57fa",

@@ -480,7 +480,7 @@
           "value": 9.89196,
           "uncertainty": 0.0551401,
           "rule": "z_score",
-          "statistic": 1.4863,
+          "statistic": 1.49,
           "result": "compatible"
         },
         {
@@ -491,7 +491,7 @@
       "fingerprint": null,
       "explanation_key": "G-02",
       "alternatives": [],
-      "explanation": "The conclusion says g disagrees with g_ref, but with the recomputed uncertainty the z_score test gives 1.4863: compatible. With your own uncertainty the result is tension; with the recomputed uncertainty it is compatible."
+      "explanation": "The conclusion says g disagrees with g_ref, but they differ by only 1.49 times the uncertainty, which still counts as agreement. With your own uncertainty the result is tension; with the recomputed uncertainty it is compatible."
     }
   ]
 }

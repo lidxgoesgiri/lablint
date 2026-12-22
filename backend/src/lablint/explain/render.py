@@ -35,7 +35,7 @@ def _fmt(value: Any, locale: str) -> str:
     else:
         text = str(value)
         if not _NUMERIC_TEXT.match(text):
-            return text
+            return str(TEMPLATES[locale]["labels"].get(text, text))
     return text.replace(".", ",") if locale == "id" else text
 
 
@@ -72,6 +72,8 @@ def render(flag: Flag, locale: str = "en") -> str:
     parts = [templates.get(key, "")]
     if flag.fingerprint and flag.fingerprint.confidence == "possible":
         parts.append(templates["_possible"])
+    if any(step.get("step") == "rows" and "use" in step for step in flag.trace):
+        parts.append(templates["_rows"])
     if any(step.get("step") == "differ" and step.get("value") for step in flag.trace):
         parts.append(templates["_differ"])
     text = " ".join(p.format_map(ctx) for p in parts if p)

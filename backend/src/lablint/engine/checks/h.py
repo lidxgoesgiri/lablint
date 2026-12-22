@@ -22,7 +22,7 @@ def _resolution(ctx: Context) -> list[Flag]:
     flags = []
     resolution = ctx.profile.lab.resolution if ctx.profile.lab else {}
     for q in _columns(ctx):
-        if q.name not in resolution:
+        if q.name not in resolution or _is_computed(ctx, q):
             continue
         allowed = decimals_of(resolution[q.name])
         too_precise = [v for v in q.values or [] if decimals_of(v) > allowed]
@@ -49,6 +49,24 @@ def _resolution(ctx: Context) -> list[Flag]:
                 )
             )
     return flags
+
+
+def _is_computed(ctx: Context, q: Quantity) -> bool:
+    """The column was not read off the instrument: ten swings were timed and divided by ten."""
+    if q.name in ctx.formulas:
+        return True
+    values = q.values or []
+    half = 0.5 * 10.0 ** -max(map(decimals_of, values))
+    for other in _columns(ctx):
+        totals = other.values or []
+        if other is q or other.anchor_id != q.anchor_id or len(totals) != len(values):
+            continue
+        times = round(sum(totals) / sum(values)) if sum(values) else 0
+        if 2 <= times <= 100 and all(
+            abs(t - times * v) <= times * half * 1.01 for t, v in zip(totals, values, strict=True)
+        ):
+            return True
+    return False
 
 
 def _duplicates(ctx: Context) -> list[Flag]:

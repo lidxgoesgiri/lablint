@@ -73,7 +73,8 @@ export type ClaimGraph = {
 export type Severity = "error" | "warning" | "info";
 /** `value` is null where the engine has no single number to give, such as the expected mean of H-03. */
 export type Measured = { value: number | null; uncertainty: number | null; unit: string | null };
-export type Fingerprint = { code: string; confidence: "likely" | "possible" | "unclassified"; reproduced?: number | null };
+/** `code` is missing when no known mistake reproduces the number ("unclassified"). */
+export type Fingerprint = { code?: string | null; confidence: "likely" | "possible" | "unclassified"; reproduced?: number | null };
 export type TraceStep = { step: string } & Record<string, unknown>;
 
 export type Flag = {

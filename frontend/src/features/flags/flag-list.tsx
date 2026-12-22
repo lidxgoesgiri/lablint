@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ClaimGraph, Flag, Severity } from "@/lib/api/types";
 import { duration, spring, stagger } from "@/lib/motion-tokens";
 import { cn } from "@/lib/utils";
-import { CHECKS, FINGERPRINTS, SEVERITIES, SEVERITY_LABEL, countBySeverity, formatMeasured, formatStep, traceToText } from "./format";
+import { CHECKS, FINGERPRINTS, SEVERITIES, SEVERITY_LABEL, countBySeverity, formatMeasured, formatStep, namedMistakes, traceToText } from "./format";
 import { FlagVisual } from "./flag-visual";
 import { SEVERITY_ICON, SEVERITY_TEXT, SeverityBadge } from "./severity";
 
@@ -288,7 +288,7 @@ export function FlagDetail({
   graph?: ClaimGraph;
   explanationRef?: React.Ref<HTMLParagraphElement>;
 }) {
-  const fp = flag.fingerprint;
+  const mistakes = namedMistakes(flag);
   return (
     <div className="space-y-5 px-3 pt-2 pb-3 text-sm">
       <section aria-label="Explanation">
@@ -305,12 +305,12 @@ export function FlagDetail({
       <FlagVisual flag={flag} graph={graph} />
       <section aria-label="Error fingerprint">
         <p className="mb-1.5 text-xs font-medium text-faint">Error fingerprint</p>
-        {fp ? (
+        {mistakes.length ? (
           <ul className="space-y-1.5">
-            {[fp, ...flag.alternatives].map((f) => (
+            {mistakes.map((f) => (
               <li key={f.code} className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <span className="tabular rounded-md border border-sev-warning/40 px-1.5 py-0.5 text-xs text-sev-warning">{f.code}</span>
-                <span>{FINGERPRINTS[f.code] ?? "Unknown"}</span>
+                <span>{FINGERPRINTS[f.code]}</span>
                 <span className="text-xs text-muted-foreground">
                   {f.confidence}
                   {f.reproduced != null && (

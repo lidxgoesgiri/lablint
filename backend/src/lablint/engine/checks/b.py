@@ -18,8 +18,8 @@ def run(ctx: Context) -> list[Flag]:
     flags = []
     method, rule = ctx.profile.propagation, ctx.profile.uncertainty_sig_figs
     for claim, der in derived_claims(ctx):
-        if der.dims_error or der.unit_slip(claim):
-            continue
+        if der.dims_error or der.varied or der.unit_slip(claim):
+            continue  # varied: the uncertainty of an average over settings is the student's choice
         prop = der.recomputed(method)
         if claim.uncertainty is None:
             if any(der.raw_u.values()):

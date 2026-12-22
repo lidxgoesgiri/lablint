@@ -88,6 +88,14 @@ describe("FlagList", () => {
     expect(within(b01).getByRole("region", { name: "Calculation trace" })).toBeTruthy();
   });
 
+  it("says so when no known mistake reproduces the number", async () => {
+    const unknown = { ...allFlags[0], fingerprint: { code: null, confidence: "unclassified" as const } };
+    render(<FlagList flags={[unknown]} selectedId={unknown.id} onSelect={() => {}} onShowInReport={() => {}} />);
+    expect(await screen.findByText("No known mistake reproduces this number.")).toBeTruthy();
+    expect(screen.queryByText("Unknown")).toBeNull();
+    expect(traceToText(unknown)).not.toContain("Fingerprint");
+  });
+
   it("Show in report hands over the anchor", () => {
     const onShow = vi.fn();
     render(<Harness onShow={onShow} />);

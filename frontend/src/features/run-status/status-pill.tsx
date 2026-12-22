@@ -80,6 +80,6 @@ function Icon({ state }: { state: PillState }) {
 }
 
 export function issuesLabel(count: number): string {
-  if (count === 0) return "All numbers check out";
+  if (count === 0) return "No mistakes found";
   return `${count} ${count === 1 ? "issue" : "issues"} found`;
 }

@@ -43,6 +43,7 @@ export default defineConfig({
         // Enough for the reports the suite has read (two at most), few enough for its last test to
         // run out of.
         LLM_DAILY_QUOTA: "3",
+        LLM2_DAILY_QUOTA: "3",
         UPLOAD_TOKEN_SECRET: secret(),
         SESSION_SECRET: secret(),
         STORAGE_DIR: path.join(tmpdir(), "lablint-e2e-uploads"),

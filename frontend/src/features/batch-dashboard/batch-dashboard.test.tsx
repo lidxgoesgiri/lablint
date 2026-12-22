@@ -16,7 +16,7 @@ const flags = reports.flatMap((report) => report.flags);
 type Pick = (flag: Flag) => string | null;
 const check: Pick = (flag) => flag.check;
 // Only a mistake that alone reproduces the number is named (PRD 10.4).
-const mistake: Pick = (flag) => (flag.fingerprint?.confidence === "likely" ? flag.fingerprint.code : null);
+const mistake: Pick = (flag) => (flag.fingerprint?.confidence === "likely" ? (flag.fingerprint.code ?? null) : null);
 const MAPS: [name: string, pick: Pick][] = [
   ["Mistakes behind the numbers", mistake],
   ["Checks that fired", check],
@@ -145,7 +145,7 @@ it("totals the batch as the flags do", () => {
   expect(figure("Warnings")).toBe(String(count("warning")));
   expect(figure("Info")).toBe(String(count("info")));
   // Counted by hand from the 20 reports.
-  expect([figure("Reports checked"), figure("Flags"), figure("Errors")]).toEqual(["20", "41", "33"]);
+  expect([figure("Reports checked"), figure("Flags"), figure("Errors")]).toEqual(["20", "41", "31"]);
 });
 
 it("says that the batch is synthetic sample data and how it was made", () => {

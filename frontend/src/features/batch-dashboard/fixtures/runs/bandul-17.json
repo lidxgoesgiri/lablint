@@ -463,7 +463,7 @@
           "value": 10.32,
           "uncertainty": 0.07,
           "rule": "z_score",
-          "statistic": 7.28571,
+          "statistic": 7.29,
           "result": "incompatible"
         },
         {
@@ -471,7 +471,7 @@
           "value": 10.3208,
           "uncertainty": 0.0728975,
           "rule": "z_score",
-          "statistic": 7.00771,
+          "statistic": 7.01,
           "result": "incompatible"
         },
         {
@@ -482,7 +482,7 @@
       "fingerprint": null,
       "explanation_key": "G-01",
       "alternatives": [],
-      "explanation": "The conclusion says g agrees with g_ref, but with the recomputed uncertainty the z_score test gives 7.00771: incompatible."
+      "explanation": "The conclusion says g agrees with g_ref, but they differ by 7.01 times the uncertainty, which is too much to agree."
     }
   ]
 }

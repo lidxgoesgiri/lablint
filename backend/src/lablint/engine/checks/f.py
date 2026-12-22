@@ -42,6 +42,12 @@ def run(ctx: Context) -> list[Flag]:
         }[claim.stat]
         value, u = value * factor, (u * factor if u is not None else None)
         value_ok = consistent(claim.value, value, claim.place)
+        if claim.stat == "slope" and not value_ok:
+            # Many labs fit a proportional law, such as F = k·x, through the origin.
+            xs, ys = qx.values, qy.values
+            origin = sum(a * b for a, b in zip(xs, ys, strict=True)) / sum(a * a for a in xs)
+            if consistent(claim.value, origin * factor, claim.place):
+                continue
         u_ok = (
             claim.uncertainty is None
             or u is None

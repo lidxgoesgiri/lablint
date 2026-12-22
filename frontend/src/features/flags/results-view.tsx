@@ -74,7 +74,13 @@ export function ResultsView({
           {flags.length === 0 ? (
             <p className="surface flex items-start gap-3 rounded-3xl p-6 leading-relaxed">
               {/* No flag is not a pass while items were left out: the engine may have had nothing to recompute. */}
-              {claims?.rejected.length ? (
+              {claims && !claims.rejected.length && !claims.graph.claims.length ? (
+                <>
+                  <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-sev-warning" />
+                  LabLint found no result to check in this report. It recomputes values, statistics, fits and percent errors
+                  that the report states next to its data.
+                </>
+              ) : claims?.rejected.length ? (
                 <>
                   <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-sev-warning" />
                   Nothing was flagged in what LabLint could read. Part of the report was not read safely, so this is not an

@@ -28,6 +28,12 @@ describe("feedbackOf", () => {
     expect(f.notRead).toEqual([]);
   });
 
+  it("names no mistake when none reproduces the number", () => {
+    const unknown = { ...bandul.flags[0], fingerprint: { code: null, confidence: "unclassified" } } as Flag;
+    expect(feedbackOf("r.docx", [unknown]).items[0].fingerprint).toBeNull();
+    expect(feedbackMarkdown(feedbackOf("r.docx", [unknown]))).not.toMatch(/null|Unknown/);
+  });
+
   it("does not call a report clean while part of it was not read", () => {
     expect(feedbackOf("r.docx", [], claims).summary).toBe("Every claim LabLint could recompute matches the report.");
     const f = feedbackOf("r.docx", [], { ...claims, rejected: [leftOut] });

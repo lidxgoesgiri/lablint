@@ -1,6 +1,6 @@
 import { KIND, WHY, splitLeftOut } from "@/features/claim-review/left-out";
 import type { Claims, Flag, RejectedItem } from "@/lib/api/types";
-import { CHECKS, FINGERPRINTS, SEVERITY_LABEL, countBySeverity, formatMeasured, formatStep } from "./format";
+import { CHECKS, FINGERPRINTS, SEVERITY_LABEL, countBySeverity, formatMeasured, formatStep, namedMistakes } from "./format";
 
 export type FeedbackItem = {
   heading: string;
@@ -35,11 +35,10 @@ export function feedbackOf(filename: string, flags: Flag[], claims?: Claims): Fe
       severity: SEVERITY_LABEL[f.severity],
       reported: f.reported ? formatMeasured(f.reported) : null,
       expected: f.expected ? formatMeasured(f.expected) : null,
-      fingerprint: f.fingerprint
-        ? [f.fingerprint, ...f.alternatives]
-            .map((p) => `${p.code} ${FINGERPRINTS[p.code] ?? "Unknown"} (${p.confidence})`)
-            .join("; ")
-        : null,
+      fingerprint:
+        namedMistakes(f)
+          .map((p) => `${p.code} ${FINGERPRINTS[p.code]} (${p.confidence})`)
+          .join("; ") || null,
       explanation: f.explanation,
       trace: f.trace.map(formatStep),
     })),
