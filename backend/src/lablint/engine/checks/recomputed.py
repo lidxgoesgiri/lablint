@@ -12,13 +12,13 @@ import contextlib
 import math
 import re
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 
 from lablint.engine import fingerprints as fp
 from lablint.engine.arithmetic import HALF_RANGE, POPULATION, STATS, SWAPPED, Computed, compute
-from lablint.engine.checks import compare_step, make_flag
+from lablint.engine.checks import compare_step, make_flag, other_estimate
 from lablint.engine.context import Context
 from lablint.engine.expr import ExprError
 from lablint.engine.flag import Flag, Reading
@@ -43,6 +43,8 @@ FAR = 3
 # What a formula lacks or holds once too often when a whole column is wrong: ½, a diameter for a
 # radius, 4/3, π, g, minutes for seconds, log for ln.
 FACTORS = (2, 3, 4, 8, 4 / 3, math.pi, 2 * math.pi, 4 * math.pi, 9.8, 60, 3600, math.log(10))
+_DIFFERENCE = re.compile(r"differ|selisih|beda", re.I)
+_UNCERTAINTY = re.compile(r"uncertain|error|relati|ketidakpastian|ralat|galat|[Δδσ±]", re.I)
 
 
 @dataclass(frozen=True)
@@ -70,10 +72,33 @@ class _Result:
         return near and value == self.stated.value
 
 
+def _result(stated: Recomputation, margin: float = MARGIN, times: float = 1.0) -> _Result:
+    """The expression, multiplied by ``times`` and in the way that the report computed it."""
+    computed = compute(stated.expr)
+    result = _Result(stated, computed, computed.value * times, margin, times)
+    if result.right:
+        return result
+    others = (replace(result, value=value * times) for value in _other_ways(stated, computed))
+    return next((other for other in others if other.right), result)
+
+
+def _other_ways(stated: Recomputation, computed: Computed) -> Iterator[float]:
+    """The result as a right report may give it too.
+
+    Uncertainties may be added up and not combined in quadrature. A difference in percent may be
+    relative to either number or to their mean.
+    """
+    percent = stated.unit in ("%", "percent")
+    if percent or _UNCERTAINTY.search(stated.label):
+        with contextlib.suppress(ExprError):
+            yield computed.again(linear=True)
+    if percent and (computed.is_difference or _DIFFERENCE.search(stated.label)):
+        yield from computed.relative_differences
+
+
 def agrees(stated: Recomputation, times: float = 1.0) -> bool:
     """The expression, multiplied by ``times``, gives the stated number."""
-    computed = compute(stated.expr)
-    return _Result(stated, computed, computed.value * times, MARGIN, times).right
+    return _result(stated, times=times).right
 
 
 def fitting(line: list[Recomputation]) -> list[Recomputation]:
@@ -83,10 +108,7 @@ def fitting(line: list[Recomputation]) -> list[Recomputation]:
     the cells share a known mistake, as an SD computed with n or a missing ½: then the student
     used a wrong formula for all of them, which is one mistake and not one for every row.
     """
-    results = []
-    for stated in line:
-        computed = compute(stated.expr)
-        results.append(_Result(stated, computed, computed.value, MARGIN))
+    results = [_result(stated) for stated in line]
     right = sum(r.right for r in results)
     if len(line) < 2 or 2 * right >= len(line):
         return line
@@ -122,9 +144,12 @@ def merge(ctx: Context, found: list[Flag]) -> list[Flag]:
         if not (
             f.check in VALUE_CHECKS
             and not _on_uncertainty(ctx, f)
-            # A named mistake reproduces the number, which no misread column does by chance.
-            and not _named(f)
-            and any(r.is_at(f.reported.value if f.reported else None, f.anchor.id) for r in right)
+            and any(
+                r.is_at(f.reported.value if f.reported else None, f.anchor.id)
+                # A named mistake reproduces the number, which no misread column does by chance.
+                and (not _named(f) or other_estimate(r.stated.label))
+                for r in right
+            )
         )
     ]
     for r in results:
@@ -170,8 +195,7 @@ def _results(ctx: Context) -> list[_Result]:
     results = []
     for stated in ctx.graph.recomputations:
         with contextlib.suppress(ExprError):
-            computed = compute(stated.expr)
-            results.append(_Result(stated, computed, computed.value, _margin(ctx, computed)))
+            results.append(_result(stated, _margin(ctx, compute(stated.expr))))
     wrong = defaultdict[float, list[_Result]](list)
     for r in results:
         if not r.right and r.stated.value:

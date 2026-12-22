@@ -106,6 +106,26 @@ def test_a01_correct_statistics(stat: str, value: float, decimals: int) -> None:
     )
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "T = 2.026 s, with uncertainty taken as half the range, 0.004 s.",
+        "Ketidakpastian T diambil dari setengah rentang data, yaitu 0,004 s.",
+        "The largest deviation from the mean, 0.004 s, was used.",
+        "Simpangan rata-rata T = 0,004 s",
+    ],
+)
+def test_a01_another_estimate_of_the_spread_is_no_wrong_sd(text: str) -> None:
+    g = graph(column("T", T_COL, "s"), claim("T", "se", 0.004, 3, unit="s", text=text))
+    assert flags_of(g) == []
+
+
+def test_a01_half_the_range_that_is_called_the_standard_error_is_found() -> None:
+    text = "The readings have a range of 0.008 s and a standard error of 0.0040 s."
+    g = graph(column("T", T_COL, "s"), claim("T", "se", 0.0040, 4, unit="s", text=text))
+    assert summary(flags_of(g)) == [("A-01", "M-10")]
+
+
 def test_a01_the_total_of_a_column_is_no_wrong_mean() -> None:
     # 8.6 + 41.3 + 84.9 = 134.8, and 134800 mg
     masses = column("m", [8.6, 41.3, 84.9], "g")

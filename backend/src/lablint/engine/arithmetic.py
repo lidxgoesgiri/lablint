@@ -131,8 +131,12 @@ class Computed:
         *,
         stats: Mapping[str, Stat] = STATS,
         turn: float = 1.0,
+        linear: bool = False,
     ) -> float:
-        """The value with other ``numbers`` or ``stats``, or with every angle times ``turn``."""
+        """The value with other ``numbers`` or ``stats``, or with every angle times ``turn``.
+
+        ``linear`` adds up what the expression adds in quadrature.
+        """
 
         inputs = self.numbers if numbers is None else numbers
 
@@ -148,6 +152,8 @@ class Computed:
                         raise ExprError(f"not a number of the report: {first}")
                     return math.pi
                 case "call":
+                    if linear and first == "sqrt" and (terms := _squared(rest[0])):
+                        return math.fsum(abs(walk(term)) for term in terms)
                     x = walk(rest[0])
                     if first in _TRIG:
                         return _TRIG[str(first)](x * turn)
@@ -226,6 +232,24 @@ class Computed:
         return values
 
     @property
+    def is_difference(self) -> bool:
+        """The whole expression is ``a - b`` or ``abs(a - b)``."""
+        node: Tree[Token] | Token = self._tree
+        if self._tree.data == "call" and self._tree.children[0] == "abs":
+            node = self._tree.children[1]
+        return isinstance(node, Tree) and node.data == "sub"
+
+    @property
+    def relative_differences(self) -> list[float]:
+        """The one difference in the expression, in percent of either number and of their mean."""
+        found = list(self._tree.find_data("sub"))
+        if len(found) != 1:
+            return []
+        a, b = (Computed(x).value for x in found[0].children if isinstance(x, Tree))
+        size = math.copysign(abs(a - b) * 100, self.value)
+        return [size / abs(x) for x in (a, b, (a + b) / 2) if x]
+
+    @property
     def factors(self) -> set[int]:
         """Which of the numbers are powers of ten, and so may convert between units."""
         return {i for i, t in enumerate(self._tokens) if _FACTOR.fullmatch(t)}
@@ -279,6 +303,17 @@ def _written(node: object) -> float | None:
         x = _written(inner)
         return None if x is None else -x
     return float(str(inner))
+
+
+def _squared(node: object) -> list[Tree[Token] | Token]:
+    """What is squared in a sum of squares. Nothing when ``node`` is anything else."""
+    if not isinstance(node, Tree) or node.data not in ("add", "pow"):
+        return []
+    left, right = node.children
+    if node.data == "pow":
+        return [left] if _written(right) == 2 else []
+    a, b = _squared(left), _squared(right)
+    return [*a, *b] if a and b else []
 
 
 def _is_conversion(node: object) -> bool:
