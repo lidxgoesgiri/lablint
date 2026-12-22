@@ -14,7 +14,8 @@ from pdfplumber.utils.geometry import get_bbox_overlap
 
 from lablint.ingestion.document_model import BBox, Cell, Element, Line, Table
 from lablint.ingestion.limits import Deadline, RejectedFile, unsupported
-from lablint.ingestion.pdf_layout import WORD_GAP, find_tables, is_number, level_scripts
+from lablint.ingestion.pdf_formulas import write_formulas
+from lablint.ingestion.pdf_layout import WORD_GAP, find_tables, is_number
 from lablint.ingestion.units import header_unit
 
 MAX_PDF_PAGES = 30
@@ -64,7 +65,7 @@ def _has_chars(page: Page, deadline: Deadline) -> bool:
 
 def _page_elements(page: Page, deadline: Deadline) -> list[Element]:
     p = page.page_number
-    level_scripts(page.chars)
+    page = write_formulas(page)
     tables: list[Table] = []
     rest = page
     for found in find_tables(page):

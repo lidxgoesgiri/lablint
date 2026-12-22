@@ -1,11 +1,11 @@
-"""Exponents and tables of a PDF page, read from what was drawn.
+"""Tables of a PDF page, read from what was drawn.
 
-A PDF holds characters and boxes. That a small 3 is an exponent, or that a row without borders
-belongs to the table around it, only shows in where they stand on the page.
+A PDF holds characters and boxes. That a row without borders belongs to the table around it only
+shows in where they stand on the page.
 """
 
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterator
 from itertools import groupby, pairwise
 from operator import itemgetter
 
@@ -16,51 +16,12 @@ from pdfplumber.utils.clustering import cluster_list, cluster_objects
 
 # Lines this many points apart are one line, as in pdfplumber.
 _NEAR = 3.0
-# An index is smaller than its letter by this factor or more, and an exponent stands this much
-# higher (in units of the letter). Small print on the same line stands about 0.1 higher.
-_SMALL, _RAISED = 0.9, 0.2
 # A gap wider than this part of the letters is a space. TeX writes none, and sets words closer
 # together than the 3 pt of pdfplumber.
 WORD_GAP = 0.2
 # A drawing can have thousands of strokes. Tables have far fewer pieces of rules.
 _MAX_PIECES = 3000
 _NUMBER = re.compile(r"[±+\-−–~≈<>]?\s*\d")
-
-
-def level_scripts(chars: Iterable[T_obj]) -> None:
-    """Put each index and exponent on the line of its letter, an exponent after a ``^``.
-
-    As in DOCX, 10 with a raised 3 becomes 10^3 and not 103.
-    """
-    base: T_obj | None = None
-    end, raised = 0.0, False
-    for char in chars:
-        if char["text"].isspace() or not char["upright"]:
-            continue
-        x0, x1 = char["x0"], char["x1"]
-        if base is not None and _is_script(char, base, end):
-            up = base["bottom"] - char["bottom"] > _RAISED * base["size"]
-            if x0 < end - _NEAR / 2:  # above or below the other script: the index goes first
-                char["x0"] = char["x1"] = end if up else base["x1"] - 0.01
-            if up and not raised:
-                char["text"] = "^" + char["text"]
-            raised = up
-            for side in ("top", "bottom", "doctop"):
-                char[side] = base[side]
-            end = max(end, x1)
-        else:
-            base, end, raised = char, x1, False
-
-
-def _is_script(char: T_obj, base: T_obj, end: float) -> bool:
-    size = base["size"]
-    middle = (char["top"] + char["bottom"]) / 2
-    return bool(
-        char["size"] < _SMALL * size
-        and (base["text"][-1].isalnum() or base["text"] in ")]}")
-        and min(abs(char["x0"] - end), abs(char["x0"] - base["x1"])) < 0.2 * size
-        and base["top"] - 0.5 * size < middle < base["bottom"] + 0.3 * size
-    )
 
 
 def find_tables(page: Page) -> list[Table]:
