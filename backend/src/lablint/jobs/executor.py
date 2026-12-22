@@ -1,4 +1,4 @@
-"""Run executor: a thread pool inside the API process (ADR-3). Postgres is the queue."""
+"""Run executor: thread pools inside the API process (ADR-3). Postgres is the queue."""
 
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
@@ -8,27 +8,30 @@ import structlog
 
 log = structlog.get_logger(__name__)
 
-_pool: ThreadPoolExecutor | None = None
+_pools: dict[str, ThreadPoolExecutor] = {}
 
 
 def start(workers: int) -> None:
-    global _pool
-    _pool = ThreadPoolExecutor(workers, thread_name_prefix="run")
+    for name in ("run", "quick"):
+        _pools[name] = ThreadPoolExecutor(workers, thread_name_prefix=name)
 
 
 def stop() -> None:
-    global _pool
-    if _pool is not None:
-        _pool.shutdown(wait=False, cancel_futures=True)
-        _pool = None
+    for pool in _pools.values():
+        pool.shutdown(wait=False, cancel_futures=True)
+    _pools.clear()
 
 
-def enqueue(fn: Callable[..., Any], *args: Any) -> None:
-    """Run ``fn`` on the pool. Without a started pool (scripts, tests) it runs inline."""
-    if _pool is None:
-        _logged(fn, *args)
+def enqueue(fn: Callable[..., Any], *args: Any, quick: bool = False) -> None:
+    """Run ``fn`` on a pool. Without started pools (scripts, tests) it runs inline.
+
+    ``quick`` is for work that waits for no model. It has workers of its own, because a model
+    that hangs keeps the others busy for minutes.
+    """
+    if _pools:
+        _pools["quick" if quick else "run"].submit(_logged, fn, *args)
     else:
-        _pool.submit(_logged, fn, *args)
+        _logged(fn, *args)
 
 
 def _logged(fn: Callable[..., Any], *args: Any) -> None:

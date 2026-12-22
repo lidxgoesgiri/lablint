@@ -1,5 +1,6 @@
 import hashlib
 import json
+import socket
 import time
 from datetime import date
 from pathlib import Path
@@ -40,6 +41,7 @@ from lablint.extraction.client import (
     RateLimited,
     RateLimiter,
     Reply,
+    TimedOut,
     TransientError,
 )
 from lablint.extraction.schema import LLMOutput, output_schema
@@ -159,6 +161,18 @@ def test_retry_then_fallback_to_next_model(reply: dict[str, Any]) -> None:
     assert model == "model-c"
     assert provider.calls == ["model-a", "model-a", "model-b", "model-c"]
     assert len(output.claims) == 1
+
+
+def test_a_model_that_timed_out_is_asked_again_only_when_it_is_the_only_one(
+    reply: dict[str, Any],
+) -> None:
+    for models, asked in [
+        (("model-a", "model-b"), ["model-a", "model-b"]),
+        (("model-a",), ["model-a", "model-a"]),
+    ]:
+        client, provider = make_client([TimedOut("Request timed out."), ok(reply)], models=models)
+        client.run([], output_schema())
+        assert provider.calls == asked
 
 
 def test_schema_failure_is_retried_then_fails() -> None:
@@ -351,6 +365,15 @@ def test_openrouter_429_is_quota_exhausted_only_for_the_daily_limit(
     monkeypatch.setattr(provider.client.chat.completions, "create", create)
     with pytest.raises(raised):
         provider.complete("m:free", [], output_schema())
+
+
+def test_a_provider_that_does_not_answer_times_out(monkeypatch: pytest.MonkeyPatch) -> None:
+    with socket.create_server(("127.0.0.1", 0)) as silent:  # takes the request, says nothing
+        port = silent.getsockname()[1]
+        monkeypatch.setattr("lablint.extraction.client.REQUEST_TIMEOUT_S", 0.2)
+        provider = OpenRouterProvider(f"http://127.0.0.1:{port}/v1", "test-key")
+        with pytest.raises(TimedOut, match="Request timed out"):
+            provider.complete("m", [], output_schema())
 
 
 def test_429_from_another_endpoint_is_never_a_spent_day(monkeypatch: pytest.MonkeyPatch) -> None:
