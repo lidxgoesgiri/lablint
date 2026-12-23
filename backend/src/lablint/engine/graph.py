@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from lablint.engine.rounding import trailing_zeros, written
 
 MAX_RECOMPUTATIONS = 300
+MAX_DECIMALS = 330  # of the smallest number that a float holds
 
 Name = Field(pattern=r"^[A-Za-z][A-Za-z0-9_]*$", max_length=64)
 
@@ -50,7 +51,7 @@ class Claim(_Model):
     value: float
     uncertainty: float | None = Field(default=None, ge=0)
     unit: str | None = None
-    decimals: int = Field(ge=0, le=15)
+    decimals: int = Field(ge=0, le=MAX_DECIMALS)
     anchor_id: str
     source_text: str
     # Not in contracts.md v1: regression claims need their axes (x, y column names).
@@ -93,7 +94,7 @@ class Recomputation(_Model):
 
     label: str = Field(min_length=1, max_length=120)
     value: float
-    decimals: int = Field(ge=0, le=15)
+    decimals: int = Field(ge=0, le=MAX_DECIMALS)
     unit: str | None = Field(default=None, max_length=40)
     expr: str = Field(max_length=1500)
     anchor_id: str

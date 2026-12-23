@@ -189,7 +189,9 @@ def _gives(flag: Flag, value: float) -> bool:
 
 
 def _named(flag: Flag) -> bool:
-    return flag.fingerprint is not None and flag.fingerprint.confidence == "likely"
+    """The flag says by which mistake the student got the number."""
+    likely = flag.fingerprint is not None and flag.fingerprint.confidence == "likely"
+    return likely or flag.explanation_key == "G-04.ratio"
 
 
 def doubtful(flags: list[Flag]) -> list[Flag]:

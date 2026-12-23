@@ -153,7 +153,7 @@ def test_numbers_are_filled_in_as_they_are_written() -> None:
     rows = [["q (C)", "n", "2q (C)"], ["-1.60 × 10⁻¹⁹ C", "1.20 × 10³ ± 10", "-3.20e-19"]]
     [r] = filled(rows, r1c2="r1c0*2 + 0*r1c1")
     assert r.expr == "(-1.60e-19)*2 + 0*1.20e+03"
-    assert (r.value, r.decimals) == (-3.2e-19, 15)
+    assert (r.value, r.decimals) == (-3.2e-19, 21)
 
 
 def test_a_zero_with_a_power_of_ten_is_a_number() -> None:

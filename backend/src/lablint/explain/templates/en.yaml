@@ -80,6 +80,7 @@ G-02: "The conclusion says {quantity} disagrees with {reference_name}, but they 
 G-03: "The conclusion uses only the percent error. Compare {quantity} with the reference using the uncertainty as well."
 G-04: "The percent error recomputed from {percent_error_value} and {percent_error_reference} is {expected_value} %, but you wrote {reported_value} %."
 G-04.M-08: "The percent error recomputed is {expected_value} %. Your {reported_value} is the fraction; multiply by a hundred to get percent."
+G-04.ratio: "{reported_value} % is {percent_error_value} divided by {percent_error_reference}. The percent error is the difference between the two, divided by the reference: {expected_value} %."
 
 H-01: "{quantity} has values with more decimals than the instrument resolution ({resolution_value} {resolution_unit}) can give: {values_too_precise}. That is fine if you measured several at once and divided."
 H-02: "Rows {rows_duplicates} of the table ({rows_columns}) are identical. Check whether a row was copied."

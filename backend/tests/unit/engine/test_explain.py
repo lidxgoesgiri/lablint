@@ -130,6 +130,14 @@ def _scenarios() -> list[tuple[ClaimGraph, Profile | None]]:
             ),
             None,
         ),
+        (
+            graph(
+                const("g_ref", 9.81, "m/s^2"),
+                claim("g", "value", 9.62, 2, unit="m/s^2"),
+                claim("g", "percent_error", 98.1, 1, unit="%", text="percent error = 98.1 %"),
+            ),
+            None,
+        ),
         (graph(column("T", [2.0312, 2.024], "s")), lab),
         (
             graph(

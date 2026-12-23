@@ -25,6 +25,7 @@ from lablint.engine.arithmetic import compute
 from lablint.engine.checks.recomputed import agrees, fitting
 from lablint.engine.expr import ExprError, parse
 from lablint.engine.graph import (
+    MAX_DECIMALS,
     MAX_RECOMPUTATIONS,
     Claim,
     ClaimGraph,
@@ -469,7 +470,7 @@ def _line(cells: list[Filled], written: set[float]) -> list[Recomputation]:
                 Recomputation(
                     label=f.label[:120],
                     value=f.value,
-                    decimals=min(max(f.decimals, 0), 15),
+                    decimals=min(max(f.decimals, 0), MAX_DECIMALS),
                     unit=f.unit if f.unit and len(f.unit) <= 40 else None,
                     expr=f.expr,
                     anchor_id=f.cell.id,
@@ -521,7 +522,7 @@ def _recomputation(
             return Recomputation(
                 label=raw.label.strip()[:120],
                 value=raw.value,
-                decimals=min(max(results[0].decimals, 0), 15),
+                decimals=min(max(results[0].decimals, 0), MAX_DECIMALS),
                 unit=raw.unit if raw.unit and len(raw.unit) <= 40 else None,
                 expr=raw.expr,
                 anchor_id=place,
@@ -763,11 +764,9 @@ def _claim(c: Claim, anchors: _Anchors) -> Claim:
         if len(places) > 1:
             counts = " and ".join(map(str, places))
             raise Rejected("ambiguous_number", f"{c.value} is written to {counts} decimals")
-        # The claim graph takes 0 to 15. With 0 for 2,70 × 10^3 (-1, rounded to the tens) the
-        # engine reads the place from the text itself (Claim.place).
-        # shortcut: a count above 15 is kept at 15, values that small sit under the engine's
-        # 1e-9 margin anyway, raise both when a report needs them.
-        c = c.model_copy(update={"decimals": min(max(places[0], 0), 15)})
+        # With 0 for 2,70 × 10^3 (-1, rounded to the tens) the engine reads the place from the
+        # text itself (Claim.place).
+        c = c.model_copy(update={"decimals": min(max(places[0], 0), MAX_DECIMALS)})
     if c.uncertainty:
         _check_number(c.uncertainty, numbers, "uncertainty")
     _unit(c.unit)

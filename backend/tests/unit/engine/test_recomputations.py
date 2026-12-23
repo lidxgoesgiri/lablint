@@ -269,6 +269,28 @@ def test_a_named_mistake_stays_when_the_model_agrees_with_the_student() -> None:
     assert flag.fingerprint is not None and flag.fingerprint.code == "M-04"
 
 
+@pytest.mark.parametrize(
+    "text, checks",
+    [
+        ("percentage error = 6.17 / 6.63 x 100% = 93%", ["G-04"]),
+        ("dengan kesalahan relatif 93%", ["G-04"]),
+        ("that is 93% of the limit", []),
+        ("93%", []),
+    ],
+)
+def test_the_ratio_of_two_values_is_not_their_percent_error(text: str, checks: list[str]) -> None:
+    # The error is 6.9 %: 6.17 is 93 % of 6.63. The model writes the quotient of the student.
+    percent = claim("h", "percent_error", 93.0, 0, unit="%", text=text)
+    base = graph(const("h_ref", 6.63), claim("h", "value", 6.17, 2), percent)
+    quotient = result("h", 93.0, "6.17 / 6.63 * 100", unit="%", anchor=percent.anchor_id)
+    flags = check(quotient, base=base)
+    assert [f.check for f in flags] == checks
+    if flags:
+        assert flags[0].explanation_key == "G-04.ratio"
+        report = base.model_copy(update={"recomputations": [quotient]})
+        assert check_report(report).matches == []
+
+
 def test_the_likelier_of_two_corrections_is_shown() -> None:
     sd = claim("SD", "sd", 0.29, 2, unit="mL")
     base = graph(column("SD", [0.29, 0.29], "mL", anchor="t-1"), sd)

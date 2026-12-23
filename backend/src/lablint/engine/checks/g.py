@@ -1,6 +1,7 @@
 """G: conclusions compared with the data (G-01 to G-04, PRD 10.6)."""
 
 import math
+import re
 
 from lablint.engine import fingerprints as fp
 from lablint.engine.checks import compare_step, expected, make_flag, reported
@@ -9,6 +10,9 @@ from lablint.engine.context import Context, conversion, incompatible
 from lablint.engine.flag import Flag, Reading
 from lablint.engine.graph import Claim
 from lablint.engine.rounding import consistent, round_decimals
+
+# 93 % may be a share of a limit. Called an error, it is the ratio that was not subtracted.
+_ERROR = re.compile(r"\berror|kesalahan|galat|ralat|deviati|deviasi", re.I)
 
 
 def _reference(
@@ -176,6 +180,8 @@ def _percent_errors(ctx: Context) -> list[Flag]:
         spreads = _relative_uncertainties(ctx, value_claim)
         if any(consistent(stated, u, claim.place) for u in spreads):
             continue
+        ratio = abs(value_claim.value / ref[1]) * 100
+        undivided = _ERROR.search(claim.source_text) and consistent(stated, ratio, claim.place)
         trace = [
             {
                 "step": "percent_error",
@@ -197,6 +203,7 @@ def _percent_errors(ctx: Context) -> list[Flag]:
                 ),
                 trace=trace,
                 decision=fp.decide(claim.value, claim.place, fp.scaled(correct, False)),
+                variant="ratio" if undivided else None,
             )
         )
     return flags

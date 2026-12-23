@@ -147,7 +147,7 @@ def test_decimals_must_match_the_written_number(doc: DocumentModel, reply: dict[
         ("I = 6.0e-3 A", "en", 6e-3, 1, 4),
         ("x = 5,00 × 10^1", "id", 50.0, 2, 1),
         ("rho = 2,70 × 10^3 kg/m^3", "id", 2700.0, 2, 0),  # -1: the claim graph starts at 0
-        ("e = 1,602 × 10^-19 C", "id", 1.602e-19, 3, 15),  # 22: the claim graph stops at 15
+        ("e = 1,602 × 10^-19 C", "id", 1.602e-19, 3, 22),
     ],
 )
 def test_decimals_of_scientific_notation_come_from_the_text(
@@ -474,6 +474,30 @@ def test_grouped_scientific_claim_and_tiny_values_are_validated(doc: DocumentMod
         ],
     }
     assert run(with_line(doc, text, locale="en"), wrong_tiny)[1] == [("claim", "number")]
+
+
+def test_a_constant_of_nature_keeps_all_its_decimals() -> None:
+    line = "h = 3.85 x 10^-15 x 1.602 x 10^-19 = 6.17 x 10^-34 J s"
+    doc = report(line, "The experiment gave h = (6.17 ± 0.13) x 10^-34 J s.")
+    stated = {
+        **claim("h = (6.17 ± 0.13) x 10^-34 J s", 6.17e-34, 2, anchor="p-2"),
+        "quantity": "h", "unit": "J*s", "uncertainty": 1.3e-35,
+    }  # fmt: skip
+    graph, rejected = run(doc, {**NO_ITEMS, "claims": [stated]})
+    assert rejected == []
+    assert graph.claims[0].decimals == 36
+    assert run_checks(graph) == []
+
+    def checks(expr: str) -> list[str]:
+        product = {
+            "label": "h", "value": 6.17e-34, "unit": "J*s", "expr": expr,
+            "anchor_id": "p-1", "source_text": line,
+        }  # fmt: skip
+        graph, _ = run(doc, {**NO_ITEMS, "recomputations": [product]})
+        return [f.check for f in run_checks(graph)]
+
+    assert checks("3.85e-15 * 1.602e-19") == []
+    assert checks("3.85e-15 * 1.602e-19 / 2") == ["A-02"]
 
 
 # --- results recomputed from the numbers of the report -------------------------------------------
