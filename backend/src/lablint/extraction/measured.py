@@ -9,6 +9,7 @@ the result comes out in the unit of the stated number, whatever the model did.
 import contextlib
 import math
 import re
+import unicodedata
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from functools import cached_property, lru_cache
@@ -72,6 +73,8 @@ _NAMES = {
 _NAME = re.compile(r"° ?C|\b(?:M|menit|detik|sekon|jam|persen)\b")
 # LaTeX and some keyboards write another small circle for a degree.
 _CIRCLE = str.maketrans("◦˚º", "°°°")
+# What a whole column is multiplied by, as in a (10^8 m), n (×10⁻³ mol) and ε (10⁻³).
+_SCALE = re.compile(r"[×x·*]?\s*10(?:\s*\^\s*([-−–+]?\d{1,2})|([⁻⁺]?[⁰¹²³⁴-⁹]{1,2}))(?!\d)\s*")
 _TURN = re.compile(r"\b(?:sin|cos|tan)\(")
 _IN_RADIANS = re.compile(r"pi|radians|asin|acos|atan")
 _FIT = re.compile(r"\b(slope|intercept)\((\[[^][]*\]),\s*(\[[^][]*\])\)")
@@ -93,13 +96,17 @@ def _parsed(text: str) -> Unit | None:
 
 @lru_cache(maxsize=4096)
 def _size(text: str) -> Size | None:
-    """The size of a unit such as ``N/mm``."""
-    unit = _parsed(text)
+    """The size of a unit such as ``N/mm`` or ``10^8 m``."""
+    scale = _SCALE.match(text)
+    unit = _parsed(text[scale.end() :] if scale else text)
     if unit is None:
         return None
     if unit == ureg.degree:  # an expression converts its angles by itself
         return _ONE
     si = float(ureg.Quantity(1.0, unit).to_base_units().magnitude)
+    if scale:
+        exponent = unicodedata.normalize("NFKC", scale[1] or scale[2])
+        si *= 10.0 ** int(re.sub("[−–]", "-", exponent))
     powers = {d: float(cast(float, p)) for d, p in unit.dimensionality.items()}
     other = math.prod(_OTHER[d] ** p for d, p in powers.items())
     return si, si * other, si / other

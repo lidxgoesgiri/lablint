@@ -106,6 +106,12 @@ def test_a01_correct_statistics(stat: str, value: float, decimals: int) -> None:
     )
 
 
+def test_a01_a_count_in_a_table_is_not_the_count_of_its_rows() -> None:
+    # The samples used for each point: a model may read every cell as an n.
+    used = column("samples", [3, 3, 2, 3, 3])
+    assert flags_of(graph(used, claim("samples", "n", 3, 0), claim("samples", "n", 2, 0))) == []
+
+
 @pytest.mark.parametrize(
     "text",
     [

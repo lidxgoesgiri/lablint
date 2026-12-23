@@ -148,6 +148,25 @@ def test_an_expression_that_converts_the_same_unit_elsewhere_did_not_overlook_it
     assert flag.fingerprint and (r.expr, flag.fingerprint.code) == (expr, "M-05")
 
 
+@pytest.mark.parametrize(
+    "head", ["Strain (10^−3)", "Strain (10⁻³)", "Strain [×10^–3]", "Strain / 10^-3"]
+)
+def test_the_power_of_ten_in_a_header_is_part_of_the_unit(head: str) -> None:
+    # MPa over 10⁻³ is GPa already, so nothing is left to convert.
+    rows = [[head, "Stress (MPa)"], ["0.248", "50.8"], ["0.492", "101.7"], ["0.742", "152.5"]]
+    expr = "slope([0.248, 0.492, 0.742], [50.8, 101.7, 152.5])/1000"
+    [r] = one(report("The slope is 206 GPa", rows=rows), "206 GPa", 206, "GPa", expr)
+    assert flags([r]) == []
+
+
+def test_a_power_of_ten_that_the_report_forgot_stays_wrong() -> None:
+    # 1.23 × 10⁻³ mol / 0.0250 L
+    rows = [["n (×10⁻³ mol)", "V (mL)"], ["1.23", "25.0"]]
+    doc = report("c = 49.2 mol/L", rows=rows)
+    [flag] = flags(one(doc, "c = 49.2 mol/L", 49.2, "mol/L", "1.23e-3/(25.0/1000)"))
+    assert flag.expected and flag.expected.value == 0.0492
+
+
 def test_ten_swings_are_no_conversion() -> None:
     # 4π² × 1.00 m / (2.01 s)² = 9.77 m/s². Without the division by ten it is 0.0977.
     doc = report("10 swings of a 1.00 m pendulum took 20.1 s.", "g = 0.0977 m/s²")
