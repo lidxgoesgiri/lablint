@@ -61,6 +61,7 @@ _GROUPED_SCI = re.compile(
     r"\(\s*(?P<a>[-−]?\d+(?:[.,]\d+)*)\s*(?P<pm>±|\+/-|\+-)\s*(?P<b>\d+(?:[.,]\d+)*)\s*\)"
     r"\s*(?P<pow>(?:[eE]|[×x·*]\s*10\s*\^)\s*[-−+]?\d+)"
 )
+_PLUS_MINUS_BEFORE = re.compile(r"(?:±|\+/-|\+-)\D*$")
 # A number such as 9,81, -0.5, 1.250.000, 1,2 × 10^-3 or 6.02e23. The 2 of m/s^2 is not.
 _NUMBER = re.compile(
     r"(?<![\w.,^])(?<!\^[-−])(?P<sign>[-−]?)(?P<digits>\d+(?:[.,]\d+)*)"
@@ -93,6 +94,7 @@ class Number:
     mantissa_decimals: int  # digits after the separator: 0 for 6 × 10^-3, 2 for 2,70 × 10^3
     after: str = ""  # the text that follows it and may start with its unit
     subtracted: bool = False  # the 0.64 of y = 0.99x − 0.64, where the intercept is -0.64
+    uncertainty: bool = False  # the 0.06 of 9.62 ± 0.06
 
     def says(self, value: float) -> bool:
         return _close(value, self.value) or (self.subtracted and _close(value, -self.value))
@@ -191,6 +193,8 @@ def read_numbers(
     for m in _NUMBER.finditer(text):
         digits, after = m["digits"], text[m.end() : m.end() + 60]
         subtracted = not m["sign"] and _minus_before(text, m.start()) is not None
+        before = max(m.start() - 20, 0)
+        uncertainty = _PLUS_MINUS_BEFORE.search(text, before, m.start()) is not None
         exp = int(m["exp"].replace("−", "-")) if m["exp"] else 0
         if abs(exp) > 300:
             continue
@@ -221,6 +225,7 @@ def read_numbers(
                     decimals,
                     after,
                     subtracted,
+                    uncertainty,
                 )
             )
     return numbers
@@ -517,13 +522,11 @@ def _recomputation(
         return None
     at, quote = raw.anchor_id, raw.source_text
     for place, text in anchors.places_of(at, quote) or anchors.over_lines(at, quote, raw.value):
-        # The number right after a ± is an uncertainty, which the claim graph propagates.
-        first, *rest = _AFTER_PLUS_MINUS.split(text)
+        # The claim graph propagates the uncertainties.
         results = [
             n
-            for i, part in enumerate([first, *rest])
-            for n in anchors.read(place, part, anchors.unsettled)[1 if i else 0 :]
-            if n.says(raw.value) and not n.ambiguous
+            for n in anchors.read(place, text, anchors.unsettled)
+            if n.says(raw.value) and not n.ambiguous and not n.uncertainty
         ]
         if not results or (raw.value, place) in taken:
             continue
@@ -782,6 +785,12 @@ def _claim(c: Claim, anchors: _Anchors) -> Claim:
     return c
 
 
+def _uncertainty_only(c: Claim, anchors: _Anchors) -> bool:
+    """Whether the report writes the number of ``c`` behind a ± and nowhere else in the quote."""
+    numbers = anchors.read(c.anchor_id, c.source_text, anchors.unsettled)
+    return all(n.uncertainty for n in numbers if n.says(c.value))
+
+
 def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[RejectedItem]]:
     """Split the LLM output into a claim graph and the items that failed a validator."""
     output = _usable_names(output)
@@ -795,11 +804,17 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
 
     # Claims go first: a column may take its uncertainty from its own SE claim.
     claims = []
+    columns = {q.name for q in output.quantities if q.kind == "data_column"}
     for raw_c in output.claims:
         try:
-            claims.append(_claim(_model(Claim, raw_c), anchors))
+            c = _claim(_model(Claim, raw_c), anchors)
         except Rejected as exc:
             reject("claim", raw_c, exc)
+            continue
+        # "The power is read to ±5 W" does not say that the power is 5 W.
+        if c.quantity in columns and c.stat in ("value", "mean") and _uncertainty_only(c, anchors):
+            continue
+        claims.append(c)
     claims = _compared(claims, output)
 
     quantities: list[Quantity] = []

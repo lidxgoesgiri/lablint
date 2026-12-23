@@ -581,6 +581,34 @@ def test_a_recomputation_that_is_not_in_the_report_is_dropped(changes: dict[str,
     assert recomputed(TITRATION, **changes) == []
 
 
+def test_a_result_and_its_uncertainty_may_share_a_power_of_ten() -> None:
+    doc = report("I = 0.5 × 3.20 kg × (0.0700 m)² = (7.84 ± 0.45) × 10^-3 kg m^2")
+    line = {"anchor_id": "p-1", "source_text": "(7.84 ± 0.45) × 10^-3 kg m^2", "unit": "kg*m^2"}
+    [r] = recomputed(doc, value=0.00784, expr="0.5 * 3.20 * 0.0700 * 0.0700", **line)
+    assert r.decimals == 5
+    assert recomputed(doc, value=0.00045, expr="3.20 * 0.0700", **line) == []
+
+
+@pytest.mark.parametrize("stat", ["value", "mean"])
+def test_the_uncertainty_of_a_column_is_not_its_value(stat: str) -> None:
+    rows = [["Run", "P (W)"], ["1", "400"], ["2", "471"], ["3", "540"]]
+    doc = report("The power is read to ±5 W.", rows=rows)
+    power = {
+        "name": "P", "kind": "data_column", "unit": "W", "values": [400, 471, 540], "value": None,
+        "uncertainty": None, "anchor_id": "t-1", "source_text": "P (W)",
+    }  # fmt: skip
+    five = {**claim("read to ±5 W", 5.0, 0, anchor="p-1"), "stat": stat, "unit": "W"}
+
+    def kept(name: str) -> list[str]:
+        items = {"quantities": [power], "claims": [{**five, "quantity": name}]}
+        graph, rejected = run(doc, {**NO_ITEMS, **items})
+        assert rejected == []
+        return [c.quantity for c in graph.claims]
+
+    assert kept("P") == []
+    assert kept("u_P") == ["u_P"]  # its name says what it is, and a formula may give it
+
+
 def test_a_recomputation_with_the_wrong_anchor_finds_its_line() -> None:
     [r] = recomputed(TITRATION, anchor_id="p-1")
     assert r.anchor_id == "p-2"
