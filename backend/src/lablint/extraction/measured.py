@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from lablint.extraction.validators import _Anchors
 
 # Counts, powers and unit conversions, which an expression may use although no report writes them.
-PLAIN = {0.5, *range(13), 60, 90, 180, 360, 3600}
+PLAIN = {0.5, *range(13), 24, 60, 90, 180, 360, 3600, 86400}
 # Constants of nature in SI units. A report may use them without writing them.
 CONSTANTS = {
     273.15: "K",

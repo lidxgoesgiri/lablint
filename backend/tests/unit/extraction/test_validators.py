@@ -565,6 +565,14 @@ def test_celsius_may_become_kelvin() -> None:
     assert recomputed(TITRATION, expr="0.100 * 23.47 / 1000 * (23.0 + 273.15)")
 
 
+@pytest.mark.parametrize("expr", ["3 + 18 / 24", "3 + 18 * 3600 / 86400"])
+def test_hours_may_become_days(expr: str) -> None:
+    doc = report("The spot took 3 days and 18 hours.", "So Δt = 3.18 days")
+    line = {"value": 3.18, "unit": "day", "source_text": "Δt = 3.18 days"}
+    [r] = recomputed(doc, expr=expr, **line)
+    assert r.expr == expr
+
+
 @pytest.mark.parametrize(
     "changes",
     [
