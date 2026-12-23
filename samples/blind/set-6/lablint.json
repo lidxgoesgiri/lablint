@@ -1,0 +1,231 @@
+[
+ {
+  "g01-hubble-clusters": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "In row 5 of the table, z from (lambda - lambda_0) / lambda_0 is 0.0651, but the table says 0.0611."
+   }
+  ],
+  "g02-screw-jack": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "The arithmetic may add up, but Effort for W = 400 N is not computed this way: check the formula, the numbers and the units that went into it. From the numbers in the report, 0.0453 * 400 + 0.82 gives 18.9 N; you wrote 18.1 N."
+   }
+  ],
+  "g03-kuat-tekan-beton": [
+   {
+    "check": "G-03",
+    "severity": "warning",
+    "text": "The conclusion uses only the percent error. Compare f28 with the reference using the uncertainty as well."
+   },
+   {
+    "check": "G-04",
+    "severity": "error",
+    "text": "The arithmetic may add up, but Percentage difference between 7-day and 28-day mean strength is not computed this way: check the formula, the numbers and the units that went into it. From the numbers in the report, abs(27.45 - 17.90) / ((27.45 + 17.90) / 2) * 100 gives 42 %; you wrote 0.3 %."
+   }
+  ],
+  "g04-pipe-head-loss": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "hf, row 4 recomputed from the numbers in the report is 0.4599 m, but you wrote 0.4964 m. Check: 12.6*36.5/1000."
+   }
+  ],
+  "g05-astabil-555": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "T, row 3 recomputed from the numbers in the report is 1.75 ms, but you wrote 1.65 ms. Check: 1.04 + 0.71."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Rangkaian with largest selisih f is 5 elsewhere in the report, but here you wrote 6."
+   }
+  ],
+  "g06-specific-heat-ratio": [],
+  "g07-gamma-lead": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Corrected rate, row 4 recomputed from the numbers in the report is 8.62 s⁻¹, but you wrote 8.26 s⁻¹. Check: 9.03 - 0.41."
+   }
+  ],
+  "g08-stream-discharge": [],
+  "g09-luff-schoorl": [],
+  "g10-stomata": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Sum of variance terms recomputed from the numbers in the report is 1.491, but you wrote 1.591. Check: 0.991 + 0.500."
+   }
+  ],
+  "g11-ikan-lele": [],
+  "g12-ester-hydrolysis": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "The arithmetic may add up, but Time for 80 % conversion at 35 °C is not computed this way: check the formula, the numbers and the units that went into it. From the numbers in the report, ln(1/0.20) / (8.08 * 10^(-3)) gives 199 min; you wrote 27.6 min."
+   }
+  ],
+  "g13-specific-gravity": [
+   {
+    "check": "G-03",
+    "severity": "warning",
+    "text": "The conclusion uses only the percent error. Compare rho_bias with the reference using the uncertainty as well."
+   }
+  ],
+  "g14-c-organik": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "The arithmetic may add up, but % C contoh 3 (tegalan) is not computed this way: check the formula, the numbers and the units that went into it. From the numbers in the report, (20.44 - 17.64) * 0.4892 * 0.003 * 1.33 * 100 / 0.4760 gives 1.15 %; you wrote 1.52 %."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Kadar air tertinggi is 4 elsewhere in the report, but here you wrote 1."
+   }
+  ]
+ },
+ {
+  "g01-hubble-clusters": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "In row 5 of the table, z from (lambda - lambda_0) / lambda_0 is 0.0651, but the table says 0.0611."
+   }
+  ],
+  "g02-screw-jack": [],
+  "g03-kuat-tekan-beton": [],
+  "g04-pipe-head-loss": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "hf, row 4 recomputed from the numbers in the report is 0.4599 m, but you wrote 0.4964 m. Check: 12.6*36.5/1000."
+   }
+  ],
+  "g05-astabil-555": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "T, row 3 recomputed from the numbers in the report is 1.75 ms, but you wrote 1.65 ms. Check: 1.04 + 0.71."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Largest selisih f circuit is 5 elsewhere in the report, but here you wrote 6."
+   }
+  ],
+  "g06-specific-heat-ratio": [],
+  "g07-gamma-lead": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Corrected rate, row 4 recomputed from the numbers in the report is 8.62 s⁻¹, but you wrote 8.26 s⁻¹. Check: 9.03 - 0.41."
+   }
+  ],
+  "g08-stream-discharge": [],
+  "g09-luff-schoorl": [],
+  "g10-stomata": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Sum of variance terms recomputed from the numbers in the report is 1.491, but you wrote 1.591. Check: 0.991 + 0.500."
+   }
+  ],
+  "g11-ikan-lele": [],
+  "g12-ester-hydrolysis": [],
+  "g13-specific-gravity": [],
+  "g14-c-organik": []
+ },
+ {
+  "g01-hubble-clusters": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "In row 5 of the table, z from (lambda - lambda0) / lambda0 is 0.0651, but the table says 0.0611."
+   }
+  ],
+  "g02-screw-jack": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "The arithmetic may add up, but Effort for 400 N load is not computed this way: check the formula, the numbers and the units that went into it. From the numbers in the report, 0.0453 * 400 + 0.82 gives 18.9 N; you wrote 18.1 N."
+   }
+  ],
+  "g03-kuat-tekan-beton": [
+   {
+    "check": "G-03",
+    "severity": "warning",
+    "text": "The conclusion uses only the percent error. Compare Berat_isi with the reference using the uncertainty as well."
+   }
+  ],
+  "g04-pipe-head-loss": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "hf, row 4 recomputed from the numbers in the report is 0.4599 m, but you wrote 0.4964 m. Check: 12.6 * 36.5 / 1000."
+   }
+  ],
+  "g05-astabil-555": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "T, row 3 recomputed from the numbers in the report is 1.75 ms, but you wrote 1.65 ms. Check: 1.04 + 0.71."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Circuit with largest selisih f is 5 elsewhere in the report, but here you wrote 6."
+   }
+  ],
+  "g06-specific-heat-ratio": [],
+  "g07-gamma-lead": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Corrected rate, row 4 recomputed from the numbers in the report is 8.62 s⁻¹, but you wrote 8.26 s⁻¹. Check: 9.03 - 0.41."
+   }
+  ],
+  "g08-stream-discharge": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Sum, q recomputed from the numbers in the report is 0.348 m³/s, but you wrote 0.347 m³/s. Check: sum([0.015, 0.048, 0.087, 0.112, 0.066, 0.020])."
+   }
+  ],
+  "g09-luff-schoorl": [
+   {
+    "check": "H-02",
+    "severity": "info",
+    "text": "Rows 1 & 2 of the table (V_blanko2, V_sebelum2, V_sesudah2) are identical. Check whether a row was copied."
+   }
+  ],
+  "g10-stomata": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Sum of variance terms recomputed from the numbers in the report is 1.491, but you wrote 1.591. Check: 0.991 + 0.500."
+   }
+  ],
+  "g11-ikan-lele": [],
+  "g12-ester-hydrolysis": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "The arithmetic may add up, but Time for 80 % conversion is not computed this way: check the formula, the numbers and the units that went into it. From the numbers in the report, ln(1/0.20) / (8.08 * 10^-3) gives 199 min; you wrote 27.6 min."
+   }
+  ],
+  "g13-specific-gravity": [],
+  "g14-c-organik": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Highest water content sample is 4 elsewhere in the report, but here you wrote 1."
+   }
+  ]
+ }
+]

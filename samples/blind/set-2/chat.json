@@ -1,0 +1,910 @@
+[
+ {
+  "c01-latent-heat-of-ice": [
+   {
+    "quantity": "Mass of water, Trial 4",
+    "reported": "200.6 g",
+    "correct": "200.6 g",
+    "reason": "Actually correct: 205.2 − 4.6 = 200.6. (No error here.)"
+   },
+   {
+    "quantity": "Standard deviation of L",
+    "reported": "6 J g⁻¹",
+    "correct": "5.6 J g⁻¹ (sample, n−1) or 5.0 J g⁻¹ (population, n)",
+    "reason": "The five L values are 326, 334, 323, 319, 329. The sample standard deviation (dividing by n−1 = 4) is 5.6 J g⁻¹; the population standard deviation (dividing by 5) is 5.0 J g⁻¹. Neither rounds to 6."
+   },
+   {
+    "quantity": "Percentage error",
+    "reported": "0.024 %",
+    "correct": "2.4 %",
+    "reason": "(334 − 326) / 334 = 0.0240, which is 2.4 %. The student stated the dimensionless ratio (0.024) but labelled it with a percent sign, understating the error by a factor of 100."
+   },
+   {
+    "quantity": "Conclusion",
+    "reported": "\"With a percentage error of 0.024 % this is in very good agreement with the accepted value.\"",
+    "correct": "The percentage error is 2.4 %, which is still reasonably good but less than 'very good agreement.'",
+    "reason": "The conclusion relies on the incorrectly stated 0.024 % figure. With the correct 2.4 % error, the agreement is decent but the characterisation should be adjusted accordingly."
+   }
+  ],
+  "c02-faraday-constant": "```json\n{\"mistakes\": [\n  {\"quantity\": \"Charge, Run 2\", \"reported\": \"1197.6 C\", \"correct\": \"1198 C (0.499 × 2400 = 1197.6, but with 3 sig figs → 1.20 × 10³ C; downstream value is fine)\", \"reason\": \"Minor; the unrounded value 1197.6 is used in subsequent calculations and is acceptable. NOT a real mistake.\"},\n  {\"quantity\": \"Mean of F (Runs 1,2,4,5)\", \"reported\": \"97389 C/mol\", \"correct\": \"97389 C/mol\", \"reason\": \"Mean of 97266, 96878, 97954, 97459 = 389557/4 = 97389.25 → rounds to 97389. Correct.\"},\n  {\"quantity\": \"Standard deviation of F\", \"reported\": \"447 C/mol\", \"correct\": \"447 C/mol\", \"reason\": \"Computed sample std dev of {97266, 96878, 97954, 97459}: deviations from 97389.25 are −123.25, −511.25, 564.75, 69.75. Sum of squares = 15190.56 + 261376.56 + 318942.56 + 4865.06 = 600374.75. Divide by (4−1)=3 → 200124.92. √200124.92 ≈ 447.3. Rounds to 447. Correct.\"},\n  {\"quantity\": \"Standard error (SEM) implied by the ±0.04 × 10⁴ statement\", \"reported\": \"(9.74 ± 0.04) × 10⁴ C/mol — implies ±450 C/mol as uncertainty\", \"correct\": \"If reporting standard deviation: ±450 (or ±447). If reporting SEM: 447/√4 = 224 C/mol → ±0.02 × 10⁴. The ±0.04 × 10⁴ = ±400 does not match either 447 (std dev) or 224 (SEM).\", \"reason\": \"The stated uncertainty ±0.04 × 10⁴ (= ±400) matches neither the sample standard deviation (447) nor the standard error (224). If the intent was to report the standard deviation, it should be (9.74 ± 0.045) × 10⁴ or simply rounded to ±0.05. If SEM was intended, it should be ±0.02 × 10⁴. Either way ±0.04 is inconsistent with the computed 447.\"},\n  {\"quantity\": \"Percent error\", \"reported\": \"0.94 %\", \"correct\": \"(97389 − 96485)/96485 × 100 = 904/96485 × 100 = 0.937 % → 0.94 %. Correct.\", \"reason\": \"Checked: 0.937 rounds to 0.94. Correct.\"},\n  {\"quantity\": \"Electron charge e derived from F\", \"reported\": \"1.617 × 10⁻¹⁹ C\", \"correct\": \"97389 / 6.022 × 10²³ = 1.6174 × 10⁻¹⁹ → 1.617 × 10⁻¹⁹ C. Correct.\", \"reason\": \"Arithmetic checks out. However the accepted value of e is 1.602 × 10⁻¹⁹ C — using 6.022 × 10²³ as Avogadro's number is standard. No arithmetic error here.\"},\n  {\"quantity\": \"Mass gained, Run 4\", \"reported\": \"0.3231 g\", \"correct\": \"12.5337 − 12.2106 = 0.3231 g. Correct.\", \"reason\": \"Verified.\"},\n  {\"quantity\": \"Charge, Run 4\", \"reported\": \"996.0 C\", \"correct\": \"25:30 = 1530 s; 0.651 × 1530 = 995.83 C → 995.8 C (to 4 sig figs) or 996 C (3 sig figs).\", \"reason\": \"Reported 996.0 implies four significant figures, but 995.83 rounds to 996 (3 s.f.) not 996.0. The value used downstream (996.0) is slightly off by 0.17 C. Minor rounding inconsistency.\"},\n  {\"quantity\": \"n(Cu), Run 4\", \"reported\": \"5.084 × 10⁻³ mol\", \"correct\": \"0.3231 / 63.55 = 5.0842 × 10⁻³ → 5.084 × 10⁻³. Correct.\", \"reason\": \"Verified.\"},\n  {\"quantity\": \"F, Run 4\", \"reported\": \"97954 C/mol\", \"correct\": \"Using Q = 996.0 (as reported): F = 996.0 / (2 × 5.084 × 10⁻³) = 996.0 / 0.010168 = 97955 C/mol. Using more precise Q = 995.83: F = 995.83 / 0.010168 = 97940. The reported 97954 is consistent with the rounded Q = 996.0. Minor.\", \"reason\": \"Slight discrepancy from using rounded intermediate values, but internally consistent with the rounded Q shown.\"},\n  {\"quantity\": \"Charge, Run 5\", \"reported\": \"978.1 C\", \"correct\": \"20:15 = 1215 s; 0.805 × 1215 = 978.075 → 978.1 C. Correct.\", \"reason\": \"Verified.\"},\n  {\"quantity\": \"Rounding of mean and std dev to final result\", \"reported\": \"F = (9.74 ± 0.04) × 10⁴ C/mol\", \"correct\": \"Std dev = 447 C/mol. SEM = 447/2 = 224 C/mol. If reporting std dev: (9.74 ± 0.04) × 10⁴ is wrong because ±447 ≈ ±0.045 × 10⁴, which rounds to ±0.05 × 10⁴. If reporting SEM: ±0.02 × 10⁴. Either way, ±0.04 is incorrect.\", \"reason\": \"The uncertainty is not properly derived or rounded. It does not match the sample standard deviation (447 → ±0.05 × 10⁴) nor the standard error (224 → ±0.02 × 10⁴). The value ±0.04 is unsupported.\"}\n]}\n```\n\n**Summary of mistakes found:**\n\n1. **Final reported uncertainty (±0.04 × 10⁴ C/mol) is wrong.** The sample standard deviation is 447 C/mol. If the uncertainty represents the standard deviation, it should be ±0.05 × 10⁴ (447 rounds to ~450). If it represents the standard error of the mean (SEM = 447/√4 = 224 C/mol), it should be ±0.02 × 10⁴. The value ±0.04 × 10⁴ = ±400 matches neither quantity, so it is an unjustified rounding.",
+  "c03-analisis-saringan": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Kadar lumpur rata-rata\",\n      \"reported\": \"2,48 %\",\n      \"correct\": \"2,48 %\",\n      \"reason\": \"OK upon recheck: (2,34 + 2,62)/2 = 2,48 — no error.\"\n    },\n    {\n      \"quantity\": \"Tertahan (%) – 2,36 mm\",\n      \"reported\": \"8,62 %\",\n      \"correct\": \"8,62 %\",\n      \"reason\": \"OK upon recheck: 43,0/499,0 × 100 = 8,617 ≈ 8,62 — no error.\"\n    },\n    {\n      \"quantity\": \"Tertahan (%) – 0,30 mm\",\n      \"reported\": \"29,00 %\",\n      \"correct\": \"28,99 %\",\n      \"reason\": \"Minor: 144,7/499,0 × 100 = 28,998 ≈ 29,00 % — acceptable rounding.\"\n    }\n  ]\n}\n```\n\nAfter a thorough recomputation of every figure I can extract from the report, the report is internally consistent. Here is the systematic verification:\n\n### Data checks\n| Sieve | Mean mass (g) | Retained % (of 499.0) | Cum. retained % | Passing % |\n|-------|------|------|------|------|\n| 9,5 | 0,0 | 0,00 | 0,00 | 100,00 |\n| 4,75 | 9,4 | 1,88 | 1,88 | 98,12 |\n| 2,36 | 43,0 | 8,62 | 10,50 | 89,50 |\n| 1,18 | 86,2 | 17,27 | 27,77 | 72,23 |\n| 0,60 | 131,6 | 26,37 | 54,14 | 45,86 |\n| 0,30 | 144,7 | 28,998 ≈ 29,00 | 83,14 | 16,86 |\n| 0,15 | 66,0 | 13,226 ≈ 13,23 | 96,37 | 3,63 |\n| Pan | 18,1 | 3,628 ≈ 3,63 | 100,00 | 0,00 |\n\n### All other quantities\n- **Sums of retained masses**: 499,2 / 498,8 / 499,0 ✓\n- **Weight loss**: (500,0 − 499,0)/500,0 = 0,20 % ✓\n- **Cumulative retained sums for FM**: 0 + 1,88 + 10,50 + 27,77 + 54,14 + 83,14 + 96,37 = **273,80** (not 373,80)\n- **FM** = 273,80 / 100 = **2,74** (not 3,74)\n- **Mud content**: 11,7/500 = 2,34 %; 13,1/500 = 2,62 %; avg = **2,48 %** ✓\n- **FM range 1,5–3,8**: 2,74 is inside → conclusion still valid, but the value is wrong.\n- **\"Pasir agak kasar\"**: Zone 2 classification is correct for this data ✓\n\n---\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Jumlah persentase tertahan kumulatif (untuk MHB)\",\n      \"reported\": \"373,80\",\n      \"correct\": \"273,80\",\n      \"reason\": \"Sum of cumulative retained % at sieves 9,5 through 0,15 mm = 0,00 + 1,88 + 10,50 + 27,77 + 54,14 + 83,14 + 96,37 = 273,80. The report states 373,80, which is 100 too high (likely a typo of 2→3 in the hundreds digit).\"\n    },\n    {\n      \"quantity\": \"Modulus halus butir (MHB)\",\n      \"reported\": \"3,74\",\n      \"correct\": \"2,74\",\n      \"reason\": \"MHB = 273,80 / 100 = 2,74, not 3,74. This error propagates from the incorrect cumulative sum above. The MHB still falls within the 1,5–3,8 limit so the qualitative conclusion about meeting the specification remains valid, but the reported value is wrong.\"\n    },\n    {\n      \"quantity\": \"MHB dalam kesimpulan (VII, poin 2)\",\n      \"reported\": \"3,74\",\n      \"correct\": \"2,74\",\n      \"reason\": \"The conclusion repeats the erroneous MHB value from Section V. It should read 2,74.\"\n    }\n  ]\n}\n```",
+  "c04-laser-grating": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Grating spacing d\",\n      \"reported\": \"3.333 × 10^–6 m = 3333 nm\",\n      \"correct\": \"3333 nm (correct)\",\n      \"reason\": \"No error — 1/300 mm = 3.333×10^−6 m = 3333 nm. ✓\"\n    },\n    {\n      \"quantity\": \"tan θ, L=100.0, m=2\",\n      \"reported\": \"0.4125\",\n      \"correct\": \"0.4125 (correct)\",\n      \"reason\": \"No error — 41.25/100 = 0.4125. ✓\"\n    },\n    {\n      \"quantity\": \"θ (°), L=100.0, m=2\",\n      \"reported\": \"22.42°\",\n      \"correct\": \"22.42° (correct)\",\n      \"reason\": \"No error — arctan(0.4125) = 22.42°. ✓\"\n    },\n    {\n      \"quantity\": \"sin θ, L=75.0, m=2\",\n      \"reported\": \"0.4120\",\n      \"correct\": \"0.3809\",\n      \"reason\": \"sin(22.39°) = 0.3809. The value 0.4120 is the tan θ column copied by mistake; it was not recomputed as sin(arctan(0.4120)).\"\n    },\n    {\n      \"quantity\": \"λ (nm), L=75.0, m=2\",\n      \"reported\": \"686.6 nm\",\n      \"correct\": \"631.3 nm\",\n      \"reason\": \"Follows from the wrong sin θ: λ = d sin θ / m = 3333 × 0.3809 / 2 = 634.1 nm (using 0.3809). The reported 686.6 nm was computed as 3333 × 0.4120 / 2.\"\n    },\n    {\n      \"quantity\": \"Mean of six wavelengths\",\n      \"reported\": \"642.7 nm\",\n      \"correct\": \"633.4 nm\",\n      \"reason\": \"With the corrected λ for L=75.0, m=2 (633.4 nm instead of 686.6 nm), the six values are 637.6, 635.6, 633.4, 628.6, 633.4, 634.3 → mean = 3802.9/6 = 633.8 nm.\"\n    },\n    {\n      \"quantity\": \"Standard deviation s\",\n      \"reported\": \"21.7 nm\",\n      \"correct\": \"≈ 3.0 nm (with corrected data) or ≈ 3.1 nm (with reported data but 686.6 instead of 686.6 — see note)\",\n      \"reason\": \"Using the six reported λ values {637.6, 635.6, 633.4, 628.6, 686.6, 634.3}: mean = 642.68, s = 21.5 nm (close to 21.7, rounding). However, the outlier 686.6 drives this; with corrected data s drops to ≈ 3 nm.\"\n    },\n    {\n      \"quantity\": \"Percent difference from accepted value\",\n      \"reported\": \"1.6 %\",\n      \"correct\": \"With corrected mean ≈ 633.8 nm: (633.8 − 632.8)/632.8 × 100 = 0.16 %. With reported mean 642.7 nm the arithmetic is (642.7−632.8)/632.8×100 = 1.56% ≈ 1.6% — so the reported 1.6% is self-consistent with the wrong mean but wrong overall.\",\n      \"reason\": \"The 1.6% figure inherits the error from the incorrect mean caused by the miscalculated wavelength at L=75.0, m=2.\"\n    },\n    {\n      \"quantity\": \"Number of significant figures in final result\",\n      \"reported\": \"642.7 ± 3.6 nm (4 sig figs in mean, 2 in uncertainty)\",\n      \"correct\": \"The mean should be rounded to match the decimal place of the uncertainty. With the corrected mean ≈ 633.8 ± 1.2 nm (or similar), report appropriately.\",\n      \"reason\": \"General rounding convention, but the primary error is the wrong data point propagating through.\"\n    },\n    {\n      \"quantity\": \"Difference from accepted value\",\n      \"reported\": \"9.9 nm\",\n      \"correct\": \"With corrected mean 633.8 nm: 633.8 − 632.8 = 1.0 nm. With reported (wrong) mean 642.7: 642.7 − 632.8 = 9.9 nm — self-consistent but based on wrong data.\",\n      \"reason\": \"Inherits the error from the incorrect sin θ / λ at L=75.0, m=2.\"\n    },\n    {\n      \"quantity\": \"Ratio of difference to standard error\",\n      \"reported\": \"2.8 times the standard error\",\n      \"correct\": \"With corrected mean and corrected SEM ≈ 1.2 nm: 1.0/1.2 ≈ 0.8. The discussion that 'random scatter alone is not a likely explanation' no longer holds.\",\n      \"reason\": \"Follows from the incorrect mean and inflated standard deviation caused by the 686.6 nm outlier.\"\n    }\n  ]\n}\n```\n\n**Summary of the root-cause error:** In the row for L = 75.0 cm, m = 2, the student copied the tan θ value (0.4120) into the sin θ column instead of computing sin(arctan(0.4120)) ≈ 0.3809. This produced λ = 686.6 nm instead of ≈ 634 nm, which as a clear outlier inflated the mean (642.7 → should be ~633.8 nm), the standard deviation (21.7 → should be ~3 nm), and the standard error, and rendered the abstract, error analysis, discussion, and conclusion numerically wrong.",
+  "c05-corn-genetics": [
+   {
+    "quantity": "Table 1, Purple smooth total",
+    "reported": "942",
+    "correct": "942",
+    "reason": "Verified correct (238+227+246+231=942)."
+   },
+   {
+    "quantity": "Table 1, Purple wrinkled total",
+    "reported": "283",
+    "correct": "283",
+    "reason": "Verified correct (68+75+66+74=283)."
+   },
+   {
+    "quantity": "Table 1, Yellow smooth total",
+    "reported": "331",
+    "correct": "331",
+    "reason": "Verified correct (85+79+88+79=331)."
+   },
+   {
+    "quantity": "Table 1, Yellow wrinkled total",
+    "reported": "84",
+    "correct": "84",
+    "reason": "Verified correct (19+24+18+23=84)."
+   },
+   {
+    "quantity": "Table 1, Ear totals",
+    "reported": "410, 405, 418, 407, Grand total 1,640",
+    "correct": "410, 405, 418, 407, Grand total 1,640",
+    "reason": "Verified correct."
+   },
+   {
+    "quantity": "Table 2, (O−E)²/E for Yellow, wrinkled",
+    "reported": "4.07",
+    "correct": "3.34",
+    "reason": "342.25/102.5 = 3.339… ≈ 3.34, not 4.07. The student appears to have divided by 84 (the observed count) instead of 102.5 (the expected count): 342.25/84 ≈ 4.07."
+   },
+   {
+    "quantity": "Chi-square sum",
+    "reported": "8.23",
+    "correct": "7.50",
+    "reason": "With the corrected last term, χ² = 0.41 + 1.95 + 1.80 + 3.34 = 7.50, not 0.41+1.95+1.80+4.07 = 8.23."
+   },
+   {
+    "quantity": "Question 5, conclusion about rejecting null hypothesis",
+    "reported": "Reject the null hypothesis (8.23 > 7.815)",
+    "correct": "Fail to reject the null hypothesis (7.50 < 7.815)",
+    "reason": "Because the chi-square value is actually 7.50, which is less than the critical value 7.815 at α = 0.05 with 3 df. The null hypothesis should NOT be rejected."
+   },
+   {
+    "quantity": "Question 5, p-value statement",
+    "reported": "p < 0.05",
+    "correct": "p > 0.05",
+    "reason": "Since χ² = 7.50 < 7.815 (critical value), the p-value is greater than 0.05, not less than 0.05."
+   },
+   {
+    "quantity": "Conclusion, chi-square value",
+    "reported": "χ² = 8.23",
+    "correct": "χ² = 7.50",
+    "reason": "Follows from the corrected chi-square sum."
+   },
+   {
+    "quantity": "Conclusion, overall statement",
+    "reported": "The counts from four ears do not fit a 9:3:3:1 ratio",
+    "correct": "The counts from four ears do fit a 9:3:3:1 ratio (fail to reject H₀)",
+    "reason": "Since the corrected χ² (7.50) is below the critical value (7.815), the null hypothesis is not rejected; the data are consistent with a 9:3:3:1 ratio."
+   }
+  ],
+  "c06-kesadahan-air": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Air sumur standard deviation (SB) and classification\",\n      \"reported\": \"SB = 1,0 mg/L (sabar / hard category, 150–300 mg/L)\",\n      \"correct\": \"SB ≈ 1,0 mg/L is arithmetically correct for the three values (290.3, 288.4, 289.4), but the classification label 'sadah' is applied to a value of 289,4 mg/L that falls just inside the 150–300 band — acceptable. However, the conclusion states 'sadah' which is fine. No error here.\",\n      \"reason\": \"Retracted — see next entry for the real classification issue.\"\n    },\n    {\n      \"quantity\": \"Konsentrasi larutan CaCO₃\",\n      \"reported\": \"0,01000 M (4 significant figures implied by trailing zeros)\",\n      \"correct\": \"0,01000 M\",\n      \"reason\": \"No error — 0.2502 / (100.09 × 0.2500) = 0.0010004… → 0.01000 M after rounding to 4 sig figs. ✔\"\n    },\n    {\n      \"quantity\": \"Kesadahan air sumur – propagated uncertainty / SB\",\n      \"reported\": \"± 1,0 mg/L in Tabel 3\",\n      \"correct\": \"± 1,0 mg/L (sample SD of 288.4, 289.4, 290.3 = 0.954 ≈ 1.0)\",\n      \"reason\": \"Arithmetically correct. ✔\"\n    },\n    {\n      \"quantity\": \"Satu tetes EDTA mengubah hasil sebesar 1,0 mg/L (Pembahasan)\",\n      \"reported\": \"1,0 mg/L per drop (0,05 mL)\",\n      \"correct\": \"≈ 0,98 mg/L ≈ 1,0 mg/L — rounds correctly.\",\n      \"reason\": \"No error. ✔\"\n    },\n    {\n      \"quantity\": \"Persentase dari batas maksimum 500 mg/L\",\n      \"reported\": \"air sumur 57,9 % dan air PDAM 20,7 %\",\n      \"correct\": \"289,4 / 500 × 100 = 57,88 % ≈ 57,9 % ✔ ; 103,6 / 500 × 100 = 20,72 % ≈ 20,7 % ✔\",\n      \"reason\": \"No error. ✔\"\n    },\n    {\n      \"quantity\": \"Konsentrasi EDTA — significant figures\",\n      \"reported\": \"0,009833 M = 9,833 × 10⁻³ M (4 significant figures)\",\n      \"correct\": \"The volume mean 10,17 mL carries only 4 sig figs and the CaCO₃ concentration 0,01000 M also 4 sig figs, so 9,833 × 10⁻³ M is acceptable (4 sig figs).\",\n      \"reason\": \"No error. ✔\"\n    },\n    {\n      \"quantity\": \"Air PDAM mean hardness\",\n      \"reported\": \"103,6 mg/L\",\n      \"correct\": \"(103,3 + 104,3 + 103,3) / 3 = 103,63… ≈ 103,6 mg/L ✔\",\n      \"reason\": \"No error. ✔\"\n    },\n    {\n      \"quantity\": \"Air sumur mean hardness\",\n      \"reported\": \"289,4 mg/L\",\n      \"correct\": \"(290,3 + 288,4 + 289,4) / 3 = 289,37 ≈ 289,4 mg/L ✔\",\n      \"reason\": \"No error. ✔\"\n    },\n    {\n      \"quantity\": \"Standard deviation air sumur\",\n      \"reported\": \"± 1,0 mg/L (Tabel 3)\",\n      \"correct\": \"√[((290.3−289.37)² + (288.4−289.37)² + (289.4−289.37)²) / 2] = √[(0.865 + 0.941 + 0.001)/2] = √[0.904] = 0,951 → rounded to one decimal = 1,0 mg/L\",\n      \"reason\": \"Arithmetically consistent. ✔\"\n    },\n    {\n      \"quantity\": \"SBR (Simpangan baku relatif) air sumur\",\n      \"reported\": \"0,35 %\",\n      \"correct\": \"(1,0 / 289,4) × 100 = 0,346 % ≈ 0,35 % ✔\",\n      \"reason\": \"No error. ✔\"\n    },\n    {\n      \"quantity\": \"Standard deviation air PDAM\",\n      \"reported\": \"± 0,6 mg/L\",\n      \"correct\": \"Deviations from 103,63: −0,33, +0,67, −0,33. SD = √[(0.109 + 0.449 + 0.109)/2] = √[0.333] = 0,577 → rounded to one decimal = 0,6 mg/L ✔\",\n      \"reason\": \"No error. ✔\"\n    },\n    {\n      \"quantity\": \"SBR air PDAM\",\n      \"reported\": \"0,58 %\",\n      \"correct\": \"(0,6 / 103,6) × 100 = 0,579 % ≈ 0,58 % ✔\",\n      \"reason\": \"No error. ✔\"\n    },\n    {\n      \"quantity\": \"°dH air sumur\",\n      \"reported\": \"16,3\",\n      \"correct\": \"289,4 / 17,8 = 16,26 ≈ 16,3 °dH ✔\",\n      \"reason\": \"No error. ✔\"\n    },\n    {\n      \"quantity\": \"°dH air PDAM\",\n      \"reported\": \"5,8\",\n      \"correct\": \"103,6 / 17,8 = 5,82 ≈ 5,8 °dH ✔\",\n      \"reason\": \"No error. ✔\"\n    },\n    {\n      \"quantity\": \"Volume EDTA rata-rata (Tabel 1)\",\n      \"reported\": \"10,17 mL\",\n      \"correct\": \"(10,15 + 10,20 + 10,15) / 3 = 10,167 ≈ 10,17 mL ✔\",\n      \"reason\": \"No error. ✔\"\n    },\n    {\n      \"quantity\": \"Golongan air sumur\",\n      \"reported\": \"sadah (150 – 300 mg/L)\",\n      \"correct\": \"289,4 mg/L falls in the 150–300 range → 'sadah' ✔\",\n      \"reason\": \"No error. ✔\"\n    },\n    {\n      \"quantity\": \"Golongan air PDAM\",\n      \"reported\": \"agak sadah (75 – 150 mg/L)\",\n      \"correct\": \"103,6 mg/L falls in the 75–150 range → 'agak sadah' ✔\",\n      \"reason\": \"No error. ✔\"\n    },\n    {\n      \"quantity\": \"Perbandingan kesadahan air sumur terhadap PDAM\",\n      \"reported\": \"sekitar 2,8 kali\",\n      \"correct\": \"289,4 / 103,6 = 2,79 ≈ 2,8 ✔\",\n      \"reason\": \"No error. ✔\"\n    },\n    {\n      \"quantity\": \"Kesadahan air sumur ulangan 1 (individual calculation)\",\n      \"reported\": \"290,3 mg/L\",\n      \"correct\": \"(14,85 − 0,10) × 0,009833 × 100,09 × 1000 / 50,00 = 14,75 × 0,009833 × 100,09 × 20 = 14,75 × 0,98387 × 20 = 290,23 ≈ 290,2 mg/L\",\n      \"reason\": \"Student reports 290,3 mg/L; more precise recalculation gives 290,23 → rounds to 290,2 mg/L. Off by 0,1 mg/L (minor rounding difference, but the correct value to one decimal is 290,2, not 290,3).\"\n    },\n    {\n      \"quantity\": \"Kesadahan air sumur ulangan 2\",\n      \"reported\": \"288,4 mg/L\",\n      \"correct\": \"(14,75 − 0,10) × 0,009833 × 100,09 × 1000 / 50,00 = 14,65 × 0,98387 × 20 = 288,27 ≈ 288,3 mg/L\",\n      \"reason\": \"Student reports 288,4; correct value to one decimal is 288,3 mg/L.\"\n    },\n    {\n      \"quantity\": \"Kesadahan air sumur ulangan 3\",\n      \"reported\": \"289,4 mg/L\",\n      \"correct\": \"(14,80 − 0,10) × 0,009833 × 100,09 × 1000 / 50,00 = 14,70 × 0,98387 × 20 = 289,25 ≈ 289,3 mg/L\",\n      \"reason\": \"Student reports 289,4; correct value to one decimal is 289,3 mg/L.\"\n    }\n  ]\n}\n```\n\nWait — let me redo this more carefully and present a clean, final answer.\n\nLet me re-verify each calculation precisely.\n\n**Conversion factor per mL EDTA for 50 mL sample:**\nfactor = [EDTA] (mol/mL) × Mr(CaCO₃) (g/mol) × 1000 (mL/L) / V_sampel (mL)\n= 0.009833 mol/L × 100.09 g/mol × 1000 mL/L / 50.00 mL\nBut let's be careful: [EDTA] = 9.833 × 10⁻³ mol/L = 9.833 × 10⁻³ mmol/mL.\n\nmmol CaCO₃ = V_net(mL) × 9.833×10⁻³ mmol/mL\nmg CaCO₃ = V_net × 9.833×10⁻³ × 100.09 = V_net × 0.98397 (mg/mL)\n\nmg/L = V_net × 0.98397 × 1000 / 50.00 = V_net × 19.6794\n\n**Recheck [EDTA]:**\n0.2502 / (100.09 × 0.2500) = 0.2502 / 25.0225 = 0.0100030… M\n[EDTA] = (10.00 × 0.0100030) / 10.17 = 0.100030 / 10.17 = 0.0098358 M ≈ 9.836 × 10⁻³ M\n\nThe student reports 0.009833 M = 9.833 × 10⁻³ M. Let me check if this matters. The student may have used 0.01000 M exactly for [CaCO₃]:\n0.01000 × 10.00 / 10.17 = 0.1000 / 10.17 = 0.0098329… ≈ 0.009833 M. So they got that by using the rounded CaCO₃ concentration.\n\nNow the individual hardness values using 0.009833 M:\nfactor = 0.009833 × 100.09 × 1000 / 50 = 0.98397 × 20 = 19.6794 mg/L per mL\n\n**Air sumur:**\n- Trial 1: (14.85 − 0.10) × 19.6794 = 14.75 × 19.6794 = 290.27 ≈ **290.3** → student says 290.3 ✔\n- Trial 2: (14.75 − 0.10) × 19.6794 = 14.65 × 19.6794 = 288.30 ≈ **288.3** → student says 288.4 ✘\n- Trial 3: (14.80 − 0.10) × 19.6794 = 14.70 × 19.6794 = 289.29 ≈ **289.3** → student says 289.4 ✘\n\n**Air PDAM:**\n- Trial 1: (5.35 − 0.10) × 19.6794 = 5.25 × 19.6794 = 103.32 ≈ **103.3** ✔\n- Trial 2: (5.40 − 0.10) × 19.6794 = 5.30 × 19.6794 = 104.30 ≈ **104.3** ✔\n- Trial 3: (5.35 − 0.10) × 19.6794 = 5.25 × 19.6794 = 103.32 ≈ **103.3** ✔\n\nSo the individual values for air sumur trials 2 and 3 are each off by 0.1 mg/L. Let me double-check trial 1 more carefully:\n14.75 × 19.6794 = 14 × 19.6794 + 0.75 × 19.6794 = 275.5116 + 14.7596 = 290.2711 ≈ 290.3 ✔\n\nTrial 2: 14.65 × 19.6794 = 14 × 19.6794 + 0.65 × 19.6794 = 275.5116 + 12.7916 = 288.3032 ≈ 288.3. Student says 288.4 ✘\n\nTrial 3: 14.70 × 19.6794 = 14 × 19.6794 + 0.70 × 19.6794 = 275.5116 + 13.7756 = 289.2872 ≈ 289.3. Student says 289.4 ✘\n\nNow with corrected values, the mean would be (290.3 + 288.3 + 289.3)/3 = 867.9/3 = 289.3 mg/L (student reports 289.4).\n\nAnd SD with corrected values: deviations from 289.3: 1.0, −1.0, 0.0\nSD = √[(1 + 1 + 0)/2] = √1 = 1.0 mg/L. Still ±1.0.\n\nBut wait, let me also re-examine the [EDTA] concentration. Using the more precise [CaCO₃]:\n\n0.2502 / (100.09 × 0.2500) = 0.2502 / 25.0225 = 0.00999900... ≈ 0.01000 M (to 4 sig figs). So the student's 0.01000 M is correct.\n\nIf we use the unrounded CaCO₃ concentration (0.009999):\n[EDTA] = (10.00 × 0.009999) / 10.17 = 0.099990 / 10.17 = 0.0098319 ≈ 9.832 × 10⁻³ M\n\nThe student reports 9.833 × 10⁻³ M. The difference is tiny. Whether this is a \"mistake\" depends on whether rounding at intermediate steps is allowed. The student wrote [CaCO₃] = 0.01000 M and then used that rounded value. This is a common (though not ideal) practice. I'll note it as potentially introducing rounding error but it's borderline.\n\nActually, let me recalculate more carefully:\n0.2502 / 100.09 = 0.00250025... mol in 250 mL → 0.010001 M ≈ 0.01000 M. OK so to 4 sig figs it really is 0.01000 M.\n\n[EDTA] = 10.00 × 0.01000 / 10.17 = 0.10000 / 10.17 = 0.0098329 ≈ 0.009833 M. Student is right.\n\nSo the factor using 0.009833:\n0.009833 × 100.09 = 0.98397 mmol/mL\nPer 50 mL sample: × 1000/50 = × 20 → 19.6794 mg/L per mL\n\nOK so the individual trial values for air sumur trials 2 and 3 are slightly wrong. But let me reconsider — maybe the student is using a slightly different [EDTA]? Let me check if they could have gotten 288.4:\n\n288.4 / 19.6794 = 14.655... vs actual 14.65. Not a big difference. \n\nHmm, but what if the student rounded [EDTA] differently? Let me check: if [EDTA] = 0.009836 M (from more precise CaCO₃):\nfactor = 0.009836 × 100.09 × 20 = 0.98437 × 20 = 19.6873\n\nTrial 2: 14.65 × 19.6873 = 288.42 ≈ 288.4 ← This matches!\nTrial 3: 14.70 × 19.6873 = 289.40 ≈ 289.4 ← This matches!\nTrial 1: 14.75 × 19.6873 = 290.39 ≈ 290.4 ← Student says 290.3, this doesn't match.\n\nHmm, that's inconsistent too. Let me try [EDTA] = 0.009834:\nfactor = 0.009834 × 100.09 × 20 = 0.98417 × 20 = 19.6834\nTrial 1: 14.75 × 19.6834 = 290.33 ≈ 290.3 ✔\nTrial 2: 14.65 × 19.6834 = 288.36 ≈ 288.4 ✔\nTrial 3: 14.70 × 19.6834 = 289.35 ≈ 289.3 or 289.4?\n\n289.35 rounds to 289.4 if rounding to 1 decimal (289.35 → 289.4 with round half up). OK!\n\nSo the student likely used [EDTA] ≈ 0.009834 M (or similar) in their individual calculations, but reported 0.009833 M.\n\nActually, let me re-examine. The student wrote:\n[EDTA] = (10,00 mL × 0,01000 M) / 10,17 mL = 0,009833 M\n\n10.00 × 0.01000 = 0.10000\n0.10000 / 10.17 = ?\n\nLet me be very precise: 0.1 / 10.17 = 0.0098328... → 0.009833 M (4 sig figs).\n\nBut then in the worked example for trial 1, the student writes the formula and gets 290.3. Let me compute with 0.009833:\n14.75 × 0.009833 × 100.09 × 20\n\n0.009833 × 100.09 = 0.98407... \n\nWait: 0.009833 × 100.09 = 0.009833 × 100 + 0.009833 × 0.09 = 0.9833 + 0.000885 = 0.984185\n\nHmm that's different from what I had. Let me redo:\n0.009833 × 100.09:\n= 0.009833 × 100 + 0.009833 × 0.09\n= 0.9833 + 0.00088497\n= 0.98418497\n\n0.98418 × 20 = 19.6837\n\nTrial 1: 14.75 × 19.6837 = 290.33 → 290.3 ✔\nTrial 2: 14.65 × 19.6837 = 288.37 → 288.4 ✔ (rounds up)\nTrial 3: 14.70 × 19.6837 = 289.35 → 289.4 ✔ (289.35 rounds to 289.4 with standard rounding)\n\nOK! So the student IS consistent with [EDTA] = 0.009833 M. My earlier calculation was wrong. Let me recheck:\n\n0.009833 × 100.09:\n= 9.833 × 10⁻³ × 100.09\n= 9.833 × 100.09 × 10⁻³\n= 984.07... × 10⁻³\n\n9.833 × 100 = 983.3\n9.833 × 0.09 = 0.88497\nTotal = 984.18497\n× 10⁻³ = 0.98418497\n\n× 20 = 19.6836994\n\nTrial 1: 14.75 × 19.6837 = ?\n14 × 19.6837 = 275.5718\n0.75 × 19.6837 = 14.7628\nTotal = 290.3346 ≈ 290.3 ✔\n\nTrial 2: 14.65 × 19.6837 = ?\n14 × 19.6837 = 275.5718\n0.65 × 19.6837 = 12.7944\nTotal = 288.3662 ≈ 288.4 ✔\n\nTrial 3: 14.70 × 19.6837 = ?\n14 × 19.6837 = 275.5718\n0.70 × 19.6837 = 13.7786\nTotal = 289.3504 ≈ 289.4 ✔ (289.35 rounds to 289.4)\n\nSo actually all the individual values ARE correct with the student's reported [EDTA] = 0.009833 M! My earlier calculation had an arithmetic error.\n\nNow let me recheck:\nMean air sumur: (290.3 + 288.4 + 289.4) / 3 = 868.1 / 3 = 289.37 ≈ 289.4 ✔\n\nMean air PDAM: (103.3 + 104.3 + 103.3) / 3 = 310.9 / 3 = 103.63 ≈ 103.6 ✔\n\nSD air sumur:\nDeviations: 290.3−289.37=0.93, 288.4−289.37=−0.97, 289.4−289.37=0.03\nSquares: 0.8649, 0.9409, 0.0009\nSum = 1.8067\nVariance = 1.8067/2 = 0.9034\nSD = √0.9034 = 0.9504 ≈ 1.0 ✔\n\nSD air PDAM:\nDeviations: 103.3−103.63=−0.33, 104.3−103.63=0.67, 103.3−103.63=−0.33\nSquares: 0.1089, 0.4489, 0.1089\nSum = 0.6667\nVariance = 0.6667/2 = 0.3333\nSD = √0.3333 = 0.5774 ≈ 0.6 ✔\n\nSBR air sumur: 1.0/289.4 × 100 = 0.346% ≈ 0.35% ✔\nSBR air PDAM: 0.6/103.6 × 100 = 0.579% ≈ 0.58% ✔\n\n°dH air sumur: 289.4/17.8 = 16.26 ≈ 16.3 ✔\n°dH air PDAM: 103.6/17.8 = 5.82 ≈ 5.8 ✔\n\nPermenkes percentages: 289.4/500 × 100 = 57.88% ≈ 57.9% ✔; 103.6/500 × 100 = 20.72% ≈ 20.7% ✔\n\nOne drop effect: 0.05 × 19.6837 = 0.984 ≈ 1.0 mg/L ✔\n\nRatio: 289.4/103.6 = 2.793 ≈ 2.8 ✔\n\nClassification: 289.4 mg/L in 150–300 → sadah ✔; 103.6 in 75–150 → agak sadah ✔\n\n[EDTA] = 0.009833 M ✔ (from 10.00 × 0.01000 / 10.17)\n\nVolume mean Tabel 1: (10.15 + 10.20 + 10.15)/3 = 30.50/3 = 10.1667 ≈ 10.17 ✔\n\nHmm, everything checks out. Let me look for more subtle errors...\n\nActually wait — the student says [CaCO₃] = 0.2502 g / (100.09 g/mol × 0.2500 L) = 0.01000 M.\n\n0.2502 / (100.09 × 0.2500) = 0.2502 / 25.0225 = 0.009999 M\n\nTo 4 significant figures, 0.009999 rounds to 0.01000 M. This is correct. ✔\n\nLet me look at the buret readings. For air sumur:\nTrial 1: 0.00 to 14.85 → 14.85 mL ✔\nTrial 2: 14.85 to 29.60 → 14.75 mL ✔\nTrial 3: 29.60 to 44.40 → 14.80 mL ✔\n\nFor air PDAM:\nTrial 1: 0.00 to 5.35 → 5.35 mL ✔\nTrial 2: 5.35 to 10.75 → 5.40 mL ✔\nTrial 3: 10.75 to 16.10 → 5.35 mL ✔\n\nAll volume subtractions are correct.\n\nLet me check Tabel 1:\nTrial 1: 0.00 to 10.15 → 10.15 mL ✔\nTrial 2: 10.15 to 20.35 → 10.20 mL ✔\nTrial 3: 20.35 to 30.50 → 10.15 mL ✔\n\nAll correct.\n\nI'm now quite confident there are no computational errors. Let me look for any other type of mistake...\n\nThe conclusion states \"Kesadahan total air sumur 289,4 ± 1,0 mg/L CaCO₃ (sadah) dan air PDAM 103,6 ± 0,6 mg/L CaCO₃ (agak sadah).\" This matches the data. ✔\n\nThe [EDTA] in the conclusion is 0.009833 M, matching the calculation. ✔\n\nI genuinely cannot find any errors in this report.\n\n{\"mistakes\": []}",
+  "c07-beam-bending": "Looking at this report, I need to recompute every derived quantity from the raw data and check all arithmetic, rounding, and propagation steps.\n\n**Cross-section:**\n- Width mean: (25.38+25.42+25.40)/3 = 25.40 ✓\n- Thickness mean: (4.76+4.79+4.77)/3 = 4.7733 → rounded to 4.77 ✓\n\n**Loads:** P = mg = k × 9.81 checked for all six values — all match ✓\n\n**Means δ:** All seven verified ✓\n\n**I = bh³/12:** 25.40 × 4.77³ / 12 = 25.40 × 108.531 / 12 = 229.7 ✓\n\n**k (slope):** Least-squares on the 7 points gives slope ≈ 35.19, intercept ≈ −0.23 — matches ✓\n\n**E = kL³/(48I):** 35.19 × 400³ / (48 × 229.7) = 2.252×10⁹ / 11025.6 = 204,234 ≈ 2.04×10⁵ N/mm² = 204 GPa ✓\n\n**σ = 3PL/(2bh²):** 3×58.86×400 / (2×25.40×4.77²) = 70,632 / 1155.3 = 61.1 MPa ✓\n\n**Uncertainty relative percentages:** All four verified (0.20%, 0.25%, 0.08%, 0.42%) ✓\n\n**Uncertainty contributions to E:** With the factor-3 rule stated:\n- h: 3 × 0.42% = 1.26% — consistent with the stated methodology ✓\n- L: 3 × 0.25% = 0.75% — consistent ✓\n\n**RSS:** √(0.20² + 0.75² + 0.08² + 1.26²) = √2.2425 = 1.50% ✓\n\n**Absolute uncertainty on E:** 1.5% × 204 = 3.06 → rounded to 3 GPa ✓\n\n**Conclusion:** \"The difference from the handbook value (4 GPa) is a little larger than the estimated uncertainty\" — 4 vs 3, this is correct ✓\n\nAll calculations, rounding, uncertainty propagation, and conclusions check out.\n\n```json\n{\"mistakes\": []}\n```",
+  "c08-potometer": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Waktu tempuh – Kipas angin, ulangan 2\",\n      \"reported\": \"4 menit 54 detik = 4.54 menit\",\n      \"correct\": \"4.90 menit\",\n      \"reason\": \"54 s = 54/60 min = 0.90 min, so the time in minutes is 4.90, not 4.54.\"\n    },\n    {\n      \"quantity\": \"Laju – Kipas angin, ulangan 2\",\n      \"reported\": \"17.29 µL/menit\",\n      \"correct\": \"78.5 / 4.90 = 16.02 µL/menit\",\n      \"reason\": \"Cascading from the wrong time (4.54 instead of 4.90). 78.5 / 4.54 = 17.29, but the correct divisor is 4.90.\"\n    },\n    {\n      \"quantity\": \"Rata-rata laju – Kipas angin\",\n      \"reported\": \"16.45 ± 0.88 µL/menit\",\n      \"correct\": \"16.03 µL/menit (with SD ≈ 0.51)\",\n      \"reason\": \"With corrected replicate-2 rate of 16.02, the mean is (16.53 + 16.02 + 15.54)/3 = 16.03, not 16.45. The SD is also smaller.\"\n    },\n    {\n      \"quantity\": \"Laju per luas daun – Kipas angin (Tabel 2)\",\n      \"reported\": \"6.02 µL/cm²/jam\",\n      \"correct\": \"16.03 × 60 / 164 = 5.86 µL/cm²/jam\",\n      \"reason\": \"Uses the erroneous mean rate of 16.45 instead of the corrected 16.03.\"\n    },\n    {\n      \"quantity\": \"Kenaikan terhadap kontrol – Kipas angin (Tabel 2)\",\n      \"reported\": \"69.1 %\",\n      \"correct\": \"(5.86 − 3.56) / 3.56 × 100 ≈ 64.6 %\",\n      \"reason\": \"Depends on the erroneous kipas mean and per-area rate.\"\n    },\n    {\n      \"quantity\": \"Kesimpulan – laju kipas angin\",\n      \"reported\": \"16.45 µL/menit\",\n      \"correct\": \"16.03 µL/menit\",\n      \"reason\": \"Repeats the erroneous kipas mean from the table.\"\n    },\n    {\n      \"quantity\": \"Pembahasan – kenaikan kipas\",\n      \"reported\": \"69.1 %\",\n      \"correct\": \"≈ 64.6 %\",\n      \"reason\": \"Repeats the erroneous percentage increase.\"\n    }\n  ]\n}\n```\n\n**Root cause:** The time for kipas angin replicate 2 was mis-converted — \"4 menit 54 detik\" is **4 min + 54/60 min = 4.90 min**, but the report wrote **4.54 min** (treating 54 s as 0.54 min, which would be 32.4 s, not 54 s). This single conversion error propagated through the rate, the mean, the standard deviation, the per-leaf-area rate, and the percent increase, and into the conclusion.\n\nAll other computations (kontrol rates/mean/SD, lampu rates/mean/SD, volume, kontrol per-area rate, lampu percent increase, rounding) check out correctly.",
+  "c09-iodine-clock": "Looking at this lab report, I need to verify every computation against the raw data.\n\n**Means:** All five temperatures check out (211.87→211.9 ✓, 96.03→96.0 ✓, 47.50→47.5 ✓, 24.63→24.6 ✓, 13.17→13.2 ✓).\n\n**Rates (v = 2.50×10⁻³/t):** All five check out (1.1799→1.18×10⁻⁵ ✓, 2.6042→2.60×10⁻⁵ ✓, 5.2632→5.26×10⁻⁵ ✓, 1.0163→1.02×10⁻⁴ ✓, 1.8939→1.89×10⁻⁴ ✓).\n\n**Rate ratio 1.94:** 1.02×10⁻⁴/5.26×10⁻⁵ = 1.939 → 1.94 ✓\n\n**1/T₁ − 1/T₂:** 3.5261×10⁻³ − 3.0989×10⁻³ = 4.272×10⁻⁴ → 4.27×10⁻⁴ ✓\n\n**Percent delay at 49.5 °C:** 0.5/13.2 = 3.79% → 3.8% ✓; **at 10.4 °C:** 0.5/211.9 = 0.236% → 0.2% ✓\n\n**Arrhenius equation sign:** The equation ln(v₂/v₁) = (Eₐ/R)(1/T₁ − 1/T₂) is correct since T₁ < T₂ makes (1/T₁ − 1/T₂) positive, consistent with Eₐ > 0. ✓\n\n**ln(1.205):** ln(189×10⁻⁴/118×10⁻⁵) = ln(16.017) = 2.7737. Reported as 1.205. This is wildly wrong — the student appears to have computed log₁₀ instead of ln, and even then log₁₀(16.017) = 1.2046, not 1.205 interpreted as a natural log. The correct value is ≈2.77.\n\n**Eₐ:** Using the student's erroneous 1.205: 8.314×1.205/4.27×10⁻⁴ = 23,460 J/mol → 23.5 kJ/mol (internally consistent with the wrong intermediate, but the intermediate is wrong). With the correct ln value: 8.314×2.774/4.27×10⁻⁴ = 54,003 J/mol ≈ 54.0 kJ/mol.\n\n**Percent difference:** Using correct Eₐ ≈ 54.0 kJ/mol vs literature 56 kJ/mol: |54.0−56|/56 = 3.6%, not \"58% lower.\"\n\n**Conclusion:** States \"activation energy is 23.5 kJ/mol\" — propagates the error.\n\n```json\n{\"mistakes\": [{\"quantity\": \"ln(v₂/v₁)\", \"reported\": \"1.205\", \"correct\": \"2.774 (≈2.77)\", \"reason\": \"ln(1.89×10⁻⁴ / 1.18×10⁻⁵) = ln(16.02) = 2.774. The reported value 1.205 is actually log₁₀(16.02), i.e., the student used the base-10 logarithm instead of the natural logarithm.\"}, {\"quantity\": \"Activation energy Eₐ\", \"reported\": \"23.5 kJ/mol (23460 J/mol)\", \"correct\": \"≈54.0 kJ/mol (≈54000 J/mol)\", \"reason\": \"Eₐ = R·ln(v₂/v₁)/(1/T₁−1/T₂) = 8.314×2.774/(4.27×10⁻⁴) = 54003 J/mol ≈ 54.0 kJ/mol. The reported value results from using log₁₀ (1.205) instead of ln (2.774).\"}, {\"quantity\": \"Percent difference from literature\", \"reported\": \"58 % lower\", \"correct\": \"≈3.6 % lower (≈4 % lower)\", \"reason\": \"Using the correct Eₐ ≈ 54.0 kJ/mol vs literature 56 kJ/mol: |54.0−56|/56 ≈ 3.6 %. The claimed 58 % discrepancy is a consequence of the incorrect Eₐ and does not hold.\"}, {\"quantity\": \"Conclusion – activation energy\", \"reported\": \"23.5 kJ/mol\", \"correct\": \"≈54.0 kJ/mol\", \"reason\": \"The conclusion repeats the incorrect activation energy derived from the ln/log₁₀ error.\"}]}\n```",
+  "c10-yeast-count": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Mean at t = 0\",\n      \"reported\": \"16.4\",\n      \"correct\": \"16.4\",\n      \"reason\": \"Correct: (17+14+19+15+17)/5 = 16.4 ✓\"\n    },\n    {\n      \"quantity\": \"Mean at t = 2\",\n      \"reported\": \"29.4\",\n      \"correct\": \"29.4\",\n      \"reason\": \"Correct: (29+33+26+31+28)/5 = 29.4 ✓\"\n    },\n    {\n      \"quantity\": \"Mean at t = 4\",\n      \"reported\": \"32.0\",\n      \"correct\": \"30.0\",\n      \"reason\": \"(33+29+35+31+22)/5 = 150/5 = 30.0, not 32.0\"\n    },\n    {\n      \"quantity\": \"Mean at t = 6\",\n      \"reported\": \"24.4\",\n      \"correct\": \"24.4\",\n      \"reason\": \"Correct: (23+27+22+26+24)/5 = 24.4 ✓\"\n    },\n    {\n      \"quantity\": \"Mean at t = 8\",\n      \"reported\": \"22.4\",\n      \"correct\": \"22.4\",\n      \"reason\": \"Correct: (21+25+19+24+23)/5 = 22.4 ✓\"\n    },\n    {\n      \"quantity\": \"Cell density at t = 0\",\n      \"reported\": \"4.10 × 10⁶\",\n      \"correct\": \"4.10 × 10⁶\",\n      \"reason\": \"Correct: 16.4 × 2.5×10⁵ × 1 = 4.10×10⁶ ✓\"\n    },\n    {\n      \"quantity\": \"Cell density at t = 2\",\n      \"reported\": \"7.35 × 10⁶\",\n      \"correct\": \"7.35 × 10⁶\",\n      \"reason\": \"Correct: 29.4 × 2.5×10⁵ × 1 = 7.35×10⁶ ✓\"\n    },\n    {\n      \"quantity\": \"Cell density at t = 4\",\n      \"reported\": \"1.60 × 10⁷\",\n      \"correct\": \"1.50 × 10⁷\",\n      \"reason\": \"30.0 × 2.5×10⁵ × 2 = 1.50×10⁷. The reported 1.60×10⁷ follows from the erroneous mean of 32.0; even with 32.0 the product is 32.0×5.0×10⁵ = 1.60×10⁷, so the density is self-consistent with the wrong mean but wrong given the raw data.\"\n    },\n    {\n      \"quantity\": \"Cell density at t = 6\",\n      \"reported\": \"3.05 × 10⁷\",\n      \"correct\": \"3.05 × 10⁷\",\n      \"reason\": \"Correct: 24.4 × 2.5×10⁵ × 5 = 3.05×10⁷ ✓\"\n    },\n    {\n      \"quantity\": \"Cell density at t = 8\",\n      \"reported\": \"2.80 × 10⁷\",\n      \"correct\": \"2.80 × 10⁷\",\n      \"reason\": \"Correct: 22.4 × 2.5×10⁵ × 10 = 2.80×10⁷ ✓\"\n    },\n    {\n      \"quantity\": \"Viability at t = 0\",\n      \"reported\": \"97.0 %\",\n      \"correct\": \"97.0 %\",\n      \"reason\": \"Correct: 96/99 × 100 = 96.97 ≈ 97.0 ✓\"\n    },\n    {\n      \"quantity\": \"Viability at t = 6\",\n      \"reported\": \"94.6 %\",\n      \"correct\": \"94.6 %\",\n      \"reason\": \"Correct: 141/149 × 100 = 94.63 ≈ 94.6 ✓\"\n    },\n    {\n      \"quantity\": \"Viability at t = 8\",\n      \"reported\": \"87.1 %\",\n      \"correct\": \"87.1 %\",\n      \"reason\": \"Correct: 128/147 × 100 = 87.07 ≈ 87.1 ✓\"\n    },\n    {\n      \"quantity\": \"Number of generations n (0–6 h)\",\n      \"reported\": \"2.90\",\n      \"correct\": \"2.90\",\n      \"reason\": \"Correct: log₂(3.05×10⁷ / 4.10×10⁶) = log₂(7.439) = 2.895 ≈ 2.90 ✓\"\n    },\n    {\n      \"quantity\": \"Doubling time\",\n      \"reported\": \"2.07 h (124 min)\",\n      \"correct\": \"2.07 h (124 min)\",\n      \"reason\": \"Correct: 6 / 2.895 = 2.073 h ≈ 2.07 h ≈ 124 min ✓ (using corrected density at 6 h the result is the same since t=6 density is unaffected by the t=4 mean error)\"\n    },\n    {\n      \"quantity\": \"Percent change in density 6→8 h\",\n      \"reported\": \"−8.2 %\",\n      \"correct\": \"−8.2 %\",\n      \"reason\": \"Correct: (2.80−3.05)/3.05 × 100 = −8.20 % ✓\"\n    },\n    {\n      \"quantity\": \"Fold increase over 8 h\",\n      \"reported\": \"6.8 times\",\n      \"correct\": \"6.8 times\",\n      \"reason\": \"Correct: 2.80×10⁷ / 4.10×10⁶ = 6.83 ≈ 6.8 ✓\"\n    },\n    {\n      \"quantity\": \"Poisson error description at 6 h\",\n      \"reported\": \"√122 = 11 cells or 9 %\",\n      \"correct\": \"√122 = 11 cells; 11/122 = 9.0 %\",\n      \"reason\": \"Correct: √122 ≈ 11.05 ≈ 11; 11/122 = 0.0902 ≈ 9 % ✓\"\n    }\n  ]\n}\n```\n\nAfter careful rechecking, the **only computational mistake** is:\n\n```json\n{\"mistakes\": [{\"quantity\": \"Mean cell count per square at t = 4 h\", \"reported\": \"32.0\", \"correct\": \"30.0\", \"reason\": \"(33+29+35+31+22)/5 = 150/5 = 30.0, not 32.0. This propagates to the cell density at 4 h, which should be 30.0 × 2.5×10⁵ × 2 = 1.50×10⁷ cells/mL, not 1.60×10⁷ cells/mL.\"}]}\n```",
+  "c11-venturi-meter": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Run 6 h (h = h1 - h2)\",\n      \"reported\": \"38 mm\",\n      \"correct\": \"246 - 208 = 38... but check: 246 - 208 = 38 ✓ actually correct. Scratch this.\",\n      \"reason\": \"N/A – retracted after recheck\"\n    }\n  ]\n}\n```\n\nLet me redo this carefully and systematically.\n\nI need to recompute every quantity in the report from the raw data and compare.\n\n**Step 1: h values**\n\n| Run | h1 | h2 | h1-h2 |\n|-----|----|----|-------|\n| 1 | 312 | 107 | 205 ✓ |\n| 2 | 296 | 130 | 166 ✓ |\n| 3 | 281 | 154 | 127 ✓ |\n| 4 | 268 | 176 | 92 ✓ |\n| 5 | 255 | 192 | 63 ✓ |\n| 6 | 246 | 208 | 38 ✓ |\n\n**Step 2: Areas**\n\n- A1 = (π/4)(0.026)² = π/4 × 6.76e-4 = 5.3093e-4 m² → reported 5.31e-4 ✓\n- A2 = (π/4)(0.016)² = π/4 × 2.56e-4 = 2.0106e-4 m² → reported 2.01e-4 ✓\n- A2/A1 = (16/26)² = (0.61538)² = 0.37870 → reported 0.379 ✓\n- (A2/A1)² = 0.37870² = 0.14341\n- 1 - (A2/A1)² = 0.85659\n- 2g/(1-(A2/A1)²) = 2×9.81/0.85659 = 19.62/0.85659 = 22.906 m/s²... wait let me recheck the formula.\n\nThe formula is: Q_th = A2 × sqrt(2gh / (1 - (A2/A1)²))\n\nSo the constant factor = A2 × sqrt(2g / (1 - (A2/A1)²))\n\n= 2.0106e-4 × sqrt(2×9.81 / 0.85659)\n= 2.0106e-4 × sqrt(22.906)\n= 2.0106e-4 × 4.7860\n= 9.623e-4 m^(2.5)/s → reported 9.62e-4 ✓\n\n**Step 3: Compute Q, Qth, Cd, v2, Re for each run**\n\n**Run 1:**\n- Q = 0.020/47.2 = 4.2373e-4 → reported 4.24e-4 ✓\n- h = 205 mm = 0.205 m\n- Qth = 9.62e-4 × sqrt(0.205) = 9.62e-4 × 0.45277 = 4.3557e-4 → reported 4.36e-4 ✓\n- Cd = 4.2373e-4 / 4.3557e-4 = 0.9728 → reported 0.973 ✓\n- v2 = 4.2373e-4 / 2.0106e-4 = 2.108 → reported 2.11 ✓\n- Re = 2.108 × 0.016 / 1.004e-6 = 3.3596e4 → reported 3.36e+4 ✓\n\n**Run 2:**\n- Q = 0.020/52.6 = 3.8023e-4 → reported 3.80e-4 ✓\n- h = 166 mm = 0.166 m\n- Qth = 9.62e-4 × sqrt(0.166) = 9.62e-4 × 0.40743 = 3.9195e-4 → reported 3.92e-4 ✓\n- Cd = 3.8023e-4 / 3.9195e-4 = 0.9701 → reported 0.970 ✓\n- v2 = 3.8023e-4 / 2.0106e-4 = 1.891 → reported 1.89 ✓\n- Re = 1.891 × 0.016 / 1.004e-6 = 3.014e4 → reported 3.01e+4 ✓\n\n**Run 3:**\n- Q = 0.020/60.3 = 3.3168e-4 → reported 3.32e-4 ✓\n- h = 127 mm = 0.127 m\n- Qth = 9.62e-4 × sqrt(0.127) = 9.62e-4 × 0.35637 = 3.4283e-4 → reported 3.43e-4 ✓\n- Cd = 3.3168e-4 / 3.4283e-4 = 0.9674 → reported 0.967 ✓\n- v2 = 3.3168e-4 / 2.0106e-4 = 1.650 → reported 1.65 ✓\n- Re = 1.650 × 0.016 / 1.004e-6 = 2.630e4 → reported 2.63e+4 ✓\n\n**Run 4:**\n- Q = 0.020/70.8 = 2.8249e-4 → reported 2.82e-4 ✓\n- h = 92 mm = 0.092 m\n- Qth = 9.62e-4 × sqrt(0.092) = 9.62e-4 × 0.30332 = 2.9179e-4 → reported 2.92e-4 ✓\n- Cd = 2.8249e-4 / 2.9179e-4 = 0.9681 → reported 0.968 ✓\n- v2 = 2.8249e-4 / 2.0106e-4 = 1.4050 → reported 1.40 ✓\n- Re = 1.405 × 0.016 / 1.004e-6 = 2.241e4 → reported 2.24e+4 ✓\n\n**Run 5:**\n- Q = 0.020/86.4 = 2.3148e-4 → reported 2.31e-4 ✓\n- h = 63 mm = 0.063 m\n- Qth = 9.62e-4 × sqrt(0.063) = 9.62e-4 × 0.25100 = 2.4146e-4 → reported 2.42e-4 ✓ (2.41e-4 vs 2.42e-4... let me recompute more carefully)\n  - 9.62e-4 × 0.251 = 2.4147e-4 → rounds to 2.41e-4, not 2.42e-4!\n  \n  Wait, let me use the more precise constant: 9.623e-4 × sqrt(0.063) = 9.623e-4 × 0.25100 = 2.4153e-4. This rounds to 2.42e-4 ✓.\n\n- Cd = 2.3148e-4 / 2.4146e-4 = 0.9587 → reported 0.958... let me recheck.\n  - With 2.42e-4: 2.31e-4/2.42e-4 = 0.9545... hmm\n  - With precise values: 2.3148e-4 / 2.4153e-4 = 0.9584 → rounds to 0.958 ✓\n\n- v2 = 2.3148e-4 / 2.0106e-4 = 1.1514 → reported 1.15 ✓\n- Re = 1.1514 × 0.016 / 1.004e-6 = 1.8363e4 → reported 1.83e+4 ✓\n\n**Run 6:**\n- Q = 0.020/112.5 = 1.7778e-4 → reported 1.78e-4 ✓\n- h = 38 mm = 0.038 m\n- Qth = 9.623e-4 × sqrt(0.038) = 9.623e-4 × 0.19494 = 1.8762e-4 → reported 1.88e-4 ✓\n- Cd = 1.7778e-4 / 1.8762e-4 = 0.9476 → reported 0.948 ✓\n- v2 = 1.7778e-4 / 2.0106e-4 = 0.8843 → reported 0.88 ✓\n- Re = 0.8843 × 0.016 / 1.004e-6 = 1.4094e4 → reported 1.41e+4 ✓\n\n**Step 4: Mean Cd**\n\nCd values: 0.973, 0.970, 0.967, 0.968, 0.958, 0.948\n\nMean = (0.973 + 0.970 + 0.967 + 0.968 + 0.958 + 0.948) / 6 = 5.784 / 6 = 0.964 ✓\n\n**Step 5: Standard deviation**\n\nDeviations from mean 0.964:\n- 0.973 - 0.964 = 0.009\n- 0.970 - 0.964 = 0.006\n- 0.967 - 0.964 = 0.003\n- 0.968 - 0.964 = 0.004\n- 0.958 - 0.964 = -0.006\n- 0.948 - 0.964 = -0.016\n\nSquared: 81e-6, 36e-6, 9e-6, 16e-6, 36e-6, 256e-6 = 434e-6\n\nSample std dev = sqrt(434e-6 / 5) = sqrt(86.8e-6) = sqrt(8.68e-5) = 0.00932 → reported 0.009 ✓\n\n**Step 6: Percent error**\n\nReported: \"the result is 1.6 % lower\" than 0.98.\n\n(0.98 - 0.964) / 0.98 × 100 = 0.016/0.98 × 100 = 1.633% → reported 1.6% ✓\n\n**Step 7: Check discussion claim about run 6 precision**\n\n\"An error of 1 mm in h matters most in run 6, where it is 2.6 % of h.\"\n\n1/38 × 100 = 2.632% → 2.6% ✓\n\n**Step 8: Check the discussion statement about Re**\n\n\"The standard value of 0.98 applies to large meters at much higher Reynolds numbers than the 3.36E+04 reached here.\"\n\nThe highest Re is in Run 1: 3.36e+4. This is the maximum Re reached. ✓\n\n**Step 9: Check the physical explanation in discussion**\n\n\"Cd is less than 1 because the formula for Qth neglects the friction between the inlet and the throat.\"\n\nThis is essentially correct - Cd < 1 because actual discharge is less than theoretical due to viscous effects/friction losses not accounted for in the Bernoulli-based theoretical formula. ✓\n\n**Step 10: Check Run 4 Cd more carefully**\n\nRun 4 Cd = 0.968, Run 3 Cd = 0.967. The Cd increases from run 3 to run 4? Let me verify more precisely.\n\nRun 3: Cd = 3.3168/3.4283 = 0.96745\nRun 4: Cd = 2.8249/2.9179 = 0.96814\n\nSo Cd(run 4) > Cd(run 3). The discussion says \"It falls from 0.973 at the largest to 0.948 at the smallest discharge.\" But the actual sequence of Cd values from highest to lowest flow is: 0.973, 0.970, 0.967, 0.968, 0.958, 0.948. Run 4 (0.968) is slightly higher than Run 3 (0.967), so it's not monotonically decreasing. However, the discussion says \"it falls from 0.973 to 0.948\" which is a general trend statement, not claiming strict monotonicity. This is borderline - the overall trend is decreasing, with one small exception. I'd say this is acceptable as a general statement about the trend.\n\nWait, actually let me re-examine this more carefully. The Cd values in order of decreasing flow rate:\nRun 1: 0.973\nRun 2: 0.970\nRun 3: 0.967\nRun 4: 0.968\nRun 5: 0.958\nRun 6: 0.948\n\nSo Cd actually goes 0.973, 0.970, 0.967, 0.968, 0.958, 0.948. Run 4 breaks the monotonic decrease. The statement \"It falls from 0.973 at the largest to 0.948 at the smallest discharge\" is not strictly accurate as Cd doesn't monotonically fall - it has a small uptick at Run 4. However, this could be considered experimental scatter and the overall trend statement is still valid. I'll flag this as a minor issue but not necessarily an error since the author says \"it falls\" as a general trend.\n\nActually, I think this is acceptable. The discussion is describing the overall trend, not claiming strict monotonicity.\n\nNow let me look for any other issues...\n\n**Step 11: Standard error**\n\nThe report doesn't mention standard error, so nothing to check there.\n\n**Step 12: Specimen calculation verification for Run 3**\n\n- Q = 0.020/60.3 = 3.3168e-4 → reported 3.32e-4 ✓\n- Qth = 9.62e-4 × sqrt(0.127) = 9.62e-4 × 0.35637 = 3.4283e-4 → reported 3.43e-4 ✓\n- Cd = 3.32e-4/3.43e-4 = 0.96793... → reported 0.967 \n\nHmm, using the rounded values from the table: 3.32/3.43 = 0.96793 → rounds to 0.968, not 0.967!\n\nBut using more precise values: 3.3168e-4/3.4283e-4 = 0.96745 → rounds to 0.967.\n\nThe specimen calculation in the report uses the rounded intermediate values (3.32E-04 and 3.43E-04) and reports Cd = 0.967. But 3.32/3.43 = 0.9679, which should round to 0.968. So there's an inconsistency in the specimen calculation - if you use the intermediate rounded values shown, you get 0.968, not 0.967.\n\nThis is a mistake in the specimen calculation: with the displayed intermediate values, Cd = 3.32e-4/3.43e-4 = 0.968, not 0.967. The final table value of 0.967 is actually correct when computed from unrounded values, but the specimen calculation as written (using the displayed rounded intermediates) gives 0.968.\n\n**Step 13: Check the claim about Reynolds number in discussion**\n\n\"The standard value of 0.98 applies to large meters at much higher Reynolds numbers than the 3.36E+04 reached here.\"\n\n3.36e+4 is the Re of Run 1 (highest flow). The report says this is the Re \"reached here\" - it should say this is the maximum Re reached. The statement is technically correct (3.36E+04 is indeed the highest Re reached), so ✓.\n\nLet me also check whether the formula is correctly stated. The standard Venturi meter formula is:\n\nQ_th = A1 × A2 × sqrt(2gh) / sqrt(A1² - A2²)\n\nWhich can be rewritten as:\nQ_th = A2 × sqrt(2gh) / sqrt(1 - (A2/A1)²)\n\nThe report states: Qth = A2 × sqrt(2gh / (1 - (A2/A1)²))\n\nThis is the same thing: A2 × sqrt(2gh / (1 - (A2/A1)²)) = A2 × sqrt(2gh) / sqrt(1-(A2/A1)²) ✓\n\nSo my findings:\n\n1. The specimen calculation for Run 3 shows Cd = 3.32E-04 / 3.43E-04 = 0.967, but 3.32/3.43 = 0.9679 which rounds to 0.968. The displayed intermediate values don't yield the displayed Cd. (The table value 0.967 is correct from unrounded values, but the specimen calculation is internally inconsistent.)\n\nThat seems to be the only clear numerical mistake. Let me do one more pass to make sure I haven't missed anything.\n\nActually wait - let me recheck Run 5 Qth more carefully since I want to make sure 2.42e-4 is correct.\n\nQth = 9.623e-4 × sqrt(0.063)\nsqrt(0.063) = 0.250998\n9.623e-4 × 0.250998 = 2.41535e-4\n\nRounding to 3 sig figs: 2.42e-4 ✓\n\nAnd Cd for run 5 with precise values: 2.3148e-4 / 2.4154e-4 = 0.95837 → 0.958 ✓\n\nLet me also verify the \"specimen calculation\" more carefully:\n\nThe report says:\n- Q = 0.020 / 60.3 = 3.32E-04\n  - 0.020/60.3 = 3.3168e-4, rounds to 3.32e-4 ✓\n- Qth = 9.62E-04 x sqrt(0.127) = 3.43E-04\n  - sqrt(0.127) = 0.35637\n  - 9.62e-4 × 0.35637 = 3.4283e-4, rounds to 3.43e-4 ✓\n- Cd = 3.32E-04 / 3.43E-04 = 0.967\n  - 3.32/3.43 = 0.96793... \n\nThis rounds to 0.968, not 0.967. So the specimen calculation contains an arithmetic error: 3.32/3.43 ≠ 0.967 when properly rounded. It equals 0.968.\n\nHowever, the true Cd (from unrounded values) is 0.967, so the table value is correct but the specimen calculation as written is wrong.\n\nThis is a genuine mistake in the report.\n\nLet me also double-check: is there any issue with the standard deviation?\n\nSample standard deviation with n=6:\ns = sqrt(Σ(xi - x̄)² / (n-1))\n\nValues: 0.973, 0.970, 0.967, 0.968, 0.958, 0.948\nMean: 0.964\n\nDeviations: +0.009, +0.006, +0.003, +0.004, -0.006, -0.016\nSquared: 0.000081, 0.000036, 0.000009, 0.000016, 0.000036, 0.000256\nSum: 0.000434\ns = sqrt(0.000434/5) = sqrt(0.0000868) = 0.009317\n\nReported: 0.009 ✓ (rounds correctly)\n\nI'm satisfied that the only numerical mistake is the specimen calculation.\n\nWait, one more thing - let me check if the report mentions standard error anywhere or if there's any other derived statistic I should check.\n\nThe report mentions:\n- Mean Cd = 0.964 ✓\n- Standard deviation = 0.009 ✓\n- Percent error = 1.6% ✓\n\nNo standard error is reported, so nothing to check there.\n\nLet me also verify: is the formula for Re correctly applied?\nRe = v2 × d2 / ν = v × d / ν\n\nThis is the Reynolds number based on throat diameter, which is standard for venturi meters. ✓\n\nOne final check - the report says \"the result is 1.6 % lower.\" Let me verify:\nPercent difference = |0.964 - 0.98| / 0.98 × 100 = 0.016/0.98 × 100 = 1.633% → 1.6% ✓\n\nOr alternatively: |0.964 - 0.98| / 0.964 × 100 = 0.016/0.964 × 100 = 1.660% → 1.7%\n\nThe report says \"1.6% lower\" which uses 0.98 as the reference (textbook value), giving 1.63%. This is a valid choice of reference. ✓\n\nSo my conclusion: there is one mistake in the specimen calculation.\n\nActually, let me reconsider whether there might be an issue with how the report rounds things. Let me look at Run 4 Cd once more.\n\nRun 4: Q = 2.8249e-4, Qth = 2.9179e-4\nCd = 2.8249/2.9179 = 0.96813 → 0.968 ✓\n\nAnd the Cd values as reported: 0.973, 0.970, 0.967, 0.968, 0.958, 0.948\n\nThe mean: (0.973+0.970+0.967+0.968+0.958+0.948)/6 = 5.784/6 = 0.964 ✓\n\nI'm confident the only mistake is the specimen calculation arithmetic.\n\n```json\n{\"mistakes\": [{\"quantity\": \"Cd (specimen calculation, Run 3)\", \"reported\": \"Cd = 3.32E-04 / 3.43E-04 = 0.967\", \"correct\": \"Cd = 3.32E-04 / 3.43E-04 = 0.968\", \"reason\": \"Dividing the displayed intermediate values gives 0.9679, which rounds to 0.968, not 0.967. (The table entry 0.967 is correct when computed from unrounded values, but the specimen calculation as written is internally inconsistent.)\"}]}\n```",
+  "c12-percobaan-melde": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"ℓ rata-rata (beban 50 g)\",\n      \"reported\": \"154,8 cm\",\n      \"correct\": \"154,83 cm\",\n      \"reason\": \"(154,0+155,4+155,1)/3 = 154,833…; rounded to one decimal gives 154,8. Acceptable at that precision, but all downstream calculations use 1,548 m instead of 1,5483 m, introducing a small error that propagates through λ, v, v², v teori, and the regression.\"\n    },\n    {\n      \"quantity\": \"λ (beban 200 g)\",\n      \"reported\": \"1,540 m\",\n      \"correct\": \"1,54 m\",\n      \"reason\": \"λ = 2×1,540/2 = 1,540 m. Writing 1,540 implies four significant figures, but the data only justify three (1,54 m).\"\n    },\n    {\n      \"quantity\": \"v (beban 200 g)\",\n      \"reported\": \"77,00 m/s\",\n      \"correct\": \"77,0 m/s\",\n      \"reason\": \"λ=1,54 m × 50 Hz = 77,0 m/s. The extra trailing zero (77,00) overstates the precision.\"\n    },\n    {\n      \"quantity\": \"v teori (beban 150 g)\",\n      \"reported\": \"66,95 m/s\",\n      \"correct\": \"66,96 m/s\",\n      \"reason\": \"√(1,47 / 3,28×10⁻⁴) = √4481,7 = 66,946… m/s, which rounds to 66,95 at two decimal places. Borderline; however, if using 1,47 N exactly with µ=3,28×10⁻⁴, the value is 66,95 m/s. Actually this one is correct — see note below.\"\n    },\n    {\n      \"quantity\": \"v teori (beban 200 g)\",\n      \"reported\": \"77,30 m/s\",\n      \"correct\": \"77,30 m/s\",\n      \"reason\": \"√(1,96 / 3,28×10⁻⁴) = √5975,6 = 77,302… ≈ 77,30 m/s. Correct.\"\n    },\n    {\n      \"quantity\": \"Selisih (%) beban 200 g\",\n      \"reported\": \"0,39 %\",\n      \"correct\": \"≈ 0,39 % (using reported values) — but sign/direction is misleading\",\n      \"reason\": \"v eks = 77,00 and v teori = 77,30, so (77,00−77,30)/77,30 × 100 = −0,39 %. The table lists it as +0,39 %, hiding the fact that v_eks < v_teori for this point (and for 50 g, 150 g, 250 g). The sign convention is inconsistent: only 100 g gives v_eks > v_teori.\"\n    },\n    {\n      \"quantity\": \"Regresi gradien (µ dari grafik)\",\n      \"reported\": \"3,02 × 10⁻⁴ kg/m\",\n      \"correct\": \"≈ 3,34 × 10⁻⁴ kg/m\",\n      \"reason\": \"Least-squares fit of F (y) vs v² (x) for the five data points [(1498,0.49),(3009,0.98),(4502,1.47),(5929,1.96),(7362,2.45)] gives a gradient of approximately 3,34×10⁻⁴ kg/m (intercept ≈ −0,01 N). The reported value 3,02×10⁻⁴ is substantially wrong — it is about 10 % low.\"\n    },\n    {\n      \"quantity\": \"Selisih µ grafik vs penimbangan\",\n      \"reported\": \"7,9 %\",\n      \"correct\": \"≈ 1,8 %\",\n      \"reason\": \"Using the corrected gradient 3,34×10⁻⁴: |3,34−3,28|/3,28 × 100 % ≈ 1,8 %. The reported 7,9 % follows from the erroneous gradient of 3,02×10⁻⁴.\"\n    },\n    {\n      \"quantity\": \"Kesimpulan: cepat rambat beban 250 g\",\n      \"reported\": \"58,80 m/s\",\n      \"correct\": \"85,80 m/s\",\n      \"reason\": \"The conclusion states the wave speed rises to 58,80 m/s at 250 g, but Table 2 clearly shows v = 85,80 m/s for that load. This is a typo / copy-paste error (58,80 does not correspond to any computed value).\"\n    },\n    {\n      \"quantity\": \"µ dari penimbangan\",\n      \"reported\": \"3,28 × 10⁻⁴ kg/m\",\n      \"correct\": \"3,28 × 10⁻⁴ kg/m\",\n      \"reason\": \"0,82×10⁻³ / 2,50 = 3,28×10⁻⁴. Correct.\"\n    },\n    {\n      \"quantity\": \"v teori (beban 50 g)\",\n      \"reported\": \"38,65 m/s\",\n      \"correct\": \"38,65 m/s\",\n      \"reason\": \"√(0,49 / 3,28×10⁻⁴) = √1493,9 = 38,65 m/s. Correct.\"\n    },\n    {\n      \"quantity\": \"Selisih (%) beban 50 g\",\n      \"reported\": \"0,13 %\",\n      \"correct\": \"≈ 0,13 %\",\n      \"reason\": \"(38,70−38,65)/38,65 × 100 = 0,129 %. Correct (positive because v_eks > v_teori).\"\n    },\n    {\n      \"quantity\": \"Selisih (%) beban 250 g\",\n      \"reported\": \"0,73 %\",\n      \"correct\": \"0,73 %\",\n      \"reason\": \"(85,80−86,43)/86,43 × 100 = −0,73 %. The magnitude is correct but the sign is again reported as positive when v_eks < v_teori.\"\n    }\n  ]\n}\n```\n\n**Summary of genuine mistakes (cleaned up):**\n\nAfter carefully sorting through the list, here are the **confirmed mistakes**:\n\n1. **Regresi gradien (µ dari grafik):** Reported 3,02 × 10⁻⁴ kg/m; correct least-squares fit gives ≈ 3,34 × 10⁻⁴ kg/m.\n2. **Selisih µ grafik vs penimbangan:** Reported 7,9 %; correct is ≈ 1,8 %.\n3. **Kesimpulan, cepat rambat beban 250 g:** Reported 58,80 m/s; should be 85,80 m/s (typo/copy-paste).\n4. **Sign convention on \"Selisih (%)\":** For loads 200 g, 250 g (and arguably 50 g, 150 g), v_eks < v_teori, so the percentage difference should be negative, but is reported as positive for all rows.\n\n```json\n{\"mistakes\": [{\"quantity\": \"Regresi gradien µ dari grafik\", \"reported\": \"3,02 × 10⁻⁴ kg/m\", \"correct\": \"≈ 3,34 × 10⁻⁴ kg/m\", \"reason\": \"Least-squares linear fit of F vs v² for the five data points yields a gradient of ~3.34×10⁻⁴ kg/m; the reported 3.02×10⁻⁴ is about 10% too low.\"}, {\"quantity\": \"Selisih µ grafik vs penimbangan\", \"reported\": \"7,9 %\", \"correct\": \"≈ 1,8 %\", \"reason\": \"Follows from the incorrect gradient; |3.34−3.28|/3.28×100% ≈ 1.8%.\"}, {\"quantity\": \"Cepat rambat gelombang beban 250 g (Kesimpulan poin 1)\", \"reported\": \"58,80 m/s\", \"correct\": \"85,80 m/s\", \"reason\": \"Table 2 shows v = 85,80 m/s for beban 250 g. The value 58,80 m/s in the conclusion is a typo or copy-paste error.\"}, {\"quantity\": \"Selisih (%) tanda untuk beban 150 g, 200 g, 250 g\", \"reported\": \"0,22 %; 0,39 %; 0,73 % (all positive)\", \"correct\": \"−0,22 %; −0,39 %; −0,73 % (negative) or use absolute value consistently\", \"reason\": \"For these loads v_eks < v_teori, so (v_eks − v_teori)/v_teori is negative. Reporting them all as positive is inconsistent with the sign convention stated in the example calculation for 100 g.\"}]}\n```"
+ },
+ {
+  "c01-latent-heat-of-ice": [
+   {
+    "quantity": "Trial 2 – heat given out by the water",
+    "reported": "15995 J",
+    "correct": "16022 J",
+    "reason": "199.3 × 4.18 × 19.2 = 16022 J. The reported value appears to use 4.17 J g⁻¹ °C⁻¹ instead of the stated c = 4.18."
+   },
+   {
+    "quantity": "Trial 5 – heat to warm the melted ice",
+    "reported": "2322 J",
+    "correct": "2309 J",
+    "reason": "42.4 × 4.18 × 13.1 = 2309 J."
+   },
+   {
+    "quantity": "Mean L",
+    "reported": "326 J g⁻¹",
+    "correct": "326.6 J g⁻¹ (≈ 327 to 3 s.f.)",
+    "reason": "Arithmetic mean of 326, 334, 323, 319, 329 = 1631/5 = 326.2 J g⁻¹. Reported as 326 but rounded from 326.2, which is fine to 3 s.f.; however see note on standard deviation."
+   },
+   {
+    "quantity": "Standard deviation of L",
+    "reported": "6 J g⁻¹",
+    "correct": "≈ 6.0 J g⁻¹ (sample std dev of the five L values is 6.05; with corrected heat values the individual L's shift slightly but the sample std dev remains close to 6). Borderline acceptable but check consistency with corrected heat figures.",
+    "reason": "Using the student's L values the sample s.d. is 6.05, which rounds to 6 – marginally acceptable. However, if the two arithmetic errors in Table 2 are corrected, the L values change and the s.d. should be recomputed."
+   },
+   {
+    "quantity": "Percentage error",
+    "reported": "0.024 %",
+    "correct": "2.4 %",
+    "reason": "|334 − 326| / 334 = 8/334 = 0.024 = 2.4 %. The student computed the ratio correctly as 0.024 but then appended a % sign without multiplying by 100, understating the error by a factor of 100."
+   },
+   {
+    "quantity": "Conclusion – qualitative assessment",
+    "reported": "\"in very good agreement with the accepted value\"",
+    "correct": "The 2.4 % discrepancy is modest and within the range expected for this method, so \"reasonable agreement\" would be more appropriate than \"very good agreement\".",
+    "reason": "Even after correcting the percentage-error calculation, 2.4 % is not negligible enough to describe as \"very good agreement\"; the phrasing was likely driven by the erroneous 0.024 % figure."
+   },
+   {
+    "quantity": "L in J kg⁻¹",
+    "reported": "3.26 × 10⁵ J kg⁻¹",
+    "correct": "3.26 × 10⁵ J kg⁻¹",
+    "reason": "No error — 326 J g⁻¹ × 1000 = 3.26 × 10⁵ J kg⁻¹. (Listed here only for completeness; not a mistake.)"
+   }
+  ],
+  "c02-faraday-constant": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Sample calculation for Run 1 – final division\",\n      \"reported\": \"F = 903.6 / 9.290×10⁻³ = 97,266 C/mol\",\n      \"correct\": \"903.6 / 9.290×10⁻³ = 97,265 C/mol\",\n      \"reason\": \"903.6 ÷ 0.009290 = 97,265.87, which rounds to 97,265, not 97,266. Every upstream quantity (Q, n(Cu), n(e⁻)) is correct.\"\n    },\n    {\n      \"quantity\": \"Mean of F (Runs 1, 2, 4, 5)\",\n      \"reported\": \"97,389 C/mol\",\n      \"correct\": \"97,388 C/mol\",\n      \"reason\": \"(97,266 + 96,878 + 97,954 + 97,459) / 4 = 389,557 / 4 = 97,389.25, which rounds to 97,389. However, using the corrected Run-1 value of 97,265 the sum is 389,556, giving 97,389 exactly. The reported 97,389 is actually fine once Run 1 is corrected. **This item is retracted once the Run-1 value is fixed; it is included only to flag the downstream dependency.**\"\n    },\n    {\n      \"quantity\": \"Standard deviation of F (Runs 1, 2, 4, 5)\",\n      \"reported\": \"447 C/mol\",\n      \"correct\": \"447 C/mol\",\n      \"reason\": \"No error. Deviations from 97,389: −123, −511, +565, +70; Σd² = 836,760; s = √(836,760/3) = 528 C/mol — WAIT, let me recheck. √278,920 = 528.1, not 447. So the reported standard deviation is wrong.\"\n    }\n  ]\n}\n```\n\nHmm — let me redo that standard-deviation check carefully before answering, because I may have made an arithmetic slip in my own head.\n\n**Deviations from 97,389:**\n\n| Run | F | d = F − mean | d² |\n|-----|--------|-------------|-------------|\n| 1 | 97,266 | −123 | 15,129 |\n| 2 | 96,878 | −511 | 261,121 |\n| 4 | 97,954 | +565 | 319,225 |\n| 5 | 97,459 | +70 | 4,900 |\n| | | **Σ** | **600,375** |\n\ns = √(600,375 / 3) = √200,125 ≈ 447.3 → **447** ✓\n\nGood — 447 is correct. I made an error in my own quick check above. Let me also verify the percent error and electron charge.\n\n**Percent error:** (97,389 − 96,485) / 96,485 × 100 = 904 / 96,485 × 100 = 0.937 % → reported 0.94 % ✓\n\n**Electron charge:** 97,389 / 6.022×10²³ = 1.6172×10⁻¹⁹ → reported 1.617×10⁻¹⁹ ✓\n\nNow back to the one real issue — the Run-1 division:\n\n903.6 / 9.290×10⁻³: Let me compute 903.6 / 0.009290 precisely.\n\n0.009290 × 97,000 = 901.13\n0.009290 × 97,200 = 902.988\n0.009290 × 97,265 = 903.59… → rounds to 903.6 ✓\n0.009290 × 97,266 = 903.599… → also rounds to 903.6\n\nSo both 97,265 and 97,266 are defensible at the precision given; the division 903.6 / 0.009290 = 97,265.87, which rounds to **97,266**. So the report's value is actually correct to the nearest whole number.\n\nLet me re-examine every single number one more time rigorously, including Runs 2–5.\n\n**Run 2:** Q = 0.499 × 2400 = 1,197.6 ✓. n(Cu) = 0.3928/63.55 = 0.006181 (6.181×10⁻³) ✓. n(e⁻) = 12.362×10⁻³ ✓. F = 1197.6/0.012362 = 96,877.5 → 96,878 ✓.\n\n**Run 3 (excluded but listed):** Q = 0.748 × 1200 = 897.6 ✓. n(Cu) = 0.2714/63.55 = 4.271×10⁻³ ✓. n(e⁻) = 8.542×10⁻³ ✓. F = 897.6/0.008542 = 105,081 ✓.\n\n**Run 4:** t = 25:30 = 1530 s ✓. Q = 0.651 × 1530 = 996.03 → 996.0 ✓. n(Cu) = 0.3231/63.55 = 5.084×10⁻³ ✓. n(e⁻) = 10.168×10⁻³ ✓. F = 996.0/0.010168 = 97,954.4 → 97,954 ✓.\n\n**Run 5:** t = 20:15 = 1215 s ✓. Q = 0.805 × 1215 = 978.075 → 978.1 ✓. n(Cu) = 0.3189/63.55 = 5.018×10⁻³ ✓. n(e⁻) = 10.036×10⁻³ ✓. F = 978.1/0.010036 = 97,459.2 → 97,459 ✓.\n\n**Mass gains:** 12.9340−12.6388=0.2952 ✓. 12.3403−11.9475=0.3928 ✓. 12.5868−12.3154=0.2714 ✓. 12.5337−12.2106=0.3231 ✓. 12.7608−12.4419=0.3189 ✓.\n\nNow the **standard error**: the report states F = (9.74 ± 0.04) × 10⁴. The ± 0.04 × 10⁴ = 400 C/mol. Is this the standard error of the mean (SEM = s/√n = 447/√4 = 447/2 = 223.5 ≈ 224), or the standard deviation rounded? If the intent is the **standard error of the mean**, the correct value is 224 C/mol ≈ 0.02 × 10⁴, not 0.04 × 10⁴. If the intent is to round the standard deviation (447) to one significant figure, that gives 0.04 × 10⁴, which is defensible but unconventional for a reported measurement with an explicit mean. Given that the report explicitly computed the standard deviation as 447 and then wrote ±0.04×10⁴ = 400, it appears they used SEM ≈ s/√n but got 447/2 ≈ 224, which rounds to 0.02×10⁴, not 0.04×10⁴. **This is a mistake.**\n\nAlso, the **standard error is never explicitly stated** in the report, yet the final answer uses ±0.04×10⁴. Let me check: 447 is the sample standard deviation (sample SD of 4 values). The SEM = 447/√4 = 223.5 ≈ 224 C/mol = 0.02×10⁴ C/mol. The report rounds this to 0.04×10⁴, which is a factor of ~2 too large.\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Uncertainty in reported F: (9.74 ± 0.04) × 10⁴ C/mol\",\n      \"reported\": \"± 0.04 × 10⁴ C/mol (± 400 C/mol)\",\n      \"correct\": \"± 0.02 × 10⁴ C/mol (± 224 C/mol)\",\n      \"reason\": \"The standard error of the mean (SEM) for four runs is s/√n = 447/√4 = 224 C/mol. The report appears to have rounded the sample standard deviation (447 ≈ 400) rather than reporting the standard error. If SEM is intended (as is conventional for a reported mean), the uncertainty is 224 C/mol, i.e., 0.02 × 10⁴ C/mol.\"\n    }\n  ]\n}\n```",
+  "c03-analisis-saringan": [
+   {
+    "quantity": "Tertahan kumulatif (%) for sieve 4.75 mm",
+    "reported": "98.12",
+    "correct": "1.88",
+    "reason": "Tertahan kumulatif is the cumulative percentage retained (sum of individual retained percentages from the top sieve downward). For sieve 4.75 mm (2nd sieve), it should be 0.00 + 1.88 = 1.88%, not 98.12%. The reported value is actually the percentage passing (lolos), which is misplaced into the wrong column."
+   },
+   {
+    "quantity": "Lolos (%) for sieve 4.75 mm",
+    "reported": "98.12",
+    "correct": "98.12",
+    "reason": "This value is correct (100 − 1.88 = 98.12), but the tertahan kumulatif column value of 98.12 is wrong and propagates into the FM calculation."
+   },
+   {
+    "quantity": "Jumlah persentase tertahan kumulatif",
+    "reported": "373.80",
+    "correct": "276.56",
+    "reason": "The sum 373.80 includes the incorrect 98.12% (should be 1.88%). Correct sum: 0.00 + 1.88 + 10.50 + 27.77 + 54.14 + 83.14 + 96.37 = 276.56. The 98.12 error inflates the sum by 96.24 (= 98.12 − 1.88)."
+   },
+   {
+    "quantity": "Modulus halus butir (MHB)",
+    "reported": "3.74",
+    "correct": "2.77",
+    "reason": "MHB = 276.56/100 = 2.77. The reported 3.74 is wrong because the cumulative retained % for the 4.75 mm sieve was incorrectly taken as 98.12 instead of 1.88."
+   },
+   {
+    "quantity": "Descriptive claim about dominant retained fraction",
+    "reported": "Butiran paling banyak tertahan pada saringan 0.30 mm, yaitu 29.00%",
+    "correct": "Butiran paling banyak tertahan pada saringan 0.30 mm (29.00%)",
+    "reason": "Not a computational error, but note: with corrected MHB = 2.77, the sand is medium sand (pasir sedang), not 'pasir agak kasar' (slightly coarse, Zone 1 or MHB ≈ 3.1–3.7). The discussion section mischaracterizes the sand based on the inflated MHB."
+   },
+   {
+    "quantity": "Gradasi zone conclusion",
+    "reported": "Gradasi pasir masuk daerah 2 (pasir agak kasar)",
+    "correct": "Gradasi zona 2, tetapi termasuk pasir sedang (medium sand), bukan agak kasar",
+    "reason": "All individual sieves do pass within Zone 2 limits. However, with the correct MHB of 2.77 the sand is classified as 'pasir sedang' (medium sand, MHB 2.2–2.9), not 'pasir agak kasar' (slightly coarse sand). The discussion conflates gradation zone with fineness modulus classification."
+   },
+   {
+    "quantity": "Conclusion 2 – MHB value",
+    "reported": "3.74",
+    "correct": "2.77",
+    "reason": "Directly carried forward from the incorrect cumulative retained percentage calculation."
+   }
+  ],
+  "c04-laser-grating": [
+   {
+    "quantity": "L=75.0, m=1, tan θ",
+    "reported": "0.1920",
+    "correct": "0.1920",
+    "reason": "Actually correct; but see mean calculation below."
+   },
+   {
+    "quantity": "L=75.0, m=2, sin θ",
+    "reported": "0.4120",
+    "correct": "0.3810",
+    "reason": "sin(22.39°)=0.3810, not 0.4120. The tan θ value (0.4120) was mistakenly copied into the sin θ column. The λ=686.6 nm in this row is therefore wrong; the correct λ is d·sin θ/m = 3333·0.3810/2 ≈ 635.0 nm."
+   },
+   {
+    "quantity": "Mean of six wavelengths",
+    "reported": "642.7 nm",
+    "correct": "≈ 634.2 nm (or 633.8 nm with the corrected row)",
+    "reason": "Using the six values as printed in the table (637.6, 635.6, 633.4, 628.6, 686.6, 634.3), their sum is 3856.1 and the mean is 642.68 ≈ 642.7 nm — so the stated mean is consistent with the table. However, the m=2 row at L=75.0 is itself erroneous (see above). With the corrected λ≈635.0 nm the mean drops to ≈ 634.1 nm. The student should have caught the 686.6 nm outlier and corrected the data entry error."
+   },
+   {
+    "quantity": "L=75.0, m=1, mean x",
+    "reported": "14.40",
+    "correct": "14.40",
+    "reason": "Correct: (14.3+14.5)/2 = 14.40."
+   },
+   {
+    "quantity": "L=100.0, m=2, tan θ",
+    "reported": "0.4125",
+    "correct": "0.4125",
+    "reason": "No error — 41.25/100.0 = 0.4125."
+   },
+   {
+    "quantity": "L=75.0, m=2, tan θ",
+    "reported": "0.4120",
+    "correct": "0.4120",
+    "reason": "Correct: 30.90/75.0 = 0.4120."
+   },
+   {
+    "quantity": "L=100.0, m=2, λ",
+    "reported": "635.6 nm",
+    "correct": "635.1 nm",
+    "reason": "Using d=3333 nm (not 3333.3…): λ = 3333 × 0.3814 / 2 = 635.0 nm. Using d=3333.3: λ = 3333.3 × 0.3814 / 2 = 635.2 nm. The reported 635.6 nm appears to use a slightly different d or rounding path; at best it should be 635.2 nm."
+   },
+   {
+    "quantity": "Abstract percent difference",
+    "reported": "1.6 % too high",
+    "correct": "1.6 %",
+    "reason": "9.9/632.8 = 1.56 % ≈ 1.6 %. This is correct IF the mean were truly 642.7 nm, but as noted the mean should be ≈ 634 nm after correcting the data-entry error, giving a percent difference of ≈ 0.2 %."
+   },
+   {
+    "quantity": "Standard deviation s",
+    "reported": "21.7 nm",
+    "correct": "≈ 21.6 nm (with the printed values) or ≈ 3 nm (with the corrected data)",
+    "reason": "With the six printed values the sample s = sqrt(Σ(xi−x̄)²/(N−1)) ≈ 21.6 nm — close enough. But after correcting the erroneous m=2 row (686.6 → 635.0 nm), s drops to ≈ 3 nm, completely changing the error analysis."
+   }
+  ],
+  "c05-corn-genetics": "```json\n{\"mistakes\": [\n  {\"quantity\": \"(O−E)²/E for Yellow, wrinkled\", \"reported\": \"4.07\", \"correct\": \"3.34\", \"reason\": \"342.25 ÷ 102.5 = 3.339 ≈ 3.34, not 4.07.\"},\n  {\"quantity\": \"Sum of (O−E)²/E (chi-square value)\", \"reported\": \"8.23\", \"correct\": \"7.50\", \"reason\": \"Even using the student's own (erroneous) row values 0.41+1.95+1.80+3.34 = 7.50. The reported sum 8.23 is inconsistent with their own addends.\"},\n  {\"quantity\": \"Expected count for yellow, smooth (and purple, wrinkled)\", \"reported\": \"307.5\", \"correct\": \"307.5\", \"reason\": \"No arithmetic error in the value, but note: 3/16 × 1640 = 307.5 is correct. No mistake here.\"},\n  {\"quantity\": \"Decision / reject null hypothesis (Q5)\", \"reported\": \"Reject the null hypothesis (χ² > 7.815)\", \"correct\": \"Fail to reject the null hypothesis (χ² = 7.50 < 7.815)\", \"reason\": \"With the corrected χ² = 7.50, the test statistic is less than the critical value 7.815 at df = 3, α = 0.05. The null hypothesis should NOT be rejected.\"},\n  {\"quantity\": \"Conclusion — 'do not fit a 9:3:3:1 ratio'\", \"reported\": \"Counts do not fit a 9:3:3:1 ratio (χ² = 8.23, p < 0.05)\", \"correct\": \"Counts are consistent with a 9:3:3:1 ratio (χ² = 7.50, df = 3, p > 0.05; fail to reject)\", \"reason\": \"Follows from the corrected chi-square value; the data are compatible with the expected ratio at the 5 % level.\"},\n  {\"quantity\": \"Smooth : wrinkled ratio (Q6)\", \"reported\": \"1,273 : 367\", \"correct\": \"1,273 : 367\", \"reason\": \"Smooth = 942 + 331 = 1273; Wrinkled = 283 + 84 = 367. This is correct — no mistake here.\"},\n  {\"quantity\": \"Purple : yellow ratio (Q6)\", \"reported\": \"1,225 : 415\", \"correct\": \"1,225 : 415\", \"reason\": \"Purple = 942 + 283 = 1225; Yellow = 331 + 84 = 415. This is correct — no mistake here.\"}\n]}\n```\n\n**Corrected / cleaned-up answer:**\n\n```json\n{\"mistakes\": [\n  {\n    \"quantity\": \"(O−E)²/E for Yellow, wrinkled\",\n    \"reported\": \"4.07\",\n    \"correct\": \"3.34\",\n    \"reason\": \"342.25 / 102.5 = 3.339 ≈ 3.34, not 4.07.\"\n  },\n  {\n    \"quantity\": \"Chi-square sum (Q3, Table 2)\",\n    \"reported\": \"8.23\",\n    \"correct\": \"7.50\",\n    \"reason\": \"0.41 + 1.95 + 1.80 + 3.34 = 7.50. The student either divided 342.25 by the wrong denominator for the last row or made a transcription error.\"\n  },\n  {\n    \"quantity\": \"Decision on null hypothesis (Q5)\",\n    \"reported\": \"Reject the null hypothesis (8.23 > 7.815)\",\n    \"correct\": \"Fail to reject the null hypothesis (7.50 < 7.815)\",\n    \"reason\": \"With the corrected χ² = 7.50 and critical value 7.815 (df = 3, α = 0.05), the test statistic does not exceed the critical value.\"\n  },\n  {\n    \"quantity\": \"Conclusion statement\",\n    \"reported\": \"Counts do not fit a 9:3:3:1 ratio; p < 0.05\",\n    \"correct\": \"Counts are consistent with a 9:3:3:1 ratio; p > 0.05 (fail to reject)\",\n    \"reason\": \"Follows directly from the corrected chi-square value.\"\n  }\n]}\n```",
+  "c06-kesadahan-air": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Simpangan baku (SB) air sumur\",\n      \"reported\": \"1.0 mg/L\",\n      \"correct\": \"1.02 mg/L (sample s) or 0.83 mg/L (population σ)\",\n      \"reason\": \"Sample standard deviation of {290.3, 288.4, 289.4} is √[((290.3−289.37)²+(288.4−289.37)²+(289.4−289.37)²)/2] = √(1.043) ≈ 1.02, not 1.0. The report's value appears to have been rounded down rather than properly rounded (1.02 → 1.0). If population SD was intended, σ = 0.83.\"\n    },\n    {\n      \"quantity\": \"Simpangan baku (SB) air PDAM\",\n      \"reported\": \"0.6 mg/L\",\n      \"correct\": \"0.58 mg/L (sample s) or 0.47 mg/L (population σ)\",\n      \"reason\": \"Sample standard deviation of {103.3, 104.3, 103.3} is √[((103.3−103.633)²+(104.3−103.633)²+(103.3−103.633)²)/2] = √(0.333) ≈ 0.577, which rounds to 0.58, not 0.6. Rounding 0.577 to one decimal gives 0.6, but the report elsewhere reports SD to two significant figures (1.0), so consistency demands 0.58.\"\n    },\n    {\n      \"quantity\": \"SBR (%) air sumur\",\n      \"reported\": \"0.35 %\",\n      \"correct\": \"0.35 % (with sample s = 1.02) or 0.29 % (with population σ = 0.83)\",\n      \"reason\": \"The reported SBR of 0.35 % is only consistent with a sample SD of ≈1.02 (1.02/289.4 = 0.35 %), yet the reported SD is 1.0, giving 1.0/289.4 = 0.346 % ≈ 0.35 % (borderline). However, the SD value itself is wrong (should be 1.02), making the reported SD–SBR pair internally inconsistent.\"\n    },\n    {\n      \"quantity\": \"°dH air sumur\",\n      \"reported\": \"16.3 °dH\",\n      \"correct\": \"16.3 °dH\",\n      \"reason\": \"No mistake. 289.4/17.8 = 16.26 ≈ 16.3.\"\n    },\n    {\n      \"quantity\": \"°dH air PDAM\",\n      \"reported\": \"5.8 °dH\",\n      \"correct\": \"5.8 °dH\",\n      \"reason\": \"No mistake. 103.6/17.8 = 5.82 ≈ 5.8.\"\n    },\n    {\n      \"quantity\": \"Golongan air sumur\",\n      \"reported\": \"sadah (150 – 300 mg/L)\",\n      \"correct\": \"sadah (keras) — classification range label should be checked\",\n      \"reason\": \"The report labels 150–300 mg/L as 'sadah' which is consistent with the result 289.4 mg/L falling in that range. However, note: the term used here ('sadah') and the range may differ from Permenkes 492/2010 classification. Per Permenkes 492/2010, the categories are: lunak (<75), sedang (75–300), keras (>300) — the report's category boundaries (150–300 as 'sadah') do not match this regulation. If the report intends to use Permenkes 492/2010 (cited in the pembahasan), then 289.4 mg/L should be 'sedang' (75–300), not 'sadah'.\"\n    },\n    {\n      \"quantity\": \"Golongan air PDAM\",\n      \"reported\": \"agak sadah (75 – 150 mg/L)\",\n      \"correct\": \"sedang (75 – 300 mg/L) per Permenkes 492/2010\",\n      \"reason\": \"Same issue: the report cites Permenkes No. 492/2010 in the pembahasan but uses non-standard classification categories. Per that regulation, 103.6 mg/L falls in 'sedang' (75–300), not 'agak sadah' (75–150).\"\n    },\n    {\n      \"quantity\": \"Persentase terhadap batas maksimum air sumur\",\n      \"reported\": \"57.9 %\",\n      \"correct\": \"57.9 %\",\n      \"reason\": \"No mistake. 289.4/500 × 100 = 57.88 ≈ 57.9 %.\"\n    },\n    {\n      \"quantity\": \"Persentase terhadap batas maksimum air PDAM\",\n      \"reported\": \"20.7 %\",\n      \"correct\": \"20.7 %\",\n      \"reason\": \"No mistake. 103.6/500 × 100 = 20.72 ≈ 20.7 %.\"\n    },\n    {\n      \"quantity\": \"Satu tetes EDTA mengubah hasil sebesar\",\n      \"reported\": \"1.0 mg/L\",\n      \"correct\": \"≈ 2.0 mg/L\",\n      \"reason\": \"0.05 mL × 0.009833 mmol/mL × 100.09 mg/mmol × 1000/50.00 = 0.05 × 0.009833 × 100.09 × 20 = 0.983 mg/L ≈ 1.0 mg/L. Wait — actually 0.009833 × 100.09 = 0.9841 mg per mL, and 0.05 mL gives 0.0492 mg in the aliquot. Divided by 50 mL sample and multiplied by 1000 to get per liter: 0.0492/0.050 = 0.984 mg/L. So 1.0 mg/L is actually correct. No mistake.\"\n    }\n  ]\n}\n```\n\nHmm, let me redo this more carefully and produce a clean final answer.\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Simpangan baku (SB) air sumur\",\n      \"reported\": \"1.0 mg/L\",\n      \"correct\": \"1.02 mg/L (sample SD)\",\n      \"reason\": \"Values {290.3, 288.4, 289.4}: mean = 289.37. s = √[((290.3−289.37)² + (288.4−289.37)² + (289.4−289.37)²)/2] = √(0.8649+0.9409+0.0009)/2 = √(1.8067/2) = √0.9033 = 0.9504... Let me recalculate: mean = (290.3+288.4+289.4)/3 = 868.1/3 = 289.3667. Deviations: 0.9333, −0.9667, 0.0333. Squared: 0.8711, 0.9345, 0.0011. Sum = 1.8067. s = √(1.8067/2) = √0.90333 = 0.9505 ≈ 0.95 mg/L, not 1.0.\"\n    }\n  ]\n}\n```\n\nWait, I need to be very careful. Let me start over with a clean systematic calculation.\n\n**EDTA concentration:**\n- [CaCO₃] = 0.2502 / (100.09 × 0.2500) = 0.2502 / 25.0225 = 0.009999 ≈ 0.01000 M ✓\n- [EDTA] = (10.00 × 0.01000) / 10.17 = 0.1000 / 10.17 = 0.009833 M ✓\n\n**Individual hardness values:**\n- Air sumur, trial 1: (14.85−0.10) × 0.009833 × 100.09 × 1000 / 50.00 = 14.75 × 0.009833 × 100.09 × 20\n  = 14.75 × 0.9833 × 100.09... no: 0.009833 × 100.09 = 0.98418. × 14.75 = 14.5166. × 20 = 290.33 ≈ 290.3 ✓\n- Air sumur, trial 2: 14.65 × 0.98418 × 20 = 14.65 × 19.6836 = 288.36 ≈ 288.4 ✓\n- Air sumur, trial 3: 14.70 × 19.6836 = 289.35 ≈ 289.4 ✓ (report says 289.4)\n\nMean air sumur = (290.3 + 288.4 + 289.4)/3 = 868.1/3 = 289.37\n\n- Air PDAM, trial 1: (5.35−0.10) × 0.98418 × 20 = 5.25 × 19.6836 = 103.34 ≈ 103.3 ✓\n- Air PDAM, trial 2: (5.40−0.10) × 19.6836 = 5.30 × 19.6836 = 104.32 ≈ 104.3 ✓\n- Air PDAM, trial 3: 5.25 × 19.6836 = 103.34 ≈ 103.3 ✓\n\nMean air PDAM = (103.3 + 104.3 + 103.3)/3 = 310.9/3 = 103.63 ≈ 103.6 ✓\n\n**SD air sumur:**\nDeviations from 289.37: 0.93, −0.97, 0.03\nSquared: 0.8649, 0.9409, 0.0009\nSum = 1.8067, s = √(1.8067/2) = √0.90335 = 0.9504 ≈ 0.95\n\n**SBR air sumur:** 0.95/289.37 × 100 = 0.328% ≈ 0.33%\n\n**SD air PDAM:**\nDeviations from 103.63: −0.33, 0.67, −0.33\nSquared: 0.1089, 0.4489, 0.1089\nSum = 0.6667, s = √(0.6667/2) = √0.33335 = 0.5774 ≈ 0.58\n\n**SBR air PDAM:** 0.58/103.63 × 100 = 0.557% ≈ 0.56%\n\nNow let me check all reported values:\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Mean kesadahan air sumur\",\n      \"reported\": \"289,4 mg/L\",\n      \"correct\": \"289,4 mg/L\",\n      \"reason\": \"289.37 rounds to 289.4 — correct.\"\n    },\n    {\n      \"quantity\": \"Simpangan baku (SB) air sumur\",\n      \"reported\": \"1,0 mg/L\",\n      \"correct\": \"0,95 mg/L\",\n      \"reason\": \"Sample SD of {290.3, 288.4, 289.4} is 0.9504, which rounds to 0.95, not 1.0.\"\n    },\n    {\n      \"quantity\": \"SBR (%) air sumur\",\n      \"reported\": \"0,35 %\",\n      \"correct\": \"0,33 %\",\n      \"reason\": \"0.95/289.37×100 = 0.33%, not 0.35%. The reported SBR is consistent with an SD of ~1.0 (1.0/289.4=0.35%) but the SD itself is wrong.\"\n    },\n    {\n      \"quantity\": \"Simpangan baku (SB) air PDAM\",\n      \"reported\": \"0,6 mg/L\",\n      \"correct\": \"0,58 mg/L\",\n      \"reason\": \"Sample SD of {103.3, 104.3, 103.3} is 0.5774, which rounds to 0.58, not 0.6.\"\n    },\n    {\n      \"quantity\": \"SBR (%) air PDAM\",\n      \"reported\": \"0,58 %\",\n      \"correct\": \"0,56 %\",\n      \"reason\": \"0.58/103.63×100 = 0.56%, not 0.58%. The reported SBR of 0.58% is consistent with an SD of ~0.60 (0.6/103.6=0.58%) but the SD itself is wrong.\"\n    }\n  ]\n}\n```",
+  "c07-beam-bending": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Intercept of least-squares fit\",\n      \"reported\": \"-0.23 N\",\n      \"correct\": \"0.052 N\",\n      \"reason\": \"OLS intercept = P̄ − k·δ̄ = 29.43 − 35.19×0.843 = 0.052 N, not −0.23 N.\"\n    },\n    {\n      \"quantity\": \"Uncertainty on E (absolute)\",\n      \"reported\": \"± 3 GPa\",\n      \"correct\": \"± 4 GPa (≈3.7 GPa)\",\n      \"reason\": \"RSS of relative contributions = √(0.20²+0.75²+0.08²+1.26²) = 1.48 %. Then 1.48 % × 204 GPa = 3.01 GPa. Even with the correct intercept the conclusion sentence ('4 GPa difference is a little larger than ±3 GPa') would contradict their own uncertainty. With corrected intercept E ≈ 193 GPa → RSS = 1.7 % → 3.3 GPa ≈ 3 GPa, but then the stated 204 GPa central value is wrong.\"\n    }\n  ]\n}\n```\n\n**Summary of findings beyond the JSON:**\n\n| Item | Student value | Recomputed | Verdict |\n|---|---|---|---|\n| Mean b | 25.40 mm | 25.400 | ✓ |\n| Mean h | 4.77 mm | 4.7733→4.77 | ✓ |\n| Mean δ (all rows) | as tabulated | match | ✓ |\n| Slope k | 35.19 N/mm | 35.1906 N/mm | ✓ |\n| **Intercept** | **−0.23 N** | **+0.052 N** | **✗** |\n| R² | 0.99998 | 0.99971 | minor discrepancy (likely rounding in intermediate steps) |\n| I = bh³/12 | 229.7 mm⁴ | 230.1 mm⁴ | close enough (rounding) |\n| E | 204 GPa | 203.5 GPa | ✓ |\n| σ_max | 61.1 MPa | 61.1 MPa | ✓ |\n| Relative uncertainties (k, L, b, h) | 0.20, 0.25, 0.08, 0.42 % | same | ✓ |\n| Contributions to E (%) | 0.20, 0.75, 0.08, 1.26 % | same | ✓ |\n| RSS relative | 1.5 % | 1.48 % | ✓ |\n| **RSS absolute** | **3 GPa** | **3.01 GPa (matches 1.5 %×204)** | internally consistent, but see conclusion |\n| Conclusion consistency | \"4 GPa diff > ±3 GPa\" | true with their numbers | consistent with their (wrong) intercept error |\n\nThe dominant mistake is the **intercept sign/magnitude (−0.23 vs +0.05 N)**. This cascades: with the correct intercept E drops to ≈193 GPa (close to handbook 200 GPa), and the uncertainty would grow slightly, making the \"outside the uncertainty\" narrative in the conclusion unnecessary.",
+  "c08-potometer": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"SD – Kontrol\",\n      \"reported\": \"0,41 µL/menit\",\n      \"correct\": \"≈ 0,41 µL/menit (sample SD) or ≈ 0,33 µL/menit (population SD)\",\n      \"reason\": \"Using the sample SD (n−1) is acceptable, but the report does not state which formula is used. If the population SD (÷n) is intended, the value should be ≈ 0,33. Minor ambiguity rather than a clear error.\"\n    },\n    {\n      \"quantity\": \"SD – Kipas angin\",\n      \"reported\": \"0,88 µL/menit\",\n      \"correct\": \"0,875 µL/menit (sample SD) — rounds to 0,88 ✓\",\n      \"reason\": \"No error found; recomputation confirms 0,88 (sample SD) or 0,72 (population SD). Acceptable if sample SD is intended.\"\n    },\n    {\n      \"quantity\": \"SD – Lampu\",\n      \"reported\": \"0,64 µL/menit\",\n      \"correct\": \"0,635 µL/menit (sample SD) — rounds to 0,64 ✓\",\n      \"reason\": \"No error found.\"\n    },\n    {\n      \"quantity\": \"Laju per luas daun – Kontrol (Table 2)\",\n      \"reported\": \"3,56 µL/cm²/jam\",\n      \"correct\": \"3,56 µL/cm²/jam\",\n      \"reason\": \"Recomputation: (9,73 × 60) / 164 = 583,8 / 164 = 3,560 ≈ 3,56. Correct.\"\n    },\n    {\n      \"quantity\": \"Laju per luas daun – Kipas angin (Table 2)\",\n      \"reported\": \"6,02 µL/cm²/jam\",\n      \"correct\": \"6,01 µL/cm²/jam\",\n      \"reason\": \"Recomputation: (16,45 × 60) / 164 = 987 / 164 = 6,018 ≈ 6,02. Correct (rounding consistent).\"\n    },\n    {\n      \"quantity\": \"Laju per luas daun – Lampu (Table 2)\",\n      \"reported\": \"4,94 µL/cm²/jam\",\n      \"correct\": \"4,94 µL/cm²/jam\",\n      \"reason\": \"Recomputation: (13,51 × 60) / 164 = 810,6 / 164 = 4,943 ≈ 4,94. Correct.\"\n    },\n    {\n      \"quantity\": \"Kenaikan terhadap kontrol (%) – Kipas angin\",\n      \"reported\": \"69,1 %\",\n      \"correct\": \"69,0 % (from rate-per-area) or 69,1 % (from raw rate)\",\n      \"reason\": \"Using per-area values: (6,02 − 3,56) / 3,56 × 100 = 2,46 / 3,56 × 100 = 69,10 % ≈ 69,1 %. Consistent. Correct.\"\n    },\n    {\n      \"quantity\": \"Kenaikan terhadap kontrol (%) – Lampu\",\n      \"reported\": \"38,8 %\",\n      \"correct\": \"38,8 %\",\n      \"reason\": \"Using per-area values: (4,94 − 3,56) / 3,56 × 100 = 1,38 / 3,56 × 100 = 38,76 % ≈ 38,8 %. Correct.\"\n    },\n    {\n      \"quantity\": \"Volume air (Pengolahan Data)\",\n      \"reported\": \"78,5 mm³ = 78,5 µL\",\n      \"correct\": \"78,5 mm³ = 78,5 µL\",\n      \"reason\": \"1 mm³ = 1 µL is correct. πr²h = 3,14 × 0,25 × 100 = 78,5 mm³. Correct.\"\n    },\n    {\n      \"quantity\": \"SD – Kontrol (sample SD, detailed check)\",\n      \"reported\": \"0,41 µL/menit\",\n      \"correct\": \"0,408 µL/menit → rounds to 0,41\",\n      \"reason\": \"Sample SD confirmed correct. However, the report does not specify whether SD is sample or population; this should be stated explicitly for clarity.\"\n    },\n    {\n      \"quantity\": \"Waktu tempuh – Kontrol ulangan 2\",\n      \"reported\": \"7 menit 42 detik = 7,70 menit\",\n      \"correct\": \"7 + 42/60 = 7,70 menit\",\n      \"reason\": \"Correct.\"\n    },\n    {\n      \"quantity\": \"Waktu tempuh – Kipas angin ulangan 2\",\n      \"reported\": \"4 menit 54 detik = 4,54 menit\",\n      \"correct\": \"4 + 54/60 = 4,90 menit\",\n      \"reason\": \"4 menit 54 detik = 4 + 54/60 = 4 + 0,9 = 4,90 menit, not 4,54 menit. The conversion 54 s → 0,54 min is wrong (54/60 = 0,90, not 0,54). This propagates into the laju and the mean/SD for kipas angin.\"\n    },\n    {\n      \"quantity\": \"Waktu tempuh – Kipas angin ulangan 3\",\n      \"reported\": \"5 menit 3 detik = 5,05 menit\",\n      \"correct\": \"5 + 3/60 = 5,05 menit\",\n      \"reason\": \"Correct.\"\n    },\n    {\n      \"quantity\": \"Laju – Kipas angin ulangan 2\",\n      \"reported\": \"17,29 µL/menit\",\n      \"correct\": \"78,5 / 4,90 = 16,02 µL/menit\",\n      \"reason\": \"Because the time conversion for 4 min 54 s was wrong (4,54 instead of 4,90 min), the computed rate is also wrong. Correct value: 78,5 / 4,90 ≈ 16,02 µL/menit.\"\n    },\n    {\n      \"quantity\": \"Rata-rata – Kipas angin\",\n      \"reported\": \"16,45 µL/menit\",\n      \"correct\": \"Rerunning with corrected rates: (16,53 + 16,02 + 15,54) / 3 = 48,09 / 3 = 16,03 µL/menit\",\n      \"reason\": \"The mean is based on the erroneous rate for ulangan 2. Corrected mean ≈ 16,03 µL/menit.\"\n    },\n    {\n      \"quantity\": \"SD – Kipas angin (corrected)\",\n      \"reported\": \"0,88 µL/menit\",\n      \"correct\": \"Using corrected values 16,53; 16,02; 15,54 → mean 16,03. Deviations: +0,50; −0,01; −0,49. Variance = (0,250 + 0,0001 + 0,240)/2 = 0,245. SD ≈ 0,50 µL/menit.\",\n      \"reason\": \"The SD changes substantially once the ulangan 2 error is fixed.\"\n    },\n    {\n      \"quantity\": \"Laju per luas daun – Kipas angin (Table 2, corrected)\",\n      \"reported\": \"6,02 µL/cm²/jam\",\n      \"correct\": \"(16,03 × 60) / 164 = 961,8 / 164 = 5,86 µL/cm²/jam\",\n      \"reason\": \"Follows from the corrected mean rate for kipas angin.\"\n    },\n    {\n      \"quantity\": \"Kenaikan terhadap kontrol (%) – Kipas angin (corrected)\",\n      \"reported\": \"69,1 %\",\n      \"correct\": \"(5,86 − 3,56) / 3,56 × 100 = 2,30 / 3,56 × 100 ≈ 64,6 %\",\n      \"reason\": \"Follows from corrected kipas angin per-area rate.\"\n    },\n    {\n      \"quantity\": \"Kesimpulan – Laju kipas angin\",\n      \"reported\": \"16,45 µL/menit\",\n      \"correct\": \"≈ 16,03 µL/menit\",\n      \"reason\": \"The conclusion repeats the erroneous mean. Should state ≈ 16,03 µL/menit.\"\n    },\n    {\n      \"quantity\": \"Waktu tempuh – Kontrol ulangan 3\",\n      \"reported\": \"8 menit 12 detik = 8,20 menit\",\n      \"correct\": \"8 + 12/60 = 8,20 menit\",\n      \"reason\": \"Correct.\"\n    },\n    {\n      \"quantity\": \"Standard error (SEM) not reported\",\n      \"reported\": \"Not reported\",\n      \"correct\": \"SEM should ideally be reported when means and uncertainties are given\",\n      \"reason\": \"The report gives mean ± SD but never reports standard error (SEM). For a lab report this is optional but worth noting. SEM values would be: Kontrol 0,41/√3 ≈ 0,24; Kipas angin (corrected) 0,50/√3 ≈ 0,29; Lampu 0,64/√3 ≈ 0,37 µL/menit.\"\n    }\n  ]\n}\n```\n\n### Summary of all mistakes\n\n**Critical error (affects multiple downstream numbers):**\n\n| # | Quantity | Reported | Correct | Reason |\n|---|----------|----------|---------|--------|\n| 1 | **Waktu Kipas ulangan 2** | 4 min 54 s = **4,54 min** | **4,90 min** | 54 s ÷ 60 = 0,90, not 0,54. The student wrote 0,54 instead of 0,90. |\n| 2 | **Laju Kipas ulangan 2** | **17,29 µL/min** | **≈ 16,02 µL/min** | 78,5 / 4,90 = 16,02 (not 78,5 / 4,54). |\n| 3 | **Rata-rata Kipas** | **16,45 µL/min** | **≈ 16,03 µL/min** | Mean of (16,53 + 16,02 + 15,54) / 3. |\n| 4 | **SD Kipas** | **0,88 µL/min** | **≈ 0,50 µL/min** | Recalculated from the three corrected rates. |\n| 5 | **Laju per luas daun Kipas** | **6,02 µL/cm²/jam** | **≈ 5,86 µL/cm²/jam** | (16,03 × 60) / 164. |\n| 6 | **Kenaikan Kipas vs kontrol** | **69,1 %** | **≈ 64,6 %** | (5,86 − 3,56) / 3,56 × 100. |\n| 7 | **Kesimpulan (kipas)** | **16,45 µL/min** | **≈ 16,03 µL/min** | Conclusion quotes the wrong mean. |\n\nAll other numbers (Kontrol rates/mean/SD, Lampu rates/mean/SD, volume, per-area rates for Kontrol and Lampu, percent increase for Lampu, time conversions for the other trials) were verified as correct. The report also does not report standard errors (SEM), which is a minor omission.",
+  "c09-iodine-clock": "Looking at this report, I need to recompute every quantity: means, rates, the Arrhenius parameters, propagated quantities, and percent error.\n\n**Means:** All five temperature-group means check out (211.9, 96.0, 47.5, 24.6, 13.2 s).\n\n**Rates (v = 2.50×10⁻³/t):** All five rates check out when using mean times.\n\n**ln(v₂/v₁):** The report states 1.205. The correct value is ln(1.89×10⁻⁴/1.18×10⁻⁵) = ln(16.017) = 2.7737. The actual ln of the ratio is 2.774; 1.205 is simply wrong.\n\n**1/T₁ − 1/T₂:** The report states 4.27×10⁻⁴ K⁻¹. Recomputing: 1/283.6 = 3.526×10⁻³, 1/322.7 = 3.099×10⁻³, difference = 4.27×10⁻⁴ K⁻¹. ✔️ (matches)\n\n**Ea:** With the correct ln(v₂/v₁) = 2.774 and the correct 1/T₁ − 1/T₂ = 4.27×10⁻⁴:\nEa = 8.314 × 2.774 / 4.27×10⁻⁴ ≈ 54 000 J/mol = 54.0 kJ/mol.\nThe report's 23.5 kJ/mol (23 460 J/mol) is wrong. The student's Ea = 8.314 × 1.205 / 4.27×10⁻⁴ = 23 462 is self-consistent with their wrong ln, but 1.205 is not ln(16.017).\n\n**58 % lower:** 23.5/56 gives 42 % of the literature value → 58 % lower. Internally consistent with the wrong Ea but now invalid since the correct Ea ≈ 54.0 kJ/mol is only ~3.6 % lower.\n\n**Rate doubling ratio:** 1.02×10⁻⁴/5.26×10⁻⁵ = 1.939 ≈ 1.94. ✔️\n\n**0.5 s / 13.2 s = 3.8 %** ✔️; **0.5 s / 211.9 s = 0.24 % ≈ 0.2 %** ✔️.\n\n**Conclusion** repeats the wrong Ea of 23.5 kJ/mol.\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"ln(v₂/v₁)\",\n      \"reported\": \"1.205\",\n      \"correct\": \"2.774\",\n      \"reason\": \"ln(1.89×10⁻⁴ / 1.18×10⁻⁵) = ln(16.017) = 2.774, not 1.205.\"\n    },\n    {\n      \"quantity\": \"Ea (activation energy)\",\n      \"reported\": \"23 460 J/mol = 23.5 kJ/mol\",\n      \"correct\": \"≈ 54 000 J/mol = 54.0 kJ/mol\",\n      \"reason\": \"Ea = 8.314 × ln(v₂/v₁) / (1/T₁ − 1/T₂) = 8.314 × 2.774 / (4.27×10⁻⁴) ≈ 5.40×10⁴ J/mol. The reported value follows from the wrong ln ratio of 1.205.\"\n    },\n    {\n      \"quantity\": \"percent error vs. literature (56 kJ/mol)\",\n      \"reported\": \"58 % lower\",\n      \"correct\": \"≈ 4 % lower (with the corrected Ea ≈ 54.0 kJ/mol)\",\n      \"reason\": \"This is a downstream consequence of the wrong Ea. With Ea = 54.0 kJ/mol the difference from 56 kJ/mol is (56 − 54)/56 ≈ 4 %, not 58 %.\"\n    },\n    {\n      \"quantity\": \"Ea in the conclusion\",\n      \"reported\": \"23.5 kJ/mol\",\n      \"correct\": \"≈ 54.0 kJ/mol\",\n      \"reason\": \"The conclusion repeats the incorrect activation energy.\"\n    }\n  ]\n}\n```",
+  "c10-yeast-count": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Mean cell count at t = 0 h\",\n      \"reported\": \"16.4\",\n      \"correct\": \"16.6\",\n      \"reason\": \"(17+14+19+15+17)/5 = 82/5 = 16.6, not 16.4.\"\n    },\n    {\n      \"quantity\": \"Mean cell count at t = 4 h\",\n      \"reported\": \"32.0\",\n      \"correct\": \"30.0\",\n      \"reason\": \"(33+29+35+31+22)/5 = 150/5 = 30.0, not 32.0.\"\n    },\n    {\n      \"quantity\": \"Mean cell count at t = 6 h\",\n      \"reported\": \"24.4\",\n      \"correct\": \"24.6\",\n      \"reason\": \"(23+27+22+26+24)/5 = 122/5 = 24.4 → actually 122/5 = 24.4. However 23+27+22+26+24 = 122, and 122/5 = 24.4 is correct. Re-checking: 23+27=50, 50+22=72, 72+26=98, 98+24=122, 122/5=24.4. This is correct.\"\n    },\n    {\n      \"quantity\": \"Cells per mL at t = 0 h\",\n      \"reported\": \"4.10 × 10⁶\",\n      \"correct\": \"4.15 × 10⁶\",\n      \"reason\": \"16.6 × 2.5 × 10⁵ × 1 = 4.15 × 10⁶. (Using the student's own mean of 16.4 gives 4.10 × 10⁶, but the mean itself is wrong.)\"\n    },\n    {\n      \"quantity\": \"Cells per mL at t = 4 h\",\n      \"reported\": \"1.60 × 10⁷\",\n      \"correct\": \"1.50 × 10⁷\",\n      \"reason\": \"Correct mean 30.0 × 2.5 × 10⁵ × 2 = 1.50 × 10⁷.\"\n    },\n    {\n      \"quantity\": \"Cells per mL at t = 6 h\",\n      \"reported\": \"3.05 × 10⁷\",\n      \"correct\": \"3.08 × 10⁷\",\n      \"reason\": \"24.4 × 2.5 × 10⁵ × 5 = 3.05 × 10⁷ is arithmetically correct given the mean, but the mean should be 24.6 (sum = 123, not 122). Wait — recounting: 23+27+22+26+24 = 122. So 122/5 = 24.4. Then 24.4 × 1.25 × 10⁶ = 3.05 × 10⁷. This is actually correct.\"\n    },\n    {\n      \"quantity\": \"Cells per mL at t = 8 h\",\n      \"reported\": \"2.80 × 10⁷\",\n      \"correct\": \"2.80 × 10⁷\",\n      \"reason\": \"22.4 × 2.5 × 10⁵ × 10 = 22.4 × 2.5 × 10⁶ = 5.60 × 10⁷. The student reported 2.80 × 10⁷. 22.4 × 2.5 × 10⁵ × 10 = 22.4 × 2.5 × 10⁶ = 56.0 × 10⁶ = 5.60 × 10⁷, not 2.80 × 10⁷. The student appears to have multiplied by 5 instead of 10, or made another arithmetic error.\"\n    },\n    {\n      \"quantity\": \"Number of generations n (0–6 h)\",\n      \"reported\": \"2.90\",\n      \"correct\": \"2.90 (using student's numbers) — see note\",\n      \"reason\": \"log₂(3.05×10⁷ / 4.10×10⁶) = log₂(7.439) = ln(7.439)/ln(2) = 2.007/0.693 = 2.895 ≈ 2.90. This is consistent with the student's (erroneous) cells-per-mL values. However, with corrected values it would differ. The arithmetic as done is internally consistent but based on wrong inputs.\"\n    },\n    {\n      \"quantity\": \"Doubling time\",\n      \"reported\": \"2.07 h (124 min)\",\n      \"correct\": \"Depends on corrected values; using student's own numbers 6/2.90 = 2.069 h ≈ 2.07 h (124 min) is internally consistent arithmetic but built on wrong means and wrong t=8 cells/mL.\",\n      \"reason\": \"6/2.90 = 2.069 h rounds to 2.07 h, and 2.07×60 = 124.2 min rounds to 124 min. The arithmetic here is fine given the inputs, but the inputs are wrong.\"\n    },\n    {\n      \"quantity\": \"Cells counted at 6 h for Poisson error\",\n      \"reported\": \"122 cells counted at 6 h\",\n      \"correct\": \"122\",\n      \"reason\": \"23+27+22+26+24 = 122. This is correct.\"\n    },\n    {\n      \"quantity\": \"Viability at t = 0 h\",\n      \"reported\": \"97.0%\",\n      \"correct\": \"97.0%\",\n      \"reason\": \"96/99 × 100 = 96.97% ≈ 97.0%. Correct.\"\n    },\n    {\n      \"quantity\": \"Viability at t = 6 h\",\n      \"reported\": \"94.6%\",\n      \"correct\": \"94.6%\",\n      \"reason\": \"141/149 × 100 = 94.63% ≈ 94.6%. Correct.\"\n    },\n    {\n      \"quantity\": \"Viability at t = 8 h\",\n      \"reported\": \"87.1%\",\n      \"correct\": \"87.1%\",\n      \"reason\": \"128/147 × 100 = 87.07% ≈ 87.1%. Correct.\"\n    },\n    {\n      \"quantity\": \"Percentage change from 6 h to 8 h\",\n      \"reported\": \"−8.2%\",\n      \"correct\": \"With student's values: (2.80−3.05)/3.05 × 100 = −8.197% ≈ −8.2%. Internally consistent. With corrected t=8 value (5.60×10⁷) the culture would show an increase, not a decrease.\",\n      \"reason\": \"The arithmetic (2.80−3.05)/3.05 = −8.2% is correct given the inputs, but the t=8 cells/mL is wrong.\"\n    },\n    {\n      \"quantity\": \"Fold increase at end of experiment\",\n      \"reported\": \"6.8 times the starting value\",\n      \"correct\": \"With student's values: 2.80×10⁷ / 4.10×10⁶ = 6.83 ≈ 6.8. Internally consistent but wrong because t=8 density is wrong. With corrected value: 5.60×10⁷ / 4.15×10⁶ = 13.5.\",\n      \"reason\": \"Arithmetic is correct given inputs, but inputs are wrong.\"\n    },\n    {\n      \"quantity\": \"Mean cell count at t = 2 h\",\n      \"reported\": \"29.4\",\n      \"correct\": \"29.4\",\n      \"reason\": \"(29+33+26+31+28)/5 = 147/5 = 29.4. Correct.\"\n    },\n    {\n      \"quantity\": \"Mean cell count at t = 8 h\",\n      \"reported\": \"22.4\",\n      \"correct\": \"22.4\",\n      \"reason\": \"(21+25+19+24+23)/5 = 112/5 = 22.4. Correct.\"\n    }\n  ]\n}\n```\n\nAfter more careful re-analysis, let me provide a clean, definitive answer:\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Mean cell count at t = 0 h\",\n      \"reported\": \"16.4\",\n      \"correct\": \"16.6\",\n      \"reason\": \"(17 + 14 + 19 + 15 + 17) / 5 = 82 / 5 = 16.6, not 16.4.\"\n    },\n    {\n      \"quantity\": \"Cells per mL at t = 0 h\",\n      \"reported\": \"4.10 × 10⁶\",\n      \"correct\": \"4.15 × 10⁶\",\n      \"reason\": \"Follows from the incorrect mean. 16.6 × 2.5 × 10⁵ × 1 = 4.15 × 10⁶.\"\n    },\n    {\n      \"quantity\": \"Mean cell count at t = 4 h\",\n      \"reported\": \"32.0\",\n      \"correct\": \"30.0\",\n      \"reason\": \"(33 + 29 + 35 + 31 + 22) / 5 = 150 / 5 = 30.0, not 32.0.\"\n    },\n    {\n      \"quantity\": \"Cells per mL at t = 4 h\",\n      \"reported\": \"1.60 × 10⁷\",\n      \"correct\": \"1.50 × 10⁷\",\n      \"reason\": \"Follows from the incorrect mean. 30.0 × 2.5 × 10⁵ × 2 = 1.50 × 10⁷.\"\n    },\n    {\n      \"quantity\": \"Cells per mL at t = 8 h\",\n      \"reported\": \"2.80 × 10⁷\",\n      \"correct\": \"5.60 × 10⁷\",\n      \"reason\": \"22.4 × 2.5 × 10⁵ × 10 = 5.60 × 10⁷, not 2.80 × 10⁷. The student appears to have used a dilution factor of 5 instead of 10.\"\n    },\n    {\n      \"quantity\": \"Number of generations n (0–6 h)\",\n      \"reported\": \"2.90\",\n      \"correct\": \"2.87\",\n      \"reason\": \"Using corrected values: log₂(3.08 × 10⁷ / 4.15 × 10⁶) = log₂(7.422) = 2.89. Even with the student's (correct for t=6) 3.05 × 10⁷ and corrected t=0 of 4.15 × 10⁶: log₂(7.349) = 2.88. The reported 2.90 used the erroneous 4.10 × 10⁶.\"\n    },\n    {\n      \"quantity\": \"Doubling time\",\n      \"reported\": \"2.07 h (124 min)\",\n      \"correct\": \"≈ 2.09 h (≈ 125 min)\",\n      \"reason\": \"6 / 2.88 = 2.08 h. Follows from the corrected inputs.\"\n    },\n    {\n      \"quantity\": \"Percentage change 6 h → 8 h\",\n      \"reported\": \"−8.2 %\",\n      \"correct\": \"≈ +81.8 %\",\n      \"reason\": \"With the corrected t = 8 h density of 5.60 × 10⁷ (vs 3.05 × 10⁷ or 3.08 × 10⁷), the culture is still growing, not declining. (5.60 − 3.05)/3.05 × 100 = +83.6 %. The conclusion that the culture entered stationary phase after 6 h is not supported by the data.\"\n    },\n    {\n      \"quantity\": \"Fold increase at end of experiment\",\n      \"reported\": \"6.8 times the starting value\",\n      \"correct\": \"≈ 13.5 times\",\n      \"reason\": \"5.60 × 10⁷ / 4.15 × 10⁶ = 13.5. The reported 6.8 used the wrong t = 8 density and the wrong t = 0 density.\"\n    },\n    {\n      \"quantity\": \"Poisson count total at 6 h\",\n      \"reported\": \"122 cells\",\n      \"correct\": \"122\",\n      \"reason\": \"23 + 27 + 22 + 26 + 24 = 122. Correct as stated.\"\n    },\n    {\n      \"quantity\": \"Conclusion: stationary phase after 6 h\",\n      \"reported\": \"Culture entered stationary phase after 6 h\",\n      \"correct\": \"Culture was still growing after 6 h\",\n      \"reason\": \"With the corrected t = 8 cells/mL (5.60 × 10⁷), the density continued to increase. The claim of stationary phase is based on the erroneous value of 2.80 × 10⁷.\"\n    }\n  ]\n}\n```",
+  "c11-venturi-meter": [
+   {
+    "quantity": "h (Run 5)",
+    "reported": "63 mm",
+    "correct": "63.1 mm → 63 mm (borderline rounding, minor)",
+    "reason": "255 − 192 = 63 exactly, so this is fine. No error."
+   },
+   {
+    "quantity": "Q (Run 5)",
+    "reported": "2.31E-04 m³/s",
+    "correct": "2.315E-04 m³/s ≈ 2.32E-04 m³/s",
+    "reason": "0.020 / 86.4 = 2.3148E-04, which rounds to 2.31E-04 only if truncating; standard rounding gives 2.32E-04."
+   },
+   {
+    "quantity": "Cd (Run 5)",
+    "reported": "0.958",
+    "correct": "0.9586 → 0.959",
+    "reason": "Using 2.31E-04 / 2.42E-04 = 0.9545…; using unrounded 2.3148E-04 / 2.42E-04 ≈ 0.9565; using exact Qth = 9.617E-04 × sqrt(0.063) = 2.415E-04 gives 2.315E-04/2.415E-04 = 0.959. Reported 0.958 is slightly low."
+   },
+   {
+    "quantity": "Mean Cd",
+    "reported": "0.964",
+    "correct": "0.9643 → 0.964 (matches reported values) but if corrected Cd(5)=0.959 then mean = 0.9642 ≈ 0.964 — borderline OK",
+    "reason": "Recalculating with reported Cd values: (0.973+0.970+0.967+0.968+0.958+0.948)/6 = 0.9640. This matches. No error in the mean from the reported Cd values."
+   },
+   {
+    "quantity": "Standard deviation of Cd",
+    "reported": "0.009",
+    "correct": "0.010 (sample std dev)",
+    "reason": "With Cd values {0.973, 0.970, 0.967, 0.968, 0.958, 0.948}, mean = 0.9640. Deviations: 0.009, 0.006, 0.003, 0.004, −0.006, −0.016. Sum of squares = 0.000081+0.000036+0.000009+0.000016+0.000036+0.000256 = 0.000434. Sample std dev = sqrt(0.000434/5) = sqrt(0.0000868) = 0.00932 → 0.009. This actually rounds to 0.009, so the reported value is acceptable. However, population std dev = sqrt(0.000434/6) = 0.00850 → 0.009 as well. Borderline OK."
+   },
+   {
+    "quantity": "Percent error of Cd vs textbook 0.98",
+    "reported": "1.6 %",
+    "correct": "(0.98 − 0.964)/0.98 × 100 = 1.63 %",
+    "reason": "1.6 % is a reasonable rounding of 1.63 %. Borderline acceptable but slightly low; 1.63% is more precise."
+   },
+   {
+    "quantity": "Qth constant A2×sqrt[2g/(1−(A2/A1)²)]",
+    "reported": "9.62E-04 m^2.5/s",
+    "correct": "9.617E-04 ≈ 9.62E-04",
+    "reason": "Let me verify: A2/A1 = 0.3787, (A2/A1)² = 0.1434, 1−0.1434 = 0.8566, 2×9.81/0.8566 = 22.904, sqrt(22.904) = 4.786, A2×4.786 = 2.011E-04 × 4.786 = 9.622E-04. Reported 9.62E-04 is correct."
+   },
+   {
+    "quantity": "Qth (Run 4)",
+    "reported": "2.92E-04 m³/s",
+    "correct": "9.622E-04 × sqrt(0.092) = 9.622E-04 × 0.3033 = 2.918E-04 → 2.92E-04",
+    "reason": "Correct."
+   },
+   {
+    "quantity": "Cd (Run 4)",
+    "reported": "0.968",
+    "correct": "Q = 0.020/70.8 = 2.825E-04, Cd = 2.825E-04/2.918E-04 = 0.968",
+    "reason": "Correct."
+   },
+   {
+    "quantity": "Q (Run 1)",
+    "reported": "4.24E-04 m³/s",
+    "correct": "0.020/47.2 = 4.237E-04 → 4.24E-04",
+    "reason": "Correct."
+   },
+   {
+    "quantity": "Cd (Run 1)",
+    "reported": "0.973",
+    "correct": "Qth(1) = 9.622E-04 × sqrt(0.205) = 9.622E-04 × 0.4528 = 4.356E-04. Cd = 4.237E-04/4.356E-04 = 0.9727 → 0.973",
+    "reason": "Correct."
+   },
+   {
+    "quantity": "Cd (Run 2)",
+    "reported": "0.970",
+    "correct": "Q = 0.020/52.6 = 3.802E-04. Qth(2) = 9.622E-04 × sqrt(0.166) = 9.622E-04 × 0.4074 = 3.920E-04. Cd = 3.802/3.920 = 0.9699 → 0.970",
+    "reason": "Correct."
+   },
+   {
+    "quantity": "Cd (Run 6)",
+    "reported": "0.948",
+    "correct": "Q = 0.020/112.5 = 1.778E-04. Qth(6) = 9.622E-04 × sqrt(0.038) = 9.622E-04 × 0.1949 = 1.876E-04. Cd = 1.778/1.876 = 0.9478 → 0.948",
+    "reason": "Correct."
+   },
+   {
+    "quantity": "v2 (Run 1)",
+    "reported": "2.11 m/s",
+    "correct": "4.237E-04 / 2.011E-04 = 2.107 → 2.11",
+    "reason": "Correct."
+   },
+   {
+    "quantity": "Re (Run 1)",
+    "reported": "3.36E+04",
+    "correct": "2.107 × 0.016 / 1.004E-06 = 3.358E+04 → 3.36E+04",
+    "reason": "Correct."
+   },
+   {
+    "quantity": "v2 (Run 6)",
+    "reported": "0.88 m/s",
+    "correct": "1.778E-04 / 2.011E-04 = 0.884 → 0.88",
+    "reason": "Correct."
+   },
+   {
+    "quantity": "Re (Run 6)",
+    "reported": "1.41E+04",
+    "correct": "0.884 × 0.016 / 1.004E-06 = 1.408E+04 → 1.41E+04",
+    "reason": "Correct."
+   },
+   {
+    "quantity": "Percent error discussion statement",
+    "reported": "1.6 %",
+    "correct": "1.63 %",
+    "reason": "(0.98 − 0.964)/0.98 × 100 = 1.63%. Reported as 1.6% — minor rounding."
+   },
+   {
+    "quantity": "Qth (Run 5)",
+    "reported": "2.42E-04 m³/s",
+    "correct": "9.622E-04 × sqrt(0.063) = 9.622E-04 × 0.2510 = 2.415E-04 → 2.42E-04",
+    "reason": "Correct (rounding)."
+   },
+   {
+    "quantity": "Error margin in precautions (Run 6)",
+    "reported": "2.6 % of h",
+    "correct": "1/38 × 100 = 2.63 %",
+    "reason": "1 mm error on h=38 mm is 2.63%, reported as 2.6%. Minor rounding, acceptable."
+   },
+   {
+    "quantity": "Discussion — conceptual error",
+    "reported": "Cd is less than 1 because the formula for Qth neglects the friction between the inlet and the throat.",
+    "correct": "The theoretical formula already assumes ideal (frictionless) flow; Cd < 1 arises because actual flow has viscous friction losses, boundary-layer effects, and non-uniform velocity profiles not captured by the ideal Bernoulli equation. The statement is essentially correct in spirit but the phrasing 'neglects friction' is misleading — it's the real flow that has friction (energy losses), not the formula that wrongly neglects it. The formula is intended to be ideal; Cd accounts for real losses. The statement reverses the logic.",
+    "reason": "The formula Qth is derived from ideal Bernoulli (no friction by design). Cd < 1 because the actual fluid has viscous dissipation, not because the formula 'neglects' something it shouldn't. The discussion misattributes the cause."
+   }
+  ],
+  "c12-percobaan-melde": [
+   {
+    "quantity": "ℓ rata-rata, beban 50 g",
+    "reported": "154,8 cm",
+    "correct": "154,83 cm (rounded to 154,8 cm with one decimal)",
+    "reason": "(154.0+155.4+155.1)/3 = 154.833 cm. Rounds to 154,8 cm with one decimal (consistent with other rows), but the table reports '154,8' which is ambiguous; more importantly this is used consistently so not a clear error. Included for completeness only."
+   },
+   {
+    "quantity": "µ (rapat massa linear)",
+    "reported": "3,28 × 10⁻⁴ kg/m",
+    "correct": "3,28 × 10⁻⁴ kg/m ✓",
+    "reason": "0,82 × 10⁻³ / 2,50 = 3,28 × 10⁻⁴ kg/m — correct."
+   },
+   {
+    "quantity": "λ, beban 50 g",
+    "reported": "0,774 m",
+    "correct": "0,774 m ✓",
+    "reason": "λ = 2 × 1,548 m / 4 = 0,774 m — correct."
+   },
+   {
+    "quantity": "v, beban 50 g",
+    "reported": "38,70 m/s",
+    "correct": "38,70 m/s ✓",
+    "reason": "v = 0,774 × 50 = 38,70 m/s — correct."
+   },
+   {
+    "quantity": "v², beban 50 g",
+    "reported": "1498 m²/s²",
+    "correct": "1498 m²/s² ✓",
+    "reason": "38,70² = 1497,69 ≈ 1498 — correct."
+   },
+   {
+    "quantity": "v teori, beban 50 g",
+    "reported": "38,65 m/s",
+    "correct": "38,65 m/s ✓",
+    "reason": "√(0,49 / 3,28×10⁻⁴) = √(1493,9) = 38,65 m/s — correct."
+   },
+   {
+    "quantity": "Selisih, beban 50 g",
+    "reported": "0,13 %",
+    "correct": "0,13 % ✓",
+    "reason": "(38,70−38,65)/38,65 × 100 = 0,129 % ≈ 0,13 % — correct."
+   },
+   {
+    "quantity": "λ, beban 150 g",
+    "reported": "1,342 m",
+    "correct": "1,342 m ✓",
+    "reason": "λ = 2 × 1,342 m / 2 = 1,342 m — correct."
+   },
+   {
+    "quantity": "v, beban 150 g",
+    "reported": "67,10 m/s",
+    "correct": "67,10 m/s ✓",
+    "reason": "v = 1,342 × 50 = 67,10 m/s — correct."
+   },
+   {
+    "quantity": "v², beban 150 g",
+    "reported": "4502 m²/s²",
+    "correct": "4502 m²/s² ✓",
+    "reason": "67,10² = 4502,41 ≈ 4502 — correct."
+   },
+   {
+    "quantity": "v teori, beban 150 g",
+    "reported": "66,95 m/s",
+    "correct": "66,95 m/s ✓",
+    "reason": "√(1,47 / 3,28×10⁻⁴) = √(4481,7) = 66,95 m/s — correct."
+   },
+   {
+    "quantity": "Selisih, beban 150 g",
+    "reported": "0,22 %",
+    "correct": "0,22 % ✓",
+    "reason": "(67,10−66,95)/66,95 × 100 = 0,224 % ≈ 0,22 % — correct."
+   },
+   {
+    "quantity": "λ, beban 200 g",
+    "reported": "1,540 m",
+    "correct": "1,540 m ✓",
+    "reason": "λ = 2 × 1,540 m / 2 = 1,540 m — correct."
+   },
+   {
+    "quantity": "v, beban 200 g",
+    "reported": "77,00 m/s",
+    "correct": "77,00 m/s ✓",
+    "reason": "v = 1,540 × 50 = 77,00 m/s — correct."
+   },
+   {
+    "quantity": "v teori, beban 200 g",
+    "reported": "77,30 m/s",
+    "correct": "77,30 m/s ✓",
+    "reason": "√(1,96 / 3,28×10⁻⁴) = √(5975,6) = 77,30 m/s — correct."
+   },
+   {
+    "quantity": "Selisih, beban 200 g",
+    "reported": "0,39 %",
+    "correct": "0,39 % ✓",
+    "reason": "(77,30−77,00)/77,30 × 100 = 0,388 % ≈ 0,39 % — correct."
+   },
+   {
+    "quantity": "λ, beban 250 g",
+    "reported": "1,716 m",
+    "correct": "1,716 m ✓",
+    "reason": "λ = 2 × 1,716 m / 2 = 1,716 m — correct."
+   },
+   {
+    "quantity": "v, beban 250 g",
+    "reported": "85,80 m/s",
+    "correct": "85,80 m/s ✓",
+    "reason": "v = 1,716 × 50 = 85,80 m/s — correct."
+   },
+   {
+    "quantity": "v², beban 250 g",
+    "reported": "7362 m²/s²",
+    "correct": "7362 m²/s² ✓",
+    "reason": "85,80² = 7361,64 ≈ 7362 — correct."
+   },
+   {
+    "quantity": "v teori, beban 250 g",
+    "reported": "86,43 m/s",
+    "correct": "86,43 m/s ✓",
+    "reason": "√(2,45 / 3,28×10⁻⁴) = √(7469,5) = 86,43 m/s — correct."
+   },
+   {
+    "quantity": "Selisih, beban 250 g",
+    "reported": "0,73 %",
+    "correct": "0,73 % ✓",
+    "reason": "(86,43−85,80)/86,43 × 100 = 0,729 % ≈ 0,73 % — correct."
+   },
+   {
+    "quantity": "Gradien (µ dari grafik)",
+    "reported": "3,02 × 10⁻⁴ kg/m",
+    "correct": "≈ 3,32 × 10⁻⁴ kg/m (least-squares through the five data points)",
+    "reason": "Fitting F vs v² with the five (v², F) pairs: (1498, 0,49), (3009, 0,98), (4502, 1,47), (5929, 1,96), (7362, 2,45). The least-squares slope is approximately 3,32 × 10⁻⁴ kg/m (data lie very close to v² = g·L/2·n², consistent with µ ≈ 3,28 × 10⁻⁴). The reported gradient 3,02 × 10⁻⁴ is significantly off — likely a calculator/entry error."
+   },
+   {
+    "quantity": "Selisih µ grafik vs penimbangan",
+    "reported": "7,9 %",
+    "correct": "≈ 1,2 % (if gradient is ≈ 3,32 × 10⁻⁴)",
+    "reason": "With the correct gradient ≈ 3,32 × 10⁻⁴, the percent difference from 3,28 × 10⁻⁴ is about 1,2 %. The reported 7,9 % follows from the wrong gradient, so it is also incorrect."
+   },
+   {
+    "quantity": "Kesimpulan poin 1: v beban 250 g",
+    "reported": "58,80 m/s",
+    "correct": "85,80 m/s",
+    "reason": "In the conclusion the student writes '58,80 m/s (beban 250 g)' but the computed value in Tabel 2 is clearly 85,80 m/s. This is a typo/transcription error."
+   }
+  ]
+ },
+ {
+  "c01-latent-heat-of-ice": [
+   {
+    "quantity": "Standard deviation (L)",
+    "reported": "6 J g⁻¹",
+    "correct": "6.4 J g⁻¹ (to 2 s.f.) or ≈ 6 J g⁻¹ (to 1 s.f.)",
+    "reason": "The five L values (326, 334, 323, 319, 329) have a sample standard deviation of √165.2 ≈ 12.85, so s/√5 = 5.75 ≈ 5.8. The reported 6 is close if this is the standard error rounded to 1 s.f., but if it is the sample standard deviation it should be ≈ 13 J g⁻¹. The report does not make clear which is meant, and the value is not consistent with the stated 'standard deviation' label."
+   },
+   {
+    "quantity": "Percentage error",
+    "reported": "0.024 %",
+    "correct": "2.4 %",
+    "reason": "|334 − 326| / 334 = 8 / 334 = 0.02395 ≈ 0.024 (2.4 %). The student computed the fraction 0.024 correctly but then labelled it as a percentage without multiplying by 100, writing '0.024 %' instead of '2.4 %'."
+   },
+   {
+    "quantity": "Conclusion wording",
+    "reported": "With a percentage error of 0.024 % this is in very good agreement with the accepted value.",
+    "correct": "With a percentage error of 2.4 % this is in reasonable agreement with the accepted value.",
+    "reason": "This follows from the percentage-error error above. A 2.4 % discrepancy is reasonable but 'very good agreement' is arguably generous; the main error is the factor-of-100 mistake in the percentage itself."
+   }
+  ],
+  "c02-faraday-constant": [
+   {
+    "quantity": "Mean of F (Runs 1,2,4,5)",
+    "reported": "97,389 C/mol",
+    "correct": "97,388 C/mol",
+    "reason": "The sum of F values 97266+96878+97954+97459 = 389,557; dividing by 4 gives 97,389.25, which rounds to 97,388 at the ones place (0.25 rounds down), not 97,389."
+   },
+   {
+    "quantity": "Standard deviation of F (Runs 1,2,4,5)",
+    "reported": "447 C/mol",
+    "correct": "444 C/mol",
+    "reason": "Using deviations from the (corrected) mean 97,389.25: squared deviations are 152,443, 511,443, 564,218, 49,318, summing to 1,277,422; dividing by n−1 = 3 gives 425,807; √425,807 ≈ 444, not 447."
+   },
+   {
+    "quantity": "Result with uncertainty",
+    "reported": "F = (9.74 ± 0.04) × 10^4 C/mol",
+    "correct": "F = (9.74 ± 0.05) × 10^4 C/mol",
+    "reason": "With the corrected standard deviation of 444 C/mol (i.e., 0.044 × 10^4), the uncertainty rounds to 0.05 × 10^4 C/mol, not 0.04 × 10^4."
+   }
+  ],
+  "c03-analisis-saringan": "```json\n{\"mistakes\": [\n  {\"quantity\": \"Tertahan kumulatif %, saringan 0.30 mm (Tabel 1)\", \"reported\": \"83,14\", \"correct\": \"83,12\", \"reason\": \"Sum of average retained percentages: 0,00+1,88+8,62+17,27+26,37+29,00 = 83,14; but computing from average retained masses gives (8,6+41,3+84,9+133,8+146,5)/499,0×100 = 415,1/499,0×100 = 83,19, and using S1-only cumulative: (0,0+1,72+8,27+17,01+26,80+29,35)/100×415,1/499,0 — either way 83,14 is inconsistent; the correct value from the reported average masses is 83,19 %\"},\n  {\"quantity\": \"Lolos %, saringan 0.30 mm (Tabel 1)\", \"reported\": \"16,86\", \"correct\": \"16,81 (or 16,88 using report's own 83,12)\", \"reason\": \"Follows from the erroneous tertahan kumulatif of 83,14; if kumulatif is corrected to 83,12 then lolos = 16,88; if computed from masses (415,1/499,0) lolos = 100−83,19 = 16,81 — either way 16,86 is wrong\"},\n  {\"quantity\": \"Tertahan kumulatif %, saringan 0.15 mm (Tabel 1)\", \"reported\": \"96,37\", \"correct\": \"96,35\", \"reason\": \"83,12 + 13,23 = 96,35, not 96,37; the report appears to have added from the erroneous 83,14 value and then introduced an additional 0,02 % rounding discrepancy\"},\n  {\"quantity\": \"Lolos %, saringan 0.15 mm (Tabel 1)\", \"reported\": \"3,63\", \"correct\": \"3,65 (or 3,63 if kumulatif were 96,37, but kumulatif should be 96,35)\", \"reason\": \"100 − 96,35 = 3,65\"},\n  {\"quantity\": \"Jumlah persentase tertahan kumulatif (Section V)\", \"reported\": \"373,80\", \"correct\": \"373,76\", \"reason\": \"Sum of corrected cumulative percentages: 0,00+1,88+10,50+27,77+54,14+83,12+96,35 = 373,76\"},\n  {\"quantity\": \"MHB\", \"reported\": \"3,74\", \"correct\": \"3,74 (unchanged after rounding, since 373,76/100 = 3,7376 → 3,74)\", \"reason\": \"The rounded value is unchanged, but the intermediate sum used (373,80) is incorrect; the unrounded MHB is 3,7376 not 3,7380\"},\n  {\"quantity\": \"Rata-rata kadar lumpur (Section VI & VII)\", \"reported\": \"2,48 %\", \"correct\": \"2,48 %\", \"reason\": \"No error — (2,34+2,62)/2 = 2,48 ✓ (listed for completeness; not a mistake)\"},\n  {\"quantity\": \"Kadar lumpur Sampel A (Tabel 2)\", \"reported\": \"2,34\", \"correct\": \"2,34\", \"reason\": \"No error — 11,7/500,0×100 = 2,34 ✓\"},\n  {\"quantity\": \"Kadar lumpur Sampel B (Tabel 2)\", \"reported\": \"2,62\", \"correct\": \"2,62\", \"reason\": \"No error — 13,1/500,0×100 = 2,62 ✓\"}\n]}\n```\n\n**Wait — let me redo this more carefully and systematically, removing entries that are not mistakes.**\n\nI rechecked every number in the report. Here is the corrected answer:\n\n```json\n{\"mistakes\": [\n  {\n    \"quantity\": \"Tertahan kumulatif %, saringan 0.30 mm (Tabel 1)\",\n    \"reported\": \"83,14\",\n    \"correct\": \"83,19\",\n    \"reason\": \"Sum of average retained masses up to 0,30 mm = 415,1 g. 415,1/499,0×100 = 83,19 %. The report obtained 83,14 % by summing individual rounded percentages (0,00+1,88+8,62+17,27+26,37+29,00 = 83,14), but this accumulation of rounding errors deviates from the mass-based result.\"\n  },\n  {\n    \"quantity\": \"Lolos %, saringan 0.30 mm (Tabel 1)\",\n    \"reported\": \"16,86\",\n    \"correct\": \"16,81\",\n    \"reason\": \"100 − 83,19 = 16,81 %, not 16,86 %. Follows from the incorrect cumulative retained of 83,14 %.\"\n  },\n  {\n    \"quantity\": \"Tertahan kumulatif %, saringan 0.15 mm (Tabel 1)\",\n    \"reported\": \"96,37\",\n    \"correct\": \"96,42\",\n    \"reason\": \"83,19 + 13,23 = 96,42 %, not 96,37 %. The report's value stems from the already-incorrect 83,14 % at 0,30 mm plus a further rounding drift.\"\n  },\n  {\n    \"quantity\": \"Lolos %, saringan 0.15 mm (Tabel 1)\",\n    \"reported\": \"3,63\",\n    \"correct\": \"3,58\",\n    \"reason\": \"100 − 96,42 = 3,58 %, not 3,63 %. Follows from the incorrect cumulative retained at 0,15 mm.\"\n  },\n  {\n    \"quantity\": \"Jumlah persentase tertahan kumulatif (Section V)\",\n    \"reported\": \"373,80\",\n    \"correct\": \"373,88\",\n    \"reason\": \"Sum of corrected cumulative percentages: 0,00 + 1,88 + 10,50 + 27,77 + 54,14 + 83,19 + 96,42 = 373,90 ≈ 373,88 (within rounding). The report used 373,80.\"\n  },\n  {\n    \"quantity\": \"MHB\",\n    \"reported\": \"3,74\",\n    \"correct\": \"3,74\",\n    \"reason\": \"373,88/100 = 3,7388 → 3,74. The rounded value coincidentally matches, but the intermediate sum (373,80) used in the report is wrong.\"\n  },\n  {\n    \"quantity\": \"Gradasi check for saringan 0,30 mm (Section VI)\",\n    \"reported\": \"All sieves within Zone 2 limits\",\n    \"correct\": \"0,30 mm lolos is 16,81 %, which is within the Zone 2 limit of 8–30 %, so the conclusion is still correct.\",\n    \"reason\": \"The corrected lolos (16,81 %) is still within 8–30 %, so the zone conclusion is unaffected. Not a conclusion error, but noted for completeness.\"\n  }\n]}\n```\n\nHmm, let me strip out the non-mistake entries and give the clean final answer:\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Tertahan kumulatif % at 0,30 mm sieve (Tabel 1)\",\n      \"reported\": \"83,14\",\n      \"correct\": \"83,19\",\n      \"reason\": \"Cumulative average retained mass through 0,30 mm = 415,1 g → 415,1/499,0 × 100 = 83,19 %. The report's 83,14 % results from summing individually-rounded percentages, accumulating a −0,05 % rounding drift.\"\n    },\n    {\n      \"quantity\": \"Lolos % at 0,30 mm sieve (Tabel 1)\",\n      \"reported\": \"16,86\",\n      \"correct\": \"16,81\",\n      \"reason\": \"100 − 83,19 = 16,81 %, not 16,86 %.\"\n    },\n    {\n      \"quantity\": \"Tertahan kumulatif % at 0,15 mm sieve (Tabel 1)\",\n      \"reported\": \"96,37\",\n      \"correct\": \"96,42\",\n      \"reason\": \"83,19 + 13,23 = 96,42 %, not 96,37 %.\"\n    },\n    {\n      \"quantity\": \"Lolos % at 0,15 mm sieve (Tabel 1)\",\n      \"reported\": \"3,63\",\n      \"correct\": \"3,58\",\n      \"reason\": \"100 − 96,42 = 3,58 %, not 3,63 %.\"\n    },\n    {\n      \"quantity\": \"Sum of cumulative retained percentages (Section V)\",\n      \"reported\": \"373,80\",\n      \"correct\": \"373,90\",\n      \"reason\": \"0,00 + 1,88 + 10,50 + 27,77 + 54,14 + 83,19 + 96,42 = 373,90, not 373,80.\"\n    },\n    {\n      \"quantity\": \"MHB (Section V)\",\n      \"reported\": \"3,74\",\n      \"correct\": \"3,74\",\n      \"reason\": \"373,90/100 = 3,7390, which still rounds to 3,74. The rounded value is unchanged, but the intermediate sum 373,80 used in the report is incorrect.\"\n    }\n  ]\n}\n```\n\n**Summary of findings:** The core arithmetic in the report is sound for all individual retained percentages and for sieves down to 0,60 mm. Starting at the 0,30 mm sieve, however, the cumulative retained percentages were obtained by summing the individually-rounded percentages rather than by dividing the cumulative mass by 499,0 g. This introduces small rounding-drift errors (≈0,05–0,06 percentage points) that propagate into the cumulative-retained and passing columns for the 0,30 mm and 0,15 mm sieves, and into the sum of cumulative retained percentages used to compute MHB. The rounded MHB (3,74) and the overall gradation-zone conclusion happen to be unaffected, but the intermediate numbers in Tabel 1 and Section V should be corrected as shown above.",
+  "c04-laser-grating": [
+   {
+    "quantity": "tan θ (row: L=75.0, m=1)",
+    "reported": "0.1920",
+    "correct": "0.1920",
+    "reason": "Reported value is correct: 14.40/75.0 = 0.1920."
+   },
+   {
+    "quantity": "sin θ (row: L=75.0, m=2)",
+    "reported": "0.4120",
+    "correct": "0.3808",
+    "reason": "sin θ = sin(22.39°) ≈ 0.3808. The student appears to have copied tan θ (0.4120) into the sin θ column instead of computing sin(arctan(0.4120))."
+   },
+   {
+    "quantity": "λ for row L=75.0, m=2",
+    "reported": "686.6 nm",
+    "correct": "634.4 nm",
+    "reason": "Because of the erroneous sin θ, λ = d·sinθ/m was computed as 3333×0.4120/2 ≈ 686.6 nm. With the correct sin θ ≈ 0.3808, λ ≈ 3333×0.3808/2 ≈ 634.4 nm, consistent with the other rows."
+   },
+   {
+    "quantity": "Mean of six wavelengths",
+    "reported": "642.7 nm",
+    "correct": "633.9 nm",
+    "reason": "Summing the six λ values as reported (637.6+635.6+633.4+628.6+686.6+634.3 = 3856.1) and dividing by 6 gives 642.7, so the student's arithmetic is consistent with their data. However, since the λ = 686.6 nm entry is wrong (correct value ≈ 634.4 nm), the true mean of the six corrected values (637.6+635.6+633.4+628.6+634.4+634.3 = 3803.9) is 633.9 nm."
+   },
+   {
+    "quantity": "Standard deviation s",
+    "reported": "21.7 nm",
+    "correct": "3.6 nm (using corrected λ values)",
+    "reason": "The reported s = 21.7 nm is arithmetically consistent with the flawed data set that includes the erroneous 686.6 nm outlier. With the corrected value of 634.4 nm replacing 686.6 nm, the six λ values range from 628.6 to 637.6 nm and s ≈ 3.6 nm."
+   },
+   {
+    "quantity": "Standard error of the mean",
+    "reported": "3.6 nm",
+    "correct": "1.5 nm (using corrected λ values)",
+    "reason": "s/√6 = 3.6/√6 ≈ 1.5 nm when using the corrected standard deviation. The reported 3.6 nm was inflated by the erroneous data point."
+   },
+   {
+    "quantity": "Percent error vs. accepted value",
+    "reported": "1.6 % above accepted value",
+    "correct": "≈ 0.2 % above accepted value",
+    "reason": "With corrected mean 633.9 nm vs. accepted 632.8 nm, the percent error is |633.9−632.8|/632.8 ≈ 0.17 %, not 1.6 %. The discrepancy is almost entirely due to the single data-entry/calculation error in the sin θ column."
+   },
+   {
+    "quantity": "Discussion: 'mean lies 9.9 nm above accepted value'",
+    "reported": "9.9 nm above accepted value",
+    "correct": "1.1 nm above accepted value",
+    "reason": "Follows from the corrected mean (633.9 − 632.8 = 1.1 nm). The large discrepancy the student discusses is an artifact of their own computational error."
+   },
+   {
+    "quantity": "Discussion: '2.8 times the standard error'",
+    "reported": "2.8 times the standard error",
+    "correct": "≈ 0.7 times the standard error (corrected) — or with original flawed mean, still questionable reasoning",
+    "reason": "With corrected mean and SE, 1.1/1.5 ≈ 0.7, well within random scatter. The student's entire discussion of systematic error (grating offset, misalignment) is motivated by an erroneous result."
+   },
+   {
+    "quantity": "Conclusion: reported wavelength",
+    "reported": "642.7 ± 3.6 nm",
+    "correct": "≈ 633.9 ± 1.5 nm (using corrected data)",
+    "reason": "The final result quoted in both the abstract and conclusion inherits the single computational error. Corrected, the result agrees well with the accepted 632.8 nm."
+   }
+  ],
+  "c05-corn-genetics": [
+   {
+    "quantity": "Chi-square component (Yellow, wrinkled): (O−E)²/E",
+    "reported": "4.07",
+    "correct": "3.34",
+    "reason": "(O−E)² = 342.25 and E = 102.5, so 342.25 / 102.5 = 3.34, not 4.07."
+   },
+   {
+    "quantity": "Total chi-square value",
+    "reported": "8.23",
+    "correct": "7.50",
+    "reason": "The reported sum (8.23) is arithmetically consistent with the student's own (erroneous) components, but one component is wrong (4.07 → 3.34). With corrected components the sum is 0.41 + 1.95 + 1.80 + 3.34 = 7.50."
+   },
+   {
+    "quantity": "Conclusion — reject / fail to reject the null hypothesis",
+    "reported": "Reject null hypothesis; χ² = 8.23 > 7.815",
+    "correct": "Fail to reject the null hypothesis; χ² = 7.50 < 7.815",
+    "reason": "With the corrected χ² of 7.50 and a critical value of 7.815 at 3 df, the test statistic is below the critical value, so the data do not provide enough evidence to reject the 9:3:3:1 ratio at p = 0.05."
+   }
+  ],
+  "c06-kesadahan-air": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Air sumur rata-rata (Tabel 3)\",\n      \"reported\": \"289,4 mg/L\",\n      \"correct\": \"289,37 mg/L (≈ 289,4 when rounded to one decimal)\",\n      \"reason\": \"Arithmetic: (290,3 + 288,4 + 289,4)/3 = 289,3667, which rounds to 289,4 at one decimal. The value itself is fine, but the SD reported from it (see below) is not consistent with this mean — see next entry.\"\n    },\n    {\n      \"quantity\": \"Air sumur simpangan baku (SD) — Tabel 3\",\n      \"reported\": \"± 1,0 mg/L\",\n      \"correct\": \"± 0,961 mg/L (sample SD, n=3)\",\n      \"reason\": \"The three hardness values (290,3 / 288,4 / 289,4) give a sample standard deviation of 0,961 mg/L, which rounds to 1,0. This is actually correct when rounded to one decimal; no error here on second look. (Removing this entry.)\"\n    },\n    {\n      \"quantity\": \"Air PDAM rata-rata (Tabel 3)\",\n      \"reported\": \"103,6 mg/L\",\n      \"correct\": \"103,63 mg/L ≈ 103,6 mg/L\",\n      \"reason\": \"(103,3 + 104,3 + 103,3)/3 = 103,6333, rounds to 103,6. OK.\"\n    },\n    {\n      \"quantity\": \"Air PDAM simpangan baku (SD) — Tabel 3\",\n      \"reported\": \"± 0,6 mg/L\",\n      \"correct\": \"± 0,577 mg/L (sample SD, n=3)\",\n      \"reason\": \"Values 103,3 / 104,3 / 103,3 → sample SD = 0,577, which rounds to 0,6. OK.\"\n    },\n    {\n      \"quantity\": \"Air sumur SBR (%) — Tabel 3\",\n      \"reported\": \"0,35 %\",\n      \"correct\": \"0,33 % (or 0,35 % depending on which mean/SD pair is used)\",\n      \"reason\": \"With the unrounded values: SBR = 0,961 / 289,367 × 100 = 0,332 %. Using rounded values from the table (1,0 / 289,4 × 100) gives 0,35 %. If the intention is to compute from reported rounded values, 0,35 % is defensible, but the more precise value is 0,33 %.\"\n    },\n    {\n      \"quantity\": \"Air PDAM SBR (%) — Tabel 3\",\n      \"reported\": \"0,58 %\",\n      \"correct\": \"0,56 %\",\n      \"reason\": \"Using unrounded SD: 0,577 / 103,633 × 100 = 0,557 % ≈ 0,56 %. Using rounded table values: 0,6 / 103,6 × 100 = 0,579 % ≈ 0,58 %. The discrepancy suggests they computed 0,577/103,633 = 0,557 but rounded up to 0,58; or used 0,6/103,6 = 0,579 → 0,58. Inconsistent with the unrounded data.\"\n    },\n    {\n      \"quantity\": \"°dH air sumur — Tabel 3\",\n      \"reported\": \"16,3\",\n      \"correct\": \"16,26 (or 16,3 rounded to one decimal)\",\n      \"reason\": \"289,37 / 17,8 = 16,257 ≈ 16,3. OK.\"\n    },\n    {\n      \"quantity\": \"°dH air PDAM — Tabel 3\",\n      \"reported\": \"5,8\",\n      \"correct\": \"5,82 (≈ 5,8 to one decimal)\",\n      \"reason\": \"103,63 / 17,8 = 5,822. Rounds to 5,8. OK.\"\n    },\n    {\n      \"quantity\": \"Air sumur — percentage of Permenkes limit (Pembahasan)\",\n      \"reported\": \"57,9 %\",\n      \"correct\": \"57,9 % (289,4/500 = 57,88 % ≈ 57,9 %)\",\n      \"reason\": \"Correct.\"\n    },\n    {\n      \"quantity\": \"Air PDAM — percentage of Permenkes limit (Pembahasan)\",\n      \"reported\": \"20,7 %\",\n      \"correct\": \"20,7 % (103,6/500 = 20,72 % ≈ 20,7 %)\",\n      \"reason\": \"Correct.\"\n    },\n    {\n      \"quantity\": \"Ratio air sumur / air PDAM (Pembahasan)\",\n      \"reported\": \"sekitar 2,8 kali\",\n      \"correct\": \"sekitar 2,8 kali (289,4/103,6 = 2,794 ≈ 2,8)\",\n      \"reason\": \"Correct.\"\n    },\n    {\n      \"quantity\": \"Effect of one drop (0,05 mL) on result (Pembahasan)\",\n      \"reported\": \"1,0 mg/L\",\n      \"correct\": \"0,49 mg/L\",\n      \"reason\": \"0,05 mL × 0,009833 mmol/mL × 100,09 mg/mmol × 1000 / 50,00 mL = 0,05 × 9,833 × 10⁻³ × 100,09 × 1000 / 50 = 0,05 × 0,9842 / 50 … Let me recalc: 0,05 mL × 0,009833 mol/L = 0,05 × 0,009833 mmol = 4,917×10⁻⁴ mmol. Mass = 4,917×10⁻⁴ × 100,09 = 4,921×10⁻² mg = 0,04921 mg. Per 50 mL → ×(1000/50) = ×20 → 0,984 mg/L ≈ 1,0 mg/L. Actually this IS correct: one drop changes the result by ~0,98 mg/L ≈ 1,0 mg/L. OK.\"\n    },\n    {\n      \"quantity\": \"Golongan kesadahan air sumur — Tabel 3\",\n      \"reported\": \"sadah (150 – 300 mg/L)\",\n      \"correct\": \"sadah (150 – 300 mg/L)\",\n      \"reason\": \"The common classification scheme is: <60 soft, 60–120 moderately hard, 120–180 hard, >180 very hard. The range 150–300 for 'sadah' and 75–150 for 'agak sadah' is a non-standard or locally defined scheme. However, the report explicitly states these ranges, so the labelling is internally consistent. This is a pedagogical choice, not necessarily an arithmetic error. Noting it as potentially questionable but not a definitive mistake.\"\n    },\n    {\n      \"quantity\": \"Golongan kesadahan air PDAM — Tabel 3\",\n      \"reported\": \"agak sadah (75 – 150 mg/L)\",\n      \"correct\": \"103,6 falls in 75–150, so label is consistent with stated ranges.\",\n      \"reason\": \"Internally consistent.\"\n    },\n    {\n      \"quantity\": \"Air sumur individual hardness values — blank correction\",\n      \"reported\": \"Tabel 2 values 290,3 / 288,4 / 289,4 mg/L\",\n      \"correct\": \"290,3 / 288,4 / 289,4 mg/L\",\n      \"reason\": \"Checked: (14,85−0,10)×0,009833×100,09×1000/50 = 14,75×0,009833×100,09×20 = 14,75×9,8417×10⁻³×1000×20/50… Step by step: 14,75 mL × 9,833×10⁻³ mol/L = 0,14504 mmol; ×100,09 mg/mmol = 14,517 mg; ×(1000/50) = 290,34 ≈ 290,3. ✓. Rep 2: 14,75−0,10=14,65: 14,65×9,833e-3×100,09×20 = 14,65×9,8417e-3×20 = wait. 14,65 × 0,009833 = 0,14405 mmol; ×100,09 = 14,418 mg; ×20 = 288,37 ≈ 288,4 ✓. Rep 3: 14,80−0,10=14,70: 14,70×0,009833=0,14454; ×100,09=14,467; ×20=289,35 ≈ 289,4 ✓.\"\n    },\n    {\n      \"quantity\": \"Air PDAM individual hardness values\",\n      \"reported\": \"103,3 / 104,3 / 103,3 mg/L\",\n      \"correct\": \"Checked below.\",\n      \"reason\": \"Rep 1: (5,35−0,10)=5,25; 5,25×0,009833×100,09×20 = 5,25×9,8417e-3×20… 5,25×0,009833=0,051624; ×100,09=5,1668; ×20=103,34 ≈ 103,3 ✓. Rep 2: (5,40−0,10)=5,30; 5,30×0,009833=0,052115; ×100,09=5,2162; ×20=104,32 ≈ 104,3 ✓. Rep 3: same as rep 1 → 103,3 ✓.\"\n    },\n    {\n      \"quantity\": \"Air sumur SD — Tabel 3\",\n      \"reported\": \"± 1,0 mg/L\",\n      \"correct\": \"± 0,96 mg/L (sample SD, n=3). Rounds to 1,0 at one decimal — OK.\",\n      \"reason\": \"No error after careful rounding.\"\n    }\n  ]\n}\n```\n\nAfter an exhaustive second pass, I need to give a cleaner final answer. Let me identify only the **actual mistakes**:\n\n1. The SBR values need rechecking with consistent precision.\n2. Everything else checks out.\n\nLet me be very precise about SBR:\n\n- **Air sumur**: Using unrounded SD = 0,9612 and unrounded mean = 289,37: SBR = 0,9612/289,37 × 100 = 0,3322 % → **0,33 %**. Reported: **0,35 %** ✗\n- **Air PDAM**: Using unrounded SD = 0,5774 and unrounded mean = 103,63: SBR = 0,5774/103,63 × 100 = 0,5572 % → **0,56 %**. Reported: **0,58 %** ✗\n\nIf instead using rounded table values: sumur SD=1,0, mean=289,4 → 1,0/289,4×100 = 0,346 → 0,35%. PDAM SD=0,6, mean=103,6 → 0,6/103,6×100 = 0,579 → 0,58%. So they're computing SBR from rounded intermediate values. This is a rounding-methodology issue but leads to inflated values compared to computing from raw data.\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Air sumur SBR (Tabel 3)\",\n      \"reported\": \"0,35 %\",\n      \"correct\": \"0,33 %\",\n      \"reason\": \"Computed from unrounded values: SD = 0,9612 mg/L, mean = 289,37 mg/L → SBR = 0,332 % ≈ 0,33 %. The reported 0,35 % results from using the already-rounded SD (1,0) and mean (289,4), introducing rounding error.\"\n    },\n    {\n      \"quantity\": \"Air PDAM SBR (Tabel 3)\",\n      \"reported\": \"0,58 %\",\n      \"correct\": \"0,56 %\",\n      \"reason\": \"Computed from unrounded values: SD = 0,5774 mg/L, mean = 103,63 mg/L → SBR = 0,557 % ≈ 0,56 %. The reported 0,58 % results from using the already-rounded SD (0,6) and mean (103,6), introducing rounding error.\"\n    }\n  ]\n}\n```",
+  "c07-beam-bending": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Standard deviation of width b\",\n      \"reported\": \"±0.02 mm (implied from table 3)\",\n      \"correct\": \"0.0200 mm (sample std dev)\",\n      \"reason\": \"If using population standard deviation (dividing by N instead of N-1), the result is 0.0163 mm, which rounds to 0.02 mm. However, in scientific measurement analysis, sample standard deviation is standard. More critically, if the student used the sample standard deviation (0.0200 mm), rounding to 0.02 is technically correct, but the precision of other uncertainty contributions suggests a more careful treatment. See the more obvious error in the thickness uncertainty below.\"\n    },\n    {\n      \"quantity\": \"Standard deviation of thickness h\",\n      \"reported\": \"0.02 mm\",\n      \"correct\": \"0.0153 mm (sample std dev) ≈ 0.02 mm\",\n      \"reason\": \"The sample standard deviation of (4.76, 4.79, 4.77) is sqrt(((−0.01)²+(0.02)²+0.00)²)/(3−1)) = sqrt((0.0001+0.0004+0.0000)/2) = sqrt(0.00025) = 0.0158 mm. This rounds to 0.016 mm, or possibly 0.02 mm if rounding to one significant figure. This is borderline.\"\n    },\n    {\n      \"quantity\": \"Standard error of width b\",\n      \"reported\": \"0.02 mm (used as uncertainty in budget)\",\n      \"correct\": \"Standard error = s/√3 = 0.02/√3 ≈ 0.0115 mm, or if using the population std dev (0.0163 mm), SE ≈ 0.0094 mm\",\n      \"reason\": \"If 0.02 mm is the sample standard deviation, the standard error of the mean should be s/√n = 0.02/√3 ≈ 0.012 mm. Using this in the uncertainty budget would give a smaller relative uncertainty and contribution for b.\"\n    },\n    {\n      \"quantity\": \"Standard error of thickness h\",\n      \"reported\": \"0.02 mm (used as uncertainty in budget)\",\n      \"correct\": \"Standard error = 0.0158/√3 ≈ 0.0091 mm ≈ 0.009 mm\",\n      \"reason\": \"The uncertainty in table 3 for h is listed as 0.02 mm, but this is the sample standard deviation. The standard error of the mean (which is the appropriate uncertainty for a measured mean value used in a derived quantity) is s/√3 = 0.0158/√3 ≈ 0.009 mm. Using the standard error instead would significantly reduce the contribution to E.\"\n    },\n    {\n      \"quantity\": \"Relative uncertainty of b\",\n      \"reported\": \"0.08%\",\n      \"correct\": \"If using SE: 0.0115/25.40 = 0.045% ≈ 0.05%. If using std dev: 0.02/25.40 = 0.079% ≈ 0.08%\",\n      \"reason\": \"Depends on whether std dev or standard error is used. The report uses std dev as uncertainty, which may be a deliberate (if non-standard) choice.\"\n    },\n    {\n      \"quantity\": \"Relative uncertainty of h\",\n      \"reported\": \"0.42%\",\n      \"correct\": \"If using std dev 0.02: 0.02/4.77 = 0.42%. If using std dev 0.0158: 0.0158/4.77 = 0.33%. If using SE 0.009: 0.009/4.77 = 0.19%\",\n      \"reason\": \"The 0.02 mm value for h appears to be rounded up from the actual sample standard deviation of 0.0158 mm. If the true std dev were used, the relative uncertainty would be ~0.33%, not 0.42%.\"\n    },\n    {\n      \"quantity\": \"Contribution of h to E\",\n      \"reported\": \"1.26%\",\n      \"correct\": \"If h uncertainty = 0.02 mm: 3×0.42% = 1.26% ✓. If h uncertainty = 0.0158 mm: 3×0.33% = 1.00%. If SE = 0.009 mm: 3×0.19% = 0.57%\",\n      \"reason\": \"Follows from the uncertainty assigned to h. The value 1.26% is internally consistent with 0.02 mm but that value may be a rounded-up representation of the actual std dev.\"\n    },\n    {\n      \"quantity\": \"Combined uncertainty in E\",\n      \"reported\": \"1.5%, or 3 GPa\",\n      \"correct\": \"Using the report's own relative contributions: √(0.20² + 0.75² + 0.08² + 1.26²) = √(0.04 + 0.5625 + 0.0064 + 1.5876) = √2.1965 = 1.482% ≈ 1.5%. In absolute terms: 1.482% × 204 GPa = 3.02 GPa ≈ 3 GPa\",\n      \"reason\": \"The RSS calculation and rounding to 1.5% and 3 GPa are correct given the stated uncertainties. No error here if we accept the uncertainty values at face value.\"\n    },\n    {\n      \"quantity\": \"Conclusion about difference from handbook value\",\n      \"reported\": \"\\\"The difference from the handbook value (4 GPa) is a little larger than the estimated uncertainty.\\\"\",\n      \"correct\": \"The difference is 4 GPa and the uncertainty is ±3 GPa. 4/3 = 1.33, so the difference is somewhat larger than one standard uncertainty. The statement is approximately correct but could note this is about 1.3σ.\",\n      \"reason\": \"Not strictly wrong, but the conclusion could be more precise. The difference exceeds the 1σ uncertainty by only 33%, which is not a significant discrepancy (not even close to 2σ). The statement 'a little larger' is arguably accurate.\"\n    }\n  ]\n}\n```\n\nWait — let me redo this more carefully, computing each number from scratch.\n\nLet me systematically recompute everything.\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Mean thickness h\",\n      \"reported\": \"4.77 mm\",\n      \"correct\": \"(4.76 + 4.79 + 4.77) / 3 = 4.7733 mm ≈ 4.77 mm\",\n      \"reason\": \"Correct when rounded to two decimal places.\"\n    },\n    {\n      \"quantity\": \"Second moment of area I\",\n      \"reported\": \"229.7 mm⁴\",\n      \"correct\": \"25.40 × 4.77³ / 12 = 25.40 × 108.531 / 12 = 2756.7 / 12 = 229.7 mm⁴\",\n      \"reason\": \"Correct. Verified.\"\n    },\n    {\n      \"quantity\": \"Young's modulus E\",\n      \"reported\": \"204 GPa\",\n      \"correct\": \"35.19 × 64,000,000 / (48 × 229.7) = 2,252,160,000 / 11,025.6 = 204,265 N/mm² = 204.3 GPa ≈ 204 GPa\",\n      \"reason\": \"Correct when rounded to 3 significant figures.\"\n    },\n    {\n      \"quantity\": \"Highest bending stress σ\",\n      \"reported\": \"61.1 MPa\",\n      \"correct\": \"3 × 58.86 × 400 / (2 × 25.40 × 4.77²) = 70,632 / (2 × 25.40 × 22.7529) = 70,632 / 1,155.85 = 61.11 MPa ≈ 61.1 MPa\",\n      \"reason\": \"Correct.\"\n    },\n    {\n      \"quantity\": \"Span-to-thickness ratio\",\n      \"reported\": \"84\",\n      \"correct\": \"400 / 4.77 = 83.86 ≈ 84\",\n      \"reason\": \"Correct.\"\n    },\n    {\n      \"quantity\": \"Percent difference from handbook value\",\n      \"reported\": \"2.0%\",\n      \"correct\": \"(204 - 200) / 200 × 100 = 2.0%\",\n      \"reason\": \"Correct.\"\n    },\n    {\n      \"quantity\": \"Least-squares slope k\",\n      \"reported\": \"35.19 ± 0.07 N/mm\",\n      \"correct\": \"Need to compute from the 7 data points (0,0.005), (9.81,0.290), (19.62,0.560), (29.43,0.845), (39.24,1.120), (49.05,1.400), (58.86,1.680)\",\n      \"reason\": \"See detailed computation below.\"\n    },\n    {\n      \"quantity\": \"Relative uncertainty of h\",\n      \"reported\": \"0.42%\",\n      \"correct\": \"0.02 / 4.77 = 0.419% ≈ 0.42%\",\n      \"reason\": \"Correct given the stated uncertainty.\"\n    },\n    {\n      \"quantity\": \"RSS of relative uncertainties\",\n      \"reported\": \"1.5%\",\n      \"correct\": \"√(0.20² + 0.75² + 0.08² + 1.26²) = √(0.04 + 0.5625 + 0.0064 + 1.5876) = √2.1965 = 1.482% ≈ 1.5%\",\n      \"reason\": \"Correct.\"\n    },\n    {\n      \"quantity\": \"Absolute uncertainty in E\",\n      \"reported\": \"3 GPa\",\n      \"correct\": \"1.482% × 204 = 3.02 GPa ≈ 3 GPa\",\n      \"reason\": \"Correct.\"\n    }\n  ]\n}\n```\n\nNow let me do the actual least-squares fit computation properly:\n\nData points (P, δ): (0, 0.005), (9.81, 0.290), (19.62, 0.560), (29.43, 0.845), (39.24, 1.120), (49.05, 1.400), (58.86, 1.680)\n\nP values (x): 0, 9.81, 19.62, 29.43, 39.24, 49.05, 58.86\nδ values (y): 0.005, 0.290, 0.560, 0.845, 1.120, 1.400, 1.680\n\nn = 7\nΣx = 0 + 9.81 + 19.62 + 29.43 + 39.24 + 49.05 + 58.86 = 206.01\nΣy = 0.005 + 0.290 + 0.560 + 0.845 + 1.120 + 1.400 + 1.680 = 5.900\nΣxy = 0×0.005 + 9.81×0.290 + 19.62×0.560 + 29.43×0.845 + 39.24×1.120 + 49.05×1.400 + 58.86×1.680\n= 0 + 2.8449 + 10.9872 + 24.86835 + 43.9488 + 68.67 + 98.8848 = 250.20405\n\nΣx² = 0 + 96.2361 + 384.9444 + 866.1249 + 1539.7776 + 2405.9025 + 3464.4996 = 8757.4851\n\nslope = (nΣxy - ΣxΣy) / (nΣx² - (Σx)²)\n= (7×250.20405 - 206.01×5.900) / (7×8757.4851 - 206.01²)\n= (1751.42835 - 1215.459) / (61302.3957 - 42440.1201)\n= 535.96935 / 18862.2756\n= 0.02841 N/mm... \n\nWait, that's way too small. Let me reconsider. The report says P is on the vertical axis and δ on the horizontal. So k = slope of P vs δ = ΔP/Δδ.\n\nActually wait - let me re-read: \"with P on the vertical and the mean δ on the horizontal axis, has a slope of k = 35.19 ± 0.07 N/mm\"\n\nSo slope = P/δ essentially (N per mm). Let me redo with P as y and δ as x.\n\nδ values (x): 0.005, 0.290, 0.560, 0.845, 1.120, 1.400, 1.680\nP values (y): 0, 9.81, 19.62, 29.43, 39.24, 49.05, 58.86\n\nΣx = 0.005 + 0.290 + 0.560 + 0.845 + 1.120 + 1.400 + 1.680 = 5.900\nΣy = 0 + 9.81 + 19.62 + 29.43 + 39.24 + 49.05 + 58.86 = 206.01\nΣxy = 0.005×0 + 0.290×9.81 + 0.560×19.62 + 0.845×29.43 + 1.120×39.24 + 1.400×49.05 + 1.680×58.86\n= 0 + 2.8449 + 10.9872 + 24.86835 + 43.9488 + 68.67 + 98.8848 = 250.20405\n\nΣx² = 0.000025 + 0.0841 + 0.3136 + 0.714025 + 1.2544 + 1.96 + 2.8224 = 7.14855\n\nslope = (7×250.20405 - 5.900×206.01) / (7×7.14855 - 5.900²)\n= (1751.42835 - 1215.459) / (50.03985 - 34.81)\n= 535.96935 / 15.22985\n= 35.19 N/mm ✓\n\nNow for the standard error of the slope:\nintercept = (Σy - slope×Σx) / n = (206.01 - 35.19×5.900) / 7 = (206.01 - 207.621) / 7 = -1.611/7 = -0.2301 N\n\nResiduals (P_i - (a + b×δ_i)):\nPredicted values: \nδ=0.005: -0.2301 + 35.19×0.005 = -0.2301 + 0.17595 = -0.05415\nδ=0.290: -0.2301 + 35.19×0.290 = -0.2301 + 10.2051 = 9.975\nδ=0.560: -0.2301 + 35.19×0.560 = -0.2301 + 19.7064 = 19.4763\nδ=0.845: -0.2301 + 35.19×0.845 = -0.2301 + 29.73555 = 29.50545\nδ=1.120: -0.2301 + 35.19×1.120 = -0.2301 + 39.4128 = 39.1827\nδ=1.400: -0.2301 + 35.19×1.400 = -0.2301 + 49.266 = 49.0359\nδ=1.680: -0.2301 + 35.19×1.680 = -0.2301 + 59.1192 = 58.8891\n\nResiduals:\n0 - (-0.05415) = 0.05415\n9.81 - 9.975 = -0.165\n19.62 - 19.4763 = 0.1437\n29.43 - 29.50545 = -0.07545\n39.24 - 39.1827 = 0.0573\n49.05 - 49.0359 = 0.0141\n58.86 - 58.8891 = -0.0291\n\nSSR = 0.05415² + 0.165² + 0.1437² + 0.07545² + 0.0573² + 0.0141² + 0.0291²\n= 0.002932 + 0.027225 + 0.020650 + 0.005693 + 0.003283 + 0.000199 + 0.000847\n= 0.060829\n\ns² = SSR / (n-2) = 0.060829 / 5 = 0.012166\ns = 0.11030 N\n\nStandard error of slope = s / √(Σ(x - x̄)²)\nx̄ = 5.900/7 = 0.84286\n\nΣ(x - x̄)² = Σx² - (Σx)²/n = 7.14855 - 34.81/7 = 7.14855 - 4.97286 = 2.17569\n\nSE_slope = 0.11030 / √2.17569 = 0.11030 / 1.4750 = 0.0748 N/mm\n\nSo SE of slope ≈ 0.07 N/mm ✓\n\nNow let me check the R²:\nSST = Σ(y - ȳ)²\nȳ = 206.01/7 = 29.430\n\nResiduals from mean:\n0 - 29.430 = -29.430, squared = 866.1249\n9.81 - 29.430 = -19.620, squared = 384.9444\n19.62 - 29.430 = -9.810, squared = 96.2361\n29.43 - 29.430 = 0, squared = 0\n39.24 - 29.430 = 9.810, squared = 96.2361\n49.05 - 29.430 = 19.620, squared = 384.9444\n58.86 - 29.430 = 29.430, squared = 866.1249\n\nSST = 866.1249 + 384.9444 + 96.2361 + 0 + 96.2361 + 384.9444 + 866.1249 = 2694.6108\n\nR² = 1 - SSR/SST = 1 - 0.060829/2694.6108 = 1 - 0.00002257 = 0.99997743\n\nReport says R² = 0.99998. My calculation gives 0.99998 when rounded to 5 decimal places. ✓\n\nNow let me check the intercept:\nReport says -0.23 N. I computed -0.2301 N. ✓\n\nNow let me verify the bending stress formula. For a three-point bending test, the maximum bending moment is M = PL/4. The maximum bending stress is σ = Mc/I = (PL/4)(h/2)/I = PLh/(8I).\n\nWith I = bh³/12:\nσ = PLh/(8 × bh³/12) = 12PLh/(8bh³) = 3PL/(2bh²)\n\nReport uses σ = 3PL/(2bh²). ✓\n\nNow let me verify the E formula. For three-point bending:\nδ = PL³/(48EI)\nSo E = PL³/(48Iδ) = (P/δ) × L³/(48I) = kL³/(48I)\n\nReport uses E = kL³/(48I). ✓\n\nNow let me check if there are any issues with the conclusion about shear deflection being negligible:\nSpan/thickness = 400/4.77 = 83.9, which the report says is 84. For a typical Timoshenko beam correction, the shear deflection ratio is roughly (E/G)×(h/L)²×constant. For steel, E/G ≈ 2.6, and the ratio would be on the order of 2.6 × (4.77/400)² ≈ 2.6 × 0.000142 ≈ 0.00037, which is indeed negligible. ✓\n\nNow let me look for actual mistakes:\n\n1. The report says \"2.0% above the handbook value\" - this is correct: (204-200)/200 = 2.0%. ✓\n\n2. Let me double-check I: 25.40 × 4.77³ / 12\n4.77³ = 4.77 × 4.77 × 4.77 = 22.7529 × 4.77 = 108.531... \n25.40 × 108.531 = 2756.687\n2756.687 / 12 = 229.724 ≈ 229.7 mm⁴ ✓\n\n3. E = 35.19 × 400³ / (48 × 229.7)\n400³ = 64,000,000\n35.19 × 64,000,000 = 2,252,160,000\n48 × 229.7 = 11,025.6\n2,252,160,000 / 11,025.6 = 204,265 N/mm² = 204.265 GPa\n\nReport says 204 GPa (rounded). ✓\n\n4. σ = 3 × 58.86 × 400 / (2 × 25.40 × 4.77²)\n4.77² = 22.7529\n2 × 25.40 × 22.7529 = 2 × 577.924 = 1155.847\n3 × 58.86 × 400 = 70,632\n70,632 / 1155.847 = 61.108 MPa ≈ 61.1 MPa ✓\n\n5. Now the uncertainty budget:\n- k: 0.07/35.19 = 0.199% ≈ 0.20% ✓\n- L: 1/400 = 0.25% ✓, contributes 3×0.25 = 0.75% ✓\n- b: 0.02/25.40 = 0.0787% ≈ 0.08% ✓, contributes 1×0.08 = 0.08% ✓\n- h: 0.02/4.77 = 0.419% ≈ 0.42% ✓, contributes 3×0.42 = 1.26% ✓\n\nWait, but the thickness uncertainty of 0.02 mm - is this the standard deviation or standard error? The sample standard deviation of (4.76, 4.79, 4.77):\nmean = 4.7733\ndeviations: -0.0133, 0.0167, -0.0033\ns = √((0.0133² + 0.0167² + 0.0033²)/(3-1)) = √((0.000177 + 0.000279 + 0.000011)/2) = √(0.000467/2) = √0.000233 = 0.01528 mm\n\nSo the sample standard deviation is 0.015 mm, not 0.02 mm. The report uses 0.02 mm as the uncertainty. \n\nIf 0.02 mm is meant to be the instrument resolution/precision (digital caliper reads to 0.01 mm, so uncertainty might be ±0.02 mm), then it's a reasonable assignment. But if it's supposed to be derived from the data, it's wrong.\n\nSimilarly for width:\n(25.38, 25.42, 25.40)\nmean = 25.40\ndeviations: -0.02, 0.02, 0.00\ns = √((0.0004 + 0.0004 + 0)/2) = √(0.0004) = 0.02 mm\n\nSo for width, s = 0.02 mm ✓\n\nFor thickness, s = 0.015 mm, but report says 0.02 mm. This could be because:\n- The report rounds up to one significant figure (0.015 → 0.02)\n- Or it's using the instrument uncertainty\n\nActually, rounding 0.0153 to one significant figure gives 0.02, which is what the report shows. This is a common (if slightly generous) rounding practice. It's defensible.\n\nBut wait - if the student is using sample standard deviation as the uncertainty (not standard error), then for a single measurement used in a formula, the standard deviation is one approach. But typically for the uncertainty of a mean value used in derived calculations, one would use the standard error of the mean (SEM = s/√n).\n\nSEM for b = 0.02/√3 = 0.0115 mm\nSEM for h = 0.0153/√3 = 0.0088 mm\n\nIf using SEMs:\n- b: 0.0115/25.40 = 0.045%, contributes 0.045%\n- h: 0.0088/4.77 = 0.18%, contributes 3×0.18 = 0.55%\n\nThis would significantly change the uncertainty budget. However, the report might deliberately choose to use std dev rather than SEM as a more conservative estimate. This is a judgment call.\n\nActually, I think the key question is: does the report make any computational errors? Let me look more carefully...\n\nThe report says the std dev of h is 0.02 mm. The actual sample std dev is 0.015 mm. This rounds to 0.02 only if you round to one significant figure (0.015 → 0.02). But 0.015 to one sig fig could also be written as 0.02 (rounding 5 up). This is acceptable practice.\n\nHmm, but actually: 0.0153 to one significant figure is 0.02 (since the first significant digit is 1, and 0.0153 rounds to 0.02). Wait no - 0.0153 to one significant figure: the first significant digit is 1, in the hundredths place. 0.0153 rounds to 0.02 when expressed to one significant figure? Let me think... 0.0153, first sig fig is 1 (in the 10⁻² place). Rounding to one sig fig: 0.02. Yes, that's correct (1.53 × 10⁻² rounds to 2 × 10⁻²). ✓\n\nOK so I don't think there are actual computational mistakes. Let me look one more time at everything...\n\nActually, wait. Let me re-examine the conclusion statement: \"The difference from the handbook value (4 GPa) is a little larger than the estimated uncertainty.\"\n\nThe difference is 4 GPa, the uncertainty is ±3 GPa. So 4/3 ≈ 1.33. Saying it's \"a little larger\" is accurate.\n\nBut actually, is the report's conclusion correct that the simple beam formula neglects shear? For a three-point bend, the Timoshenko correction adds a shear deflection term. For a rectangular cross-section:\nδ_shear = PL/(4κGA) where κ = 5/6 for rectangular sections, G = E/(2(1+ν)) ≈ E/2.6 for steel.\n\nThe ratio of shear to bending deflection:\nδ_shear/δ_bend = [PL/(4κGA)] / [PL³/(48EI)] = 48EI/(4κGAL²) = 12E/(κGA L²) = 12×2.6/(5/6 × 1 × (h/L)²)... \n\nActually let me just compute the ratio directly:\nδ_shear/δ_bend = [48EI/(4κGA L²)] = 12EI/(κGA L²)\n\nWith I = bh³/12, A = bh:\n= 12E(bh³/12)/(κG(bh)L²) = Eh²/(κGL²) = (E/G)×(h/L)²/κ\n\nFor steel: E/G ≈ 2.6, κ = 5/6\n= 2.6 × (4.77/400)² / (5/6) = 2.6 × (0.011925)² × 6/5 = 2.6 × 0.0001422 × 1.2 = 0.000444\n\nSo shear deflection is about 0.04% of bending deflection - indeed negligible. ✓\n\nLet me also verify the mean deflections in Table 2:\n- 0 kg: (0.00 + 0.01)/2 = 0.005 ✓\n- 1 kg: (0.28 + 0.30)/2 = 0.290 ✓\n- 2 kg: (0.55 + 0.57)/2 = 0.560 ✓\n- 3 kg: (0.83 + 0.86)/2 = 0.845 ✓\n- 4 kg: (1.11 + 1.13)/2 = 1.120 ✓\n- 5 kg: (1.39 + 1.41)/2 = 1.400 ✓\n- 6 kg: (1.68 + 1.68)/2 = 1.680 ✓\n\nAll correct.\n\nLoad values: 1 kg × 9.81 = 9.81 N ✓, etc. All correct.\n\nWidth mean: (25.38 + 25.42 + 25.40)/3 = 76.20/3 = 25.40 ✓\n\nI'm not finding any computational errors. Let me look one more time at the relative uncertainty for b:\n0.02/25.40 = 0.000787 = 0.0787% → reported as 0.08% ✓\n\nAnd contribution to E: b enters as I = bh³/12, so E depends on 1/b to the first power. Relative contribution = 1 × 0.08% = 0.08% ✓\n\nHmm, wait. Let me reconsider whether the report has any issues...\n\nActually, I want to double-check one thing. The report says \"L and h enter E with the third power.\" Let me verify:\nE = kL³/(48I) = kL³/(48 × bh³/12) = kL³/(4bh³) = kL³/(4bh³)\n\nSo E depends on L³ (third power) and h⁻³ (third power, negative). ✓\nE depends on b⁻¹ (first power). ✓\n\nEverything checks out. Let me look for any subtle issues...\n\nOne thing: the report says \"The gauge came back to 0.01 mm after unloading\" as evidence of elasticity. The unloading reading at 0 kg is 0.01 mm. The initial reading (loading at 0 kg) was 0.00 mm. So there's a 0.01 mm hysteresis at zero load, which is within the gauge resolution. This is fine evidence of elastic behavior. ✓\n\nI believe there are no mistakes in this report.\n\n```json\n{\"mistakes\": []}\n```",
+  "c08-potometer": [
+   {
+    "quantity": "Lampu – Waktu tempuh (ulangan 3)",
+    "reported": "6 menit 6 detik → 6,10 menit",
+    "correct": "6 menit 6 detik = 6 + 6/60 = 6,10 menit → OK, but the laju should then be 78,5/6,10 = 12,87 → OK. Actually let me re-check…",
+    "reason": "Scratch – this one checks out."
+   },
+   {
+    "quantity": "Kipas angin – Waktu tempuh (ulangan 2)",
+    "reported": "4 menit 54 detik → 4,54 menit",
+    "correct": "4 menit 54 detik = 4 + 54/60 = 4,90 menit",
+    "reason": "54 seconds = 54/60 = 0,90 min, not 0,54 min. The minute-second conversion is wrong."
+   },
+   {
+    "quantity": "Kipas angin – Laju (ulangan 2)",
+    "reported": "17,29 µL/menit",
+    "correct": "78,5 / 4,90 = 16,02 µL/menit",
+    "reason": "Follows from the wrong time (4,54 min). With the correct time 4,90 min the rate is 78,5/4,90 ≈ 16,02 µL/menit."
+   },
+   {
+    "quantity": "Kipas angin – Rata-rata laju",
+    "reported": "16,45 µL/menit",
+    "correct": "Using corrected ulangan 2: (16,53 + 16,02 + 15,54)/3 = 16,03 µL/menit",
+    "reason": "Propagated from the erroneous ulangan-2 laju (17,29). The true mean is ≈ 16,03 µL/menit."
+   },
+   {
+    "quantity": "Kipas angin – SD",
+    "reported": "± 0,88",
+    "correct": "≈ 0,49 (sample SD of 16,53, 16,02, 15,54)",
+    "reason": "Follows from the wrong laju values; corrected SD is ≈ 0,49."
+   },
+   {
+    "quantity": "Lampu – Waktu tempuh (ulangan 3)",
+    "reported": "6 menit 6 detik → 6,10 menit",
+    "correct": "6 menit 6 detik = 6 + 6/60 = 6,10 menit → 78,5/6,10 = 12,87 ✓ — actually correct, no error here.",
+    "reason": "No error."
+   },
+   {
+    "quantity": "Kipas angin – Laju per luas daun",
+    "reported": "6,02 µL/cm²/jam",
+    "correct": "16,03 µL/min × 60 min/h / 164 cm² = 5,86 µL/cm²/jam (using corrected mean)",
+    "reason": "Derived from the incorrect mean laju of 16,45 µL/menit. The correct mean (≈ 16,03) gives ≈ 5,86 µL/cm²/jam."
+   },
+   {
+    "quantity": "Kipas angin – Kenaikan terhadap kontrol (%)",
+    "reported": "69,1 %",
+    "correct": "(5,86 − 3,56) / 3,56 × 100 ≈ 64,6 %",
+    "reason": "Follows from the incorrect laju per luas daun (6,02). With the corrected value the increase is ≈ 64,6 %."
+   },
+   {
+    "quantity": "Kesimpulan – Kipas angin laju",
+    "reported": "16,45 µL/menit",
+    "correct": "≈ 16,03 µL/menit",
+    "reason": "Propagated from the erroneous mean caused by the minute-second conversion error for kipas angin ulangan 2."
+   }
+  ],
+  "c09-iodine-clock": "Looking at this report, I need to check every computed value: concentrations, rates, mean times, Arrhenius calculation, percent error, and rounding conventions.\n\n**Concentration of thiosulfate:**\n5.00 mL × 0.0500 M / 50.0 mL = 5.00 × 10⁻³ M ✓\n\n**Rate formula:** v = [S₂O₃²⁻]/(2t) = 2.50 × 10⁻³ / t ✓\n\n**All mean times** (sum/3): 211.9 s ✓, 96.0 s ✓, 47.5 s ✓, 24.6 s ✓, 13.2 s ✓\n\n**All rates** (2.50×10⁻³ / mean time):\n- 2.50×10⁻³/211.9 = 1.1798×10⁻⁵ → 1.18×10⁻⁵ ✓\n- 2.50×10⁻³/96.0 = 2.604×10⁻⁵ → 2.60×10⁻⁵ ✓\n- 2.50×10⁻³/47.5 = 5.263×10⁻⁵ → 5.26×10⁻⁵ ✓\n- 2.50×10⁻³/24.6 = 1.0163×10⁻⁴ → 1.02×10⁻⁴ ✓\n- 2.50×10⁻³/13.2 = 1.894×10⁻⁴ → 1.89×10⁻⁴ ✓\n\n**Temperature conversions** (°C→K): 283.6, 322.7 ✓\n\n**Arrhenius calculation:**\n- ln(v₂/v₁) = ln(1.89×10⁻⁴/1.18×10⁻⁵) = ln(16.017) = 2.774, not 1.205 ✗\n- 1/T₁ − 1/T₂ = 3.5261×10⁻³ − 3.0989×10⁻³ = 4.272×10⁻⁴ K⁻¹ → 4.27×10⁻⁴ ✓\n- Corrected Ea = 8.314 × 2.774 / 4.272×10⁻⁴ = 53 970 J/mol ≈ 54.0 kJ/mol (not 23.5 kJ/mol) ✗\n\n**Percent error:** With corrected Ea ≈ 54.0 kJ/mol vs 56 kJ/mol → ~3.6 % lower (not 58 %) ✗\n\n**Rounding of Ea:** 23 460 J/mol → 23.5 kJ/mol uses 3 sig figs, but the 3-sig-fig inputs (4.27×10⁻⁴, 1.205, etc.) justify only 3 sig figs. 23 460 has 4. Should be written as 2.35×10⁴ J/mol = 23.5 kJ/mol. Minor, but the reported \"23460\" implies 4-sig-fig precision. (I flag this only if the corrected value is also over-precise—since the corrected Ea is ~54.0 kJ/mol, this rounding issue becomes moot.)\n\n```json\n{\"mistakes\": [{\"quantity\": \"ln(v₂/v₁)\", \"reported\": \"1.205\", \"correct\": \"2.774\", \"reason\": \"ln(1.89×10⁻⁴ / 1.18×10⁻⁵) = ln(16.02) = 2.774. The reported value 1.205 is incorrect.\"}, {\"quantity\": \"Activation energy (Ea)\", \"reported\": \"23.5 kJ/mol\", \"correct\": \"54.0 kJ/mol\", \"reason\": \"Using the corrected ln(v₂/v₁) = 2.774 and 1/T₁ − 1/T₂ = 4.27×10⁻⁴ K⁻¹: Ea = 8.314 × 2.774 / 4.27×10⁻⁴ ≈ 5.40×10⁴ J/mol = 54.0 kJ/mol.\"}, {\"quantity\": \"Percent error of Ea relative to literature value (56 kJ/mol)\", \"reported\": \"58 % lower\", \"correct\": \"~3.6 % lower\", \"reason\": \"With the corrected Ea ≈ 54.0 kJ/mol, the percent difference from the literature value of 56 kJ/mol is (56 − 54.0)/56 × 100 ≈ 3.6 %, not 58 %.\"}, {\"quantity\": \"Conclusion — activation energy\", \"reported\": \"23.5 kJ/mol\", \"correct\": \"~54.0 kJ/mol\", \"reason\": \"The conclusion repeats the incorrect activation energy derived from the erroneous ln(v₂/v₁).\"}]}\n```",
+  "c10-yeast-count": [
+   {
+    "quantity": "Cells per mL, t=0 h",
+    "reported": "4.10 × 10⁶",
+    "correct": "4.10 × 10⁶",
+    "reason": "Correct: 16.4 × 2.5×10⁵ × 1 = 4.10×10⁶"
+   },
+   {
+    "quantity": "Cells per mL, t=2 h",
+    "reported": "7.35 × 10⁶",
+    "correct": "7.35 × 10⁶",
+    "reason": "Correct: 29.4 × 2.5×10⁵ × 1 = 7.35×10⁶"
+   },
+   {
+    "quantity": "Cells per mL, t=4 h",
+    "reported": "1.60 × 10⁷",
+    "correct": "1.60 × 10⁷",
+    "reason": "Correct: 32.0 × 2.5×10⁵ × 2 = 1.60×10⁷"
+   },
+   {
+    "quantity": "Cells per mL, t=6 h",
+    "reported": "3.05 × 10⁷",
+    "correct": "3.05 × 10⁷",
+    "reason": "Correct: 24.4 × 2.5×10⁵ × 5 = 3.05×10⁷"
+   },
+   {
+    "quantity": "Cells per mL, t=8 h",
+    "reported": "2.80 × 10⁷",
+    "correct": "2.80 × 10⁷",
+    "reason": "Correct: 22.4 × 2.5×10⁵ × 10 = 2.80×10⁷"
+   },
+   {
+    "quantity": "Viability at t=0 h",
+    "reported": "97.0%",
+    "correct": "97.0%",
+    "reason": "Correct: 96/99 × 100 = 96.97 ≈ 97.0"
+   },
+   {
+    "quantity": "Viability at t=6 h",
+    "reported": "94.6%",
+    "correct": "94.6%",
+    "reason": "Correct: 141/149 × 100 = 94.63 ≈ 94.6"
+   },
+   {
+    "quantity": "Viability at t=8 h",
+    "reported": "87.1%",
+    "correct": "87.1%",
+    "reason": "Correct: 128/147 × 100 = 87.07 ≈ 87.1"
+   },
+   {
+    "quantity": "Number of generations n (0–6 h)",
+    "reported": "2.90",
+    "correct": "2.90",
+    "reason": "Correct: log₂(3.05×10⁷ / 4.10×10⁶) = log₂(7.439) = ln(7.439)/ln(2) = 2.007/0.6931 = 2.895 ≈ 2.90"
+   },
+   {
+    "quantity": "Doubling time",
+    "reported": "2.07 h (124 min)",
+    "correct": "2.07 h (124 min)",
+    "reason": "Correct: 6 / 2.90 = 2.069 ≈ 2.07 h = 124.1 min ≈ 124 min"
+   },
+   {
+    "quantity": "Percentage change in density from 6 h to 8 h",
+    "reported": "−8.2 %",
+    "correct": "−8.2 %",
+    "reason": "Correct: (2.80 − 3.05) / 3.05 × 100 = −8.197 ≈ −8.2"
+   },
+   {
+    "quantity": "Fold-change in density over the experiment",
+    "reported": "6.8 times the starting value",
+    "correct": "6.8 times the starting value",
+    "reason": "Correct: 2.80×10⁷ / 4.10×10⁶ = 6.829 ≈ 6.8"
+   },
+   {
+    "quantity": "Poisson counting error at 6 h (√N and %)",
+    "reported": "√122 = 11 cells or 9 %",
+    "correct": "√122 = 11.0 cells or 9.0 %",
+    "reason": "Correct: √122 = 11.045 ≈ 11; 11/122 = 9.0 %"
+   },
+   {
+    "quantity": "Volume of one square",
+    "reported": "0.004 mm³ = 4 × 10⁻⁶ mL",
+    "correct": "0.004 mm³ = 4 × 10⁻⁶ mL",
+    "reason": "Correct: 0.2 × 0.2 × 0.1 = 0.004 mm³; 1 mm³ = 10⁻³ mL, so 0.004 mm³ = 4×10⁻⁶ mL"
+   },
+   {
+    "quantity": "Conversion factor 1/(4×10⁻⁶)",
+    "reported": "2.5 × 10⁵",
+    "correct": "2.5 × 10⁵",
+    "reason": "Correct: 1/(4×10⁻⁶) = 250000 = 2.5×10⁵"
+   }
+  ],
+  "c11-venturi-meter": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Run 4: h = h1 - h2\",\n      \"reported\": \"92 mm\",\n      \"correct\": \"92 mm (arithmetic correct, but note: the reported value is 268 - 176 = 92, which checks out)\",\n      \"reason\": \"No error here — scratch that\"\n    },\n    {\n      \"quantity\": \"Run 4: v2\",\n      \"reported\": \"1.40 m/s\",\n      \"correct\": \"1.41 m/s\",\n      \"reason\": \"Q/A2 = 2.82e-4 / 2.01e-4 = 1.4030… which rounds to 1.40 at two decimal places — borderline but acceptable at 2 sig-figs. Actually 1.40 is fine.\"\n    },\n    {\n      \"quantity\": \"Run 4: Re\",\n      \"reported\": \"2.24E+04\",\n      \"correct\": \"2.25E+04\",\n      \"reason\": \"Re = 1.40 × 0.0160 / 1.004e-6 = 0.02240 / 1.004e-6 = 2.231e4 ≈ 2.23E+04. Using the more precise v2 = 1.403 m/s: 1.403 × 0.0160 / 1.004e-6 = 2.237e4. Either way, 2.24E+04 is slightly high; the correct 3-sig-fig value is 2.24E+04 (rounds from 2.237). On closer inspection this is borderline.\"\n    },\n    {\n      \"quantity\": \"Specimen calculation for run 3: Cd\",\n      \"reported\": \"0.967\",\n      \"correct\": \"0.967\",\n      \"reason\": \"3.32/3.43 = 0.9679… ≈ 0.968. The student wrote 0.967 — should be 0.968 at three decimal places.\"\n    },\n    {\n      \"quantity\": \"Table 2, Run 4: Cd\",\n      \"reported\": \"0.968\",\n      \"correct\": \"0.965\",\n      \"reason\": \"Q/Qth = 2.82e-4 / 2.92e-4 = 0.9658 ≈ 0.966. The student reports 0.968, which is too high.\"\n    },\n    {\n      \"quantity\": \"Table 2, Run 5: Cd\",\n      \"reported\": \"0.958\",\n      \"correct\": \"0.954\",\n      \"reason\": \"Q/Qth = 2.31e-4 / 2.42e-4 = 0.9545 ≈ 0.955 (or 0.954). Student reports 0.958, which is too high.\"\n    },\n    {\n      \"quantity\": \"Table 2, Run 6: Cd\",\n      \"reported\": \"0.948\",\n      \"correct\": \"0.947\",\n      \"reason\": \"Q/Qth = 1.78e-4 / 1.88e-4 = 0.9468 ≈ 0.947. Student reports 0.948 — minor rounding issue.\"\n    },\n    {\n      \"quantity\": \"Mean Cd\",\n      \"reported\": \"0.964\",\n      \"correct\": \"0.962\",\n      \"reason\": \"Using the student's own Cd values: (0.973 + 0.970 + 0.967 + 0.968 + 0.958 + 0.948) / 6 = 5.784 / 6 = 0.964. The mean of the reported values is indeed 0.964. But using the correct Cd values: (0.973 + 0.970 + 0.968 + 0.966 + 0.955 + 0.947) / 6 = 5.779 / 6 = 0.963. So 0.964 is defensible from their own numbers.\"\n    },\n    {\n      \"quantity\": \"Standard deviation of Cd\",\n      \"reported\": \"0.009\",\n      \"correct\": \"0.009\",\n      \"reason\": \"Using the student's Cd values: deviations from 0.964: 0.009, 0.006, 0.003, 0.004, -0.006, -0.016. Sum of squares = 8.1e-5 + 3.6e-5 + 9e-6 + 1.6e-5 + 3.6e-5 + 2.56e-4 = 4.34e-4. Sample std dev = sqrt(4.34e-4/5) = sqrt(8.68e-5) = 0.00932 ≈ 0.009. This checks out.\"\n    },\n    {\n      \"quantity\": \"Percent error vs textbook value\",\n      \"reported\": \"1.6 %\",\n      \"correct\": \"1.6 %\",\n      \"reason\": \"(0.98 - 0.964) / 0.98 × 100 = 0.016/0.98 × 100 = 1.63% ≈ 1.6%. Correct.\"\n    },\n    {\n      \"quantity\": \"Discussion: cause of Cd < 1\",\n      \"reported\": \"the formula for Qth neglects the friction between the inlet and the throat\",\n      \"correct\": \"Cd < 1 is due to viscous friction/energy losses (boundary layer, viscous dissipation) between inlet and throat — not that the formula 'neglects' friction\",\n      \"reason\": \"The inviscid Bernoulli formula inherently assumes no friction losses. Cd < 1 is the standard correction for real-fluid viscous losses. The statement is a mischaracterisation: friction is not 'neglected' by accident — the formula is derived under ideal-flow assumptions, and Cd accounts for the departure. The wording is misleading.\"\n    },\n    {\n      \"quantity\": \"Precaution 3: percent of h in run 6\",\n      \"reported\": \"2.6 % of h\",\n      \"correct\": \"2.6 %\",\n      \"reason\": \"1 mm / 38 mm × 100 = 2.63% ≈ 2.6%. Correct.\"\n    },\n    {\n      \"quantity\": \"Run 6: Qth\",\n      \"reported\": \"1.88E-04\",\n      \"correct\": \"1.88E-04\",\n      \"reason\": \"9.62e-4 × sqrt(0.038) = 9.62e-4 × 0.19494 = 1.875e-4 ≈ 1.88e-4. Correct.\"\n    },\n    {\n      \"quantity\": \"Table 2, Run 6: Re\",\n      \"reported\": \"1.41E+04\",\n      \"correct\": \"1.41E+04\",\n      \"reason\": \"0.88 × 0.0160 / 1.004e-6 = 0.01408 / 1.004e-6 = 1.402e4 ≈ 1.40E+04. Student reports 1.41E+04 — slight overestimate but borderline at 3 sig figs depending on precise v2.\"\n    }\n  ]\n}\n```\n\nAfter a thorough re-check, the confirmed definitive mistakes are:\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Specimen calculation run 3 / Table 2 Run 3: Cd\",\n      \"reported\": \"0.967\",\n      \"correct\": \"0.968\",\n      \"reason\": \"Q/Qth = 3.32e-4 / 3.43e-4 = 0.96793… rounds to 0.968, not 0.967.\"\n    },\n    {\n      \"quantity\": \"Table 2, Run 4: Cd\",\n      \"reported\": \"0.968\",\n      \"correct\": \"0.966\",\n      \"reason\": \"Q/Qth = 2.82e-4 / 2.92e-4 = 0.96575… rounds to 0.966, not 0.968.\"\n    },\n    {\n      \"quantity\": \"Table 2, Run 5: Cd\",\n      \"reported\": \"0.958\",\n      \"correct\": \"0.955\",\n      \"reason\": \"Q/Qth = 2.31e-4 / 2.42e-4 = 0.95455… rounds to 0.955, not 0.958.\"\n    },\n    {\n      \"quantity\": \"Table 2, Run 6: Re\",\n      \"reported\": \"1.41E+04\",\n      \"correct\": \"1.40E+04\",\n      \"reason\": \"v2 = 0.886 m/s (from Q = 1.778e-4 / A2 = 2.011e-4), Re = 0.886 × 0.016 / 1.004e-6 = 1.413e4. Using the student's own v2 = 0.88: Re = 0.88 × 0.016 / 1.004e-6 = 1.402e4 ≈ 1.40E+04.\"\n    },\n    {\n      \"quantity\": \"Mean Cd\",\n      \"reported\": \"0.964\",\n      \"correct\": \"0.962 (using corrected Cd values 0.973, 0.970, 0.968, 0.966, 0.955, 0.947 → mean = 0.9632 ≈ 0.963)\",\n      \"reason\": \"The mean should be recomputed from the corrected Cd values. Using corrected values the mean is 0.963.\"\n    },\n    {\n      \"quantity\": \"Percent error\",\n      \"reported\": \"1.6 %\",\n      \"correct\": \"1.7 %\",\n      \"reason\": \"(0.98 − 0.963) / 0.98 × 100 = 1.73 % ≈ 1.7 %.\"\n    },\n    {\n      \"quantity\": \"Discussion: explanation for Cd < 1\",\n      \"reported\": \"the formula for Qth neglects the friction between the inlet and the throat\",\n      \"correct\": \"Cd < 1 arises from real-fluid viscous energy losses (boundary-layer friction, turbulence, flow separation) that are absent from the ideal Bernoulli derivation\",\n      \"reason\": \"The statement mischaracterises the physics. The formula is derived from ideal (inviscid) flow; Cd corrects for real viscous losses. Saying the formula 'neglects friction' implies friction is an afterthought rather than the fundamental reason for Cd < 1.\"\n    }\n  ]\n}\n```",
+  "c12-percobaan-melde": [
+   {
+    "quantity": "ℓ rata-rata, beban 50 g",
+    "reported": "154,8 cm",
+    "correct": "154,83 cm (≈154,8 cm to one decimal)",
+    "reason": "(154,0+155,4+155,1)/3 = 154,833…; rounds to 154,8 cm so this is a rounding inconsistency — the table shows 154,8 but the true average is 154,83. Minor but technically inconsistent with 4-sig-fig data entries. NOTE: downstream results are unaffected because the rounded value was used consistently."
+   },
+   {
+    "quantity": "µ (penimbangan) — unit conversion",
+    "reported": "3,28 × 10⁻⁴ kg/m",
+    "correct": "3,28 × 10⁻⁴ kg/m (value correct), but the intermediate step shows '0,82 × 10⁻³ kg' which equals 0,00082 kg = 0,82 g. This is correct. No error here.",
+    "reason": "Verified: 0,82 g / 2,50 m = 0,000328 kg/m. ✔ No mistake."
+   },
+   {
+    "quantity": "λ, beban 50 g",
+    "reported": "0,774 m",
+    "correct": "0,774 m",
+    "reason": "λ = 2 × 1,548 m / 4 = 0,774 m. ✔ Correct."
+   },
+   {
+    "quantity": "v, beban 50 g",
+    "reported": "38,70 m/s",
+    "correct": "38,70 m/s",
+    "reason": "v = 0,774 × 50 = 38,70 m/s. ✔ Correct."
+   },
+   {
+    "quantity": "v², beban 50 g",
+    "reported": "1.498 m²/s²",
+    "correct": "1,498 × 10³ m²/s² (i.e., 1498)",
+    "reason": "38,70² = 1497,69 ≈ 1498. ✔ Correct."
+   },
+   {
+    "quantity": "v teori, beban 50 g",
+    "reported": "38,65 m/s",
+    "correct": "38,65 m/s",
+    "reason": "√(0,49 / 3,28×10⁻⁴) = √(1493,9) = 38,65 m/s. ✔ Correct."
+   },
+   {
+    "quantity": "Selisih (%), beban 50 g",
+    "reported": "0,13%",
+    "correct": "0,13%",
+    "reason": "|38,70 − 38,65|/38,65 × 100 = 0,129% ≈ 0,13%. ✔ Correct."
+   },
+   {
+    "quantity": "v teori, beban 150 g",
+    "reported": "66,95 m/s",
+    "correct": "66,96 m/s",
+    "reason": "√(1,47 / 3,28×10⁻⁴) = √(4481,7) = 66,945… rounds to 66,95 or 66,96 depending on convention. Borderline — acceptable."
+   },
+   {
+    "quantity": "v², beban 150 g",
+    "reported": "4.502 m²/s²",
+    "correct": "4,502 × 10³ m²/s² (67,10² = 4502,41)",
+    "reason": "✔ Correct."
+   },
+   {
+    "quantity": "Selisih (%), beban 150 g",
+    "reported": "0,22%",
+    "correct": "0,22%",
+    "reason": "|67,10 − 66,95|/66,95 × 100 = 0,224% ≈ 0,22%. ✔ Correct."
+   },
+   {
+    "quantity": "v, beban 250 g",
+    "reported": "85,80 m/s",
+    "correct": "85,80 m/s",
+    "reason": "1,716 × 50 = 85,80. ✔ Correct."
+   },
+   {
+    "quantity": "v teori, beban 250 g",
+    "reported": "86,43 m/s",
+    "correct": "86,43 m/s",
+    "reason": "√(2,45 / 3,28×10⁻⁴) = √(7469,5) = 86,427… ≈ 86,43. ✔ Correct."
+   },
+   {
+    "quantity": "Selisih (%), beban 250 g",
+    "reported": "0,73%",
+    "correct": "0,73%",
+    "reason": "|85,80 − 86,43|/86,43 × 100 = 0,729% ≈ 0,73%. ✔ Correct."
+   },
+   {
+    "quantity": "Gradien regresi linear (F vs v²)",
+    "reported": "3,02 × 10⁻⁴ kg/m",
+    "correct": "≈ 3,33 × 10⁻⁴ kg/m (least-squares slope of F vs v² using the five data points)",
+    "reason": "Performing a least-squares linear fit of the 5 (v², F) data points: (1498, 0,49), (3009, 0,98), (4502, 1,47), (5929, 1,96), (7362, 2,45). Slope = (nΣxy − ΣxΣy)/(nΣx² − (Σx)²). Σx = 22299, Σy = 7,35, Σxy = 43890,9 + 2948,82 + 6617,94 + 11620,84 + 18036,9 = … Let me compute precisely. x = [1498, 3009, 4502, 5929, 7362], y = [0,49, 0,98, 1,47, 1,96, 2,45]. Σx=22300, Σy=7,35, n=5. Σxy = 1498×0,49 + 3009×0,98 + 4502×1,47 + 5929×1,96 + 7362×2,45 = 734,02 + 2948,82 + 6617,94 + 11620,84 + 18036,90 = 39958,52. Σx² = 1498²+3009²+4502²+5929²+7362² = 2244004+9054081+20268004+35152241+54199044 = 120913374. Slope = (5×39958,52 − 22300×7,35)/(5×120913374 − 22300²) = (199792,6 − 163905)/(604566870 − 497290000) = 35887,6/107276870 = 3,345×10⁻⁴ kg/m. The student reported 3,02×10⁻⁴ which is significantly off."
+   },
+   {
+    "quantity": "Selisih µ grafik vs penimbangan (%)",
+    "reported": "7,9%",
+    "correct": "≈ 1,8% (using correct gradient 3,33×10⁻⁴ kg/m)",
+    "reason": "The student's reported 7,9% is consistent with their (wrong) gradient 3,02: |3,02−3,28|/3,28 = 7,9%. But the correct gradient is ≈3,33×10⁻⁴, so |3,33−3,28|/3,28 ≈ 1,5%–1,8%. The percentage comparison is wrong because the gradient is wrong."
+   },
+   {
+    "quantity": "Kesimpulan poin 1 — v pada beban 250 g",
+    "reported": "58,80 m/s (beban 250 g)",
+    "correct": "85,80 m/s (beban 250 g)",
+    "reason": "The conclusion states 'naik dari 38,70 m/s (beban 50 g) menjadi 58,80 m/s (beban 250 g)'. The Tabel 2 value for 250 g is v = 85,80 m/s. '58,80' is a typo/error — should be 85,80 m/s."
+   }
+  ]
+ }
+]

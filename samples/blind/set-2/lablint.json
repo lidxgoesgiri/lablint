@@ -1,0 +1,317 @@
+[
+ {
+  "c01-latent-heat-of-ice": [
+   {
+    "check": "G-04",
+    "severity": "error",
+    "text": "The percent error recomputed is 2.395 %. Your 0.024 is the fraction; multiply by a hundred to get percent."
+   }
+  ],
+  "c02-faraday-constant": [],
+  "c03-analisis-saringan": [],
+  "c04-laser-grating": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Table cell, row 5 recomputed from the numbers in the report is 0.3809, but you wrote 0.412. Check: sin(22.39 * pi / 180)."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "SE of lambda recomputed from the numbers in the report is 8.9 nm, but you wrote 3.6 nm. Check: 21.7 / sqrt(6)."
+   }
+  ],
+  "c05-corn-genetics": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "(O − E)²/E, row 4 recomputed from the numbers in the report is 3.34, but you wrote 4.07. Check: 342.25/102.5."
+   }
+  ],
+  "c06-kesadahan-air": [
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "SBR, row 1 recomputed from the numbers in the report is 0.33 %, but you wrote 0.35 %. Check: sd([290.3, 288.4, 289.4]) / 289.4 * 100."
+   },
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "SBR, row 2 recomputed from the numbers in the report is 0.56 %, but you wrote 0.58 %. Check: sd([103.3, 104.3, 103.3]) / 103.6 * 100."
+   }
+  ],
+  "c07-beam-bending": [
+   {
+    "check": "G-02",
+    "severity": "info",
+    "text": "The conclusion says E disagrees with E_ref, but they differ by only 1.33 times the uncertainty, which still counts as agreement."
+   },
+   {
+    "check": "G-04",
+    "severity": "error",
+    "text": "The percent error recomputed from 204 and 200 is 2 %, but you wrote 1.5 %."
+   }
+  ],
+  "c08-potometer": [],
+  "c09-iodine-clock": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "ln(v2/v1) recomputed from the numbers in the report is 2.774, but you wrote 1.205. Check: ln(1.89e-4 / 1.18e-5)."
+   }
+  ],
+  "c10-yeast-count": [
+   {
+    "check": "A-01",
+    "severity": "info",
+    "text": "Table cell, row 3 you wrote (32) is the average without 22. If you left that reading out on purpose, say why in the report. With every reading the average is 30."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Table cell, row 5 recomputed from the numbers in the report is 5.6e+07, but you wrote 2.8e+07. Check: 22.4 * 2.5e5 * 10."
+   }
+  ],
+  "c11-venturi-meter": [
+   {
+    "check": "A-02",
+    "severity": "warning",
+    "text": "Qth, row 1 recomputed from the numbers in the report is 4.36e-10 m^3/s. Yours (0.000436) is off by a factor of 10^6. Check the units and the power of ten: (pi/4)*(0.0160/1000)^2 * sqrt(2*9.81*(205/1000)/(1-((16.0/26.0)^2)^2))."
+   },
+   {
+    "check": "A-02",
+    "severity": "warning",
+    "text": "v2, row 1 recomputed from the numbers in the report is 2.11e+06 m/s. Yours (2.11) is off by a factor of 10^-6. Check the units and the power of ten: 4.24e-04/((pi/4)*(0.0160/1000)^2). 5 cells of this table share the mistake, so look at the formula you used for them."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "v2, row 6 recomputed from the numbers in the report is 0.89 m/s, but you wrote 0.88 m/s. Check: 1.78e-04/((pi/4)*(0.0160/1000)^2)."
+   }
+  ],
+  "c12-percobaan-melde": [
+   {
+    "check": "F-01",
+    "severity": "error",
+    "text": "The slope of F against v2 recomputed is 0.000334458 (uncertainty 2.56422e-06), but you wrote 0.000302."
+   }
+  ]
+ },
+ {
+  "c01-latent-heat-of-ice": [
+   {
+    "check": "G-04",
+    "severity": "error",
+    "text": "The percent error recomputed is 2.395 %. Your 0.024 is the fraction; multiply by a hundred to get percent."
+   }
+  ],
+  "c02-faraday-constant": [],
+  "c03-analisis-saringan": [
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "The mean of berat_s1 you wrote is 499.2 gram, but the data give 62.4 gram."
+   },
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "The mean of berat_s2 you wrote is 498.8 gram, but the data give 62.3 gram."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Jumlah persentase tertahan kumulatif recomputed from the numbers in the report is 273.8 %, but you wrote 373.8 %. Check: sum([0.00, 1.88, 10.50, 27.77, 54.14, 83.14, 96.37])."
+   }
+  ],
+  "c04-laser-grating": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Table cell, row 5 recomputed from the numbers in the report is 0.3809, but you wrote 0.412. Check: sin(atan(0.4120))."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Table cell, row 5 recomputed from the numbers in the report is 634.8, but you wrote 686.6. Check: 3333*sin(atan(0.4120))/2."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Standard error of mean lambda recomputed from the numbers in the report is 8.9 nm, but you wrote 3.6 nm. Check: 21.7/sqrt(6)."
+   }
+  ],
+  "c05-corn-genetics": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "(O − E)²/E, row 4 recomputed from the numbers in the report is 3.34, but you wrote 4.07. Check: 342.25 / 102.5."
+   }
+  ],
+  "c06-kesadahan-air": [
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "SBR, row 1 recomputed from the numbers in the report is 0.33 %, but you wrote 0.35 %. Check: sd([290.3, 288.4, 289.4]) / mean([290.3, 288.4, 289.4]) * 100."
+   },
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "SBR, row 2 recomputed from the numbers in the report is 0.56 %, but you wrote 0.58 %. Check: sd([103.3, 104.3, 103.3]) / mean([103.3, 104.3, 103.3]) * 100."
+   }
+  ],
+  "c07-beam-bending": [
+   {
+    "check": "G-02",
+    "severity": "info",
+    "text": "The conclusion says E disagrees with E_ref, but they differ by only 1.33 times the uncertainty, which still counts as agreement."
+   },
+   {
+    "check": "G-04",
+    "severity": "error",
+    "text": "The percent error recomputed from 204 and 200 is 2 %, but you wrote 1.5 %."
+   }
+  ],
+  "c08-potometer": [],
+  "c09-iodine-clock": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "ln(v2/v1) recomputed from the numbers in the report is 2.774, but you wrote 1.205. Check: ln(1.89e-4 / 1.18e-5)."
+   }
+  ],
+  "c10-yeast-count": [
+   {
+    "check": "A-01",
+    "severity": "info",
+    "text": "Table cell, row 3 you wrote (32) is the average without 22. If you left that reading out on purpose, say why in the report. With every reading the average is 30."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Table cell, row 5 recomputed from the numbers in the report is 5.6e+07, but you wrote 2.8e+07. Check: 22.4 * 2.5e5 * 10."
+   }
+  ],
+  "c11-venturi-meter": [
+   {
+    "check": "A-02",
+    "severity": "warning",
+    "text": "Qth, row 1 recomputed from the numbers in the report is 4.36e-10 m^3/s. Yours (0.000436) is off by a factor of 10^6. Check the units and the power of ten: (pi/4)*(0.0160/1000)^2 * sqrt(2*9.81*205/1000/(1-((0.0160/0.0260)^2)^2))."
+   },
+   {
+    "check": "A-02",
+    "severity": "warning",
+    "text": "v2, row 1 recomputed from the numbers in the report is 2.11e+06 m/s. Yours (2.11) is off by a factor of 10^-6. Check the units and the power of ten: 4.24e-04/((pi/4)*(0.0160/1000)^2). 5 cells of this table share the mistake, so look at the formula you used for them."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "v2, row 6 recomputed from the numbers in the report is 0.89 m/s, but you wrote 0.88 m/s. Check: 1.78e-04/((pi/4)*(0.0160/1000)^2)."
+   }
+  ],
+  "c12-percobaan-melde": [
+   {
+    "check": "F-01",
+    "severity": "error",
+    "text": "The slope of F against v_sq recomputed is 0.000334458 (uncertainty 2.56422e-06), but you wrote 0.000302."
+   }
+  ]
+ },
+ {
+  "c01-latent-heat-of-ice": [
+   {
+    "check": "G-04",
+    "severity": "error",
+    "text": "The percent error recomputed is 2.395 %. Your 0.024 is the fraction; multiply by a hundred to get percent."
+   }
+  ],
+  "c02-faraday-constant": [],
+  "c03-analisis-saringan": [],
+  "c04-laser-grating": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Table cell, row 5 recomputed from the numbers in the report is 0.3809, but you wrote 0.412. Check: sin(22.39*pi/180)."
+   },
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "SE of lambda you wrote (3.6) comes out when the standard deviation and the standard error are swapped. The data give 8.9 nm."
+   }
+  ],
+  "c05-corn-genetics": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "(O − E)²/E, row 4 recomputed from the numbers in the report is 3.34, but you wrote 4.07. Check: 342.25 / 102.5."
+   }
+  ],
+  "c06-kesadahan-air": [
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "SBR, row 1 recomputed from the numbers in the report is 0.33 %, but you wrote 0.35 %. Check: sd([290.3, 288.4, 289.4]) / 289.4 * 100."
+   },
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "SBR, row 2 recomputed from the numbers in the report is 0.56 %, but you wrote 0.58 %. Check: sd([103.3, 104.3, 103.3]) / 103.6 * 100."
+   }
+  ],
+  "c07-beam-bending": [
+   {
+    "check": "G-02",
+    "severity": "info",
+    "text": "The conclusion says E disagrees with E_ref, but they differ by only 1.33 times the uncertainty, which still counts as agreement."
+   },
+   {
+    "check": "A-02",
+    "severity": "warning",
+    "text": "Young's modulus E in GPa recomputed from the numbers in the report is 204000 GPa. Yours (204) is off by a factor of 10^-3. Check the units and the power of ten: 35.19*400^3/(48*229.7)."
+   }
+  ],
+  "c08-potometer": [],
+  "c09-iodine-clock": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "ln(v2/v1) recomputed from the numbers in the report is 2.774, but you wrote 1.205. Check: ln(1.89e-4 / 1.18e-5)."
+   }
+  ],
+  "c10-yeast-count": [
+   {
+    "check": "A-01",
+    "severity": "info",
+    "text": "Table cell, row 3 you wrote (32) is the average without 22. If you left that reading out on purpose, say why in the report. With every reading the average is 30."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Table cell, row 5 recomputed from the numbers in the report is 5.6e+07, but you wrote 2.8e+07. Check: 22.4 * 2.5e5 * 10."
+   }
+  ],
+  "c11-venturi-meter": [
+   {
+    "check": "A-02",
+    "severity": "warning",
+    "text": "v2, row 1 recomputed from the numbers in the report is 2.11e+06 m/s. Yours (2.11) is off by a factor of 10^-6. Check the units and the power of ten: 4.24e-04/((pi/4)*(0.0160/1000)^2). 5 cells of this table share the mistake, so look at the formula you used for them."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "v2, row 6 recomputed from the numbers in the report is 0.89 m/s, but you wrote 0.88 m/s. Check: 1.78e-04/((pi/4)*(0.0160/1000)^2)."
+   }
+  ],
+  "c12-percobaan-melde": [
+   {
+    "check": "F-01",
+    "severity": "error",
+    "text": "The slope of F against v_sq recomputed is 0.000334458 (uncertainty 2.56422e-06), but you wrote 0.000302."
+   },
+   {
+    "check": "G-04",
+    "severity": "error",
+    "text": "The percent error recomputed from 0.000328 and 0.82 is 100 %, but you wrote 7.9 %."
+   }
+  ]
+ }
+]

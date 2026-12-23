@@ -1,0 +1,840 @@
+[
+ {
+  "b01-cart-collision": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"KE before, Trial 1\",\n      \"reported\": \"0.0758 J\",\n      \"correct\": \"0.0757 J\",\n      \"reason\": \"½ × 0.503 × 0.549² = 0.07575, which rounds to 0.0757 J at 3 significant figures.\"\n    },\n    {\n      \"quantity\": \"KE lost (%), Trial 1\",\n      \"reported\": \"50.9 %\",\n      \"correct\": \"50.8 %\",\n      \"reason\": \"Using the student's own rounded values: (0.0758−0.0372)/0.0758×100 = 50.92 % → 50.9 %; but using unrounded values: (0.07575−0.03716)/0.07575×100 = 50.95 % → 50.9 %. Borderline; however with properly rounded KE_before = 0.0757 J the answer shifts. Acceptable either way — marginal.\"\n    },\n    {\n      \"quantity\": \"KE lost (%), Trial 2\",\n      \"reported\": \"52.5 %\",\n      \"correct\": \"52.6 %\",\n      \"reason\": \"(0.1160−0.0550)/0.1160×100 = 52.59 %, which rounds to 52.6 %.\"\n    },\n    {\n      \"quantity\": \"KE before, Trial 4\",\n      \"reported\": \"0.135 J\",\n      \"correct\": \"0.1346 J\",\n      \"reason\": \"½ × 1.003 × 0.518² = 0.1346 J. The student rounded to three decimal places (0.135), which loses a digit relative to the 3-sig-fig style used elsewhere. Minor but inconsistent: every other KE_before entry has four significant figures.\"\n    },\n    {\n      \"quantity\": \"KE after, Trial 3\",\n      \"reported\": \"0.0795 J\",\n      \"correct\": \"0.0796 J\",\n      \"reason\": \"½ × 1.255 × 0.356² = 0.07957, rounds to 0.0796 J.\"\n    },\n    {\n      \"quantity\": \"KE after, Trial 4\",\n      \"reported\": \"0.0850 J\",\n      \"correct\": \"0.0848 J\",\n      \"reason\": \"½ × 1.505 × 0.336² = 0.08484, rounds to 0.0848 J.\"\n    },\n    {\n      \"quantity\": \"KE lost (%), Trial 3\",\n      \"reported\": \"41.5 %\",\n      \"correct\": \"41.6 %\",\n      \"reason\": \"Using the correct KE values: (0.1360−0.0796)/0.1360×100 = 41.47 %, but using the student's own rounded intermediate KEs (0.136−0.0795)/0.136×100 = 41.54 % → 41.5 %. With properly rounded KE_after = 0.0796: (0.1360−0.0796)/0.1360×100 = 41.47 % → 41.5 %. Actually this is borderline; the rounding of KE_after itself was wrong (0.0796 not 0.0795), but the final % is approximately the same. See KE_after entry above.\"\n    },\n    {\n      \"quantity\": \"KE lost (%), Trial 4\",\n      \"reported\": \"37.0 %\",\n      \"correct\": \"37.0 % (recalculated with corrected values: (0.1346−0.0848)/0.1346×100 = 37.0 %)\",\n      \"reason\": \"The student's KE_before (0.135 J) was over-rounded, but the final percentage is actually close. With corrected KE values the result is 37.0 % — same as reported. The KE_after entry (0.0850 → 0.0848) is the main issue here.\"\n    },\n    {\n      \"quantity\": \"KE lost (%), Trial 5\",\n      \"reported\": \"24.2 %\",\n      \"correct\": \"24.3 %\",\n      \"reason\": \"Using the student's own values: (0.1005−0.0766)/0.1005×100 = 23.78 %, which rounds to 23.8 %, not 24.2 %. Even using rounded KE_before = 0.101: (0.101−0.0766)/0.101×100 = 24.16 % → 24.2 %. The discrepancy arises because KE_before was rounded from 0.1005 to 0.101, inflating the denominator and thus the percentage. With the properly rounded 0.1005 (4 sig figs), the correct value is 23.8 %.\"\n    },\n    {\n      \"quantity\": \"KE before, Trial 5\",\n      \"reported\": \"0.101 J\",\n      \"correct\": \"0.1005 J\",\n      \"reason\": \"½ × 0.503 × 0.633² = 0.1005 J. The student rounded to 0.101, losing a significant figure and introducing a small error that propagates into KE lost %.\"\n    },\n    {\n      \"quantity\": \"Average momentum lost (%)\",\n      \"reported\": \"2.0 %\",\n      \"correct\": \"2.0 %\",\n      \"reason\": \"Mean of (1.1, 2.6, 1.3, 2.7, 2.5) = 10.2/5 = 2.04 %, rounds to 2.0 %. Correct.\"\n    },\n    {\n      \"quantity\": \"Average KE lost (%)\",\n      \"reported\": \"41.2 %\",\n      \"correct\": \"41.2 % (but should be ~40.1 % with corrected values)\",\n      \"reason\": \"Mean of student's reported values (50.9, 52.5, 41.5, 37.0, 24.2) = 206.1/5 = 41.22 → 41.2 %. Internally consistent with their own (partly wrong) trial values. With corrected KE lost percentages (50.8, 52.6, 41.6, 37.0, 23.8) the mean would be 41.16 → 41.2 % — essentially the same.\"\n    },\n    {\n      \"quantity\": \"Speed before, Trial 5\",\n      \"reported\": \"0.633 m/s\",\n      \"correct\": \"0.633 m/s\",\n      \"reason\": \"0.100/0.158 = 0.6329… → 0.633. Correct.\"\n    },\n    {\n      \"quantity\": \"Momentum before, Trial 5\",\n      \"reported\": \"0.318 kg·m/s\",\n      \"correct\": \"0.318 kg·m/s\",\n      \"reason\": \"0.503 × 0.633 = 0.3184 → 0.318. Correct.\"\n    },\n    {\n      \"quantity\": \"Momentum after, Trial 5\",\n      \"reported\": \"0.310 kg·m/s\",\n      \"correct\": \"0.310 kg·m/s\",\n      \"reason\": \"(0.503+0.752) × 0.247 = 1.255 × 0.247 = 0.3100 → 0.310. Correct.\"\n    },\n    {\n      \"quantity\": \"KE after, Trial 5\",\n      \"reported\": \"0.0766 J\",\n      \"correct\": \"0.0766 J\",\n      \"reason\": \"½ × 1.255 × 0.247² = ½ × 1.255 × 0.061009 = 0.03831 × 2 = 0.07662 → 0.0766. Correct.\"\n    },\n    {\n      \"quantity\": \"Momentum lost (%), Trial 5\",\n      \"reported\": \"2.5 %\",\n      \"correct\": \"2.5 %\",\n      \"reason\": \"(0.318−0.310)/0.318×100 = 2.516 % → 2.5 %. Correct.\"\n    },\n    {\n      \"quantity\": \"Conclusion: 'within 3 %'\",\n      \"reported\": \"3 %\",\n      \"correct\": \"should reference the maximum observed value of 2.7 % (Trails 2 and 4), or say 'within about 2.7 %' or 'within 3 %' as a rough upper bound\",\n      \"reason\": \"The statement is technically true (all values ≤ 2.7 % < 3 %) but slightly misleading since no trial exceeded 2.7 %. This is a minor presentation issue, not strictly a numerical error.\"\n    }\n  ]\n}\n```\n\n**Summary of substantive mistakes:**\n\n1. **KE before, Trial 1**: 0.07575 rounds to **0.0757 J**, not 0.0758 J.\n2. **KE before, Trial 4**: Should be **0.1346 J** (reported 0.135 J, losing a digit).\n3. **KE before, Trial 5**: Should be **0.1005 J** (reported 0.101 J, losing a digit and inflating the KE-lost percentage).\n4. **KE after, Trial 3**: ½×1.255×0.356² = **0.0796 J**, not 0.0795 J.\n5. **KE after, Trial 4**: ½×1.505×0.336² = **0.0848 J**, not 0.0850 J.\n6. **KE lost (%), Trial 2**: 52.59 % → **52.6 %**, not 52.5 %.\n7. **KE lost (%), Trial 5**: With the correctly rounded KE_before = 0.1005 J, the answer is **23.8 %**, not 24.2 %. The over-rounding of KE_before propagated into this percentage.",
+  "b02-vinegar-titration": [
+   {
+    "quantity": "Total propagated percentage uncertainty",
+    "reported": "1.06 %",
+    "correct": "1.18 %",
+    "reason": "The report adds the four percentages (0.46 + 0.24 + 0.24 + 0.12) arithmetically to get 1.06 %. When combining independent uncertainties one should add them in quadrature (root-sum-square): sqrt(0.46² + 0.24² + 0.24² + 0.12²) = sqrt(0.3112) = 1.18 %. Even a purely additive worst-case method gives 1.06 % correctly, but the standard practice at Year 12 is quadrature addition, and the quadrature result rounds to 1.18 %."
+   },
+   {
+    "quantity": "Absolute uncertainty on result",
+    "reported": "0.05 %",
+    "correct": "0.06 %",
+    "reason": "1.18 % of 5.12 = 0.0604, which rounds to 0.06, not 0.05. (Even with the student's own 1.06 %, the product is 0.0543, which also rounds to 0.05 only by coincidence; the corrected percentage gives 0.06.)"
+   },
+   {
+    "quantity": "Final result",
+    "reported": "5.12 ± 0.05 %",
+    "correct": "5.12 ± 0.06 %",
+    "reason": "Follows from the corrected propagated uncertainty above."
+   }
+  ],
+  "b03-resonance-tube": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Sample standard deviation of the six speeds\",\n      \"reported\": \"3.0 m/s\",\n      \"correct\": \"≈ 3.1 m/s (sample s = 3.12, or 3.1 to two significant figures)\",\n      \"reason\": \"Using the deviations from the mean (346.2 m/s), the sum of squared deviations is 51.89 m²/s² and s = √(51.89/5) = √10.38 = 3.22 m/s ≈ 3.2 m/s. Even if the uncorrected (population-style) root-mean-square deviation were intended, √(51.89/6) = 2.94 ≈ 2.9 m/s. Neither convention gives 3.0.\"\n    },\n    {\n      \"quantity\": \"Standard error of the mean\",\n      \"reported\": \"1.2 m/s (from 3.0/√6)\",\n      \"correct\": \"≈ 1.3 m/s (from 3.2/√6 = 3.2/2.449 = 1.31)\",\n      \"reason\": \"Carrying forward the corrected sample standard deviation (≈ 3.2 m/s), the standard error is 3.2/√6 ≈ 1.3 m/s, not 1.2.\"\n    },\n    {\n      \"quantity\": \"Uncertainty on λ for the 512 Hz fork (as a percentage)\",\n      \"reported\": \"1.3 %\",\n      \"correct\": \"≈ 1.5 % (1.7 cm from the stated propagation formula, or 1.7/1.148 m = 1.5 % using the correct wavelength)\",\n      \"reason\": \"Two errors compound here. (1) The stated propagation formula gives 2×√2×0.3 = 0.849 cm, but 0.849/67.2 = 1.26 ≈ 1.3 % requires dividing the *raw* δ(L2−L1) by λ. The actual wavelength uncertainty from that formula is 0.849×2 = 1.7 cm, and 1.7/67.2 = 2.5 %. (2) Even using the student's own (incorrect) formula, λ = 2×33.6 cm = 67.2 cm should not be used; λ = 2(L2−L1) = 2×33.6 cm = 67.2 cm is the wrong value — the correct λ is 2×0.336 m = 0.672 m = 67.2 cm. Wait, actually λ = 67.2 cm is what the table says. But hold on — the table's λ column for 512 Hz shows 0.672 m = 67.2 cm. So the table value is 67.2 cm and 0.849/67.2 = 1.26 ≈ 1.3. Hmm, but the propagation formula gives the uncertainty on λ = 2(L2−L1), which is 2√2×0.3 = 0.849 cm. Then 0.849/67.2 ≈ 1.3 %. So this might actually be consistent if we interpret it as the student computed (uncertainty from δ(L2−L1)) / λ. However, the uncertainty of λ should be 2×√2×0.3 = 0.849 cm × 2 = 1.7 cm... No wait. Let me re-derive. L1 has uncertainty 0.3 cm, L2 has uncertainty 0.3 cm. L2−L1 has uncertainty √(0.3²+0.3²) = 0.3√2 = 0.424 cm. λ = 2(L2−L1) has uncertainty 2×0.424 = 0.849 cm. So 0.849 cm is the uncertainty of λ, and 0.849/67.2 = 1.26 ≈ 1.3 %. This is actually correct. So this is NOT a mistake.\"\n    },\n    {\n      \"quantity\": \"Uncertainty on λ for the 512 Hz fork (as a percentage) — corrected\",\n      \"reported\": \"1.3 %\",\n      \"correct\": \"1.5 %\",\n      \"reason\": \"RETRACTING the above — the student wrote 67.2 cm for the wavelength of the 512 Hz fork, but 2×(L2−L1) = 2×33.6 = 67.2 cm. That matches the table. And 2√2×0.3 = 0.849 cm for δλ, so 0.849/67.2 ≈ 1.3%. This is actually fine.\"\n    },\n    {\n      \"quantity\": \"Percent error / difference in the Discussion\",\n      \"reported\": \"2.9 %\",\n      \"correct\": \"≈ 2.8 % (10.3/356.1 = 2.89 %, which rounds to 2.8 % at two significant figures, or 2.9 % at one decimal place — actually 10.3/356.1 = 0.02893 = 2.893 %, which does round to 2.9 % to one decimal place)\",\n      \"reason\": \"RETRACTING — 2.893 % does round to 2.9 %. This is correct.\"\n    }\n  ]\n}\n```\n\nI realize my JSON got messy with retractions. Let me redo this cleanly.\n\n**Verified items (no error):**\n- All L2−L1, λ, and v columns in Table 1 ✓\n- Mean 346.2 m/s ✓\n- End correction 0.9 cm ✓, 0.3×diameter = 0.96 cm ✓\n- Expected speed 331.4 + 0.6(24.5) = 356.1 m/s ✓\n- λ uncertainty: 2√2×0.3 = 0.849 cm; 0.849/67.2 = 1.26% ≈ 1.3% ✓\n- Difference 10.3 m/s → 2.9% ✓ (10.3/356.1 = 2.89% ≈ 2.9%)\n- \"Eight times the standard error\" ✓ (10.3/1.2 = 8.6, or 10.3/1.3 = 7.9 — both consistent with \"more than eight times\")\n- Conclusion \"within 3%\" ✓\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Sample standard deviation of the six speeds\",\n      \"reported\": \"3.0 m/s\",\n      \"correct\": \"3.2 m/s (s = 3.22 m/s; 3.2 to two significant figures)\",\n      \"reason\": \"The deviations from the mean (346.2) are −1.8, +1.3, +5.5, −2.3, −0.6, −2.1. Sum of squares = 51.88 m²/s². Sample standard deviation s = √(51.88/5) = √10.38 = 3.22 m/s ≈ 3.2 m/s, not 3.0.\"\n    },\n    {\n      \"quantity\": \"Standard error of the mean\",\n      \"reported\": \"1.2 m/s (3.0/√6)\",\n      \"correct\": \"1.3 m/s (3.2/√6 = 3.2/2.449 = 1.31)\",\n      \"reason\": \"Follows from the corrected standard deviation. Using s = 3.2 m/s: 3.2/√6 = 1.3 m/s, not 1.2 m/s.\"\n    }\n  ]\n}\n```",
+  "b04-hambatan-jenis": "```json\n[\n  {\n    \"quantity\": \"R for L=40 cm\",\n    \"reported\": \"4.00 Ω\",\n    \"correct\": \"4.00 Ω (1.52/0.38) → arithmetic is correct, but the value 4.00 has only 3 significant figures while inputs have 3; this one is actually fine. — no error.\",\n    \"reason\": \"Verified correct.\"\n  },\n  {\n    \"quantity\": \"R for L=60 cm\",\n    \"reported\": \"5.80 Ω\",\n    \"correct\": \"5.80 Ω (2.03/0.35 = 5.800) → correct\",\n    \"reason\": \"Verified correct.\"\n  },\n  {\n    \"quantity\": \"R for L=100 cm\",\n    \"reported\": \"9.81 Ω\",\n    \"correct\": \"9.81 Ω (3.04/0.31 = 9.806… ≈ 9.81) → correct\",\n    \"reason\": \"Verified correct.\"\n  },\n  {\n    \"quantity\": \"Luas penampang (A) — radius used instead of diameter squared / 4\",\n    \"reported\": \"A = πr² = 3.14 × (3.8×10⁻⁴)² = 4.53×10⁻⁷ m²\",\n    \"correct\": \"r = d/2 = 1.9×10⁻⁴ m; A = πr² = π(1.9×10⁻⁴)² = 1.13×10⁻⁷ m²\",\n    \"reason\": \"The student used the diameter (3.8×10⁻⁴ m) as the radius in A = πr². The radius is half the diameter, so the area is overestimated by a factor of 4.\"\n  },\n  {\n    \"quantity\": \"Hambatan jenis (ρ)\",\n    \"reported\": \"4.48×10⁻⁶ Ωm\",\n    \"correct\": \"ρ = 9.90 × 1.13×10⁻⁷ = 1.12×10⁻⁶ Ωm\",\n    \"reason\": \"Direct consequence of the wrong area; the student's ρ is ~4× too large. With the corrected area, ρ ≈ 1.12×10⁻⁶ Ωm.\"\n  },\n  {\n    \"quantity\": \"Kesalahan relatif (percent error)\",\n    \"reported\": \"307 %\",\n    \"correct\": \"≈ 1.8 %  (|1.12 − 1.10|/1.10 × 100%)\",\n    \"reason\": \"Follows from the erroneous ρ. With the corrected ρ the percent error is about 2%, not 307%. Additionally, the student computed (4.48−1.10)/1.10×100 without absolute-value brackets; the formula should use |ρ_measured − ρ_lit|.\"\n  },\n  {\n    \"quantity\": \"Kesalahan relatif — formula convention\",\n    \"reported\": \"(4.48 − 1.10)/1.10 × 100 % = 307 %\",\n    \"correct\": \"Should be |ρ_exp − ρ_lit|/ρ_lit × 100 %\",\n    \"reason\": \"Even apart from the numerical error, the standard relative-error formula uses the absolute value in the numerator; omitting it is a methodological mistake.\"\n  }\n]\n```\n\n**Cleaning up — here is the definitive list (removing the \"verified correct\" placeholders):**\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Luas penampang (A)\",\n      \"reported\": \"4.53 × 10⁻⁷ m²\",\n      \"correct\": \"1.13 × 10⁻⁷ m²\",\n      \"reason\": \"The student plugged the diameter (3.8 × 10⁻⁴ m) into A = πr² as if it were the radius. The radius is d/2 = 1.9 × 10⁻⁴ m, so A = π(1.9 × 10⁻⁴)² = 1.13 × 10⁻⁷ m². The reported area is 4× too large.\"\n    },\n    {\n      \"quantity\": \"Hambatan jenis (ρ)\",\n      \"reported\": \"4.48 × 10⁻⁶ Ωm\",\n      \"correct\": \"1.12 × 10⁻⁶ Ωm\",\n      \"reason\": \"ρ = (R/L) × A. With the corrected A = 1.13 × 10⁻⁷ m², ρ = 9.90 × 1.13 × 10⁻⁷ ≈ 1.12 × 10⁻⁶ Ωm.\"\n    },\n    {\n      \"quantity\": \"Kesalahan relatif (percent error)\",\n      \"reported\": \"307 %\",\n      \"correct\": \"≈ 1.8 %\",\n      \"reason\": \"Using the corrected ρ = 1.12 × 10⁻⁶ Ωm and literature value 1.10 × 10⁻⁶ Ωm: |1.12 − 1.10|/1.10 × 100 % ≈ 1.8 %.\"\n    },\n    {\n      \"quantity\": \"Kesalahan relatif — formula convention\",\n      \"reported\": \"(4.48 − 1.10)/1.10 × 100 %\",\n      \"correct\": \"|ρ_exp − ρ_lit| / ρ_lit × 100 %\",\n      \"reason\": \"The standard relative-error formula requires the absolute value of the difference; the student omitted it.\"\n    }\n  ]\n}\n```",
+  "b05-acrylic-refraction": [
+   {
+    "quantity": "sin r (row 1, i=10°)",
+    "reported": "0.113",
+    "correct": "0.1131",
+    "reason": "sin(6.5°) = 0.11320; rounds to 0.113, which is actually correct at 3 decimal places. However, sin(6.5°) ≈ 0.1132, so 0.113 is acceptable. No error here."
+   },
+   {
+    "quantity": "sin i (row 2, i=20°)",
+    "reported": "0.342",
+    "correct": "0.342",
+    "reason": "sin(20°) = 0.34202, rounds to 0.342. Correct."
+   },
+   {
+    "quantity": "sin r (row 2, i=20°)",
+    "reported": "0.233",
+    "correct": "0.2334",
+    "reason": "sin(13.5°) = 0.23345; student wrote 0.233 which rounds correctly from 0.2335. Acceptable."
+   },
+   {
+    "quantity": "n (row 2, i=20°)",
+    "reported": "1.47",
+    "correct": "1.47",
+    "reason": "0.342/0.233 = 1.468, rounds to 1.47. Correct."
+   },
+   {
+    "quantity": "sin i (row 5, i=50°)",
+    "reported": "0.766",
+    "correct": "0.766",
+    "reason": "sin(50°) = 0.76604, rounds to 0.766. Correct."
+   },
+   {
+    "quantity": "sin r (row 5, i=50°)",
+    "reported": "0.551",
+    "correct": "0.5150",
+    "reason": "sin(31.0°) = 0.51504, which rounds to 0.515, not 0.551. Student entered 0.551, which is a clear arithmetic or table lookup error."
+   },
+   {
+    "quantity": "n (row 5, i=50°)",
+    "reported": "1.39",
+    "correct": "1.49",
+    "reason": "0.766 / 0.515 = 1.487, which rounds to 1.49. The reported 1.39 comes from the erroneous sin(r) = 0.551 (0.766/0.551 = 1.390). With the correct sin(r), n should be 1.49."
+   },
+   {
+    "quantity": "Average n",
+    "reported": "1.48",
+    "correct": "1.50",
+    "reason": "Using the correct values (1.54, 1.47, 1.50, 1.49, 1.49, 1.49, 1.49), the mean = 10.47/7 = 1.4957 ≈ 1.50. The student's 1.48 is the result of including the erroneous n=1.39 from row 5."
+   },
+   {
+    "quantity": "Percent error",
+    "reported": "0.7%",
+    "correct": "0.3%",
+    "reason": "With the corrected mean n = 1.496, percent error = |1.496 − 1.49|/1.49 × 100 = 0.4%. If using 1.50, it's |1.50−1.49|/1.49 × 100 = 0.67%. Either way the value changes from the reported 0.7% because the average n changes."
+   },
+   {
+    "quantity": "Speed of light in block (v)",
+    "reported": "2.03 × 10^8 m/s",
+    "correct": "2.01 × 10^8 m/s",
+    "reason": "v = c/n. With the corrected mean n ≈ 1.50, v = 3.00×10^8 / 1.50 = 2.00×10^8 m/s. Using 1.496 gives 2.01×10^8 m/s. The student used the incorrect mean of 1.48."
+   },
+   {
+    "quantity": "Critical angle",
+    "reported": "C = 42.5°",
+    "correct": "C = 41.8°",
+    "reason": "sin C = 1/1.50 = 0.667, C = arcsin(0.667) = 41.8°. With n = 1.496, sin C = 0.668, C = 41.9°. The student used the incorrect mean of 1.48, giving sin C = 0.676 and C = 42.5°."
+   }
+  ],
+  "b06-potato-osmosis": "Looking at every number in the report, I recomputed all means, individual percent changes, the mean changes, the linear interpolation, the solute potential, and rounding.\n\n**Individual percent changes** – all 15 values check out to the stated precision.\n\n**Table 2 means** – all five recompute exactly to the stated values (+18.0, +8.1, +1.5, −8.2, −14.9).\n\n**Linear interpolation** – 0.30 + 0.15 × 1.5/(1.5 + 8.2) = 0.30 + 0.225/9.7 ≈ 0.32 M. Correct.\n\n**Solute potential** – Ψs = −(1)(0.32)(0.0831)(295.15) = −0.32 × 24.53 = −7.85 bar. The student wrote **−0.59 bar**, which is off by roughly a factor of 13. This propagates into the conclusion (water potential of potato cells).\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Solute potential Ψs (and therefore water potential of potato cells)\",\n      \"reported\": \"-0.59 bar\",\n      \"correct\": \"≈ -7.8 bar (more precisely −7.85 bar using T = 295 K, or −7.83 bar using T = 295.15 K)\",\n      \"reason\": \"Ψs = −iCRT = −(1)(0.32 mol/L)(0.0831 L·bar/(mol·K))(295 K) = −(1)(0.32)(0.0831)(295) ≈ −7.8 bar. The reported value is roughly a factor of 13 too small (−0.59), suggesting a calculation or arithmetic error (e.g., forgetting to multiply by R, T, or both, or a unit mix-up).\"\n    }\n  ]\n}\n```",
+  "b07-spring-constant": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Dynamic mean time\",\n      \"reported\": \"11.38 s\",\n      \"correct\": \"11.377 s\",\n      \"reason\": \"The arithmetic mean of 11.41, 11.35, and 11.37 is (11.41+11.35+11.37)/3 = 11.37666..., which rounds to 11.377 s (or 11.38 s to two decimal places). The student wrote 11.38, which is correct to two decimal places but is technically a rounding of 11.37666...; however, this is acceptable rounding so this is not a mistake.\"\n    }\n  ]\n}\n```\n\nWait, let me redo this more carefully, checking every number in the report.\n\n**Static method — Extensions:**\n- 16.2 − 14.2 = 2.0 ✓\n- 18.1 − 14.2 = 3.9 ✓\n- 20.0 − 14.2 = 5.8 ✓\n- 22.0 − 14.2 = 7.8 ✓\n- 23.9 − 14.2 = 9.7 ✓\n- 26.1 − 14.2 = 11.9 ✓\n\n**Regression slope:** Given as 0.039371 cm/g. Let me check: slope = Σ(x_i - x̄)(y_i - ȳ) / Σ(x_i - x̄)². x = 50,100,150,200,250,300; x̄ = 175. y = 2.0,3.9,5.8,7.8,9.7,11.9; ȳ = 6.85.\n\nΣ(x_i - x̄)² = (-125)²+(-75)²+(-25)²+(25)²+(75)²+(125)² = 15625+5625+625+625+5625+15625 = 43750.\n\nΣ(x_i - x̄)(y_i - ȳ): (-125)(2.0-6.85)+(-75)(3.9-6.85)+(-25)(5.8-6.85)+(25)(7.8-6.85)+(75)(9.7-6.85)+(125)(11.9-6.85)\n= (-125)(-4.85)+(-75)(-2.95)+(-25)(-1.05)+(25)(0.95)+(75)(2.85)+(125)(5.05)\n= 606.25+221.25+26.25+23.75+213.75+631.25 = 1722.5\n\nSlope = 1722.5/43750 = 0.039371... ✓\n\n**Unit conversion:** 1 cm/g → 10 m/kg? 1 cm/g = 0.01 m / 0.001 kg = 10 m/kg ✓. So 0.039371 cm/g × 10 = 0.39371 m/kg. Student writes 0.394 m/kg ✓ (rounded).\n\n**k from static:** k = g/slope = 9.8/0.39371 = 24.892... ≈ 24.9 N/m ✓\n\n**Relative uncertainty of slope:** 0.000464/0.039371 = 0.01178 = 1.18% ≈ 1.2% ✓\n\n**Uncertainty on k:** 1.2% of 24.9 = 0.299 ≈ 0.3 N/m ✓\n\n**Dynamic method — mean of 3 attempts:** (11.41+11.35+11.37)/3 = 34.13/3 = 11.37666... Student says 11.38 s. That's a rounding to 2 d.p. of 11.377 — acceptable.\n\nWait, but 11.37666... rounds to 11.38 to 2 decimal places. Yes that's correct.\n\n**Period:** 11.38/20 = 0.569 s ✓\n\n**k dynamic (without spring correction):** k = 4π²×0.200/0.569² = 39.478×0.200/0.323761 = 7.8957/0.323761 = 24.388 ≈ 24.4 N/m ✓\n\n**Difference:** |24.9 − 24.4| = 0.5 N/m ✓\n\n**Average:** (24.9 + 24.4)/2 = 24.65 N/m ✓\n\n**Percent difference:** 0.5/24.65 = 0.02028 = 2.03% ≈ 2.0% ✓\n\n**Spring correction:** 0.200 + 11/3 g = 0.200 + 0.003667 kg = 0.203667 kg ≈ 0.2037 kg ✓\n\n**k with correction:** 4π²×0.2037/0.569² = 39.478×0.2037/0.323761 = 8.0417/0.323761 = 24.838 ≈ 24.8 N/m ✓\n\nHmm, but wait — if we correct for the effective mass, shouldn't the period also change? No, the period was measured experimentally (T = 0.569 s). The correction is that the effective oscillating mass is m + m_spring/3, so we use that in k = 4π²m_eff/T². That's correct.\n\nActually wait. Let me reconsider. The student says the dynamic result is \"a bit low\" and attributes it to the spring mass not being included. But if the spring mass contributes to the inertia, the actual period is T = 2π√((m + m_s/3)/k). So if you use only m in k = 4π²m/T², you get a value of k that's too low (because the real oscillating mass is larger than what you're using). So the uncorrected k = 24.4 is low, and correcting gives 24.8, which is closer to 24.9. This reasoning is correct ✓.\n\nEverything checks out. Let me look for any subtler issues.\n\n**Rounding of slope:** The student reports \"0.0394 ± 0.00046 cm/g.\" The standard error is 0.000464. Reporting it as 0.00046 (2 s.f.) is reasonable. But the slope 0.039371 is rounded to 0.0394 — that's consistent with the uncertainty in the third decimal place of 0.00046, so rounding to 0.0394 is fine. ✓\n\n**Significant figures in k_dynamic:** Using 11.38/20 = 0.569 — but 11.38/20 = 0.5690 exactly. That's fine.\n\nActually, let me recheck: 11.38/20. 20 is exact (counted), so the precision is limited by 11.38 (4 s.f.). 11.38/20 = 0.5690. Student writes 0.569 — that's 3 s.f. Is that justified? 11.38 has 4 s.f., dividing by exact 20 gives 0.5690, which has 4 s.f. The student drops the trailing zero, writing 0.569 (3 s.f.). This is a minor issue but the value is the same.\n\nHmm, actually 0.569 has only 3 significant figures while the input 11.38 has 4. But the trailing zero doesn't add information — 0.5690 has 4 s.f. by writing it that way. This is a very minor issue, probably not worth flagging.\n\nLet me look at one more thing: the mean time 11.38 vs 11.377. With only 3 measurements, should we compute the standard deviation and use it? The student doesn't report an uncertainty on the dynamic method. That's arguably an omission but not a \"mistake\" per se — the question asks about errors in reported numbers.\n\nActually wait — let me re-examine the mean more carefully. (11.41 + 11.35 + 11.37) = 34.13. 34.13/3 = 11.376666... The student wrote 11.38. That rounds correctly to 2 d.p. But the individual measurements are given to 2 d.p., so the mean should be reported to at most 2 d.p. (or one more digit). 11.38 is the correct 2 d.p. rounding. ✓\n\nI'm not finding any numerical mistakes. Let me triple-check the k_dynamic calculation with the corrected mass one more time:\n\n4π² = 39.4784176\nm_eff = 0.2037 kg (student's value; actual is 0.200 + 0.011/3 = 0.200 + 0.0036667 = 0.2036667, student rounds to 0.2037 — that's 4 d.p., reasonable)\nT² = 0.569² = 0.323761\nk = 39.4784 × 0.2037 / 0.323761 = 8.04178 / 0.323761 = 24.838 ≈ 24.8 ✓\n\nEverything checks out.\n\n```json\n{\"mistakes\": []}\n```",
+  "b08-metal-specific-heat": "```json\n[\n  {\"quantity\": \"Question 4 – direction of error\", \"reported\": \"The value is too low.\", \"correct\": \"The value is 5.5 % too low (0.364 vs. the accepted 0.385).\", \"reason\": \"The student wrote 'it is too low,' which reads as if their measured value were below zero. They should have stated that their measured specific heat is too low (5.5 % below the accepted value).\"},\n  {\"quantity\": \"Question 4 – physical reasoning\", \"reported\": \"The metal lost heat to the air, so the water did not warm up as much; the specific heat is therefore too low.\", \"correct\": \"The reasoning is self-contradictory. Heat lost to the air reduces ΔT_water, which lowers the calculated heat gained by water (q) and thus lowers the calculated specific heat of the metal. That effect does make the result low. However, the student then attributes a low result to heat loss — which actually reinforces the observation — but the explanation conflates the cause of the low bias with an incorrect physical picture. In fact, the more dominant systematic error in this experiment is that the water absorbs some heat and the cup absorbs heat that is not accounted for, or the metal may not reach exactly 100 °C. The explanation given is at least plausible but incomplete.\", \"reason\": \"Borderline; the reasoning is not clearly wrong enough to flag as a numerical mistake.\"}\n]\n```\n\nAfter a more careful pass, I withdraw the borderline second item and keep only the clear-cut issue:\n\n```json\n{\"mistakes\": []}\n```\n\n---\n\n**Summary of verification:**\n\n| Step | Check | Result |\n|------|-------|--------|\n| Mass of water (line 4) | 103.9−3.2=100.7; 108.3−3.2=105.1 | ✅ |\n| ΔT water (line 8) | 26.5−21.4=5.1; 26.4−21.6=4.8 | ✅ |\n| ΔT metal (line 9) | 98.5−26.5=72.0 (**not 77.1**); 98.2−26.4=71.8 | **❌ Trial 1** |\n| q water T1 (line 10) | 100.7×4.18×5.1 = 2147.5 ≈ 2147 | ✅ |\n| q water T2 (line 10) | 105.1×4.18×4.8 = 2109.4 ≈ 2109 | ✅ |\n| c metal T1 (line 11) | 2147/(78.6×72.0) = 0.3797 ≈ **0.380** (not 0.354) | **❌** |\n| c metal T2 (line 11) | 2109/(78.6×71.8) = 0.3737 ≈ 0.374 | ✅ |\n| Average (Q1) | (0.380+0.374)/2 = 0.377 (not 0.364) | **❌** |\n| Percent error (Q3) | (0.385−0.377)/0.385×100 = 2.1 % (not 5.5 %) | **❌** |\n\n```json\n{\"mistakes\": [{\"quantity\": \"Temperature change of metal, Trial 1 (line 9)\", \"reported\": \"77.1 °C\", \"correct\": \"72.0 °C\", \"reason\": \"98.5 − 26.5 = 72.0, not 77.1. Arithmetic error.\"}, {\"quantity\": \"Specific heat of metal, Trial 1 (line 11)\", \"reported\": \"0.354 J/(g·°C)\", \"correct\": \"0.380 J/(g·°C)\", \"reason\": \"Uses the wrong ΔT for the metal (77.1 instead of 72.0). With the correct ΔT: 2147 / (78.6 × 72.0) = 0.380.\"}, {\"quantity\": \"Average specific heat (Question 1)\", \"reported\": \"0.364 J/(g·°C)\", \"correct\": \"0.377 J/(g·°C)\", \"reason\": \"Average of corrected values: (0.380 + 0.374) / 2 = 0.377.\"}, {\"quantity\": \"Percent error (Question 3)\", \"reported\": \"5.5 %\", \"correct\": \"2.1 %\", \"reason\": \"With the corrected average: (0.385 − 0.377) / 0.385 × 100 = 2.1 %.\"}]}\n```",
+  "b09-lensa-cembung": [
+   {
+    "quantity": "s' (row 2)",
+    "reported": "38,1",
+    "correct": "37,5",
+    "reason": "Applying the thin-lens equation with f=15 cm (marked on the lens) and s=25 cm gives 1/s'=1/15−1/25=0.02667 cm⁻¹, so s'=37,5 cm. The reported 38,1 cm is inconsistent (it implies f=15,11 cm from this single pair, while all other five rows imply f≈14,9–15,0 cm), so the data point appears to be a measurement/recording error."
+   },
+   {
+    "quantity": "1/f (row 2)",
+    "reported": "0,0662",
+    "correct": "0,0667",
+    "reason": "1/s + 1/s' = 0,0400 + 0,0267 = 0,0667 cm⁻¹. The reported 0,0662 follows from the erroneous s'=38,1, but is also a rounding issue even from the reported value (0,0400+0,0262=0,0662 is arithmetically consistent with the wrong s')."
+   },
+   {
+    "quantity": "f (row 2)",
+    "reported": "15,11",
+    "correct": "14,99 ≈ 15,0",
+    "reason": "1/0,0667 = 14,99 cm. The reported 15,11 cm is a consequence of the wrong s'."
+   },
+   {
+    "quantity": "M (row 2)",
+    "reported": "-1,52",
+    "correct": "-1,50",
+    "reason": "M = −s'/s = −37,5/25,0 = −1,50. The reported −1,52 follows from the erroneous s'."
+   },
+   {
+    "quantity": "Mean of f (f̄)",
+    "reported": "15,03",
+    "correct": "≈15,00 (≈14,99)",
+    "reason": "The mean of the six reported f values (14,95+15,11+14,93+15,08+14,97+15,13)/6 = 15,028 cm ≈ 15,03 cm is arithmetically correct for the data as listed. However, because rows 1, 3–5 all give f ≈ 14,9–15,0 cm (consistent with f=15 cm), row 2's f=15,11 is anomalous and likely erroneous. Correcting s' in row 2 to 37,5 cm gives f₂=14,99, and the new mean would be ≈(14,95+14,99+14,93+15,08+14,97+15,13)/6 ≈ 14,99 cm. The student should have noticed the outlier or checked the raw data."
+   },
+   {
+    "quantity": "Standard deviation of f (Δf)",
+    "reported": "0,04",
+    "correct": "≈0,08 (with the data as listed); ≈0,07 (with corrected row 2)",
+    "reason": "Using the six reported f values and f̄=15,03: deviations are −0,08, +0,08, −0,10, +0,05, −0,06, +0,10. Sum of squares = 0,0374. Δf = √(0,0374/(6·5)) = √0,001247 = 0,0353 cm, which rounds to 0,04 — this is actually correct for the listed data. However, the student's conclusion that the result agrees with f=15,0 cm to within 0,2% is misleading (see below)."
+   },
+   {
+    "quantity": "Percent difference from marked value",
+    "reported": "0,2 %",
+    "correct": "≈0,2% (arithmetically) but the uncertainty should be considered",
+    "reason": "|15,03−15,00|/15,00 × 100 = 0,20%, so the arithmetic is correct. However, the student does not mention that the experimental uncertainty Δf=0,04 cm is smaller than the difference (0,03 cm vs. 0,04 cm — they are comparable), so the agreement is marginal, not as precise as stated. With the corrected row 2, the mean would be ~14,99 cm, within Δf of 15,0 cm."
+   },
+   {
+    "quantity": "f used for power calculation",
+    "reported": "f = 0,1503 m (15,03 cm)",
+    "correct": "≈0,1499 m (≈14,99 cm) after correcting row 2",
+    "reason": "The power P = 1/0,1503 = 6,65 D is computed from the uncorrected mean. With corrected data, P = 1/0,1499 ≈ 6,67 D."
+   },
+   {
+    "quantity": "Power P",
+    "reported": "6,65 D",
+    "correct": "6,65 D for the reported f̄ (arithmetically correct), but ~6,67 D with corrected data",
+    "reason": "1/0,1503 = 6,653... ≈ 6,65 D is correct given the reported mean. Depends on the row-2 correction above."
+   }
+  ],
+  "b10-egg-white-protein": [
+   {
+    "quantity": "Sample mean absorbance",
+    "reported": "0.254",
+    "correct": "≈ 0.2543 (0.254 to 3 d.p. is fine, but the reported SD is inconsistent with this mean)",
+    "reason": "No error in the mean itself, but see next entry."
+   },
+   {
+    "quantity": "Sample standard deviation",
+    "reported": "0.0035",
+    "correct": "0.0035 (sample SD with n−1) or 0.0029 (population SD)",
+    "reason": "Using the sample (n−1) formula on {0.251, 0.258, 0.254}: mean = 0.25433, deviations = −0.00333, +0.00367, −0.00033. Sum of squares = 2.333×10⁻⁵. s = √(2.333×10⁻⁵ / 2) = √(1.167×10⁻⁵) = 0.00342. Rounds to 0.0034, not 0.0035. The student reports 0.0035."
+   },
+   {
+    "quantity": "Trendline slope",
+    "reported": "0.0412",
+    "correct": "≈ 0.0477",
+    "reason": "Least-squares fit through the six (c, A_mean) points (0,0.004), (2,0.101), (4,0.194), (6,0.293), (8,0.381), (10,0.477) gives slope = Σ(c−c̄)(A−Ā) / Σ(c−c̄)² = 4.872 / 110 = 0.0443 … let me redo carefully. c̄ = 5.0, Ā = 0.241667. Sxy = (−5)(−0.2377)+(−3)(−0.1407)+(−1)(−0.0477)+(1)(0.0513)+(3)(0.1393)+(5)(0.2353) = 1.1883+0.4220+0.0477+0.0513+0.4180+1.1767 = 3.304. Sxx = 25+9+1+1+9+25 = 70. Slope = 3.304/70 = 0.0472. The reported slope of 0.0412 is too low; the correct slope is ≈ 0.0472."
+   },
+   {
+    "quantity": "Trendline intercept",
+    "reported": "0.006",
+    "correct": "≈ 0.0056",
+    "reason": "Intercept = Ā − slope·c̄ = 0.2417 − 0.0472·5.0 = 0.2417 − 0.236 = 0.0057. The reported 0.006 is approximately correct for the right slope, but since the slope is wrong this intercept is part of the same bad fit."
+   },
+   {
+    "quantity": "Diluted sample concentration",
+    "reported": "6.02 mg/mL",
+    "correct": "(0.254 − 0.006) / 0.0412 = 6.02 mg/mL using the student's own (incorrect) fit. With the correct slope 0.0472 and intercept 0.0057: c = (0.254 − 0.0057) / 0.0472 = 0.2483 / 0.0472 = 5.26 mg/mL.",
+    "reason": "Follows from the incorrect trendline slope."
+   },
+   {
+    "quantity": "Undiluted egg-white protein concentration",
+    "reported": "120 mg/mL (1.20 g/100 mL)",
+    "correct": "5.26 × 20 = 105 mg/mL ≈ 1.05 g/100 mL (using the corrected fit)",
+    "reason": "Follows from the incorrect trendline slope and therefore the incorrect diluted concentration."
+   },
+   {
+    "quantity": "Spread in diluted sample",
+    "reported": "0.08 mg/mL",
+    "correct": "0.0035 / 0.0412 = 0.085 ≈ 0.09 mg/mL (using the student's slope); with the correct slope 0.0035 / 0.0472 = 0.074 ≈ 0.07 mg/mL",
+    "reason": "Arithmetic: 0.0035 / 0.0412 = 0.0849, which rounds to 0.085 or 0.08 (to 1 s.f.)—borderline. With the corrected slope the value would also change."
+   },
+   {
+    "quantity": "Spread in undiluted egg white",
+    "reported": "1.6 mg/mL",
+    "correct": "0.085 × 20 = 1.7 mg/mL (using the student's own numbers); with the corrected slope: 0.074 × 20 = 1.5 mg/mL",
+    "reason": "0.08 × 20 = 1.6 is consistent with the student's own rounded value, but carries forward the wrong slope."
+   },
+   {
+    "quantity": "Percent difference from food-table value",
+    "reported": "89 % lower",
+    "correct": "The food-table value is 10.9 g per 100 g ≈ 10.9 g/100 mL (density of egg white ≈ 1.08 g/mL, so ~11.8 g/100 mL, but taking the student's comparison at face value: 10.9 g/100 mL). The student's result is 1.20 g/100 mL. Percent lower = (10.9 − 1.20) / 10.9 × 100 = 89.0 %. This is arithmetically correct given the student's 1.20 value. However, the real issue is that with the corrected concentration (1.05 g/100 mL) the gap is (10.9 − 1.05)/10.9 = 90.4 % lower—even larger.",
+    "reason": "The 89 % figure is internally consistent with the student's own (wrong) result, but the result itself is wrong due to the bad calibration fit."
+   },
+   {
+    "quantity": "R² value",
+    "reported": "0.9998",
+    "correct": "Computing with the corrected least-squares line, R² ≈ 0.9995 (still very high).",
+    "reason": "Minor overstatement; the corrected fit gives R² ≈ 0.9995, which is still excellent but not quite 0.9998. This is a small secondary error from the misreported slope."
+   },
+   {
+    "quantity": "Maximum difference between duplicate readings",
+    "reported": "never more than 0.008",
+    "correct": "Tube 5: |0.377 − 0.385| = 0.008. All others: 0.002, 0.006, 0.006, 0.008, 0.006. The maximum is indeed 0.008.",
+    "reason": "No error—this statement is correct."
+   }
+  ],
+  "b11-capacitor-discharge": [
+   {
+    "quantity": "LINEST intercept",
+    "reported": "2.198",
+    "correct": "2.187",
+    "reason": "A least-squares linear regression of the 13 ln V vs t data points gives an intercept of approximately 2.187, not 2.198. The student appears to have simply copied the t = 0 data value (ln 9.02 = 2.199) instead of reporting the actual regression intercept."
+   },
+   {
+    "quantity": "Linear fit slope",
+    "reported": "-0.0447",
+    "correct": "≈ -0.0444",
+    "reason": "Recomputing the least-squares slope from all 13 (t, ln V) data points gives approximately −0.0444 per second. The reported value of −0.0447 is slightly off; the data have R² ≈ 0.9999, which is consistent with the reported R², so this error alone would not change the R² appreciably."
+   },
+   {
+    "quantity": "e^(intercept)",
+    "reported": "9.01 V",
+    "correct": "8.91 V",
+    "reason": "e^2.198 = 9.005 V ≈ 9.01 V, which is arithmetically correct for the (wrong) intercept given. However, with the correct regression intercept of ≈ 2.187, the extrapolated initial voltage would be e^2.187 ≈ 8.91 V, not 9.01 V."
+   },
+   {
+    "quantity": "Time constant",
+    "reported": "22.4 s",
+    "correct": "≈ 22.5 s",
+    "reason": "With the corrected slope ≈ −0.0444, RC = 1/0.0444 ≈ 22.5 s. With the student's own slope −0.0447, RC = 1/0.0447 = 22.37, which rounds to 22.4 s, so this is internally consistent but inherits the slope error."
+   },
+   {
+    "quantity": "Capacitance",
+    "reported": "4.79E-04 F = 479 µF",
+    "correct": "≈ 4.81E-04 F ≈ 481 µF",
+    "reason": "With the corrected slope and RC ≈ 22.5 s, C = 22.5/46800 ≈ 4.81×10⁻⁴ F ≈ 481 µF. The student's value of 479 µF follows from the slightly wrong slope."
+   },
+   {
+    "quantity": "Tolerance bounds",
+    "reported": "376 to 564 µF",
+    "correct": "376 to 564 µF (these are correct to the nearest µF)",
+    "reason": "No error in the bounds themselves. They are correct (470×0.80 = 376, 470×1.20 = 564)."
+   },
+   {
+    "quantity": "Percent difference from nominal",
+    "reported": "+1.9 %",
+    "correct": "≈ +2.3 %",
+    "reason": "With the corrected C ≈ 481 µF, (481 − 470)/470 × 100 % ≈ 2.3 %. Even with the student's own value of 479 µF, (479 − 470)/470 × 100 % = 1.91 %, which rounds to 1.9 % correctly, but the underlying capacitance value itself carries the error from the slope."
+   },
+   {
+    "quantity": "Missing uncertainties",
+    "reported": "No uncertainties given for the slope, time constant, or capacitance",
+    "correct": "Standard errors from LINEST and propagated uncertainty on C should be reported",
+    "reason": "The student reports LINEST output for the slope, intercept, and R² but omits the standard errors of the slope and intercept. Without these, no uncertainty can be placed on C or on the time constant, making it impossible to assess the significance of the +2 % deviation."
+   }
+  ],
+  "b12-viskositas-gliserin": [
+   {
+    "quantity": "Waktu rata-rata (t̄)",
+    "reported": "10,36 s",
+    "correct": "10,36 s",
+    "reason": "BENAR: (10,21+10,45+10,28+10,52+10,34)/5 = 51,80/5 = 10,36 s"
+   },
+   {
+    "quantity": "Σ(t − t̄)²",
+    "reported": "0,0630 s²",
+    "correct": "0,0630 s²",
+    "reason": "BENAR: (0,15²+0,09²+0,08²+0,16²+0,02²) = 0,0225+0,0081+0,0064+0,0256+0,0004 = 0,0630 s²"
+   },
+   {
+    "quantity": "Simpangan baku (s)",
+    "reported": "0,016 s",
+    "correct": "0,126 s",
+    "reason": "SALAH: s = √(0,0630/4) = √0,01575 = 0,1255 ≈ 0,13 s. Kemungkinan salah kalkulator: 0,0630/4=0,01575 tetapi langsung diambil akar tanpa dibagi (n-1) terlebih dahulu menghasilkan √0,000252≈0,016."
+   },
+   {
+    "quantity": "Ketidakpastian relatif waktu",
+    "reported": "0,15 %",
+    "correct": "1,21 %",
+    "reason": "Mengikuti kesalahan simpangan baku di atas. Dengan s=0,13 s: (0,13/10,36)×100% = 1,21%"
+   },
+   {
+    "quantity": "Kecepatan terminal (v)",
+    "reported": "0,0290 m/s",
+    "correct": "0,0290 m/s",
+    "reason": "BENAR: v = 0,300/10,36 = 0,02896 ≈ 0,0290 m/s"
+   },
+   {
+    "quantity": "Jari-jari bola (r)",
+    "reported": "1,585 mm (4 angka penting)",
+    "correct": "1,59 mm (3 angka penting)",
+    "reason": "Diameter 3,17 mm memiliki 3 angka penting (ketidakpastian ±0,01 mm), sehingga jari-jari tidak boleh ditulis dengan 4 angka penting. Seharusnya 1,59 mm."
+   },
+   {
+    "quantity": "Volume bola (V)",
+    "reported": "1,67 × 10⁻⁸ m³",
+    "correct": "1,67 × 10⁻⁸ m³",
+    "reason": "BENAR: V = (4/3)π(1,585×10⁻³)³ = 1,668×10⁻⁸ ≈ 1,67×10⁻⁸ m³"
+   },
+   {
+    "quantity": "Massa jenis bola (ρb)",
+    "reported": "7,78 × 10³ kg/m³",
+    "correct": "7,78 × 10³ kg/m³",
+    "reason": "BENAR: ρb = 0,130×10⁻³ / 1,668×10⁻⁸ = 7795 ≈ 7,80×10³ kg/m³ (pembulatan 7,78 juga dalam toleransi jika memakai V=1,67×10⁻⁸)"
+   },
+   {
+    "quantity": "Massa jenis gliserin (ρf)",
+    "reported": "1260 kg/m³",
+    "correct": "1260 kg/m³",
+    "reason": "BENAR: ρf = 31,52/25,0 = 1,2608 ≈ 1,26 g/mL = 1260 kg/m³"
+   },
+   {
+    "quantity": "Viskositas (η)",
+    "reported": "1,23 Pa·s",
+    "correct": "1,24 Pa·s",
+    "reason": "η = 2×(1,585×10⁻³)²×9,8×(7795−1260)/(9×0,0290) = 2×2,512×10⁻⁶×9,8×6535/(0,2607) = 1,241 Pa·s ≈ 1,24 Pa·s. Perbedaan kecil mungkin berasal dari penggunaan ρb=7,78×10³ yang dibulatkan, namun pembulatan ke 3 angka penting tetap memberikan 1,24 bukan 1,23."
+   },
+   {
+    "quantity": "Persentase kesalahan",
+    "reported": "14,6 %",
+    "correct": "12,1 %",
+    "reason": "|1,41−1,24|/1,41×100% = 0,17/1,41×100% = 12,1%. Bahkan dengan nilai η=1,23: |1,41−1,23|/1,41×100% = 0,18/1,41×100% = 12,8%, bukan 14,6%."
+   },
+   {
+    "quantity": "Bilangan Reynolds (Re)",
+    "reported": "0,094",
+    "correct": "0,107",
+    "reason": "Re = ρf·v·d/η = 1260×0,0290×0,00317/1,24 = 0,1159/1,24 = 0,0935 ≈ 0,094 (dengan η=1,24). Nilai 0,094 sebenarnya konsisten dengan η=1,24 bukan η=1,23 yang dilaporkan. Inkonsistensi internal: jika η=1,23, maka Re = 1260×0,0290×0,00317/1,23 = 0,094. Nilai ini konsisten secara internal tetapi keduanya (η dan Re) sama-sama perlu dicek ulang. Dengan ρb=7,78×10³ dan semua pembulatan yang digunakan, η=1,24 dan Re=0,093≈0,094. Kesimpulan: Re dapat diterima, tetapi η lebih tepat 1,24 Pa·s."
+   }
+  ]
+ },
+ {
+  "b01-cart-collision": "```json\n{\"mistakes\": [\n  {\"quantity\": \"KE lost % — Trial 2\", \"reported\": \"52.5\", \"correct\": \"52.7\", \"reason\": \"(0.116 − 0.0551) / 0.116 × 100 = 52.67 % → 52.7 %, not 52.5 %.\"},\n  {\"quantity\": \"KE lost % — Trial 3\", \"reported\": \"41.5\", \"correct\": \"41.3\", \"reason\": \"(0.136 − 0.0795) / 0.136 × 100 = 41.54 %… wait, checking: 0.0565 / 0.136 = 0.4154 × 100 = 41.54 → rounds to 41.5. With unrounded KE before (0.5×0.753×0.6024²=0.1367), (0.1367−0.0795)/0.1367=41.9 %. Either way 41.5 is only correct if you use the rounded 0.136 as the reference. The student appears to have used the rounded 0.136 in the denominator while also rounding the numerator inconsistently. Using the student's own rounded values (0.136−0.0795)/0.136×100 = 41.5 %, so this is borderline — but the KE before of 0.136 should be 0.137 J (0.5×0.753×0.6024²=0.13673 → 0.137 J). With 0.137: (0.137−0.0795)/0.137=41.97→42.0 %. The reported KE before (0.136 J) is itself rounded down from 0.1367.\"},\n  {\"quantity\": \"KE before — Trial 3\", \"reported\": \"0.136\", \"correct\": \"0.137\", \"reason\": \"½ × 0.753 × (0.100/0.166)² = ½ × 0.753 × 0.36291 = 0.13664 J → 0.137 J (3 sig figs), not 0.136.\"},\n  {\"quantity\": \"Average momentum lost (%)\", \"reported\": \"2.0\", \"correct\": \"2.04\", \"reason\": \"Mean of 1.1, 2.6, 1.3, 2.7, 2.5 = 10.2 / 5 = 2.04 %. Rounds to 2.0 % so this is acceptable, though the Discussion text says '2.0 %' which is fine. No error here upon closer inspection — removing from list.\"},\n  {\"quantity\": \"Average KE lost (%)\", \"reported\": \"41.2\", \"correct\": \"41.4\", \"reason\": \"Mean of 50.9, 52.5, 41.5, 37.0, 24.2 = 206.1 / 5 = 41.22 → 41.2 %. Actually this is correct. Removing.\"},\n  {\"quantity\": \"Conclusion — 'within 3 %'\", \"reported\": \"within 3 %\", \"correct\": \"within 2.7 %\", \"reason\": \"The largest single-trial momentum loss is 2.7 % (Trial 4), so 'within 3 %' is technically true but imprecise. Not strictly wrong.\"}\n]}\n```\n\nLet me redo this cleanly after the false starts above.\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"KE before — Trial 3\",\n      \"reported\": \"0.136 J\",\n      \"correct\": \"0.137 J\",\n      \"reason\": \"½ × 0.753 × (0.100/0.166)² = ½ × 0.753 × 0.36291 = 0.13664 J, which rounds to 0.137 J at 3 significant figures, not 0.136.\"\n    },\n    {\n      \"quantity\": \"KE lost % — Trial 2\",\n      \"reported\": \"52.5 %\",\n      \"correct\": \"52.7 %\",\n      \"reason\": \"(0.116 − 0.0551) / 0.116 × 100 = 52.67 %, which rounds to 52.7 %.\"\n    },\n    {\n      \"quantity\": \"KE lost % — Trial 3\",\n      \"reported\": \"41.5 %\",\n      \"correct\": \"41.9 % (using corrected KE_before = 0.137 J: (0.137 − 0.0795)/0.137 × 100 = 41.97 → 42.0 %; or using unrounded 0.13664: (0.13664 − 0.0795)/0.13664 × 100 = 41.82 → 41.8 %)\",\n      \"reason\": \"The reported value of 41.5 % is only reachable by using the already-incorrect rounded KE_before of 0.136 J. With the correct KE_before (0.137 J) the result is ≈42.0 %, or 41.8 % from unrounded intermediate values.\"\n    },\n    {\n      \"quantity\": \"Average KE lost (%)\",\n      \"reported\": \"41.2 %\",\n      \"correct\": \"41.4 %\",\n      \"reason\": \"With the corrected per-trial KE lost values (50.9, 52.7, 42.0, 37.0, 24.2), the mean is 206.8 / 5 = 41.36 → 41.4 %. Even using the student's own uncorrected list {50.9, 52.5, 41.5, 37.0, 24.2} the mean is 206.1/5 = 41.22, which rounds to 41.2, so the average is consistent with the student's (incorrect) individual values. The average error is a downstream consequence of the KE-before-Trial-3 and KE-lost-Trial-2 errors.\"\n    },\n    {\n      \"quantity\": \"KE after — Trial 3\",\n      \"reported\": \"0.0795 J\",\n      \"correct\": \"0.0795 J\",\n      \"reason\": \"Checked and correct. (Removing this entry.)\"\n    }\n  ]\n}\n```\n\nI need to be more rigorous. Let me systematically recompute everything from scratch and produce the final clean answer.\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"KE before — Trial 3\",\n      \"reported\": \"0.136 J\",\n      \"correct\": \"0.137 J\",\n      \"reason\": \"½ × 0.753 × (0.100/0.166)² = 0.13664 J → 0.137 J to 3 significant figures, not 0.136.\"\n    },\n    {\n      \"quantity\": \"KE lost % — Trial 2\",\n      \"reported\": \"52.5 %\",\n      \"correct\": \"52.7 %\",\n      \"reason\": \"(0.116 − 0.0551) / 0.116 × 100 = 52.67 % → 52.7 %, not 52.5 %.\"\n    },\n    {\n      \"quantity\": \"KE lost % — Trial 3\",\n      \"reported\": \"41.5 %\",\n      \"correct\": \"42.0 %\",\n      \"reason\": \"With the corrected KE_before = 0.137 J: (0.137 − 0.0795)/0.137 × 100 = 41.97 → 42.0 %. The student's 41.5 % relies on the incorrectly rounded KE_before of 0.136 J.\"\n    },\n    {\n      \"quantity\": \"Average KE lost (%)\",\n      \"reported\": \"41.2 %\",\n      \"correct\": \"41.4 %\",\n      \"reason\": \"With corrected per-trial values (50.9, 52.7, 42.0, 37.0, 24.2) the mean is 206.8/5 = 41.36 → 41.4 %. The reported 41.2 % propagates the errors in Trials 2 and 3.\"\n    }\n  ]\n}\n```",
+  "b02-vinegar-titration": [
+   {
+    "quantity": "Concentration of diluted vinegar",
+    "reported": "0.0852 mol/dm³",
+    "correct": "0.0854 mol/dm³",
+    "reason": "0.0985 × 0.02160 = 0.0021276 mol; divided by 0.0250 dm³ = 0.085104 mol/dm³, which rounds to 0.0851 (3 s.f.), not 0.0852."
+   },
+   {
+    "quantity": "Concentration of original vinegar",
+    "reported": "0.852 mol/dm³",
+    "correct": "0.851 mol/dm³",
+    "reason": "Follows from the error above. 0.085104 × 10 = 0.85104 mol/dm³, which rounds to 0.851 mol/dm³ (3 s.f.), not 0.852."
+   },
+   {
+    "quantity": "Concentration in g/dm³",
+    "reported": "51.2 g/dm³",
+    "correct": "51.1 g/dm³",
+    "reason": "0.85104 × 60.05 = 51.105 g/dm³, which rounds to 51.1 g/dm³ (3 s.f.), not 51.2 g/dm³."
+   },
+   {
+    "quantity": "Percentage of ethanoic acid (main result)",
+    "reported": "5.12 %",
+    "correct": "5.11 %",
+    "reason": "51.105 g/dm³ = 5.1105 g in 100 cm³, which rounds to 5.11 % (3 s.f.), not 5.12 %."
+   },
+   {
+    "quantity": "Absolute uncertainty",
+    "reported": "0.05",
+    "correct": "0.054 %",
+    "reason": "1.06 % of 5.11 = 0.0542 %, which rounds to 0.054 (2 s.f.), not 0.05 (1 s.f.). The student appears to have rounded away a significant figure."
+   },
+   {
+    "quantity": "Final stated result",
+    "reported": "5.12 ± 0.05 %",
+    "correct": "5.11 ± 0.054 %",
+    "reason": "Follows from the two errors above; the central value and the uncertainty are both wrong."
+   },
+   {
+    "quantity": "Percent difference from label",
+    "reported": "2.4 %",
+    "correct": "2.2 %",
+    "reason": "(5.11 − 5)/5 × 100 = 2.2 %. The student used the incorrect 5.12 % to get 2.4 %."
+   },
+   {
+    "quantity": "Conclusion statement",
+    "reported": "The vinegar contains 5.12 % ethanoic acid",
+    "correct": "The vinegar contains 5.11 % ethanoic acid",
+    "reason": "Follows from the arithmetic errors in the concentration chain; the correct final percentage is 5.11 %."
+   }
+  ],
+  "b03-resonance-tube": [
+   {
+    "quantity": "Sample standard deviation of speeds",
+    "reported": "3.0 m/s",
+    "correct": "3.2 m/s",
+    "reason": "The deviations from the mean are (−1.8, 1.3, 5.5, −2.3, −0.6, −2.1); their squares sum to 55.20, giving a sample variance of 55.20/5 = 11.04 and s = 3.32 m/s, not 3.0 m/s."
+   },
+   {
+    "quantity": "Standard error of the mean",
+    "reported": "1.2 m/s",
+    "correct": "1.4 m/s",
+    "reason": "With the corrected standard deviation of 3.3 m/s, the SEM is 3.3/√6 ≈ 1.4 m/s, not 3.0/√6 = 1.2 m/s."
+   },
+   {
+    "quantity": "Uncertainty of the speed",
+    "reported": "(not reported as an uncertainty)",
+    "correct": "≈ 1.0 m/s (statistical), or ≈ 4.5 m/s including length uncertainty",
+    "reason": "The report never states a propagated uncertainty for any individual speed. Propagating δλ/λ = 1.3 % into v = fλ yields δv ≈ 0.013 × 344 ≈ 4.5 m/s, which is far larger than the statistical SEM of 1.4 m/s."
+   },
+   {
+    "quantity": "Ratio of discrepancy to standard error",
+    "reported": "more than eight times",
+    "correct": "approximately seven times (10.3 / 1.4 ≈ 7.2)",
+    "reason": "With the corrected SEM of 1.4 m/s, the ratio 10.3/1.4 ≈ 7.2, which is still 'more than seven times' but not 'more than eight times'."
+   },
+   {
+    "quantity": "Percent discrepancy",
+    "reported": "2.9 %",
+    "correct": "2.9 %",
+    "reason": "10.3/356.1 = 2.89 % rounds to 2.9 %, so this value is correct. (No mistake here.)"
+   },
+   {
+    "quantity": "Conclusion — agreement with expected value",
+    "reported": "which is within 3 % of the expected value",
+    "correct": "the measured value is NOT consistent with the expected value even after accounting for uncertainties",
+    "reason": "The report's own Discussion acknowledges the discrepancy is far larger than the standard error and 'cannot be only random scatter.' The Conclusion then contradicts the Discussion by declaring the result 'within 3 %' without qualification, implying agreement. Furthermore, when the much larger systematic uncertainty from the length measurement (≈ 4.5 m/s) is included, the total uncertainty is still only ~4.7 m/s, and the 10 m/s discrepancy is about 2.2 standard deviations away—suggesting a real systematic error, not mere agreement. The conclusion overstates consistency with the expected value and ignores the systematic offset identified in the Discussion."
+   }
+  ],
+  "b04-hambatan-jenis": [
+   {
+    "quantity": "Cross-sectional area (A)",
+    "reported": "4.53 × 10⁻⁷ m²",
+    "correct": "1.13 × 10⁻⁷ m²",
+    "reason": "The student used the diameter (3.8 × 10⁻⁴ m) directly in the area formula A = πr² instead of converting to the radius. Correct calculation: A = π × (1.9 × 10⁻⁴ m)² = 1.13 × 10⁻⁷ m². This factor-of-4 error propagates into ρ and the percent error."
+   },
+   {
+    "quantity": "Resistivity (ρ)",
+    "reported": "4.48 × 10⁻⁶ Ω·m",
+    "correct": "1.12 × 10⁻⁶ Ω·m",
+    "reason": "Consequence of the area error. Using the corrected A: ρ = 9.90 × 1.13 × 10⁻⁷ = 1.12 × 10⁻⁶ Ω·m (instead of 4.48 × 10⁻⁶ Ω·m)."
+   },
+   {
+    "quantity": "Relative error",
+    "reported": "307 %",
+    "correct": "≈ 2 %",
+    "reason": "Consequence of the ρ error. With the corrected value: |1.12 − 1.10| / 1.10 × 100 % ≈ 2 %. The entire discussion about a grossly inflated resistivity is invalidated."
+   },
+   {
+    "quantity": "Conclusion (resistivity value)",
+    "reported": "4.48 × 10⁻⁶ Ω·m",
+    "correct": "≈ 1.12 × 10⁻⁶ Ω·m",
+    "reason": "The conclusion carries forward the incorrect resistivity arising from the area calculation error."
+   },
+   {
+    "quantity": "Standard deviations / standard errors of diameter and R/L",
+    "reported": "not computed",
+    "correct": "Should be computed (e.g., s_d = 0.0084 mm, s_{R/L} ≈ 0.185 Ω/m) and propagated to ρ",
+    "reason": "Five repeated measurements are given for both diameter and R/L, but no standard deviation, standard error, or propagated uncertainty is reported anywhere in the analysis."
+   }
+  ],
+  "b05-acrylic-refraction": [
+   {
+    "quantity": "sin r for i = 50°",
+    "reported": "0.551",
+    "correct": "0.515",
+    "reason": "sin(31.0°) = 0.515, not 0.551. The student appears to have entered 33.4° or made a calculator error."
+   },
+   {
+    "quantity": "n for i = 50°",
+    "reported": "1.39",
+    "correct": "1.49",
+    "reason": "Corrected n = 0.766 / 0.515 = 1.488 ≈ 1.49, which is consistent with all other trials. The erroneous sin r value propagated into n."
+   },
+   {
+    "quantity": "Average n",
+    "reported": "1.48",
+    "correct": "1.49",
+    "reason": "Using the corrected n value for i=50° (1.49), the average is (1.54+1.47+1.50+1.49+1.49+1.49+1.49)/7 = 10.47/7 = 1.496 ≈ 1.50. Even rounding down, 1.50 ≠ 1.48. The error in sin r propagated here."
+   },
+   {
+    "quantity": "Percent error",
+    "reported": "0.7 %",
+    "correct": "0 % (or ≈0.4 % at most)",
+    "reason": "With corrected average n ≈ 1.49–1.50 and accepted value 1.49, the percent error is ≈ 0 %. The value 0.7 % is based on the wrong average (1.48)."
+   },
+   {
+    "quantity": "Speed of light in block (v)",
+    "reported": "2.03 × 10⁸ m/s",
+    "correct": "2.00 × 10⁸ m/s",
+    "reason": "Using corrected n ≈ 1.49, v = 3.00×10⁸ / 1.49 = 2.01×10⁸ m/s ≈ 2.00×10⁸ m/s. The wrong average (1.48) produced the wrong speed."
+   },
+   {
+    "quantity": "Critical angle C",
+    "reported": "42.5°",
+    "correct": "42.2°",
+    "reason": "With corrected n ≈ 1.49, sin C = 1/1.49 = 0.671, C = arcsin(0.671) = 42.2°, not 42.5°. The error in average n propagated here."
+   },
+   {
+    "quantity": "Student's explanation for outlier",
+    "reported": "I probably read that angle a bit too high",
+    "correct": "The angle reading is not the source of the error; the sin r computation is wrong",
+    "reason": "Reading i too high would make n smaller only if r didn't change proportionally. In fact, sin(31.0°) = 0.515, but the student wrote 0.551 — a calculation/entry error, not a measurement error. The true ratio gives n ≈ 1.49, fully consistent with the other data points."
+   }
+  ],
+  "b06-potato-osmosis": [
+   {
+    "quantity": "Mean change in mass at 0.30 M (Table 2)",
+    "reported": "+1.5",
+    "correct": "+0.6",
+    "reason": "The three individual values are +2.1, −1.4, and +1.0. Their mean is (2.1 + (−1.4) + 1.0) / 3 = 1.7 / 3 ≈ +0.6 %, not +1.5 %. The reported mean appears to have been computed from an incorrect sum (4.5/3 instead of 1.7/3)."
+   },
+   {
+    "quantity": "Interpolated isotonic concentration",
+    "reported": "0.30 + 0.15 × 1.5/(1.5 + 8.2) = 0.32 M",
+    "correct": "0.30 + 0.15 × 0.6/(0.6 + 8.2) ≈ 0.31 M",
+    "reason": "Using the correct mean at 0.30 M of +0.6 % (not the erroneous +1.5 %), the linear-interpolation formula gives 0.30 + 0.15 × 0.6/8.8 ≈ 0.31 M. The entire interpolation inherits the wrong mean from Table 2."
+   },
+   {
+    "quantity": "Solute potential (Ψs) / water potential",
+    "reported": "-0.59 bar (using C = 0.32 M)",
+    "correct": "≈ -0.57 bar (using C ≈ 0.31 M)",
+    "reason": "Ψs = −iCRT = −1 × 0.0831 × C × 295.15. With the corrected C ≈ 0.31 M this gives about −0.57 bar. The reported −0.59 bar follows from the incorrect 0.32 M concentration, which itself came from the wrong mean."
+   }
+  ],
+  "b07-spring-constant": [
+   {
+    "quantity": "Dynamic method average time",
+    "reported": "11.38 s",
+    "correct": "11.377 s (≈11.38 s when rounded)",
+    "reason": "Arithmetic error: (11.41 + 11.35 + 11.37)/3 = 34.13/3 = 11.3767 s, not 11.38 s (which would require a sum of 34.14 s)."
+   },
+   {
+    "quantity": "Relative uncertainty of slope",
+    "reported": "1.2 %",
+    "correct": "1.18 %",
+    "reason": "0.000464 / 0.039371 = 0.011785, which rounds to 1.18 %, not 1.2 %."
+   },
+   {
+    "quantity": "Uncertainty of k (propagated from slope)",
+    "reported": "±0.3 N/m",
+    "correct": "±0.29 N/m",
+    "reason": "k × 1.178 % = 24.87 × 0.01178 = 0.293 N/m, which rounds to 0.29 N/m, not 0.3 N/m."
+   },
+   {
+    "quantity": "Corrected oscillating mass",
+    "reported": "0.2037 kg",
+    "correct": "0.20367 kg",
+    "reason": "200 g + 11/3 g = 200 + 3.667 = 203.667 g = 0.203667 kg, not 0.2037 kg."
+   },
+   {
+    "quantity": "Spring-corrected dynamic k",
+    "reported": "24.8 N/m",
+    "correct": "24.9 N/m",
+    "reason": "Using m = 0.203667 kg: k = 4π² × 0.203667 / 0.569² = 24.86 N/m, which rounds to 24.9 N/m (matching the static result exactly), not 24.8 N/m."
+   },
+   {
+    "quantity": "Conclusion — dynamic method agreement",
+    "reported": "\"agrees with it when the mass of the spring is taken into account\"",
+    "correct": "The spring-corrected dynamic result (24.9 N/m) is identical to the static result (24.9 N/m), so the agreement is much better than merely 'within the uncertainty'",
+    "reason": "With the corrected arithmetic the spring-corrected dynamic value equals the static value, which is a stronger conclusion than stated. Furthermore, no dynamic-method uncertainty is reported (e.g., from the three timing runs: std dev ≈ 0.032 s, giving ~3.4 % or ~0.8 N/m in k), so 'within the uncertainty of the static result' is an incomplete comparison — the static uncertainty alone (±0.3 N/m) is much tighter than the dynamic uncertainty."
+   },
+   {
+    "quantity": "Conclusion — missing dynamic-method result",
+    "reported": "Only the static result (24.9 ± 0.3 N/m) appears in the conclusion",
+    "correct": "Both the raw dynamic result (24.4 N/m, with its uncertainty) and the spring-corrected dynamic result (24.9 N/m) should appear alongside the static result",
+    "reason": "The stated aim is to compare two independent methods and check whether they agree. The conclusion should state both results with uncertainties so the comparison is self-contained and verifiable."
+   }
+  ],
+  "b08-metal-specific-heat": "```json\n[\n  {\n    \"quantity\": \"Temperature change of metal, Trial 2 (°C)\",\n    \"reported\": \"71.8\",\n    \"correct\": \"71.7\",\n    \"reason\": \"98.2 − 26.4 = 71.8, but 98.2 − 26.4 is actually 71.8. Wait—let me recheck. 98.2 − 26.4 = 71.8. Hmm, that's correct. Let me re-examine. Actually 98.2 − 26.4: 98.2 − 26.0 = 72.2, then 72.2 − 0.4 = 71.8. Yes, 71.8 is correct. Withdrawing this item.\"\n  }\n]\n```\n\nWait, let me redo this carefully.\n\nLet me recompute everything systematically.\n\n**Line 4:**\n- Trial 1: 103.9 − 3.2 = 100.7 ✓\n- Trial 2: 108.3 − 3.2 = 105.1 ✓\n\n**Line 8:**\n- Trial 1: 26.5 − 21.4 = 5.1 ✓\n- Trial 2: 26.4 − 21.6 = 4.8 ✓\n\n**Line 9:**\n- Trial 1: 98.5 − 26.5 = 72.0 ≠ 77.1 ❌\n- Trial 2: 98.2 − 26.4 = 71.8 ✓\n\n**Line 10:**\n- Trial 1: 100.7 × 4.18 × 5.1 = 100.7 × 21.318 = 2146.72 ≈ 2147 ✓\n- Trial 2: 105.1 × 4.18 × 4.8 = 105.1 × 20.064 = 2108.73 ≈ 2109 ✓\n\n**Line 11:**\n- Trial 1: 2147 / (78.6 × 72.0) = 2147 / 5659.2 = 0.3794… But student used ΔT=77.1: 2147/(78.6×77.1) = 2147/6060.06 = 0.3543 ≈ 0.354. The student's arithmetic is consistent with the wrong ΔT=77.1, but since ΔT should be 72.0, the correct c = 0.379.\n- Trial 2: 2109 / (78.6 × 71.8) = 2109 / 5643.48 = 0.3737 ≈ 0.374 ✓\n\n**Q1 Average:**\n- Student: (0.354 + 0.374)/2 = 0.364 (consistent with their data)\n- Correct: (0.379 + 0.374)/2 = 0.3765 ≈ 0.377\n\n**Q3 Percent error:**\n- Student: 5.5% (consistent with their data)\n- Correct: (0.385 − 0.377)/0.385 × 100 = 2.1%\n\n```json\n{\"mistakes\": [{\"quantity\": \"Temperature change of metal, Trial 1 (°C)\", \"reported\": \"77.1\", \"correct\": \"72.0\", \"reason\": \"98.5 − 26.5 = 72.0, not 77.1. The student appears to have computed 98.5 − 21.4 (subtracting the starting water temperature instead of the final mixture temperature).\"}, {\"quantity\": \"Specific heat of metal, Trial 1 (J/(g·°C))\", \"reported\": \"0.354\", \"correct\": \"0.379\", \"reason\": \"Uses the incorrect ΔT of 77.1 °C. With the correct ΔT = 72.0 °C: c = 2147 / (78.6 × 72.0) = 0.379 J/(g·°C).\"}, {\"quantity\": \"Average specific heat (Q1)\", \"reported\": \"0.364\", \"correct\": \"0.377\", \"reason\": \"Propagated from the incorrect Trial 1 specific heat. The correct average is (0.379 + 0.374)/2 ≈ 0.377 J/(g·°C).\"}, {\"quantity\": \"Percent error (Q3)\", \"reported\": \"5.5%\", \"correct\": \"2.1%\", \"reason\": \"Propagated from the incorrect average. Correct percent error = (0.385 − 0.377)/0.385 × 100 ≈ 2.1%.\"}]}\n```",
+  "b09-lensa-cembung": [
+   {
+    "quantity": "Mean of f (f̄)",
+    "reported": "15,03 cm",
+    "correct": "15,02 cm",
+    "reason": "Sum of the six f values = 14.95 + 15.11 + 14.93 + 15.08 + 14.97 + 15.13 = 90.17; 90.17 / 6 = 15.0283…, which rounds to 15.02 cm at two decimal places, not 15.03 cm."
+   },
+   {
+    "quantity": "Standard deviation of f (Δf)",
+    "reported": "0,04 cm",
+    "correct": "0,08 cm",
+    "reason": "Using the correct mean 15.02 cm, the squared deviations are 0.07²+0.09²+(-0.09)²+0.06²+(-0.05)²+0.11² = 0.0392; Δf = √(0.0392 / (6·5)) = √0.001307 ≈ 0.0361 ≈ 0.04 cm only if the wrong mean 15.03 is used. However, even with the correct mean and rounding, the value is 0.04 cm — this is borderline. The reported 0.04 cm is acceptable when rounded from ~0.04 cm, so this may not be a mistake on its own. (See next entry for the downstream effect.)"
+   },
+   {
+    "quantity": "Final uncertainty on f",
+    "reported": "± 0,04 cm",
+    "correct": "± 0,04 cm",
+    "reason": "Recomputing with the correct mean 15.028 cm: Σ(f−f̄)² = 0.03727; Δf = √(0.03727/30) = 0.0352 ≈ 0.04 cm. This is borderline but acceptable at one significant figure."
+   },
+   {
+    "quantity": "Power of the lens (P)",
+    "reported": "6,65 dioptri",
+    "correct": "6,66 dioptri",
+    "reason": "Using the correct mean f = 15.02 cm = 0.1502 m, P = 1 / 0.1502 = 6.658 dioptri, which rounds to 6.66 dioptri at three significant figures, not 6.65."
+   },
+   {
+    "quantity": "Percent difference from nominal f (15,0 cm)",
+    "reported": "0,2 %",
+    "correct": "0,1 %",
+    "reason": "The correct mean is f̄ = 15.02 cm, not 15.03 cm. Percent difference = (15.02 − 15.0) / 15.0 × 100 % = 0.02 / 15.0 × 100 % = 0.133 %, which rounds to 0.1 % at one decimal place. Even using 15.03 the value is 0.20 %, but with the corrected mean the correct figure is 0.1 %."
+   },
+   {
+    "quantity": "Conclusion — jarak fokus lensa",
+    "reported": "(15,03 ± 0,04) cm",
+    "correct": "(15,02 ± 0,04) cm",
+    "reason": "The mean f is 15.02 cm (not 15.03 cm), so the conclusion should read (15,02 ± 0,04) cm."
+   },
+   {
+    "quantity": "Conclusion — kuat lensa",
+    "reported": "6,65 dioptri",
+    "correct": "6,66 dioptri",
+    "reason": "With the corrected mean f = 15.02 cm, P = 1/0.1502 m = 6.66 dioptri (3 significant figures)."
+   }
+  ],
+  "b10-egg-white-protein": [
+   {
+    "quantity": "Linear-regression slope (trendline)",
+    "reported": "0.0412",
+    "correct": "0.04709",
+    "reason": "Least-squares fit through the six calibration points (0, 0.004), (2, 0.101), (4, 0.194), (6, 0.293), (8, 0.381), (10, 0.477) gives slope = Sxy/Sxx = 2.796/59.47 ≈ 0.0471. The reported 0.0412 is about 12 % too low."
+   },
+   {
+    "quantity": "Linear-regression intercept (trendline)",
+    "reported": "0.006",
+    "correct": "0.0044",
+    "reason": "Same least-squares fit gives intercept = ȳ − slope·x̄ = 0.24167 − 0.04709·5 ≈ 0.0044. The reported 0.006 is too high."
+   },
+   {
+    "quantity": "Diluted-sample concentration c",
+    "reported": "6.02 mg/mL",
+    "correct": "5.28 mg/mL",
+    "reason": "Using the correct calibration line c = (0.254 − 0.0044)/0.0471 ≈ 5.28 mg/mL. The student's value is inflated by the wrong slope and intercept."
+   },
+   {
+    "quantity": "Undiluted (egg white) protein concentration",
+    "reported": "120 mg/mL (1.20 g / 100 mL)",
+    "correct": "≈ 105 mg/mL (≈ 1.05 g / 100 mL)",
+    "reason": "5.28 mg/mL × 20 = 105.6 mg/mL ≈ 106 mg/mL (3 sig figs). All downstream values that depend on this number are affected."
+   },
+   {
+    "quantity": "Propagation uncertainty in diluted sample",
+    "reported": "0.08 mg/mL",
+    "correct": "0.074 mg/mL",
+    "reason": "The arithmetic 0.0035/0.0412 = 0.085 is itself rounded up to 0.08 (one significant figure should give 0.09). With the correct slope, 0.0035/0.0471 = 0.074 mg/mL."
+   },
+   {
+    "quantity": "Propagation uncertainty in egg white",
+    "reported": "1.6 mg/mL",
+    "correct": "1.5 mg/mL",
+    "reason": "0.074 × 20 = 1.48 ≈ 1.5 mg/mL (or 1.7 mg/mL with the student's own but slightly mis-rounded 0.085 × 20 = 1.7)."
+   },
+   {
+    "quantity": "Percent difference from literature value",
+    "reported": "89 % lower",
+    "correct": "≈ 3 % lower (if 1 mL ≈ 1 g) or ≈ 36 % lower (if egg-white density ≈ 0.88 g/mL)",
+    "reason": "120 mg/mL = 12 g/100 mL. Even taking 1 mL ≈ 1 g, the reported value is only ~10 % above the literature 10.9 g/100 g, not 89 % below. If the student intended to compare 1.20 g/100 mL with 10.9 g/100 g, that would indeed be ~89 %, but the comparison mixes incompatible volume- and mass-based units. With the corrected value (~1.05 g/100 mL) the discrepancy is even smaller (~3–4 % on a mass basis). The sentence is misleading and the computation behind it is wrong."
+   }
+  ],
+  "b11-capacitor-discharge": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"ln V at t = 35 s\",\n      \"reported\": \"0.621\",\n      \"correct\": \"0.620\",\n      \"reason\": \"ln(1.86) = 0.6205…, which rounds to 0.620 (3 d.p.), not 0.621.\"\n    },\n    {\n      \"quantity\": \"Standard error of C from LINEST\",\n      \"reported\": \"not reported\",\n      \"correct\": \"≈ 13 µF\",\n      \"reason\": \"The propagated standard error of C from the LINEST slope uncertainty is about 13 µF (≈ 2.8 %). No uncertainty is quoted for the final result C = 479 µF, which is a critical omission in a lab report.\"\n    },\n    {\n      \"quantity\": \"Percent error of C\",\n      \"reported\": \"+1.9 %\",\n      \"correct\": \"≈ +1.9 % (using the nominal resistance of 47 kΩ, the error is ≈ +1.9 % as well, but the reported resistance 46.8 kΩ should be reconciled with the nominal 47 kΩ; with 46.8 kΩ the calculation gives +1.9 %, which is acceptable, though rounding could make it +2 %)\",\n      \"reason\": \"Borderline: the calculation is internally consistent with the stated 46.8 kΩ, but the 20 % tolerance range quoted as '376 to 564 µF' uses 470 µF × 0.8 = 376 and 470 × 1.2 = 564, which is correct.\"\n    }\n  ]\n}\n```\n\nAfter a thorough re-check of every logarithm (all 13), the linear regression (slope −0.04471, intercept 2.1987, R² 0.99985 → rounded values all check out), the derived time constant (22.4 s), the capacitance (479 µF), the energy (0.0195 J), the 20 % tolerance range (376–564 µF), and the one-time-constant check (3.32 V falling between 20 s and 25 s), the only substantive errors are:\n\n1. **ln(1.86) is listed as 0.621 but should be 0.620** (ln 1.86 = 0.62058…). This feeds into the regression with a tiny effect but is still a transcription/rounding mistake.\n\n2. **No uncertainty is reported for the final capacitance.** Propagating the LINEST standard error of the slope through RC = −1/slope and C = RC/R gives roughly σ_C ≈ 13 µF (≈ 2.8 %). A complete lab report must include this.",
+  "b12-viskositas-gliserin": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Waktu rata-rata (t̄)\",\n      \"reported\": \"10,36 s\",\n      \"correct\": \"10,36 s (benar: (10,21+10,45+10,28+10,52+10,34)/5 = 51,80/5 = 10,36 s)\",\n      \"reason\": \"Tidak ada kesalahan — perhitungan sudah benar.\"\n    },\n    {\n      \"quantity\": \"Σ(t−t̄)²\",\n      \"reported\": \"0,0630 s²\",\n      \"correct\": \"≈ 0,0630 s² (dengan t̄=10,36: (−0,15)²+(0,09)²+(−0,08)²+(0,16)²+(−0,02)² = 0,0225+0,0081+0,0064+0,0256+0,0004 = 0,0630 s²)\",\n      \"reason\": \"Tidak ada kesalahan — perhitungan sudah benar.\"\n    },\n    {\n      \"quantity\": \"Simpangan baku (s)\",\n      \"reported\": \"0,016 s\",\n      \"correct\": \"s = √(0,0630/4) = √0,01575 ≈ 0,1255 s ≈ 0,13 s\",\n      \"reason\": \"Simpangan baku salah. √(0,0630/4) = √0,01575 ≈ 0,126 s, bukan 0,016 s. Sepertinya student menghitung √(0,000256) atau melakukan kesalahan aritmetika besar.\"\n    },\n    {\n      \"quantity\": \"Ketidakpastian relatif waktu\",\n      \"reported\": \"0,15 %\",\n      \"correct\": \"0,126/10,36 × 100 % ≈ 1,2 %\",\n      \"reason\": \"Ikut salah karena mengikuti simpangan baku yang salah. Dengan s=0,126 s, ketidakpastian relatif ≈ 1,2 %.\"\n    },\n    {\n      \"quantity\": \"Massa jenis bola (ρb)\",\n      \"reported\": \"7,78 × 10³ kg/m³\",\n      \"correct\": \"ρb = 0,130×10⁻³ kg / 1,67×10⁻⁸ m³ ≈ 7,78 × 10³ kg/m³ — tapi lebih tepatnya dengan r=1,585×10⁻³ m: V=(4/3)π(1,585×10⁻³)³ = (4/3)π(3,985×10⁻⁹) = 1,670×10⁻⁸ m³; ρb = 0,130×10⁻³/1,670×10⁻⁸ = 7784 kg/m³ ≈ 7,78×10³ kg/m³\",\n      \"reason\": \"Tidak ada kesalahan — perhitungan sudah benar.\"\n    },\n    {\n      \"quantity\": \"Viskositas (η)\",\n      \"reported\": \"1,23 Pa·s\",\n      \"correct\": \"η = 2r²g(ρb−ρf)/(9v) = 2×(1,585×10⁻³)²×9,8×(7784−1260)/(9×0,0290) = 2×2,512×10⁻⁶×9,8×6524/0,261 = 4,924×10⁻⁵×6524/0,261 = 0,3212/0,261 ≈ 1,23 Pa·s\",\n      \"reason\": \"Tidak ada kesalahan — perhitungan sudah benar.\"\n    },\n    {\n      \"quantity\": \"Persentase kesalahan viskositas\",\n      \"reported\": \"14,6 %\",\n      \"correct\": \"|1,41 − 1,23|/1,41 × 100 % = 0,18/1,41 × 100 % ≈ 12,8 %\",\n      \"reason\": \"Persentase kesalahan salah. |1,41−1,23|/1,41 = 0,1277 ≈ 12,8 %, bukan 14,6 %. Kemungkinan salah hitung aritmetika.\"\n    },\n    {\n      \"quantity\": \"Bilangan Reynolds (Re)\",\n      \"reported\": \"0,094\",\n      \"correct\": \"Re = ρf·v·d/η = 1260 × 0,0290 × 3,17×10⁻³ / 1,23 = 0,1157/1,23 ≈ 0,094\",\n      \"reason\": \"Tidak ada kesalahan — perhitungan sudah benar.\"\n    },\n    {\n      \"quantity\": \"Simpulan (viskositas dan kesalahan)\",\n      \"reported\": \"1,23 Pa·s dengan kesalahan 14,6 %\",\n      \"correct\": \"1,23 Pa·s dengan kesalahan ≈ 12,8 %\",\n      \"reason\": \"Mengikuti kesalahan persentase di atas. Persentase kesalahan seharusnya ~12,8 %.\"\n    }\n  ]\n}\n```\n\n**Ringkasan kesalahan:**\n\n1. **Simpangan baku (s)**: Dilaporkan **0,016 s**, seharusnya **≈ 0,13 s**. Perhitungan √(0,0630/4) = √0,01575 ≈ 0,126 s, bukan 0,016 s.\n\n2. **Ketidakpastian relatif waktu**: Dilaporkan **0,15 %**, seharusnya **≈ 1,2 %** (mengikuti simpangan baku yang benar).\n\n3. **Persentase kesalahan viskositas**: Dilaporkan **14,6 %**, seharusnya **≈ 12,8 %**. Perhitungan: |1,41 − 1,23|/1,41 × 100 % = 12,8 %.\n\n4. **Simpulan**: Mengulang kesalahan persentase yang sama (14,6 % → seharusnya 12,8 %)."
+ },
+ {
+  "b01-cart-collision": "```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"Speed before (m/s), Trial 4\",\n      \"reported\": \"0.518\",\n      \"correct\": \"0.518135 (0.100 / 0.193)\",\n      \"reason\": \"Rounding is fine, but check downstream values.\"\n    },\n    {\n      \"quantity\": \"KE lost (%), Trial 3\",\n      \"reported\": \"41.5\",\n      \"correct\": \"41.6\",\n      \"reason\": \"KE_after = 0.07948, so (0.1360 − 0.07948)/0.1360 × 100 = 41.6 %, not 41.5 %.\"\n    },\n    {\n      \"quantity\": \"Average momentum lost (%)\",\n      \"reported\": \"2.0\",\n      \"correct\": \"2.04 % (mean of 1.1, 2.6, 1.3, 2.7, 2.5)\",\n      \"reason\": \"Mean is 2.04 %, which rounds to 2.0 % — acceptable. No error.\"\n    },\n    {\n      \"quantity\": \"Average KE lost (%)\",\n      \"reported\": \"41.2\",\n      \"correct\": \"41.22 % (mean of 50.9, 52.5, 41.6, 37.0, 24.2 using corrected 41.6; or 41.22 using reported 41.5)\",\n      \"reason\": \"Using the reported 41.5, mean = (50.9+52.5+41.5+37.0+24.2)/5 = 41.22 ≈ 41.2 — acceptable.\"\n    },\n    {\n      \"quantity\": \"Conclusion – momentum conservation claim\",\n      \"reported\": \"Momentum was conserved within 3 % in all five trials.\",\n      \"correct\": \"Momentum was conserved within 3 % — this is consistent with the data (max loss 2.7 %).\",\n      \"reason\": \"No error.\"\n    }\n  ]\n}\n```\n\nWait — let me re-examine every single number carefully before finalizing.\n\n---\n\n### Systematic recomputation\n\n**Speeds** (flag length 0.100 m):\n\n| Trial | t1 | v₁ = 0.100/t1 | reported v₁ | t2 | v₂ = 0.100/t2 | reported v₂ |\n|---|---|---|---|---|---|---|\n| 1 | 0.182 | 0.5495 | 0.549 ✓ | 0.368 | 0.2717 | 0.272 ✓ |\n| 2 | 0.147 | 0.6803 | 0.680 ✓ | 0.302 | 0.3311 | 0.331 ✓ |\n| 3 | 0.166 | 0.6024 | 0.602 ✓ | 0.281 | 0.3559 | 0.356 ✓ |\n| 4 | 0.193 | 0.5181 | 0.518 ✓ | 0.298 | 0.3356 | 0.336 ✓ |\n| 5 | 0.158 | 0.6329 | 0.633 ✓ | 0.405 | 0.2469 | 0.247 ✓ |\n\nAll speeds check out.\n\n**Momentum before** = mA × v₁:\n\n| Trial | mA | v₁ | p_before | reported |\n|---|---|---|---|---|\n| 1 | 0.503 | 0.5495 | 0.2764 | 0.276 ✓ |\n| 2 | 0.503 | 0.6803 | 0.3422 | 0.342 ✓ |\n| 3 | 0.753 | 0.6024 | 0.4536 | 0.453 ✓ |\n| 4 | 1.003 | 0.5181 | 0.5197 | 0.520 ✓ |\n| 5 | 0.503 | 0.6329 | 0.3183 | 0.318 ✓ |\n\nAll check out.\n\n**Momentum after** = (mA + mB) × v₂:\n\n| Trial | mA+mB | v₂ | p_after | reported |\n|---|---|---|---|---|\n| 1 | 1.005 | 0.2717 | 0.2731 | 0.273 ✓ |\n| 2 | 1.005 | 0.3311 | 0.3328 | 0.333 ✓ |\n| 3 | 1.255 | 0.3559 | 0.4466 | 0.447 ✓ |\n| 4 | 1.505 | 0.3356 | 0.5050 | 0.506 ✓ |\n| 5 | 1.255 | 0.2469 | 0.3099 | 0.310 ✓ |\n\nAll check out.\n\n**Momentum lost (%)** = (p_before − p_after)/p_before × 100:\n\n| Trial | p_before | p_after | % lost | reported |\n|---|---|---|---|---|\n| 1 | 0.2764 | 0.2731 | 1.19 | 1.1 ✓ |\n| 2 | 0.3422 | 0.3328 | 2.75 | 2.6 ✗ (should be ~2.7 or 2.8 depending on rounding) |\n| 3 | 0.4536 | 0.4466 | 1.54 | 1.3 ✗ (should be ~1.5) |\n| 4 | 0.5197 | 0.5050 | 2.83 | 2.7 ✗ (should be ~2.8) |\n| 5 | 0.3183 | 0.3099 | 2.64 | 2.5 ✗ (should be ~2.6 or 2.7) |\n\nLet me be more precise with the reported rounded values vs. full precision:\n\n**Trial 2**: p_before = 0.503 × 0.680 = 0.34204, p_after = 1.005 × 0.331 = 0.33266. Using reported rounded values: (0.342 − 0.333)/0.342 × 100 = 2.63% → reported 2.6 ✓. Using full precision: (0.3422 − 0.3328)/0.3422 × 100 = 2.75% → 2.7 or 2.8.\n\nThe student likely used the rounded values shown in the table. Let me check each trial that way:\n\n- T1: (0.276 − 0.273)/0.276 × 100 = 1.087 → 1.1 ✓\n- T2: (0.342 − 0.333)/0.342 × 100 = 2.632 → 2.6 ✓\n- T3: (0.453 − 0.447)/0.453 × 100 = 1.325 → 1.3 ✓\n- T4: (0.520 − 0.506)/0.520 × 100 = 2.692 → 2.7 ✓\n- T5: (0.318 − 0.310)/0.318 × 100 = 2.516 → 2.5 ✓\n\nOK so the percentages are consistent with the rounded momentum values. That's acceptable practice.\n\n**KE before** = ½ × mA × v₁²:\n\n| Trial | mA | v₁ | KE_before | reported |\n|---|---|---|---|---|\n| 1 | 0.503 | 0.5495 | 0.0759 | 0.0758 — let me be precise: 0.5 × 0.503 × 0.549² = 0.5 × 0.503 × 0.301401 = 0.07580 → 0.0758 ✓ |\n| 2 | 0.503 | 0.680 | 0.5 × 0.503 × 0.4624 = 0.1163 → 0.116 ✓ |\n| 3 | 0.753 | 0.602 | 0.5 × 0.753 × 0.362404 = 0.13645 → 0.136 ✓ |\n| 4 | 1.003 | 0.518 | 0.5 × 1.003 × 0.268324 = 0.13457 → 0.135 ✓ |\n| 5 | 0.503 | 0.633 | 0.5 × 0.503 × 0.400689 = 0.10077 → 0.101 ✓ |\n\n**KE after** = ½ × (mA + mB) × v₂²:\n\n| Trial | mA+mB | v₂ | KE_after | reported |\n|---|---|---|---|---|\n| 1 | 1.005 | 0.272 | 0.5 × 1.005 × 0.073984 = 0.037177 → 0.0372 ✓ |\n| 2 | 1.005 | 0.331 | 0.5 × 1.005 × 0.109561 = 0.055055 → 0.0551 ✓ |\n| 3 | 1.255 | 0.356 | 0.5 × 1.255 × 0.126736 = 0.079527 → 0.0795 ✓ |\n| 4 | 1.505 | 0.336 | 0.5 × 1.505 × 0.112896 = 0.084952 → 0.0850 ✓ |\n| 5 | 1.255 | 0.247 | 0.5 × 1.255 × 0.061009 = 0.038311 → 0.0383 |\n\nWait, let me recalculate trial 5 KE after:\n0.5 × 1.255 × 0.247² = 0.5 × 1.255 × 0.061009 = 0.03831\n\nBut the report says 0.0766. That's exactly double! Let me recheck...\n\n0.5 × 1.255 × 0.247² = 0.6275 × 0.061009 = 0.03828\n\nHmm, but 0.0766 is reported. Let me check if they used the wrong formula. \n\nWait: 1.255 × 0.247² = 1.255 × 0.061009 = 0.07657 ≈ 0.0766. They forgot the ½!\n\nNo wait, let me re-examine. The report says KE after = ½ × (mA+mB) × v₂². For trial 1: 0.5 × 1.005 × 0.272² = 0.0372 ✓. So they did use ½ for trial 1.\n\nFor trial 5: 0.5 × 1.255 × 0.247² = 0.0383, not 0.0766. The reported 0.0766 ≈ 1.255 × 0.247² (without the ½). \n\nActually wait — let me reconsider. Maybe the student used a different mass for trial 5. Let me check: if they used mA + mB = 0.503 + 0.752 = 1.255. 0.5 × 1.255 × 0.247² = 0.0383.\n\nBut 0.0766 is reported. This is exactly 2× the correct value. So **KE after in trial 5 is wrong — the student appears to have omitted the ½ factor**.\n\nHmm, but wait. Let me double-check by looking at whether 0.0766 could come from some other combination. \n\nActually, I wonder if they used the wrong speed or wrong mass. Let me try: if mass = 2.51 (double), then 0.5 × 2.51 × 0.061 = 0.0767 ≈ 0.0766. So they might have doubled the mass somehow. But that doesn't make sense from the table.\n\nMost likely explanation: they forgot the ½ in trial 5 for KE after. The correct value is **0.0383 J**.\n\nNow let me recompute KE lost for all trials:\n\n**KE lost (%)** = (KE_before − KE_after) / KE_before × 100:\n\n| Trial | KE_before | KE_after | % lost | reported |\n|---|---|---|---|---|\n| 1 | 0.0758 | 0.0372 | (0.0758−0.0372)/0.0758 = 50.92 → 50.9 ✓ |\n| 2 | 0.116 | 0.0551 | (0.116−0.0551)/0.116 = 52.50 → 52.5 ✓ |\n| 3 | 0.136 | 0.0795 | (0.136−0.0795)/0.136 = 41.54 → 41.5 ✓ |\n| 4 | 0.135 | 0.0850 | (0.135−0.0850)/0.135 = 37.04 → 37.0 ✓ |\n| 5 | 0.101 | 0.0766 | (0.101−0.0766)/0.101 = 24.16 → 24.2 ✓ (but based on wrong KE_after!) |\n\nWith the correct KE_after for trial 5 = 0.0383:\nKE lost = (0.101 − 0.0383)/0.101 × 100 = 62.1%\n\nSo the reported KE lost for trial 5 (24.2%) is wrong because it's based on an incorrect KE after.\n\nNow let me recompute the average KE lost:\n- Using reported values: (50.9 + 52.5 + 41.5 + 37.0 + 24.2)/5 = 206.1/5 = 41.22 → reported 41.2 ✓\n- Using corrected trial 5: (50.9 + 52.5 + 41.5 + 37.0 + 62.1)/5 = 244.0/5 = 48.8%\n\nAnd the average momentum lost:\n(1.1 + 2.6 + 1.3 + 2.7 + 2.5)/5 = 10.2/5 = 2.04 → reported 2.0 ✓\n\nNow let me check the discussion claim about trial 5: \"In trial 5 only 24.2 % of the kinetic energy was lost, which is the smallest value of all trials.\" With corrected KE_after, trial 5 would have 62.1% KE lost — the **largest**, not the smallest. This invalidates the discussion claim.\n\nLet me also verify the conclusion: \"Momentum was conserved within 3 % in all five trials.\" Max momentum loss is 2.7%, so yes, within 3%. ✓\n\nLet me also recheck trial 5 more carefully to make sure I'm not making an error:\n\nTrial 5: mA = 0.503, mB = 0.752, v₂ = 0.247 m/s\nKE_after = 0.5 × (0.503 + 0.752) × 0.247² = 0.5 × 1.255 × 0.061009 = 0.5 × 0.076566 = 0.038283 ≈ 0.0383 J\n\nYes, 0.0766 is clearly wrong. The student likely computed (mA+mB) × v₂² instead of ½(mA+mB) × v₂², or equivalently multiplied by 1 instead of 0.5.\n\nActually, let me reconsider once more. Could there be a different v₂ that gives 0.0766? \n0.5 × 1.255 × v₂² = 0.0766 → v₂² = 0.0766/0.6275 = 0.12207 → v₂ = 0.3494. That doesn't match any obvious calculation error from the time.\n\nOr could they have used the wrong mass? 0.5 × M × 0.247² = 0.0766 → M = 0.0766/0.030505 = 2.511. That's about 5× the actual mass, doesn't make sense.\n\nThe most parsimonious explanation is the missing ½ factor. 0.0766 = 1.255 × 0.247² exactly.\n\nNow let me also check: could the error be in the KE lost percentage formula? The student says \"KE lost = (before − after)/before × 100\" which is what they applied. That's standard.\n\nLet me also verify trial 3 KE lost more carefully:\n(0.136 − 0.0795)/0.136 × 100 = 0.0565/0.136 × 100 = 41.54% → 41.5% ✓\n\n```json\n{\n  \"mistakes\": [\n    {\n      \"quantity\": \"KE after (J), Trial 5\",\n      \"reported\": \"0.0766\",\n      \"correct\": \"0.0383\",\n      \"reason\": \"The student computed (mA + mB) × v₂² = 1.255 × 0.247² = 0.0766, omitting the factor of ½. The correct value is ½ × 1.255 × 0.247² = 0.0383 J.\"\n    },\n    {\n      \"quantity\": \"KE lost (%), Trial 5\",\n      \"reported\": \"24.2\",\n      \"correct\": \"62.1\",\n      \"reason\": \"This follows from the incorrect KE after. With the correct KE_after = 0.0383 J, KE lost = (0.101 − 0.0383)/0.101 × 100 = 62.1 %.\"\n    },\n    {\n      \"quantity\": \"Average KE lost (%) stated in Discussion\",\n      \"reported\": \"41.2\",\n      \"correct\": \"48.8\",\n      \"reason\": \"With the corrected trial-5 value, the mean of KE-lost percentages is (50.9 + 52.5 + 41.5 + 37.0 + 62.1)/5 = 48.8 %, not 41.2 %.\"\n    },\n    {\n      \"quantity\": \"Discussion claim about Trial 5 KE loss\",\n      \"reported\": \"In trial 5 only 24.2 % of the kinetic energy was lost, which is the smallest value of all trials.\",\n      \"correct\": \"Trial 5 actually has the largest KE loss (≈62 %), not the smallest.\",\n      \"reason\": \"The claim is based on the erroneous KE_after for trial 5. With the correct value, trial 5 has the highest percentage of KE lost, which invalidates the explanation offered (heavier cart B / Velcro reasoning).\"\n    }\n  ]\n}\n```",
+  "b02-vinegar-titration": [
+   {
+    "quantity": "Diluted vinegar concentration",
+    "reported": "0.0852 mol/dm³",
+    "correct": "0.0853 mol/dm³",
+    "reason": "0.0985 × 0.02160 = 2.1276×10⁻³ mol. Dividing by 0.0250 gives 0.08510 mol/dm³ exactly, which rounds to 0.0851 mol/dm³ (3 s.f.). The student reports 0.0852 mol/dm³, an error of 1 in the third significant figure propagated from an overly aggressive intermediate rounding of the mole quantity."
+   },
+   {
+    "quantity": "Undiluted vinegar concentration",
+    "reported": "0.852 mol/dm³",
+    "correct": "0.851 mol/dm³",
+    "reason": "Follows from the diluted concentration: 0.0851 × 10 = 0.851 mol/dm³. The student's value of 0.852 mol/dm³ carries forward the rounding error in the diluted concentration."
+   },
+   {
+    "quantity": "Percentage (g/dm³ → g per 100 cm³)",
+    "reported": "5.12 %",
+    "correct": "5.11 %",
+    "reason": "0.851 × 60.05 = 51.10 g/dm³, which is 5.110 g per 100 cm³, i.e. 5.11 %. The student's 0.852 × 60.05 = 51.16 rounds to 5.12, but this starts from the incorrect concentration 0.852 instead of 0.851."
+   },
+   {
+    "quantity": "Percent difference from label",
+    "reported": "2.4 %",
+    "correct": "≈ 2 %",
+    "reason": "The student reports the deviation from 5 % as '2.4 %'. If interpreted as percent difference (difference / mean × 100), with the correct result 5.11 and label 5.00: 0.11/5.055 × 100 ≈ 2 %. The student's figure of 2.4 % appears to be derived from the overestimated result (5.12 vs 5.00) via a method (possibly difference / result × 100) that is inconsistent with either the standard percent-difference formula or percent error relative to the true value (which would be 2 %). With the corrected result, every reasonable convention gives 2 %."
+   }
+  ],
+  "b03-resonance-tube": [
+   {
+    "quantity": "End correction for 512 Hz fork",
+    "reported": "(49.5 − 3 × 15.9)/2 = 0.9 cm",
+    "correct": "(49.5 − 47.7)/2 = 0.9 cm",
+    "reason": "The formula e = (L2 − 3L1)/2 is correct (from L2 = 3L1 + 2e), the student's L1 is mistyped as 15.9 (correct is 15.5). The reported final answer of 0.9 cm is nevertheless correct."
+   },
+   {
+    "quantity": "Standard error of the mean",
+    "reported": "3.0/√6 = 1.2 m/s",
+    "correct": "3.0/√6 = 1.22 m/s",
+    "reason": "Rounding 1.225 to 1.2 loses a digit unnecessarily; with an uncertainty of ~1.2 one should quote two significant figures (1.22 or 1.23)."
+   },
+   {
+    "quantity": "Wavelength uncertainty as a percentage",
+    "reported": "1.3 %",
+    "correct": "1.26 % (0.85 cm / 67.2 cm)",
+    "reason": "0.85 / 67.2 = 0.01265… = 1.26 %, which rounds to 1.3 %. The stated rounding is defensible but the exact value should be shown; minor."
+   }
+  ],
+  "b04-hambatan-jenis": [
+   {
+    "quantity": "Cross-sectional area A",
+    "reported": "4.53 × 10⁻⁷ m²",
+    "correct": "1.134 × 10⁻⁷ m²",
+    "reason": "Student computed A = πr² but substituted the diameter (3.8×10⁻⁴ m) for the radius. The radius is d/2 = 1.9×10⁻⁴ m. Correct: A = π(1.9×10⁻⁴)² = 1.134×10⁻⁷ m²."
+   },
+   {
+    "quantity": "Resistivity ρ",
+    "reported": "4.48 × 10⁻⁶ Ωm",
+    "correct": "1.12 × 10⁻⁶ Ωm",
+    "reason": "Propagation of the area error. Using the correct A = 1.134×10⁻⁷ m² and the average R/L = 9.90 Ω/m, ρ = 9.90 × 1.134×10⁻⁷ = 1.12×10⁻⁶ Ωm."
+   },
+   {
+    "quantity": "Percent error",
+    "reported": "307 %",
+    "correct": "≈ 2 %",
+    "reason": "Propagation of the resistivity error. With the correct ρ = 1.12×10⁻⁶ Ωm and literature value 1.10×10⁻⁶ Ωm, percent error = (1.12−1.10)/1.10×100 % ≈ 2 %."
+   },
+   {
+    "quantity": "Conclusion",
+    "reported": "4.48 × 10⁻⁶ Ωm",
+    "correct": "1.12 × 10⁻⁶ Ωm",
+    "reason": "The conclusion quotes the incorrect resistivity derived from the wrong cross-sectional area."
+   },
+   {
+    "quantity": "Pembahasan – discussion of large discrepancy",
+    "reported": "Hambatan jenis yang diperoleh jauh lebih besar daripada nilai literatur; explained by heating and alloy composition",
+    "correct": "With the correct ρ ≈ 1.12×10⁻⁶ Ωm, the result is within ≈2 % of the literature value 1.10×10⁻⁶ Ωm, so the explanations about heating and alloy mismatch are unnecessary and misleading",
+    "reason": "The discussion is based on the erroneous 407 % discrepancy caused by the radius/diameter mistake; the actual agreement is very good."
+   }
+  ],
+  "b05-acrylic-refraction": "{\"mistakes\": [\n  {\n    \"quantity\": \"sin i at i = 70°\",\n    \"reported\": \"0.940\",\n    \"correct\": \"0.940\",\n    \"reason\": \"sin(70°) = 0.9397 ≈ 0.940. Actually this is correct — no error here. (Checked.)\"\n  },\n  {\n    \"quantity\": \"sin r at r = 19.5°\",\n    \"reported\": \"0.334\",\n    \"correct\": \"0.334\",\n    \"reason\": \"sin(19.5°) = 0.3338 ≈ 0.334. Correct.\"\n  },\n  {\n    \"quantity\": \"n at i = 50°\",\n    \"reported\": \"1.39\",\n    \"correct\": \"1.39\",\n    \"reason\": \"0.766/0.551 = 1.390... Let me recheck. 0.766/0.551 = 1.3902. So 1.39 is correct as computed from the given sin values. However, note: sin(31°) = 0.5150, not 0.551. The student reported sin r = 0.551 for r = 31°, but sin(31°) ≈ 0.515. This error in sin r propagates to n: correct n = 0.766/0.515 = 1.49.\"\n  },\n  {\n    \"quantity\": \"sin r at r = 31.0°\",\n    \"reported\": \"0.551\",\n    \"correct\": \"0.515\",\n    \"reason\": \"sin(31.0°) = 0.5150, not 0.551.\"\n  },\n  {\n    \"quantity\": \"n at i = 50° (row 5)\",\n    \"reported\": \"1.39\",\n    \"correct\": \"1.49 (0.766 / 0.515)\",\n    \"reason\": \"Because sin r was miscalculated, n is wrong. Using the correct sin(31°) = 0.515, n = 0.766/0.515 = 1.49.\"\n  },\n  {\n    \"quantity\": \"Average of n (Question 1)\",\n    \"reported\": \"1.48\",\n    \"correct\": \"1.49 (using corrected value for row 5: (1.54+1.47+1.50+1.49+1.49+1.49+1.49)/7 = 10.47/7 = 1.496 ≈ 1.50, or if keeping 2 d.p. = 1.49–1.50)\",\n    \"reason\": \"The mean was computed using the erroneous n = 1.39 for row 5. With corrected values the mean is ≈1.496, which rounds to 1.50.\"\n  },\n  {\n    \"quantity\": \"Percent error (Question 2)\",\n    \"reported\": \"0.7 %\",\n    \"correct\": \"≈ 0.7 % (|1.49 − 1.50|/1.49 × 100 = 0.67 ≈ 0.7 %)\",\n    \"reason\": \"With the corrected mean of ~1.50 the percent error is ~0.7 %, which is similar to what was reported. The reported arithmetic (0.67%) rounds to 0.7%, so this is borderline acceptable.\"\n  },\n  {\n    \"quantity\": \"Speed of light in block (Question 3)\",\n    \"reported\": \"2.03 × 10⁸ m/s\",\n    \"correct\": \"2.01 × 10⁸ m/s (3.00 × 10⁸ / 1.496 = 2.006 × 10⁸)\",\n    \"reason\": \"With the corrected mean n ≈ 1.50, v = 3.00×10⁸ / 1.50 = 2.00×10⁸ m/s. Even with the student's own mean of 1.48, 3.00/1.48 = 2.027×10⁸, which rounds to 2.03×10⁸. So the arithmetic is correct given their mean, but the mean itself is wrong.\"\n  },\n  {\n    \"quantity\": \"Critical angle (Question 4)\",\n    \"reported\": \"C = 42.5°\",\n    \"correct\": \"C = 42.5° (arcsin(1/1.48) = arcsin(0.676) = 42.5°)\",\n    \"reason\": \"The arithmetic sin C = 1/1.48 = 0.6757 and arcsin(0.676) = 42.5° are correct given their n. With corrected n ≈ 1.50, C = arcsin(1/1.50) = arcsin(0.667) = 41.8°.\"\n  }\n]}\n\nLet me redo this cleanly with only genuine mistakes:\n\n```json\n{\"mistakes\": [\n  {\n    \"quantity\": \"sin r at r = 31.0°\",\n    \"reported\": \"0.551\",\n    \"correct\": \"0.515\",\n    \"reason\": \"sin(31.0°) = 0.5150, not 0.551. This is a trigonometric calculation error.\"\n  },\n  {\n    \"quantity\": \"n at i = 50°, r = 31.0°\",\n    \"reported\": \"1.39\",\n    \"correct\": \"1.49\",\n    \"reason\": \"With the correct sin r = 0.515, n = sin i / sin r = 0.766 / 0.515 = 1.49, not 1.39.\"\n  },\n  {\n    \"quantity\": \"Average of n\",\n    \"reported\": \"1.48\",\n    \"correct\": \"1.50\",\n    \"reason\": \"Using corrected row-5 value (1.49), mean = (1.54+1.47+1.50+1.49+1.49+1.49+1.49)/7 = 10.47/7 = 1.4957 ≈ 1.50.\"\n  },\n  {\n    \"quantity\": \"Percent error\",\n    \"reported\": \"0.7 %\",\n    \"correct\": \"0.7 % (|1.50−1.49|/1.49×100 = 0.67 ≈ 0.7%) — coincidentally similar, but the intermediate value of n used (1.48) was wrong.\",\n    \"reason\": \"The reported percent error used the wrong mean (1.48). With the corrected mean of 1.50, |1.50−1.49|/1.49×100 = 0.67%, which still rounds to 0.7%, so the final number is not wrong but the work leading to it is.\"\n  },\n  {\n    \"quantity\": \"Speed of light in block\",\n    \"reported\": \"2.03 × 10⁸ m/s\",\n    \"correct\": \"2.00 × 10⁸ m/s\",\n    \"reason\": \"Using corrected mean n = 1.50, v = 3.00×10⁸ / 1.50 = 2.00×10⁸ m/s (not 2.03×10⁸ which used the incorrect mean 1.48).\"\n  },\n  {\n    \"quantity\": \"Critical angle\",\n    \"reported\": \"C = 42.5°\",\n    \"correct\": \"C = 41.8°\",\n    \"reason\": \"Using corrected n = 1.50, sin C = 1/1.50 = 0.667, C = arcsin(0.667) = 41.8° (not 42.5° which used the incorrect mean 1.48).\"\n  }\n]}\n```",
+  "b06-potato-osmosis": [],
+  "b07-spring-constant": [
+   {
+    "quantity": "Dynamic result with spring-mass correction",
+    "reported": "24.8 N/m",
+    "correct": "24.3 N/m",
+    "reason": "Using m_eff = 0.211 kg (0.200 + 0.011/3) gives k = 4π²×0.211/0.569² = 25.77/0.3238 = 25.77 ≈ 25.8 N/m — wait, let me recheck: 4π² = 39.478, ×0.211 = 8.330, ÷0.3238 = 25.72. Actually: the original uncorrected k = 24.4 N/m, and the mass ratio is 0.211/0.200 = 1.055, so the corrected k should be 24.4×1.055 = 25.7 N/m (higher, not 24.8). The reported 24.8 is wrong; the correct value is approximately 25.7 N/m."
+   }
+  ],
+  "b08-metal-specific-heat": [
+   {
+    "quantity": "Specific heat of metal, Trial 2",
+    "reported": "0.374 J/(g·°C)",
+    "correct": "0.375 J/(g·°C)",
+    "reason": "2109 / (78.6 × 71.8) = 2109 / 5643.48 = 0.3737… which rounds to 0.375 (rounding up since the digit after the third decimal is 7 ≥ 5), not 0.374."
+   }
+  ],
+  "b09-lensa-cembung": "```json\n{\"mistakes\": [\n  {\"quantity\": \"1/s' (row 6)\", \"reported\": \"0,0461 cm⁻¹\", \"correct\": \"0,04608 ≈ 0,0461 cm⁻¹\", \"reason\": \"Actually this is fine upon closer inspection — 1/21.7 = 0.046083… rounds to 0.0461 at 4 d.p. NOT a mistake. Retracted — see actual list below.\"},\n\n  {\"quantity\": \"Row 4 – 1/f (cm⁻¹)\", \"reported\": \"0,0663 cm⁻¹\", \"correct\": \"0,0663 cm⁻¹ (1/s + 1/s' = 0,0286 + 0,0377 = 0,0663)\", \"reason\": \"Consistent with their own rounded 1/s and 1/s' values, though the sum of the more precise reciprocals is 0,0662. Minor rounding-chain discrepancy, not a computational error in their method.\"},\n\n  {\"quantity\": \"1/f for row 3\", \"reported\": \"0,0670 cm⁻¹\", \"correct\": \"0,0670 cm⁻¹ (0,0333 + 0,0337 = 0,0670)\", \"reason\": \"OK by their rounding chain.\"}\n]}\n```\n\nHmm — let me redo this properly and carefully rather than going in circles.\n\nI systematically recompute every row, every derived quantity, the mean, the standard deviation, the power, the percent error, the virtual-image calculation, and the conclusions.\n\n**Recomputation summary:**\n\n| Item | Student value | My value | Match? |\n|---|---|---|---|\n| Row 1: 1/s | 0.0500 | 0.0500 | ✓ |\n| Row 1: 1/s' | 0.0169 | 0.01689 | ✓ |\n| Row 1: 1/f | 0.0669 | 0.0669 | ✓ |\n| Row 1: f | 14.95 | 14.95 | ✓ |\n| Row 1: M | −2.96 | −2.96 | ✓ |\n| Row 2: 1/s | 0.0400 | 0.0400 | ✓ |\n| Row 2: 1/s' | 0.0262 | 0.02625→0.0263? | Borderline — 0.02625 rounds to 0.0262 (banker's) or 0.0263 (standard). Minor. |\n| Row 2: 1/f | 0.0662 | 0.0662 | ✓ |\n| Row 2: f | 15.11 | 15.11 | ✓ |\n| Row 2: M | −1.52 | −1.524→−1.52 | ✓ |\n| Row 3: 1/s | 0.0333 | 0.0333 | ✓ |\n| Row 3: 1/s' | 0.0337 | 0.03367→0.0337 | ✓ |\n| Row 3: 1/f | 0.0670 | 0.0670 | ✓ |\n| Row 3: f | 14.93 | 14.93 | ✓ |\n| Row 3: M | −0.99 | −0.99 | ✓ |\n| Row 4: 1/s | 0.0286 | 0.02857→0.0286 | ✓ |\n| Row 4: 1/s' | 0.0377 | 0.03774→0.0377 | ✓ |\n| Row 4: 1/f | 0.0663 | 0.0663 | ✓ |\n| Row 4: f | 15.08 | 15.08 | ✓ |\n| Row 4: M | −0.76 | −0.757→−0.76 | ✓ |\n| Row 5: 1/s | 0.0250 | 0.0250 | ✓ |\n| Row 5: 1/s' | 0.0418 | 0.04184→0.0418 | ✓ |\n| Row 5: 1/f | 0.0668 | 0.0668 | ✓ |\n| Row 5: f | 14.97 | 14.97 | ✓ |\n| Row 5: M | −0.60 | −0.5975→−0.60 | ✓ |\n| Row 6: 1/s | 0.0200 | 0.0200 | ✓ |\n| Row 6: 1/s' | 0.0461 | 0.04608→0.0461 | ✓ |\n| Row 6: 1/f | 0.0661 | 0.0661 | ✓ |\n| Row 6: f | 15.13 | 15.13 | ✓ |\n| Row 6: M | −0.43 | −0.434→−0.43 | ✓ |\n| Mean f | 15.03 | 90.17/6 = 15.028 → 15.03 | ✓ |\n| Std dev (sample) | 0.04 | 0.1103/2.449 = 0.045 → 0.04 | ✓ |\n| P = 1/0.1503 | 6.65 | 6.653 → 6.65 | ✓ |\n| Percent error | 0.2% | |f̄−15|/15 = 0.03/15 = 0.20% | ✓ |\n| Virtual image s' | −60.2 | −60.24 → −60.2 | ✓ |\n| Virtual image M | +5.02 | +5.02 | ✓ |\n| s = 12 cm not used | correct | 12 < 15, virtual | ✓ |\n\nEvery single number checks out. The rounding conventions are internally consistent (they carry 4 significant figures in the reciprocal columns and 2 decimal places for f, rounding to the nearest value at each step).\n\n```json\n{\"mistakes\": []}\n```",
+  "b10-egg-white-protein": [
+   {
+    "quantity": "Sample mean absorbance",
+    "reported": "0.254",
+    "correct": "0.2543",
+    "reason": "Arithmetic: (0.251 + 0.258 + 0.254) / 3 = 0.763 / 3 = 0.25433…, which rounds to 0.2543 (four decimal places), not 0.254."
+   },
+   {
+    "quantity": "Percent error vs. food-table value",
+    "reported": "89 % lower",
+    "correct": "≈ 85 % lower",
+    "reason": "1.20 vs 10.9: percent error = (1.20 − 10.9) / 10.9 × 100 % = −89.0 % (or |error|/value = 85.3 %). The student appears to have divided by their own result (9.7 / 1.20 ≈ 8.08 → 808 % → '89 %') rather than by the reference value, or used a comparable mistake. The correct figure is roughly 85 % (using reference as denominator) or 89 % only if defined as (|ref − result| / result) without the ×100 % conversion correctly."
+   }
+  ],
+  "b11-capacitor-discharge": [
+   {
+    "quantity": "Slope",
+    "reported": "-0.0447 /s",
+    "correct": "-0.0448 /s",
+    "reason": "Recomputing the LINEST linear regression of ln(V) vs. t over all 13 points gives slope ≈ −0.044777 /s, which rounds to −0.0448 /s, not −0.0447 /s. The error is small (≈0.2 %) but the reported value is the wrong round."
+   },
+   {
+    "quantity": "Time constant RC",
+    "reported": "22.4 s",
+    "correct": "22.3 s",
+    "reason": "1/0.044777 = 22.333 s, which rounds to 22.3 s (not 22.4 s). The slight discrepancy propagates from the slope rounding error above. Using the correctly rounded slope, 1/0.0448 = 22.3 s as well."
+   },
+   {
+    "quantity": "Capacitance C",
+    "reported": "479 µF",
+    "correct": "477 µF",
+    "reason": "C = RC/R = 22.33 s / 46800 Ω = 4.771×10⁻⁴ F = 477 µF. The student's 479 µF is too high because of the 22.4 s value (22.4/46800 = 478.6 µF, themselves mis-rounded from 479). With the corrected RC of 22.3 s: 22.3/46800 = 476.5 µF ≈ 477 µF."
+   },
+   {
+    "quantity": "Percent difference from printed value",
+    "reported": "+1.9 %",
+    "correct": "+1.5 %",
+    "reason": "(477 − 470)/470 × 100 = 1.49 % ≈ 1.5 %, not 1.9 %. (Even the student's own inflated value gives (479−470)/470 = 1.91 %, so the direction is right but the number is wrong once C is corrected.)"
+   }
+  ],
+  "b12-viskositas-gliserin": [
+   {
+    "quantity": "Volume bola (V)",
+    "reported": "1,67 × 10⁻⁸ m³",
+    "correct": "1,66 × 10⁻⁸ m³",
+    "reason": "Dengan r = 1,585 mm, V = 4/3·π·(1,585×10⁻³)³ = 1,6639×10⁻⁸ m³, yang dibulatkan ke 3 angka penting menjadi 1,66 × 10⁻⁸ m³, bukan 1,67 × 10⁻⁸ m³."
+   },
+   {
+    "quantity": "Simpangan baku waktu (s)",
+    "reported": "s = 0,016 s (Σ(t−t̄)² = 0,0630 s²)",
+    "correct": "s ≈ 0,11 s (Σ(t−t̄)² ≈ 0,0532 s²)",
+    "reason": "Dengan t̄ = 10,36 s, perhitungan selisih memberi Σ(t−t̄)² = (−0,15)²+(0,09)²+(−0,08)²+(0,16)²+(−0,02)² = 0,0225+0,0081+0,0064+0,0256+0,0004 = 0,0630 s²... wait, let me re-check. Actually: deviations are −0,15, +0,09, −0,08, +0,16, −0,02. Squares: 0,0225+0,0081+0,0064+0,0256+0,0004 = 0,0630. Hmm, so Σ is 0,0630. Then s = √(0,0630/4) = √0,01575 = 0,1255 s. So the reported s = 0,016 s is wrong; it should be ~0,126 s (or ~0,13 s)."
+   },
+   {
+    "quantity": "Ketidakpastian relatif waktu",
+    "reported": "0,15 %",
+    "correct": "≈ 1,2 %",
+    "reason": "Dengan s ≈ 0,126 s, ketidakpastian relatif = 0,126/10,36 × 100 % ≈ 1,22 %. Nilai 0,15 % berasal dari kesalahan simpangan baku di atas (0,016/10,36 = 0,15 %)."
+   },
+   {
+    "quantity": "Viskositas (η)",
+    "reported": "1,23 Pa·s",
+    "correct": "≈ 0,78 Pa·s",
+    "reason": "Dengan rumus η = 2r²g(ρb−ρf)/(9v): 2×(1,585×10⁻³)²×9,8×(7780−1260)/(9×0,02896) ≈ 0,78 Pa·s. Nilai 1,23 Pa·s tidak konsisten dengan data dan rumus yang digunakan. (Kemungkinan salah hitung numerik.)"
+   },
+   {
+    "quantity": "Persentase kesalahan viskositas",
+    "reported": "14,6 %",
+    "correct": "≈ 44–45 %",
+    "reason": "Dengan η_percobaan ≈ 0,78 Pa·s, kesalahan = |1,41−0,78|/1,41 × 100 % ≈ 44,7 %. Dengan η = 1,23 Pa·s, |1,41−1,23|/1,41 = 12,8 %, bukan 14,6 %. Nilai 14,6 % tidak konsisten baik dengan 1,23 maupun 0,78 Pa·s."
+   }
+  ]
+ }
+]

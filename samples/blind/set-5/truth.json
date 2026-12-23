@@ -1,0 +1,494 @@
+{
+ "f01-rlc-resonance": {
+  "lab": "general",
+  "subject": "electronics",
+  "language": "en",
+  "planted": [
+   "The current at the half-power frequencies is Imax/√2 = 12.60 mA, as the theory section states, but 8.91 mA is written because the student divided the maximum by 2 instead of √2 (with the right current Table 2 gives 4.62 and 5.50 kHz, so the bandwidth is 0.88 kHz and Q = 5.73).",
+   "At 4.80 kHz the current is 732 mV / 47.2 Ω = 15.51 mA, but 15.15 mA is written in Table 2 because two digits were swapped when copying."
+  ],
+  "kind": [
+   "method",
+   "slip"
+  ],
+  "wrong": [
+   {
+    "written": 8.91,
+    "right": 12.6,
+    "where": "The half-power frequencies are the points where the current has dropped to half of its maximum value, that is to 17.82 mA / 2 = 8.91 mA."
+   },
+   {
+    "written": 15.15,
+    "right": 15.51,
+    "where": "Table 2, row \"4.80\", column \"I (mA)\": 15.15"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 4.34,
+    "where": "In Table 2 this happens at f1 = 4.34 kHz (8.92 mA) and f2 = 5.86 kHz (8.90 mA)."
+   },
+   {
+    "written": 5.86,
+    "where": "In Table 2 this happens at f1 = 4.34 kHz (8.92 mA) and f2 = 5.86 kHz (8.90 mA)."
+   },
+   {
+    "written": 1.52,
+    "where": "The bandwidth is therefore Δf = 5.86 kHz − 4.34 kHz = 1.52 kHz."
+   },
+   {
+    "written": 3.32,
+    "where": "The quality factor is Q = f0/Δf = 5.04 kHz / 1.52 kHz = 3.32."
+   },
+   {
+    "written": 42,
+    "where": "The measured quality factor is 42 % lower than this."
+   },
+   {
+    "written": 3.32,
+    "where": "Table 3, row \"Quality factor\", column \"Measured\": 3.32"
+   },
+   {
+    "written": 1.52,
+    "where": "The bandwidth was found to be 1.52 kHz, which gives a quality factor of 3.32, well below the calculated 5.74."
+   },
+   {
+    "written": 3.32,
+    "where": "The bandwidth was found to be 1.52 kHz, which gives a quality factor of 3.32, well below the calculated 5.74."
+   }
+  ]
+ },
+ "f02-pompa-sentrifugal": {
+  "lab": "general",
+  "subject": "fluid mechanics",
+  "language": "id",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "f03-brass-grain-size": {
+  "lab": "general",
+  "subject": "materials",
+  "language": "en",
+  "planted": [
+   "The five counts of specimen 2 add up to 19 + 22 + 18 + 21 + 23 = 103, but 113 is written in Table 1 because of a carrying error in the sum (with 103 the intercept length is 24.3 µm, G = 7.4, k = 222 and R² = 0.995)."
+  ],
+  "kind": [
+   "slip"
+  ],
+  "wrong": [
+   {
+    "written": 113,
+    "right": 103,
+    "where": "Table 1, row \"2\", column \"Total N\": 113"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 22.1,
+    "where": "Table 2, row \"2\", column \"ℓ (µm)\": 22.1"
+   },
+   {
+    "written": 0.213,
+    "where": "Table 2, row \"2\", column \"ℓ−½ (µm−½)\": 0.213"
+   },
+   {
+    "written": 7.7,
+    "where": "Table 2, row \"2\", column \"G\": 7.7"
+   },
+   {
+    "written": 216.0,
+    "where": "A straight line fitted to HV against ℓ−½ (least squares, spreadsheet) has the intercept H0 = 44 HV and the slope k = 216 HV µm½, with R² = 0.983."
+   },
+   {
+    "written": 0.983,
+    "where": "A straight line fitted to HV against ℓ−½ (least squares, spreadsheet) has the intercept H0 = 44 HV and the slope k = 216 HV µm½, with R² = 0.983."
+   },
+   {
+    "written": 216.0,
+    "where": "The four points follow the Hall–Petch relation with a slope of 216 HV µm½."
+   },
+   {
+    "written": 22.1,
+    "where": "The step from 550 °C to 650 °C changed the intercept length from 22.1 µm to 45.5 µm, which is a factor of 2.1."
+   },
+   {
+    "written": 2.1,
+    "where": "The step from 550 °C to 650 °C changed the intercept length from 22.1 µm to 45.5 µm, which is a factor of 2.1."
+   },
+   {
+    "written": 90.0,
+    "where": "Specimen 2 lies furthest from the fitted line: the line gives 90 HV and we measured 88 HV."
+   },
+   {
+    "written": 216.0,
+    "where": "The hardness follows the Hall–Petch relation with H0 = 44 HV and k = 216 HV µm½."
+   }
+  ]
+ },
+ "f04-sunspot-rotation": {
+  "lab": "general",
+  "subject": "astronomy",
+  "language": "en",
+  "planted": [
+   "Spot 3 was followed from 9 June 06:00 to 14 June 12:00, which is 5 d 6 h = 5.25 days, but 5.6 days is written because the 6 hours were taken as 0.6 of a day (with 5.25 days the rates are 13.24 and 14.22° per day, the period is 25.3 days and the mean is 25.3 days)."
+  ],
+  "kind": [
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 5.6,
+    "right": 5.25,
+    "where": "Table 2, row \"3\", column \"Δt (days)\": 5.6"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 12.41,
+    "where": "Table 2, row \"3\", column \"ωsyn (°/day)\": 12.41"
+   },
+   {
+    "written": 13.4,
+    "where": "Table 2, row \"3\", column \"ωsid (°/day)\": 13.40"
+   },
+   {
+    "written": 26.9,
+    "where": "Table 2, row \"3\", column \"P (days)\": 26.9"
+   },
+   {
+    "written": 6.0,
+    "where": "Its rate is 6.0 % lower than the project sheet gives for 19°."
+   },
+   {
+    "written": 26.9,
+    "where": "Its period of 26.9 days is the longest of the four, although spot 4 is further from the equator."
+   },
+   {
+    "written": 26.9,
+    "where": "The mean sidereal period of my four spots is (25.0 + 25.1 + 26.9 + 25.7) / 4 = 25.7 days."
+   },
+   {
+    "written": 25.7,
+    "where": "The mean sidereal period of my four spots is (25.0 + 25.1 + 26.9 + 25.7) / 4 = 25.7 days."
+   },
+   {
+    "written": 0.3,
+    "where": "That is 0.3 days longer than the standard (Carrington) period of 25.38 days."
+   }
+  ]
+ },
+ "f05-atwood-machine": {
+  "lab": "general",
+  "subject": "mechanics",
+  "language": "en",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "f06-neraca-arus": {
+  "lab": "general",
+  "subject": "physics",
+  "language": "id",
+  "planted": [
+   "B from Part A is the gradient divided by the length of wire inside the field, 4.25 × 10⁻³ / 0.050 = 0.085 T, but 0.053 T is written because the student put in the whole horizontal length of the wire (8.0 cm) instead of the 5.0 cm between the poles."
+  ],
+  "kind": [
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 0.053,
+    "right": 0.085,
+    "where": "B = k/L = 4,25 × 10−3 / 0,080 = 0,053 T."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 8.0,
+    "where": "Panjang kawat L = 8,0 cm = 0,080 m, sehingga"
+   },
+   {
+    "written": 0.08,
+    "where": "Panjang kawat L = 8,0 cm = 0,080 m, sehingga"
+   },
+   {
+    "written": 0.08,
+    "where": "B = k/L = 4,25 × 10−3 / 0,080 = 0,053 T."
+   },
+   {
+    "written": 0.053,
+    "where": "Rata-rata kedua hasil adalah (0,053 + 0,085)/2 = 0,069 T."
+   },
+   {
+    "written": 0.069,
+    "where": "Rata-rata kedua hasil adalah (0,053 + 0,085)/2 = 0,069 T."
+   },
+   {
+    "written": 0.053,
+    "where": "Selisih keduanya terhadap rata-rata adalah (0,085 − 0,053)/0,069 × 100% = 46%."
+   },
+   {
+    "written": 0.069,
+    "where": "Selisih keduanya terhadap rata-rata adalah (0,085 − 0,053)/0,069 × 100% = 46%."
+   },
+   {
+    "written": 46.0,
+    "where": "Selisih keduanya terhadap rata-rata adalah (0,085 − 0,053)/0,069 × 100% = 46%."
+   },
+   {
+    "written": 0.053,
+    "where": "2. Kuat medan magnet yang diperoleh adalah 0,053 T dari Bagian A dan 0,085 T dari Bagian B, dengan rata-rata 0,069 T."
+   },
+   {
+    "written": 0.069,
+    "where": "2. Kuat medan magnet yang diperoleh adalah 0,053 T dari Bagian A dan 0,085 T dari Bagian B, dengan rata-rata 0,069 T."
+   }
+  ]
+ },
+ "f07-heat-exchanger": {
+  "lab": "general",
+  "subject": "thermodynamics",
+  "language": "en",
+  "planted": [
+   "In run 1 the cold stream has the smaller heat capacity rate (167.2 W/K against 209.0 W/K), so qmax is 167.2 × (60.0 − 18.2) = 6989 W and ε = 0.296, but 8736 W is written because the student used the hot-side rate as Cmin in run 1 as well.",
+   "Table 2 shows the largest imbalance in run 2 (7.4 %), but the discussion names run 4 (5.7 %) as the run with the largest imbalance."
+  ],
+  "kind": [
+   "method",
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 8736,
+    "right": 6989,
+    "where": "Table 3, row \"1\", column \"qmax (W)\": 8736"
+   },
+   {
+    "written": 4,
+    "right": 2,
+    "where": "The imbalance was largest in run 4, where 5.7 % of the heat given up by the hot water was not found in the cold water."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 0.237,
+    "where": "Table 3, row \"1\", column \"ε\": 0.237"
+   },
+   {
+    "written": 0.237,
+    "where": "The effectiveness rose from 0.237 to 0.392."
+   },
+   {
+    "written": 0.237,
+    "where": "The effectiveness also rose in every step, from 0.237 in run 1 to 0.392 in run 5."
+   },
+   {
+    "written": 0.237,
+    "where": "The effectiveness lay between 0.237 and 0.392."
+   }
+  ]
+ },
+ "f08-rock-porosity": {
+  "lab": "general",
+  "subject": "geology",
+  "language": "en",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "f09-adsorpsi-arang": {
+  "lab": "general",
+  "subject": "physical chemistry",
+  "language": "id",
+  "planted": [
+   "The fit is made with base-10 logarithms and the intercept is log k = -0.605, so k = 10^(-0.605) = 0.248; the report writes k = 0.546 because the student took the antilogarithm with base e.",
+   "The final concentration in flask 5 is 21.55 x 0.1000/25.00 = 0.0862 M, which is also what the rest of the row was calculated from; Table 2 says 0.0826 M because two digits were swapped while copying."
+  ],
+  "kind": [
+   "method",
+   "slip"
+  ],
+  "wrong": [
+   {
+    "written": 0.546,
+    "right": 0.248,
+    "where": "log k = −0,605, sehingga k = e^(−0,605) = 0,546."
+   },
+   {
+    "written": 0.0826,
+    "right": 0.0862,
+    "where": "Table 2, row \"5\", column \"C akhir (M)\": 0,0826"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 0.546,
+    "where": "Persamaan Freundlich yang diperoleh adalah x/m = 0,546 · C^0,455."
+   },
+   {
+    "written": 0.546,
+    "where": "Nilai k = 0,546 menunjukkan daya jerap arang, yaitu 0,546 g asam asetat per gram arang pada C = 1 M."
+   },
+   {
+    "written": 0.546,
+    "where": "Adsorpsi asam asetat oleh arang aktif pada 27 °C mengikuti isoterm Freundlich dengan n = 2,20 dan k = 0,546."
+   }
+  ]
+ },
+ "f10-daphnia-heart": {
+  "lab": "general",
+  "subject": "biology",
+  "language": "en",
+  "planted": [
+   "At 30 °C the beats were counted for 10 s, so the mean count of 47.4 has to be multiplied by 6, which gives 284.4 beats/min; Table 2 says 189.6 because the student used the factor 4 of the 15 s counts.",
+   "From 112.8 to 266.4 beats/min is an increase of (266.4 - 112.8)/112.8 x 100 % = 136 %; the report says 126 %, an arithmetic slip."
+  ],
+  "kind": [
+   "method",
+   "slip"
+  ],
+  "wrong": [
+   {
+    "written": 189.6,
+    "right": 284.4,
+    "where": "Table 2, row \"30\", column \"Heart rate (beats/min)\": 189.6"
+   },
+   {
+    "written": 126.0,
+    "right": 136.0,
+    "where": "Between 10 and 25 °C the heart rate went up at every step, from 112.8 to 266.4 beats per minute, which is an increase of 126 %."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 189.6,
+    "where": "Table 3, row \"25 to 30\", column \"R2 (beats/min)\": 189.6"
+   },
+   {
+    "written": 0.51,
+    "where": "Table 3, row \"25 to 30\", column \"Q10\": 0.51"
+   },
+   {
+    "written": 189.6,
+    "where": "At 30 °C it dropped to 189.6 beats per minute."
+   },
+   {
+    "written": 0.51,
+    "where": "In the last step it is only 0.51, and a Q10 below 1 means that the rate goes down when it gets warmer."
+   },
+   {
+    "written": 25.0,
+    "where": "The heart rate was highest at 25 °C, with 266.4 beats per minute, and lower at 30 °C."
+   }
+  ]
+ },
+ "f11-infiltrasi-cincin": {
+  "lab": "general",
+  "subject": "soil science",
+  "language": "id",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "f12-light-dark-bottles": {
+  "lab": "general",
+  "subject": "environmental science",
+  "language": "en",
+  "planted": [
+   "Table 2 has the highest net production at 1.0 m (0.300 mg O2 L-1 h-1), not at 0.5 m (0.238); the discussion names 0.5 m because the student expected the brightest depth to win.",
+   "The five layers in Table 3 add up to 1.034 g O2 m-2 h-1; the total is written as 0.934, a carry was forgotten in the sum."
+  ],
+  "kind": [
+   "method",
+   "slip"
+  ],
+  "wrong": [
+   {
+    "written": 0.5,
+    "right": 1.0,
+    "where": "Net production was highest at 0.5 m, the depth with the most light."
+   },
+   {
+    "written": 0.934,
+    "right": 1.034,
+    "where": "Table 3, row \"Total\", column \"GPP (g O2 m−2 h−1)\": 0.934"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 0.934,
+    "where": "Gross production added up over the top 4 m was 0.934 g O2 m−2 h−1, or 3.50 g C m−2 per day."
+   },
+   {
+    "written": 3.5,
+    "where": "Gross production added up over the top 4 m was 0.934 g O2 m−2 h−1, or 3.50 g C m−2 per day."
+   },
+   {
+    "written": 0.934,
+    "where": "That gives 0.934 × 0.375 = 0.350 g C m−2 h−1."
+   },
+   {
+    "written": 0.35,
+    "where": "That gives 0.934 × 0.375 = 0.350 g C m−2 h−1."
+   },
+   {
+    "written": 3.5,
+    "where": "With the 10 h of useful daylight that the booklet sets for September this is 3.50 g C m−2 per day."
+   },
+   {
+    "written": 0.934,
+    "where": "On 9 September Alder Mere had a gross production of 0.934 g O2 m−2 h−1, about 3.50 g C m−2 per day."
+   },
+   {
+    "written": 3.5,
+    "where": "On 9 September Alder Mere had a gross production of 0.934 g O2 m−2 h−1, about 3.50 g C m−2 per day."
+   }
+  ]
+ },
+ "f13-salt-in-crisps": {
+  "lab": "general",
+  "subject": "food science",
+  "language": "en",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "f14-ubinan-padi": {
+  "lab": "general",
+  "subject": "agriculture",
+  "language": "id",
+  "planted": [
+   "For Mekongga the grain yield at 14 % moisture is 6.43 x (100 - 21.9)/(100 - 14) = 5.84 t/ha; Table 2 says 7.08 t/ha, more than the wet grain weighed, because the student turned the moisture factor upside down: 6.43 x 86/78.1."
+  ],
+  "kind": [
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 7.08,
+    "right": 5.84,
+    "where": "Table 2, row \"Mekongga\", column \"GKG (t/ha)\": 7,08"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 7.08,
+    "where": "Setelah hasil dihitung pada kadar air 14%, urutannya berubah dan Mekongga menjadi yang tertinggi dengan 7,08 t/ha karena gabahnya paling kering saat dipanen (KA 21,9%)."
+   },
+   {
+    "written": 6.38,
+    "where": "Rata-rata GKG keempat varietas adalah 6,38 t/ha."
+   },
+   {
+    "written": 7.08,
+    "where": "Hasil GKG tertinggi diperoleh dari Mekongga (7,08 t/ha), disusul Inpari 32 (6,30 t/ha), Cibogo (6,17 t/ha), dan Ciherang (5,96 t/ha), sehingga Mekongga disarankan untuk musim tanam berikutnya."
+   }
+  ]
+ }
+}

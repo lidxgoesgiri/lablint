@@ -1,0 +1,174 @@
+{
+ "b01-cart-collision": {
+  "lab": "general",
+  "subject": "mechanics",
+  "language": "en",
+  "planted": [
+   "kinetic energy after the collision in trial 5 is 0.0383 J, written 0.0766 J (the factor 1/2 was left out)"
+  ],
+  "wrong": [
+   {
+    "written": 0.0766,
+    "right": 0.03828,
+    "where": "Table 1, row 'KE after (J)', trial 5: 0.0766"
+   }
+  ]
+ },
+ "b02-vinegar-titration": {
+  "lab": "general",
+  "subject": "chemistry",
+  "language": "en",
+  "planted": [],
+  "wrong": []
+ },
+ "b03-resonance-tube": {
+  "lab": "general",
+  "subject": "waves",
+  "language": "en",
+  "planted": [
+   "L2 - L1 for the 384 Hz fork is 44.8 cm, written 45.8 cm (slip in the subtraction)",
+   "expected speed of sound at 24.5 °C is 346.1 m/s, written 356.5 m/s (0.6 was added instead of multiplied by T)"
+  ],
+  "wrong": [
+   {
+    "written": 45.8,
+    "right": 44.8,
+    "where": "Table 1, row 384 Hz, column 'L2 − L1 (cm)': 45.8"
+   },
+   {
+    "written": 356.5,
+    "right": 346.1,
+    "where": "For T = 24.5 °C this is 356.5 m/s."
+   }
+  ]
+ },
+ "b04-hambatan-jenis": {
+  "lab": "general",
+  "subject": "electricity",
+  "language": "id",
+  "planted": [
+   "cross-section of the wire is 1.13e-07 m2, written 4.53e-07 m2 (the diameter was used instead of the radius)"
+  ],
+  "wrong": [
+   {
+    "written": 4.53e-07,
+    "right": 1.134e-07,
+    "where": "Diameter rata-rata kawat adalah 0,38 mm = 3,8 × 10^-4 m, sehingga luas penampangnya A = πr^2 = 3,14 × (3,8 × 10^-4)^2 = 4,53 × 10^-7 m^2."
+   }
+  ]
+ },
+ "b05-acrylic-refraction": {
+  "lab": "general",
+  "subject": "optics",
+  "language": "en",
+  "planted": [
+   "sin r for r = 31.0 degrees is 0.515, written 0.551 (digits swapped)"
+  ],
+  "wrong": [
+   {
+    "written": 0.551,
+    "right": 0.515,
+    "where": "table in Part 1, row i = 50°, column 'sin r': 0.551"
+   }
+  ]
+ },
+ "b06-potato-osmosis": {
+  "lab": "general",
+  "subject": "biology",
+  "language": "en",
+  "planted": [
+   "mean change in mass at 0.30 M is 0.6 %, written 1.5 % (the minus sign of the -1.4 % core was overlooked)",
+   "solute potential is -7.8 bar, written -0.59 bar (22 °C was not converted to kelvin)"
+  ],
+  "wrong": [
+   {
+    "written": 1.5,
+    "right": 0.5667,
+    "where": "Table 2, row 'Mean change in mass (%)', column 0.30 M: +1.5"
+   },
+   {
+    "written": -0.59,
+    "right": -7.845,
+    "where": "At room temperature (22 °C) this gives Ψs = -0.59 bar."
+   }
+  ]
+ },
+ "b07-spring-constant": {
+  "lab": "general",
+  "subject": "mechanics",
+  "language": "en",
+  "planted": [],
+  "wrong": []
+ },
+ "b08-metal-specific-heat": {
+  "lab": "general",
+  "subject": "heat",
+  "language": "en",
+  "planted": [
+   "temperature change of the metal in trial 1 is 72.0 °C, written 77.1 °C (the starting temperature of the water was subtracted instead of the final temperature)"
+  ],
+  "wrong": [
+   {
+    "written": 77.1,
+    "right": 72.0,
+    "where": "data table, line 9 'Temperature change of metal (6 − 7)', trial 1: 77.1"
+   }
+  ]
+ },
+ "b09-lensa-cembung": {
+  "lab": "general",
+  "subject": "optics",
+  "language": "id",
+  "planted": [],
+  "wrong": []
+ },
+ "b10-egg-white-protein": {
+  "lab": "general",
+  "subject": "biochemistry",
+  "language": "en",
+  "planted": [
+   "slope of the calibration line is 0.0472, written 0.0412 (a 7 was copied as a 1)",
+   "120 mg/mL is 12.0 g per 100 mL, written 1.20 g per 100 mL (divided by 100 instead of 10)"
+  ],
+  "wrong": [
+   {
+    "written": 0.0412,
+    "right": 0.0472,
+    "where": "The spreadsheet gives the trendline A = 0.0412c + 0.006 with R² = 0.9998."
+   },
+   {
+    "written": 1.2,
+    "right": 12.0,
+    "where": "This is the same as 1.20 g of protein per 100 mL."
+   }
+  ]
+ },
+ "b11-capacitor-discharge": {
+  "lab": "general",
+  "subject": "electricity",
+  "language": "en",
+  "planted": [],
+  "wrong": []
+ },
+ "b12-viskositas-gliserin": {
+  "lab": "general",
+  "subject": "fluids",
+  "language": "id",
+  "planted": [
+   "standard deviation of the fall times is 0,13 s, written 0,016 s (the square root was not taken)",
+   "percent error is 12,8 %, written 14,6 % (divided by the measured value instead of the table value)"
+  ],
+  "wrong": [
+   {
+    "written": 0.016,
+    "right": 0.1255,
+    "where": "Dari data di atas Σ(t − t̄)² = 0,0630 s², sehingga s = 0,016 s."
+   },
+   {
+    "written": 14.6,
+    "right": 12.77,
+    "where": "Persentase kesalahan dihitung dengan |η tabel − η percobaan|/η tabel × 100 % dan hasilnya 14,6 %."
+   }
+  ]
+ }
+}

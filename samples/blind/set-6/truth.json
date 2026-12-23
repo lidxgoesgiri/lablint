@@ -1,0 +1,506 @@
+{
+ "g01-hubble-clusters": {
+  "lab": "general",
+  "subject": "astronomy",
+  "language": "en",
+  "planted": [
+   "Cluster 5: the redshift is (419.0 − 393.4) / 393.4 = 0.0651 by the report's own formula; written is 0.0611, because the student divided by the observed wavelength 419.0 nm instead of the rest wavelength 393.4 nm."
+  ],
+  "kind": [
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 0.0611,
+    "right": 0.0651,
+    "where": "Table 1, row \"5\", column \"z\": 0.0611"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 18330,
+    "where": "Table 1, row \"5\", column \"v (km/s)\": 18330"
+   },
+   {
+    "written": 68.4,
+    "where": "Table 1, row \"5\", column \"H (km/s/Mpc)\": 68.4"
+   },
+   {
+    "written": 71.0,
+    "where": "The average of the seven values is 71.0 km/s/Mpc."
+   },
+   {
+    "written": 71.0,
+    "where": "We take half of this range as the uncertainty, so H₀ = 71.0 ± 3.6 km/s/Mpc."
+   },
+   {
+    "written": 71.0,
+    "where": "With 1 Mpc = 3.09 × 10¹⁹ km we get 1/H₀ = 3.09 × 10¹⁹ / 71.0 = 4.35 × 10¹⁷ s."
+   },
+   {
+    "written": 4.35,
+    "where": "With 1 Mpc = 3.09 × 10¹⁹ km we get 1/H₀ = 3.09 × 10¹⁹ / 71.0 = 4.35 × 10¹⁷ s."
+   },
+   {
+    "written": 1.38,
+    "where": "One year is 3.16 × 10⁷ s, so this is 1.38 × 10¹⁰ years, or 13.8 billion years."
+   },
+   {
+    "written": 13.8,
+    "where": "One year is 3.16 × 10⁷ s, so this is 1.38 × 10¹⁰ years, or 13.8 billion years."
+   },
+   {
+    "written": 71.0,
+    "where": "So z = (405.0 − 393.4) / 393.4 = 0.0295, v = 8850 km/s and d = v / H₀ = 8850 / 71.0 = 125 Mpc."
+   },
+   {
+    "written": 125,
+    "where": "So z = (405.0 − 393.4) / 393.4 = 0.0295, v = 8850 km/s and d = v / H₀ = 8850 / 71.0 = 125 Mpc."
+   },
+   {
+    "written": 71.0,
+    "where": "From seven clusters we found H₀ = 71.0 ± 3.6 km/s/Mpc."
+   },
+   {
+    "written": 1.4,
+    "where": "The value in our textbook is 70 km/s/Mpc, so our result is 1.4 % higher, and the textbook value is well inside our uncertainty."
+   }
+  ]
+ },
+ "g02-screw-jack": {
+  "lab": "general",
+  "subject": "mechanics",
+  "language": "en",
+  "planted": [
+   "Effort for 400 N: the report's own law of the machine P = 0.0453 W + 0.82 gives 0.0453 × 400 + 0.82 = 18.9 N; written is 18.1 N, because the student used only the slope and left out the constant 0.82 N."
+  ],
+  "kind": [
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 18.1,
+    "right": 18.9,
+    "where": "Effort required to raise a load of 400 N, from the law of the machine: P = 0.0453 × 400 = 18.1 N."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 18.1,
+    "where": "The efficiency at this load would be 400 / (18.1 × 82.47) × 100 = 26.8 %."
+   },
+   {
+    "written": 26.8,
+    "where": "The efficiency at this load would be 400 / (18.1 × 82.47) × 100 = 26.8 %."
+   },
+   {
+    "written": 18.1,
+    "where": "4. The effort required to raise a load of 400 N is 18.1 N."
+   }
+  ]
+ },
+ "g03-kuat-tekan-beton": {
+  "lab": "general",
+  "subject": "materials",
+  "language": "id",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "g04-pipe-head-loss": {
+  "lab": "general",
+  "subject": "fluid flow",
+  "language": "en",
+  "planted": [
+   "Run 4: the head loss is 12.6 × 36.5 mm = 0.4599 m by the report's own equation (13.6 − 1) x; written is 0.4964 m, because the student multiplied by 13.6 and forgot the water above the mercury."
+  ],
+  "kind": [
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 0.4964,
+    "right": 0.4599,
+    "where": "Table 2, row \"4\", column \"hf (m)\": 0.4964"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 0.02525,
+    "where": "Table 2, row \"4\", column \"f\": 0.02525"
+   },
+   {
+    "written": 10.9,
+    "where": "Table 2, row \"4\", column \"Difference (%)\": 10.9"
+   },
+   {
+    "written": 10.9,
+    "where": "Its friction factor is 10.9 % above Blasius, while the other five runs are only 1.7 to 3.7 % above it."
+   },
+   {
+    "written": 4.5,
+    "where": "The measured friction factors are on average 4.5 % higher than the Blasius equation for smooth pipes."
+   },
+   {
+    "written": 4.5,
+    "where": "On average the measured values are 4.5 % higher than the Blasius equation."
+   }
+  ]
+ },
+ "g05-astabil-555": {
+  "lab": "general",
+  "subject": "electronics",
+  "language": "id",
+  "planted": [
+   "Rangkaian 3: the measured period is 1,04 + 0,71 = 1,75 ms; written is 1,65 ms, because the student added the two times wrongly.",
+   "Discussion: the largest relative difference in Table 2 is 4,9% for circuit 5; the sentence names circuit 6 (2,7%), which only has the largest gap in Hz."
+  ],
+  "kind": [
+   "slip",
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 1.65,
+    "right": 1.75,
+    "where": "Table 2, row \"3\", column \"T (ms)\": 1,65"
+   },
+   {
+    "written": 6,
+    "right": 5,
+    "where": "Selisih relatif terbesar terdapat pada rangkaian 6."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 606.1,
+    "where": "Table 2, row \"3\", column \"f (Hz)\": 606,1"
+   },
+   {
+    "written": 63.0,
+    "where": "Table 2, row \"3\", column \"D (%)\": 63,0"
+   },
+   {
+    "written": 3.7,
+    "where": "Table 2, row \"3\", column \"Selisih f (%)\": 3,7"
+   }
+  ]
+ },
+ "g06-specific-heat-ratio": {
+  "lab": "general",
+  "subject": "thermodynamics",
+  "language": "en",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "g07-gamma-lead": {
+  "lab": "general",
+  "subject": "physics",
+  "language": "en",
+  "planted": [
+   "9 mm of lead: the corrected rate is 9.03 − 0.41 = 8.62 s⁻¹; written is 8.26 s⁻¹, because the student swapped two digits.",
+   "Mass attenuation coefficient: μ = 0.1049 mm⁻¹ is 1.049 cm⁻¹, so μ/ρ = 1.049 / 11.34 = 0.0925 cm²/g; written is 0.00925 cm²/g, because the student put μ in mm⁻¹ into a formula with the density in g/cm³."
+  ],
+  "kind": [
+   "slip",
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 8.26,
+    "right": 8.62,
+    "where": "Table 1, row \"9\", column \"Corrected rate (s⁻¹)\": 8.26"
+   },
+   {
+    "written": 0.00925,
+    "right": 0.0925,
+    "where": "μ/ρ = 0.1049 / 11.34 = 0.00925 cm²/g"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 2.111,
+    "where": "Table 1, row \"9\", column \"ln (corrected rate)\": 2.111"
+   },
+   {
+    "written": 0.00925,
+    "where": "The linear attenuation coefficient is 0.1049 mm⁻¹, the half-value thickness is 6.61 mm and the mass attenuation coefficient is 0.00925 cm²/g."
+   }
+  ]
+ },
+ "g08-stream-discharge": {
+  "lab": "general",
+  "subject": "environmental science",
+  "language": "en",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "g09-luff-schoorl": {
+  "lab": "general",
+  "subject": "food science",
+  "language": "id",
+  "planted": [
+   "Solution B was made from 50 mL of solution A diluted to 100 mL, so the dilution factor for the sugar after inversion is 250/50 × 100/10 = 50 and the content is 62.62 %; the student used the factor 25 of solution A again (the step 50 mL to 100 mL is missing) and wrote 31.31 %."
+  ],
+  "kind": [
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 31.31,
+    "right": 62.62,
+    "where": "Kadar = 25,18 × 25/2010,6 × 100% = 31,31%"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 31.31,
+    "where": "Kadar = (31,31 − 25,47) × 0,95 = 5,55%"
+   },
+   {
+    "written": 5.55,
+    "where": "Kadar = (31,31 − 25,47) × 0,95 = 5,55%"
+   },
+   {
+    "written": 31.31,
+    "where": "Table 3, row \"Gula setelah inversi\", column \"Kadar (%)\": 31,31"
+   },
+   {
+    "written": 5.55,
+    "where": "Table 3, row \"Sukrosa\", column \"Kadar (%)\": 5,55"
+   },
+   {
+    "written": 31.31,
+    "where": "Setelah inversi kadar gulanya menjadi 31,31%, sehingga sekitar 81% dari gula itu (25,47/31,31) sudah berupa gula pereduksi sebelum inversi."
+   },
+   {
+    "written": 81,
+    "where": "Setelah inversi kadar gulanya menjadi 31,31%, sehingga sekitar 81% dari gula itu (25,47/31,31) sudah berupa gula pereduksi sebelum inversi."
+   },
+   {
+    "written": 31.31,
+    "where": "Kadar gula 31,31% masih memenuhi batas minimal 30% yang tercantum di modul, sedangkan kadar sukrosanya 5,55%."
+   },
+   {
+    "written": 5.55,
+    "where": "Kadar gula 31,31% masih memenuhi batas minimal 30% yang tercantum di modul, sedangkan kadar sukrosanya 5,55%."
+   },
+   {
+    "written": 31.31,
+    "where": "Kecap manis yang diuji mengandung gula pereduksi 25,47%, gula setelah inversi 31,31%, dan sukrosa 5,55%."
+   },
+   {
+    "written": 5.55,
+    "where": "Kecap manis yang diuji mengandung gula pereduksi 25,47%, gula setelah inversi 31,31%, dan sukrosa 5,55%."
+   }
+  ]
+ },
+ "g10-stomata": {
+  "lab": "general",
+  "subject": "biology",
+  "language": "en",
+  "planted": [
+   "0.991 + 0.500 is 1.491; the student wrote 1.591 (adding slip) and took the root of that.",
+   "1 cm² is 100 mm², so 52.4 cm² is 5240 mm² (about 1,130,000 stomata on the leaf); the student converted the area with the length factor 10 and wrote 524 mm²."
+  ],
+  "kind": [
+   "slip",
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 1.591,
+    "right": 1.491,
+    "where": "0.991 + 0.500 = 1.591, and √1.591 = 1.261"
+   },
+   {
+    "written": 524,
+    "right": 5240,
+    "where": "To get a feeling for the numbers I drew round one average sun leaf on squared paper. It covered 52.4 cm2, which is 524 mm2."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 1.261,
+    "where": "0.991 + 0.500 = 1.591, and √1.591 = 1.261"
+   },
+   {
+    "written": 1.261,
+    "where": "t = (34.25 - 21.00) ÷ 1.261 = 10.5"
+   },
+   {
+    "written": 10.5,
+    "where": "t = (34.25 - 21.00) ÷ 1.261 = 10.5"
+   },
+   {
+    "written": 10.5,
+    "where": "With 8 + 8 - 2 = 14 degrees of freedom the critical value at p = 0.05 is 2.145. My value of t = 10.5 is much bigger, so I can reject the null hypothesis."
+   },
+   {
+    "written": 524,
+    "where": "I found no stomata on the upper side, so one leaf has about 215 x 524 = 113,000 stomata, all of them on the lower side."
+   },
+   {
+    "written": 113000,
+    "where": "I found no stomata on the upper side, so one leaf has about 215 x 524 = 113,000 stomata, all of them on the lower side."
+   },
+   {
+    "written": 10.5,
+    "where": "Sun leaves had a mean of 215 stomata per mm2 and shade leaves 132, and the difference is significant (t = 10.5, p < 0.05). A single sun leaf carries roughly 113,000 stomata."
+   },
+   {
+    "written": 113000,
+    "where": "Sun leaves had a mean of 215 stomata per mm2 and shade leaves 132, and the difference is significant (t = 10.5, p < 0.05). A single sun leaf carries roughly 113,000 stomata."
+   }
+  ]
+ },
+ "g11-ikan-lele": {
+  "lab": "general",
+  "subject": "agriculture",
+  "language": "id",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "g12-ester-hydrolysis": {
+  "lab": "general",
+  "subject": "physical chemistry",
+  "language": "en",
+  "planted": [
+   "The mean of the six rate constants at 25.0 °C (3.14, 3.19, 3.19, 3.18, 3.22, 3.18) is 3.18 × 10⁻³ min⁻¹; the student wrote 3.35 × 10⁻³ min⁻¹, which is larger than every single value (averaging slip).",
+   "80 % conversion means x = 0.80, so by equation (1) the fraction left is 0.20 and t = (1/k) ln(1/0.20) = 199 min; the student put the reacted fraction 0.80 into the logarithm and got 27.6 min (Table 2 shows only about 21 % conversion after 30 min)."
+  ],
+  "kind": [
+   "slip",
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 0.00335,
+    "right": 0.00318,
+    "where": "The averages of the six values are k = 3.35 × 10−3 min−1 at 25.0 °C and k = 8.08 × 10−3 min−1 at 35.0 °C."
+   },
+   {
+    "written": 27.6,
+    "right": 199,
+    "where": "From equations (1) and (2), t = (1/k) ln(1/0.80) = 0.2231/(8.08 × 10−3 min−1) = 27.6 min."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 0.00335,
+    "where": "The rate constants were 3.35 × 10−3 min−1 at 25.0 °C and 8.08 × 10−3 min−1 at 35.0 °C, which gives an activation energy of 67.3 kJ mol−1."
+   },
+   {
+    "written": 67.3,
+    "where": "The rate constants were 3.35 × 10−3 min−1 at 25.0 °C and 8.08 × 10−3 min−1 at 35.0 °C, which gives an activation energy of 67.3 kJ mol−1."
+   },
+   {
+    "written": 207,
+    "where": "The half-life t½ = ln 2/k is 207 min at 25.0 °C and 85.8 min at 35.0 °C."
+   },
+   {
+    "written": 3.35,
+    "where": "ln(k2/k1) = ln(8.08/3.35) = 0.8804"
+   },
+   {
+    "written": 0.8804,
+    "where": "ln(k2/k1) = ln(8.08/3.35) = 0.8804"
+   },
+   {
+    "written": 0.8804,
+    "where": "Ea = 8.314 × 0.8804/(1.0884 × 10−4) = 6.73 × 104 J mol−1 = 67.3 kJ mol−1"
+   },
+   {
+    "written": 67300,
+    "where": "Ea = 8.314 × 0.8804/(1.0884 × 10−4) = 6.73 × 104 J mol−1 = 67.3 kJ mol−1"
+   },
+   {
+    "written": 67.3,
+    "where": "Ea = 8.314 × 0.8804/(1.0884 × 10−4) = 6.73 × 104 J mol−1 = 67.3 kJ mol−1"
+   },
+   {
+    "written": 2.5,
+    "where": "Our activation energy is 2.5 % lower than the 69 kJ mol−1 given in the laboratory manual, and warming the mixture by 10 °C made the reaction 2.4 times faster."
+   },
+   {
+    "written": 2.4,
+    "where": "Our activation energy is 2.5 % lower than the 69 kJ mol−1 given in the laboratory manual, and warming the mixture by 10 °C made the reaction 2.4 times faster."
+   },
+   {
+    "written": 0.2231,
+    "where": "From equations (1) and (2), t = (1/k) ln(1/0.80) = 0.2231/(8.08 × 10−3 min−1) = 27.6 min."
+   },
+   {
+    "written": 27.6,
+    "where": "With 80 % conversion after 27.6 min, half an hour in the 35 °C bath would be enough for a small preparation."
+   },
+   {
+    "written": 0.00335,
+    "where": "The acid-catalysed hydrolysis of methyl ethanoate follows a first-order rate law with k = 3.35 × 10−3 min−1 at 25.0 °C and 8.08 × 10−3 min−1 at 35.0 °C. The activation energy is 67.3 kJ mol−1."
+   },
+   {
+    "written": 67.3,
+    "where": "The acid-catalysed hydrolysis of methyl ethanoate follows a first-order rate law with k = 3.35 × 10−3 min−1 at 25.0 °C and 8.08 × 10−3 min−1 at 35.0 °C. The activation energy is 67.3 kJ mol−1."
+   }
+  ]
+ },
+ "g13-specific-gravity": {
+  "lab": "general",
+  "subject": "geology",
+  "language": "en",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "g14-c-organik": {
+  "lab": "general",
+  "subject": "soil science",
+  "language": "id",
+  "planted": [
+   "Table 1 gives Vs = 17,64 mL for sample 3, but the calculation uses 16,74 mL (swapped digits); with the right volume % C is 1,15 and % BO 1,98.",
+   "The discussion says that the water content of the air-dry soil is highest in sample 1; Table 1 shows 9,6 % for sample 4 and only 8,4 % for sample 1, so the highest is sample 4."
+  ],
+  "kind": [
+   "slip",
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 16.74,
+    "right": 17.64,
+    "where": "Contoh 3: (20,44 − 16,74) × 0,4892 × 0,003 × 1,33 × 100/0,4760 = 1,52%"
+   },
+   {
+    "written": 1,
+    "right": 4,
+    "where": "Kadar air tanah kering udara paling tinggi terdapat pada contoh 1, karena bahan organiknya paling banyak dan bahan organik mampu menahan air."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 1.52,
+    "where": "Contoh 3: (20,44 − 16,74) × 0,4892 × 0,003 × 1,33 × 100/0,4760 = 1,52%"
+   },
+   {
+    "written": 1.52,
+    "where": "Table 2, row \"3\", column \"% C\": 1,52"
+   },
+   {
+    "written": 2.62,
+    "where": "Table 2, row \"3\", column \"% BO\": 2,62"
+   },
+   {
+    "written": 1.52,
+    "where": "Tanah sawah (1,81%) memiliki C-organik lebih tinggi daripada tegalan (1,52%). Pada tanah yang tergenang perombakan bahan organik berjalan lebih lambat, sedangkan tegalan sering diolah sehingga bahan organiknya cepat teroksidasi."
+   }
+  ]
+ }
+}
