@@ -133,8 +133,8 @@ test("the example on the landing page needs neither the API nor a model", async 
   await a01.getByRole("button", { name: "Explain" }).click();
   await expect(a01.getByText("Population and sample SD swapped", { exact: true })).toBeVisible();
 
-  // The landing page wakes a sleeping API by asking for the labs and the models. The example asks for nothing.
-  expect(calls.filter((url) => !/\/api\/v1\/(labs|models)$/.test(url))).toEqual([]);
+  // The landing page wakes a sleeping API, then asks for the labs and the models. The example asks for nothing.
+  expect(calls.filter((url) => !/\/api\/v1\/(health|labs|models)$/.test(url))).toEqual([]);
   expect(await asked(request)).toBe(before);
 });
 
