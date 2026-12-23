@@ -213,7 +213,7 @@ export function UploadForm() {
         <Step
           n={3}
           title="Choose the AI model"
-          hint="The model only reads your report. Whichever you pick, the engine does the checking."
+          hint="The model reads your report. Whichever you pick, the engine does the calculations."
         >
           {/* One column: a model name and its badge need the width to stay on one line. */}
           <div role="radiogroup" aria-label="AI model" className="grid gap-2">

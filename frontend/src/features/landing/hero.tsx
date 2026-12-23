@@ -39,8 +39,8 @@ export function Hero() {
             </span>
           </h1>
           <p className="type-lead mt-7 max-w-[34rem] text-muted-foreground">
-            An AI model only reads the structure of your report. A deterministic engine recomputes every mean,
-            uncertainty, fit and conclusion, and shows the calculation behind each flag.
+            An AI model reads your report. A deterministic engine recomputes every mean, uncertainty, fit and
+            conclusion, and shows the calculation behind each flag.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/check" className={buttonVariants({ size: "lg" })}>
