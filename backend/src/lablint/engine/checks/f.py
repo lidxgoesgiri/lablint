@@ -2,7 +2,7 @@
 
 from lablint.engine import fingerprints as fp
 from lablint.engine.checks import expected, make_flag, reported
-from lablint.engine.context import Context, conversion, dimensional, unit_or_none
+from lablint.engine.context import Context, conversion, dimensional, incompatible, unit_or_none
 from lablint.engine.flag import Flag
 from lablint.engine.graph import Claim
 from lablint.engine.regression import fit
@@ -85,6 +85,8 @@ def run(ctx: Context) -> list[Flag]:
         )
         if value_ok and u_ok:
             continue
+        if incompatible(_unit_of(ctx, claim), claim.unit):
+            continue  # the report fitted another column, such as the weight and not the mass
         candidates = fp.regression(qx.values, qy.values, claim.stat) + fp.scaled(
             value, dimensional(claim.unit)
         )

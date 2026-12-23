@@ -193,3 +193,55 @@ def test_an_expression_with_very_many_ways_to_read_it_is_not_searched() -> None:
     text = " ".join(f"{n} {u}," for n in numbers for u in units)
     doc = report(text, "L = 2.304 m")
     assert one(doc, "L = 2.304 m", 2.304, "m", " + ".join(numbers)) == []
+
+
+THROW = "The ball leaves at 6.0 m/s, at {angle} above the floor."
+RANGE = "6.0^2*sin(2*35)/9.81"  # 3.45 m with 70 degrees, 2.84 m with 70 radians
+
+
+@pytest.mark.parametrize("angle", ["35 degrees", "35°", "35 ± 1°", "35 derajat", "35◦"])
+def test_an_angle_that_the_report_gives_in_degrees_is_converted(angle: str) -> None:
+    [r] = one(report(THROW.format(angle=angle), "R = 3.45 m"), "R = 3.45 m", 3.45, "m", RANGE)
+    assert r.expr == "6.0^2*sin(radians(2*35))/9.81"
+    assert flags([r]) == []
+
+
+def test_a_slip_of_the_calculator_is_found_when_the_expression_has_it_too() -> None:
+    doc = report(THROW.format(angle="35 degrees"), "R = 2.84 m")
+    [flag] = flags(one(doc, "R = 2.84 m", 2.84, "m", RANGE))
+    assert flag.fingerprint and flag.fingerprint.code == "M-11"
+    assert flag.expected and flag.expected.value == 3.45
+
+
+@pytest.mark.parametrize(
+    "expr",
+    [
+        "6.0^2*sin(2*35*pi/180)/9.81",
+        "6.0^2*sin(radians(2*35))/9.81",
+        "6.0^2*sin(2*atan(tan(35*pi/180)))/9.81",
+    ],
+)
+def test_an_angle_is_converted_only_once(expr: str) -> None:
+    doc = report(THROW.format(angle="35 degrees"), "R = 3.45 m")
+    [r] = one(doc, "R = 3.45 m", 3.45, "m", expr)
+    assert r.expr == expr
+
+
+def test_a_phase_is_no_angle_in_degrees() -> None:
+    # 0.050 m × sin(35 rad/s × 0.20 s) = 0.050 m × sin 7.0 = 0.0328 m
+    doc = report(
+        "On a track at 35° the cart swings with ω = 35 rad/s, A = 0.050 m.",
+        "At 0.20 s x = 0.0328 m",
+    )
+    [r] = one(doc, "x = 0.0328 m", 0.0328, "m", "0.050*sin(35*0.20)")
+    assert r.expr == "0.050*sin(35*0.20)"
+    assert flags([r]) == []
+
+
+def test_a_column_of_angles_in_degrees_is_converted() -> None:
+    rows = [["θ (°)", "sin θ"], ["10.0", "0.174"], ["20.0", "0.342"], ["30.0", "0.510"]]
+    found = filled(rows, r1c1="sin(r1c0)")
+    assert [r.expr for r in found] == [f"sin(radians({x}))" for x in ("10.0", "20.0", "30.0")]
+    [flag] = flags(found)
+    assert flag.reported and flag.expected
+    assert (flag.reported.value, flag.expected.value) == (0.51, 0.5)

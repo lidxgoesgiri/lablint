@@ -20,7 +20,7 @@ from lablint.engine.checks.recomputed import agrees
 from lablint.engine.expr import ExprError
 from lablint.engine.graph import Recomputation
 from lablint.engine.rounding import mantissa
-from lablint.engine.units import UnitError, parse_unit, ureg
+from lablint.engine.units import Unit, UnitError, parse_unit, ureg
 from lablint.ingestion.units import header_unit
 
 if TYPE_CHECKING:
@@ -69,7 +69,11 @@ _NAMES = {
     "jam": "hour",
     "persen": "%",
 }
-_NAME = re.compile(r"°C|\b(?:M|menit|detik|sekon|jam|persen)\b")
+_NAME = re.compile(r"° ?C|\b(?:M|menit|detik|sekon|jam|persen)\b")
+# LaTeX and some keyboards write another small circle for a degree.
+_CIRCLE = str.maketrans("◦˚º", "°°°")
+_TURN = re.compile(r"\b(?:sin|cos|tan)\(")
+_IN_RADIANS = re.compile(r"pi|radians|asin|acos|atan")
 # The uncertainty between a number and its unit: 9.79 ± 0.05 m/s^2.
 _SPREAD = re.compile(
     r"\s*(?:(?:±|\+/-|\+-)\s*[\d.,]+(?:\s*(?:[eE]|[×x·*]\s*10\s*\^)\s*[-−+]?\d+)?\s*\)?\s*)?"
@@ -77,11 +81,20 @@ _SPREAD = re.compile(
 
 
 @lru_cache(maxsize=4096)
-def _size(text: str) -> Size | None:
-    """The size of a unit such as ``N/mm``. None when ``text`` is no unit of a lab."""
+def _parsed(text: str) -> Unit | None:
+    """The unit ``text``. None when it is no unit of a lab."""
     try:
-        unit = parse_unit(_NAME.sub(lambda m: _NAMES[m[0]], text))
+        name = _NAME.sub(lambda m: _NAMES[m[0].replace(" ", "")], text.translate(_CIRCLE))
+        return parse_unit(name)
     except UnitError:
+        return None
+
+
+@lru_cache(maxsize=4096)
+def _size(text: str) -> Size | None:
+    """The size of a unit such as ``N/mm``."""
+    unit = _parsed(text)
+    if unit is None:
         return None
     if unit == ureg.degree:  # an expression converts its angles by itself
         return _ONE
@@ -101,7 +114,7 @@ def _units_after(text: str) -> Iterator[str]:
     """What may be the unit of the number that ``text`` follows, the longest first."""
     spread = _SPREAD.match(text)
     words = text[spread.end() if spread else 0 :].split()[:3]
-    if words and (words[0][0].isalpha() or words[0][0] in "°µ%"):
+    if words and (words[0][0].isalpha() or words[0][0] in "°◦˚µ%"):
         for n in range(len(words), 0, -1):
             unit = " ".join(words[:n]).rstrip(".,;:")
             yield unit[:-1] if unit.count(")") > unit.count("(") else unit
@@ -109,6 +122,11 @@ def _units_after(text: str) -> Iterator[str]:
 
 def _unit(texts: Sequence[str]) -> Size | None:
     return next(filter(None, map(_size, texts)), None)
+
+
+def _is_degree(texts: Sequence[str]) -> bool:
+    units = map(_parsed, texts)
+    return next((unit for unit in units if unit is not None), None) == ureg.degree
 
 
 def _decades(a: float, b: float) -> float:
@@ -126,7 +144,10 @@ def _scaled(r: Recomputation, times: float) -> Recomputation | None:
     """``r`` with its expression multiplied by ``times``."""
     by, sign = (times, "*") if times > 1 else (1 / times, "/")
     whole = math.isclose(by, round(by), rel_tol=1e-6)
-    expr = f"({r.expr}){sign}{round(by) if whole else f'{by:.10g}'}"
+    return _rewritten(r, f"({r.expr}){sign}{round(by) if whole else f'{by:.10g}'}")
+
+
+def _rewritten(r: Recomputation, expr: str) -> Recomputation | None:
     with contextlib.suppress(ExprError):  # it is too long now
         compute(expr)
         return r.model_copy(update={"expr": expr})
@@ -141,6 +162,7 @@ class Measured:
 
     def line(self, line: list[Recomputation]) -> list[Recomputation]:
         """The cells of one table formula, settled. None of them when the units leave one open."""
+        line = [self._turned(r) for r in line]
         if 2 * sum(map(agrees, line)) >= len(line):
             return line  # the cells vouch for the formula
         settled = [s for r in line if (s := self.settled(r))]
@@ -152,6 +174,7 @@ class Measured:
         None when it differs from the stated number by a power of ten and the units do not tell
         which of the two is right.
         """
+        r = self._turned(r)
         computed = compute(r.expr)
         value, stated = computed.value, self._stated(r)
         # No unit explains numbers this far apart, and their ratio may not fit a float.
@@ -185,6 +208,36 @@ class Measured:
         near = min(possible, key=lambda x: _decades(x, r.value), default=value)
         closer = _decades(near, r.value) + 1 <= _decades(value, r.value)
         return _scaled(r, near / value) if closer else r
+
+    def _turned(self, r: Recomputation) -> Recomputation:
+        """``r`` with the angles in radians that the report writes in degrees.
+
+        A model may leave that out, and then a right number looks like the slip of a calculator.
+        """
+        expr = r.expr
+        for call in reversed([*_TURN.finditer(expr)]):
+            start = end = call.end()
+            depth = 1
+            while depth:
+                depth += {"(": 1, ")": -1}.get(expr[end], 0)
+                end += 1
+            angle = expr[start : end - 1]
+            if self._in_degrees(angle):
+                expr = f"{expr[:start]}radians({angle}){expr[end - 1 :]}"
+        return r if expr == r.expr else _rewritten(r, expr) or r
+
+    def _in_degrees(self, angle: str) -> bool:
+        """The report writes the numbers of ``angle`` in degrees, and nothing converts them."""
+        if _IN_RADIANS.search(angle):
+            return False
+        numbers = {x for x in compute(angle).numbers if x}
+        degrees = {
+            x
+            for x in numbers
+            for value, units in self._by_digits.get(mantissa(x), ())
+            if math.isclose(value, x) and _is_degree(units)
+        }
+        return bool(degrees) and numbers - degrees <= PLAIN
 
     def _possible(self, computed: Computed, stated: set[Size], ten: bool) -> dict[float, list[Way]]:
         """The results that the units of the numbers allow, in a unit of ``stated``.
