@@ -71,5 +71,10 @@ def test_rejected_units(text: str) -> None:
         parse_unit(text)
 
 
+@pytest.mark.parametrize("text", ["J/(kg·°C)", "J/(kg °C)", "J/kg/°C", "J/(kg*degC)"])
+def test_a_degree_celsius_within_a_unit_is_a_kelvin(text: str) -> None:
+    assert (1 * parse_unit(text)).to("J/(kg*K)").magnitude == pytest.approx(1)
+
+
 def test_conversion_uses_registry() -> None:
     assert (1 * ureg.cm).to(ureg.m).magnitude == pytest.approx(0.01)
