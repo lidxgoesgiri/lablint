@@ -17,7 +17,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field, replace
 
 from lablint.engine.arithmetic import compute
-from lablint.engine.checks.recomputed import agrees
+from lablint.engine.checks.recomputed import agrees, correction
 from lablint.engine.expr import ExprError
 from lablint.engine.flag import Flag
 from lablint.engine.graph import MAX_RECOMPUTATIONS, ClaimGraph, Recomputation
@@ -103,14 +103,6 @@ def _with_working(text: str, start: int, end: int) -> tuple[int, int]:
     return at[_working(plain, bisect_left(at, start))], end
 
 
-def _correction(flag: Flag) -> float | None:
-    """The recomputed number of ``flag``, before it was rounded for the reader."""
-    for step in flag.trace:
-        if step.get("step") == "compare":
-            return float(step["computed"])
-    return flag.expected.value if flag.expected else None
-
-
 def hide(
     doc: DocumentModel, flags: list[Flag], proposals: Sequence[Recomputation] = ()
 ) -> tuple[DocumentModel, list[Asked]]:
@@ -143,7 +135,7 @@ def hide(
             unit=flag.reported.unit if flag.reported else None,
             anchor_id=place,
             source_text=anchors.texts[place][0][start:end],
-            correction=_correction(flag),
+            correction=correction(flag),
         )
     blamed = defaultdict[tuple[str, float], list[Recomputation]](list)
     for r in proposals:

@@ -19,7 +19,7 @@ from lablint.engine.arithmetic import Computed, compute
 from lablint.engine.checks.recomputed import agrees
 from lablint.engine.expr import ExprError
 from lablint.engine.graph import Recomputation
-from lablint.engine.rounding import mantissa
+from lablint.engine.rounding import consistent, mantissa
 from lablint.engine.units import Unit, UnitError, parse_unit, ureg
 from lablint.ingestion.units import header_unit
 
@@ -74,6 +74,7 @@ _NAME = re.compile(r"° ?C|\b(?:M|menit|detik|sekon|jam|persen)\b")
 _CIRCLE = str.maketrans("◦˚º", "°°°")
 _TURN = re.compile(r"\b(?:sin|cos|tan)\(")
 _IN_RADIANS = re.compile(r"pi|radians|asin|acos|atan")
+_FIT = re.compile(r"\b(slope|intercept)\((\[[^][]*\]),\s*(\[[^][]*\])\)")
 # The uncertainty between a number and its unit: 9.79 ± 0.05 m/s^2.
 _SPREAD = re.compile(
     r"\s*(?:(?:±|\+/-|\+-)\s*[\d.,]+(?:\s*(?:[eE]|[×x·*]\s*10\s*\^)\s*[-−+]?\d+)?\s*\)?\s*)?"
@@ -169,6 +170,20 @@ class Measured:
         return settled if len(settled) == len(line) else []
 
     def settled(self, r: Recomputation) -> Recomputation | None:
+        """``r`` as the units and the axes of the report have it. None when that stays open.
+
+        A graph of "V against I" names y first, and a model copies that order into slope(x, y).
+        """
+        one = self._in_unit(r)
+        if (one and agrees(one)) or not _FIT.search(r.expr):
+            return one
+        other = _rewritten(r, _FIT.sub(r"\1(\3, \2)", r.expr))
+        other = self._in_unit(other) if other else None
+        # A fit is computed from the table in one step, so it gives every digit.
+        same = other and consistent(other.value, compute(other.expr).value, other.place)
+        return other if same else one
+
+    def _in_unit(self, r: Recomputation) -> Recomputation | None:
         """``r`` with the power of ten that the units give it.
 
         None when it differs from the stated number by a power of ten and the units do not tell

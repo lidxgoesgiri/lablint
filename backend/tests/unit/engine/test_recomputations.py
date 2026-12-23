@@ -533,6 +533,41 @@ def test_a_wrong_formula_is_found_although_the_report_confirms_the_number() -> N
     assert check_report(base.model_copy(update={"recomputations": [accused]})).matches == []
 
 
+@pytest.mark.parametrize("method", [False, True])
+def test_a_result_from_the_right_value_is_not_blamed_for_the_wrong_one(method: bool) -> None:
+    # The report writes 99.2 ohm as 0.0992 ohm, and its percent error comes from the right one.
+    # The flag shows 99 ± 1 ohm, which is 1 % off.
+    text = "R = 0.0992 ± 0.0010 ohm"
+    slope = claim("R", "slope", 0.0992, 4, u=0.0010, unit="ohm", text=text, x="I", y="V")
+    percent = claim("R", "percent_error", 0.8, 1, unit="%")
+    base = graph(
+        column("I", [10.0, 20.0, 30.0, 40.0, 50.0, 60.0], "mA"),
+        column("V", [1.02, 1.98, 3.05, 3.97, 5.03, 5.95], "V"),
+        const("R_nominal", 100.0, "ohm"),
+        slope,
+        percent,
+    )
+    assert [f.check for f in run_checks(base)] == ["F-01"]
+    blamed = result(
+        "Percent error of R",
+        0.8,
+        "abs(0.0992 - 100)/100*100",
+        decimals=1,
+        unit="%",
+        anchor=percent.anchor_id,
+    ).model_copy(update={"method": method})
+    assert [f.check for f in check(blamed, base=base)] == ["F-01"]
+    # With any other number the percent error is a mistake of its own.
+    other = blamed.model_copy(update={"value": 0.6})
+    assert [f.check for f in check(other, base=base)] == ["F-01", "G-04"]
+
+
+def test_a_wrong_result_is_no_excuse_for_itself() -> None:
+    # 8.0/2.0 is 4.0. The 2.0 that it divides by only has the digits of the result.
+    [flag] = check(result("t", 2.0, "8.0/2.0", decimals=1))
+    assert flag.expected is not None and flag.expected.value == 4.0
+
+
 def test_a_wrong_method_wins_over_the_correction_by_the_formula_of_the_report() -> None:
     stated = claim("g", "value", 4.90, 2, unit="m/s^2")  # a slip on top of the missing factor
     base = graph(

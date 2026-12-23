@@ -245,3 +245,30 @@ def test_a_column_of_angles_in_degrees_is_converted() -> None:
     [flag] = flags(found)
     assert flag.reported and flag.expected
     assert (flag.reported.value, flag.expected.value) == (0.51, 0.5)
+
+
+# A line through (10 mA, 1.02 V) to (40 mA, 3.97 V): 0.0992 V/mA. The other way round 10.08 mA/V.
+CURRENTS = "I was 10 mA, 20 mA, 30 mA and 40 mA, and V was 1.02 V, 1.98 V, 3.05 V and 3.97 V."
+V_AGAINST_I = "slope([1.02, 1.98, 3.05, 3.97], [10, 20, 30, 40])"
+
+
+def test_a_line_with_its_axes_exchanged_is_put_right() -> None:
+    # A graph of "V against I" names y first, and a model copies that order.
+    [r] = one(report(CURRENTS, "R = 99.2 ohm"), "R = 99.2 ohm", 99.2, "ohm", V_AGAINST_I)
+    assert r.expr == "(slope([10, 20, 30, 40], [1.02, 1.98, 3.05, 3.97]))*1000"
+    assert flags([r]) == []
+
+
+@pytest.mark.parametrize(
+    "line, value, expr",
+    [
+        ("R = 95.2 ohm", 95.2, V_AGAINST_I),  # wrong in either order
+        ("R = 99.4 ohm", 99.4, V_AGAINST_I),  # also this close, a fit is computed in one step
+        ("The slope is 0.4", 0.4, "slope([10, 20, 30, 40], [3.97, 3.97, 3.97, 3.97])"),
+    ],
+)
+def test_a_line_that_fits_in_neither_order_stays_as_it_is(
+    line: str, value: float, expr: str
+) -> None:
+    [r] = one(report(CURRENTS, line), line, value, None, expr)
+    assert r.expr == expr

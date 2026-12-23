@@ -142,7 +142,7 @@ def _mistake(r: _Result) -> str | None:
 
 def merge(ctx: Context, found: list[Flag]) -> list[Flag]:
     """``found``, the flags of the claim graph, joined with those of the recomputed results."""
-    results = _results(ctx)
+    results = _results(ctx, found)
     right = [r for r in results if r.right]
     kept = [
         f
@@ -220,15 +220,29 @@ def doubtful(flags: list[Flag]) -> list[Flag]:
     ]
 
 
-def _results(ctx: Context) -> list[_Result]:
+def correction(flag: Flag) -> float | None:
+    """The recomputed number of ``flag``, before it was rounded for the reader."""
+    for step in flag.trace:
+        if step.get("step") == "compare":
+            return float(step["computed"])
+        if step.get("step") == "result":
+            return float(step["value"])
+    return flag.expected.value if flag.expected else None
+
+
+def _results(ctx: Context, found: list[Flag]) -> list[_Result]:
     results = []
     for stated in ctx.graph.recomputations:
         with contextlib.suppress(ExprError):
             results.append(_result(stated, _margin(ctx, compute(stated.expr))))
-    wrong = defaultdict[float, list[_Result]](list)
+    wrong = defaultdict[float, list[tuple[float, str, float]]](list)
+    for f in found:
+        value, right = f.reported.value if f.reported else None, correction(f)
+        if f.check in VALUE_CHECKS and value and right is not None:
+            wrong[mantissa(value)].append((value, f.anchor.id, right))
     for r in results:
         if not r.right and r.stated.value:
-            wrong[mantissa(r.stated.value)].append(r)
+            wrong[mantissa(r.stated.value)].append((r.stated.value, r.stated.anchor_id, r.value))
     return [r if r.right else _carried(r, wrong) for r in results]
 
 
@@ -243,17 +257,18 @@ def _margin(ctx: Context, computed: Computed) -> float:
     return ctx.hidden(stat, *names) / abs(value) if value else 0.0
 
 
-def _carried(r: _Result, wrong: Mapping[float, list[_Result]]) -> _Result:
+def _carried(r: _Result, wrong: Mapping[float, list[tuple[float, str, float]]]) -> _Result:
     """``r`` with the wrong results among its inputs put right, when that explains it.
 
-    A result can be right although the number before it was copied wrong. ``wrong`` holds the
-    results by the digits that were written for them, in whatever power of ten they are used.
+    A result can be right although the number before it was copied wrong. ``wrong`` holds what
+    was written, where, and what it should be, by the digits that were written, in whatever power
+    of ten they are used.
     """
     numbers = list(r.computed.numbers)
     for i, x in enumerate(r.computed.numbers):
-        for w in wrong.get(mantissa(x), ()):
-            if w is not r:
-                numbers[i] = x * w.value / w.stated.value
+        for value, anchor, right in wrong.get(mantissa(x), ()):
+            if not r.is_at(value, anchor):
+                numbers[i] = x * right / value
     try:
         other = replace(r, value=r.computed.again(numbers))
     except ExprError:
