@@ -275,8 +275,11 @@ class Measured:
             if math.prod(map(len, ways.values())) > MAX_WAYS:
                 return {}
             found = defaultdict[float, list[Way]](list)
+            columns = [[numbers[i] for i in each] for each in computed.columns]
             for way in product(*ways.values()):
                 sizes = {n: _ONE for n in numbers} | dict(zip(ways, way, strict=True))
+                if any(len({sizes[n] for n in column if n[0]}) > 1 for column in columns):
+                    continue
                 with contextlib.suppress(ExprError):
                     si, *others = (
                         computed.again([n[0] * sizes[n][system] for n in numbers])

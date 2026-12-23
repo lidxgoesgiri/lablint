@@ -271,6 +271,25 @@ class Computed:
         return {i for i, t in enumerate(self._tokens) if _FACTOR.fullmatch(t)}
 
     @property
+    def columns(self) -> list[list[int]]:
+        """Which of the numbers are the cells of one column, and so have one unit.
+
+        The terms of a sum may be different things.
+        """
+        return [
+            [
+                self._index[t.start_pos]
+                for cell in map(_unconverted, column.children)
+                if isinstance(cell, Tree) and _written(cell) is not None
+                for t in cell.scan_values(_is_number)
+            ]
+            for stat in self._tree.find_data("stat")
+            if stat.children[0] != "sum"
+            for column in stat.children[1:]
+            if isinstance(column, Tree)
+        ]
+
+    @property
     def average_of(self) -> tuple[float, ...]:
         """The readings with their signs, when the expression is one plain average."""
         if self.statistic is None or self._tree.data != "stat" or self.statistic[0] != "mean":

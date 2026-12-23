@@ -219,6 +219,23 @@ def test_an_expression_with_very_many_ways_to_read_it_is_not_searched() -> None:
     assert one(doc, "L = 2.304 m", 2.304, "m", " + ".join(numbers)) == []
 
 
+PROFILE = [["Depth (m)", "Rate"], ["0.5", "0.238"], ["1.0", "0.300"], ["2.0", "0.204"]]
+
+
+def test_the_numbers_of_a_column_share_one_unit() -> None:
+    # Only the 0.300 of the rates is written with a unit, in the text. It is no 0.0003 for that.
+    doc = report("The smallest change is 0.3 mg.", "It is highest at 0.5 m.", rows=PROFILE)
+    expr = "at_max([0.5, 1.0, 2.0], [0.238, 0.300, 0.204])"
+    [r] = one(doc, "It is highest at 0.5 m", 0.5, "m", expr)
+    assert r.expr == expr
+
+
+def test_the_terms_of_a_sum_may_have_their_own_units() -> None:
+    doc = report("The dish is 12.5 g and the salt 830 mg.", "Together 13.3 g")
+    [r] = one(doc, "Together 13.3 g", 13.3, "g", "sum([12.5, 830])")
+    assert flags([r]) == []
+
+
 THROW = "The ball leaves at 6.0 m/s, at {angle} above the floor."
 RANGE = "6.0^2*sin(2*35)/9.81"  # 3.45 m with 70 degrees, 2.84 m with 70 radians
 
