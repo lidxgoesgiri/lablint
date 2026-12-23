@@ -214,7 +214,7 @@ class Computed:
         readings = {
             t.start_pos
             for each in self._tree.find_data("list")
-            for item in each.children
+            for item in map(_unconverted, each.children)
             if isinstance(item, Tree) and item.data == "number"
             for t in item.children
             if isinstance(t, Token)
@@ -223,10 +223,12 @@ class Computed:
         for i, token in enumerate(self._tokens):
             mantissa, _, exponent = token.lower().partition("e")
             _, point, decimals = mantissa.partition(".")
-            # A whole number is a count, a power or a factor, 0.5 is one half, and a reading in a
-            # list is the data itself. Any other number may have been rounded before the student
-            # went on with it, also a whole one that is written with its point: 24.
+            # A whole number is a count, a power or a factor, 0.001 is a factor too, 0.5 is one
+            # half, and a reading in a list is the data itself. Any other number may have been
+            # rounded before the student went on with it, also a whole one with its point: 24.
             if not point or token == "0.5" or token.start_pos in readings:
+                continue
+            if _FACTOR.fullmatch(token):
                 continue
             moved = list(self.numbers)
             moved[i] += 0.5 * 10.0 ** (int(exponent or 0) - len(decimals))
@@ -282,21 +284,18 @@ class Computed:
     def statistic(self) -> tuple[str, list[list[float]]] | None:
         """Name and columns, when the expression is one statistic of written numbers.
 
-        At most a conversion of units comes after it, so nothing was rounded on the way.
+        At most a conversion of units comes with it, so nothing was rounded on the way. The
+        columns hold the numbers as written, also when the conversion stands in the list.
         """
-        node: Tree[Token] | Token = self._tree
-        while isinstance(node, Tree) and node.data in ("mul", "div"):
-            left, right = node.children
-            if _is_conversion(right):
-                node = left
-            elif node.data == "mul" and _is_conversion(left):
-                node = right
-            else:
-                return None
+        node = _unconverted(self._tree)
         if not (isinstance(node, Tree) and node.data == "stat"):
             return None
         name, *lists = node.children
-        columns = [[_written(x) for x in each.children] for each in lists if isinstance(each, Tree)]
+        columns = [
+            [_written(_unconverted(x)) for x in each.children]
+            for each in lists
+            if isinstance(each, Tree)
+        ]
         plain = [[x for x in each if x is not None] for each in columns]
         return (str(name), plain) if plain == columns else None
 
@@ -335,6 +334,19 @@ def _squared(node: object) -> list[Tree[Token] | Token]:
         return [left] if _written(right) == 2 else []
     a, b = _squared(left), _squared(right)
     return [*a, *b] if a and b else []
+
+
+def _unconverted(node: Tree[Token] | Token) -> Tree[Token] | Token:
+    """``node`` without the conversion of units around it: ``10.0`` of ``10.0/1000``."""
+    while isinstance(node, Tree) and node.data in ("mul", "div"):
+        left, right = node.children
+        if _is_conversion(right):
+            node = left
+        elif node.data == "mul" and _is_conversion(left):
+            node = right
+        else:
+            break
+    return node
 
 
 def _is_conversion(node: object) -> bool:

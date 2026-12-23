@@ -324,6 +324,14 @@ def test_a_needless_unit_conversion_does_not_blow_up_the_correction() -> None:
     assert flag.expected is not None and flag.expected.value == 7.9
 
 
+@pytest.mark.parametrize("expr", ["23.47 * 0.001", "0.01 * 23.47 * 0.1", "23.47 / 1000"])
+def test_a_conversion_factor_is_exact(expr: str) -> None:
+    # Read as a rounded number, 0.001 could be 0.0015, and 0.034 would pass for 0.0235.
+    [flag] = check(result("Volume", 0.034, expr, decimals=3, unit="L"))
+    assert flag.check == "A-02"
+    assert flag.expected is not None and flag.expected.value == 0.023
+
+
 def test_a_power_of_ten_next_to_a_unit_conversion_is_only_a_warning() -> None:
     # Either the student or the model slipped a unit, so nobody is accused.
     [flag] = check(result("Density", 7.87, "54.3/(56.9-50.0)*1000", decimals=2, unit="g/cm^3"))
@@ -413,6 +421,31 @@ def test_a_fit_of_rounded_results_may_differ_in_its_last_digits() -> None:
                    anchor=slope.anchor_id)  # fmt: skip
     assert run_checks(base) == []
     assert check(again, base=base) == []
+
+
+@pytest.mark.parametrize("item", ["{}/1000", "{}*0.001", "0.001*{}"])
+def test_a_wrong_slope_stays_wrong_when_the_lists_convert_the_unit(item: str) -> None:
+    # The points give 46.8 ohm, whether the current is written in mA or converted in the list.
+    current, voltage = [10.0, 20.0, 30.0, 40.0], [0.52, 0.93, 1.47, 1.90]
+    slope = claim("R", "slope", 47.0, 1, unit="ohm", x="I", y="V")
+    base = graph(
+        column("I", current, "mA", anchor="t-1"), column("V", voltage, "V", anchor="t-1"), slope
+    )
+    converted = ", ".join(item.format(i) for i in current)
+    again = result("Slope R", 47.0, f"slope([{converted}], {voltage})", decimals=1, unit="ohm",
+                   anchor=slope.anchor_id)  # fmt: skip
+    assert [f.check for f in run_checks(base)] == ["F-01"]
+    [flag] = check(again, base=base)
+    assert flag.check == "F-01"
+    assert flag.expected is not None and flag.expected.value == pytest.approx(46.8)
+
+
+def test_a_left_out_reading_is_seen_when_the_list_converts_the_unit() -> None:
+    # 12.5 mm is the average without 20.0. The reader wrote the readings in metres.
+    mean = "mean([10.0/1000, 15.0/1000, 20.0/1000])"
+    [flag] = check(result("Mean", 12.5, mean, decimals=1, unit="mm"))
+    assert flag.severity == "info"
+    assert flag.expected is not None and flag.expected.value == 15.0
 
 
 def test_a_wrong_uncertainty_of_a_confirmed_slope_is_kept() -> None:
