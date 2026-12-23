@@ -222,12 +222,29 @@ def test_an_expression_with_very_many_ways_to_read_it_is_not_searched() -> None:
 PROFILE = [["Depth (m)", "Rate"], ["0.5", "0.238"], ["1.0", "0.300"], ["2.0", "0.204"]]
 
 
-def test_the_numbers_of_a_column_share_one_unit() -> None:
+@pytest.mark.parametrize(
+    "rates", ["0.238, 0.300, 0.204", "0.238 * 1000, 0.300 * 1000, 0.204 * 1000"]
+)
+def test_the_numbers_of_a_column_share_one_unit(rates: str) -> None:
     # Only the 0.300 of the rates is written with a unit, in the text. It is no 0.0003 for that.
     doc = report("The smallest change is 0.3 mg.", "It is highest at 0.5 m.", rows=PROFILE)
-    expr = "at_max([0.5, 1.0, 2.0], [0.238, 0.300, 0.204])"
+    expr = f"at_max([0.5, 1.0, 2.0], [{rates}])"
     [r] = one(doc, "It is highest at 0.5 m", 0.5, "m", expr)
     assert r.expr == expr
+
+
+def test_a_zero_in_a_column_needs_no_unit() -> None:
+    rows = [["Depth", "Rate"], ["0", "0.210"], ["50 cm", "0.238"], ["100 cm", "0.300"]]
+    doc = report("It is highest at 1.00 m.", rows=rows)
+    expr = "at_max([0, 50, 100], [0.210, 0.238, 0.300])"
+    [r] = one(doc, "It is highest at 1.00 m", 1.00, "m", expr)
+    assert flags([r]) == []
+
+
+def test_the_cells_of_a_column_may_be_worked_out_from_different_things() -> None:
+    doc = report("The stones are 12.5 g in 5.00 mL and 13.6 g in 5.20 mL.", "ρ = 2558 kg/m^3")
+    [r] = one(doc, "ρ = 2558 kg/m^3", 2558, "kg/m^3", "mean([12.5/5.00, 13.6/5.20])")
+    assert flags([r]) == []
 
 
 def test_the_terms_of_a_sum_may_have_their_own_units() -> None:

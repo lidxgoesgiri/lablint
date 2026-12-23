@@ -647,6 +647,26 @@ def test_f01_other_axes_explain_a_whole_line_or_nothing(
     assert summary(flags_of(_ohm(*claims))) == [("F-01", None)]
 
 
+def test_f01_a_wrong_slope_is_found_when_the_reading_swaps_the_axes() -> None:
+    # 4.23 s²/m can only be T² over L, and the points give 4.03.
+    g = graph(
+        column("L", [40.0, 50.0, 60.0, 70.0, 80.0, 90.0], "cm"),
+        column("T2", [1.618, 2.014, 2.427, 2.819, 3.236, 3.629], "s^2"),
+        claim("k", "slope", 4.23, 2, unit="s^2/m", x="T2", y="L"),
+    )
+    [flag] = flags_of(g)
+    assert flag.expected and flag.expected.value == pytest.approx(4.03, abs=0.005)
+
+
+def test_f01_the_axes_stay_when_the_unit_fits_both_ways() -> None:
+    g = graph(
+        column("V_in", [1.0, 2.0, 3.0, 4.0], "V"),
+        column("V_out", [2.1, 4.0, 6.1, 8.0], "V"),
+        claim("gain", "slope", 1.98, 2, unit="V/V", x="V_in", y="V_out"),
+    )
+    assert flags_of(g) == []
+
+
 # --- G: conclusions --------------------------------------------------------------------------
 
 

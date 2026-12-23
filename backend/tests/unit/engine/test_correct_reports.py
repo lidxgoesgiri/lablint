@@ -585,6 +585,7 @@ def test_the_unit_of_a_slope_tells_that_the_line_is_not_of_these_columns() -> No
         [("slope", 0.499, 3), ("intercept", 0.303, 3), ("r2", 0.99994, 5)],  # log T against log L
         [("slope", 0.4993, 4), ("intercept", 0.697, 3)],  # ln T against ln L
         [("slope", 4.03, 2), ("intercept", 0.00, 2)],  # T² against L
+        [("slope", 2.007, 3), ("intercept", 0.002, 3)],  # T against √L
     ],
 )
 def test_a_line_on_other_axes_accuses_nobody(line: list[tuple[str, float, int]]) -> None:
@@ -592,6 +593,17 @@ def test_a_line_on_other_axes_accuses_nobody(line: list[tuple[str, float, int]])
     # slope of 1.26, an intercept of 0.78 and r² 0.9966.
     stated = [claim("b", stat, value, places, x="L", y="T") for stat, value, places in line]
     assert run_checks(_squares(*stated)) == []
+
+
+def test_a_line_against_one_over_a_column_accuses_nobody() -> None:
+    # Boyle's law: p against 1/V. The columns themselves give 132.14 kPa and 93.5 %.
+    report = graph(
+        column("V", [20.0, 25.0, 30.0, 40.0, 50.0], "mL", anchor="t-1"),
+        column("p", [101.2, 81.1, 67.4, 50.8, 40.4], "kPa", anchor="t-1"),
+        claim("p0", "intercept", 0.02, 2, unit="kPa", x="V", y="p"),
+        claim("R2", "r2", 99.997, 3, unit="percent", x="V", y="p"),
+    )
+    assert run_checks(report) == []
 
 
 def test_a_report_without_uncertainties_is_not_told_to_use_them() -> None:
