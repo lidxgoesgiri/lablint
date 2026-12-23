@@ -640,6 +640,33 @@ def test_the_highest_of_the_results_in_a_table_has_no_hidden_digits() -> None:
     assert flag.expected is not None and flag.expected.value == 31.9
 
 
+def test_the_sum_of_results_in_a_table_may_use_digits_the_table_hides() -> None:
+    # 0.014994 + 0.047850 + 0.086868 + 0.111936 + 0.065730 + 0.019680 = 0.347058
+    flows = {
+        0.015: "0.147*0.17*0.60",
+        0.048: "0.275*0.29*0.60",
+        0.087: "0.381*0.38*0.60",
+        0.112: "0.424*0.44*0.60",
+        0.066: "0.313*0.35*0.60",
+        0.020: "0.164*0.20*0.60",
+    }
+    cells = [
+        result("q", value, expr, decimals=3, anchor=f"t-1:r{r}:c5")
+        for r, (value, expr) in enumerate(flows.items(), 1)
+    ]
+    base = graph(column("q", list(flows), "m^3/s"))
+
+    def total(value: float) -> Recomputation:
+        return result("Sum of q", value, f"sum({list(flows)})", decimals=3, anchor="t-1:r7:c5")
+
+    assert check(*cells, total(0.347), base=base) == []
+    [flag] = check(*cells, total(0.374), base=base)
+    assert flag.reported is not None and flag.reported.value == 0.374
+    # Readings have no other digits than the ones in the table.
+    [flag] = check(cells[0], total(0.347), base=base)
+    assert flag.reported is not None and flag.reported.value == 0.347
+
+
 def test_a_unit_that_the_report_forgot_to_convert_is_shown_converted() -> None:
     # The formula takes km: 12·√0.3184 = 6.77 mm. Without the conversion it is the student's 214.1.
     wrong = result("Tolerance", 214.1, "12*sqrt(318.4/1000)", decimals=1, unit="mm")
