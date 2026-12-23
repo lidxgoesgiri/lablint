@@ -15,6 +15,7 @@ import re
 from bisect import bisect_left, bisect_right
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from decimal import Decimal
 from functools import lru_cache
 from itertools import zip_longest
 from typing import Any, get_args
@@ -36,7 +37,7 @@ from lablint.engine.graph import (
 )
 from lablint.engine.rounding import mantissa
 from lablint.engine.units import UnitError, parse_unit
-from lablint.extraction.measured import CONSTANTS, PLAIN, Measured
+from lablint.extraction.measured import CONSTANTS, PLAIN, Measured, scaled, split_power
 from lablint.extraction.schema import (
     ItemKind,
     LLMFormula,
@@ -542,7 +543,14 @@ def _recomputation(
                 source_text=text,
             )
         return None
-    return None
+    power, unit = split_power(raw.unit or "")
+    if not power:
+        return None
+    # The report writes 3.35 × 10^-3 1/min, and the model gives 3.35 in 10^-3 1/min.
+    value = float(Decimal(str(raw.value)).scaleb(power))
+    whole = raw.model_copy(update={"value": value, "unit": unit})
+    one = _recomputation(whole, anchors, written, taken, restated=restated)
+    return one if one is None or agrees(one) else scaled(one, 10.0**power)
 
 
 def _element(anchor_id: str) -> str:

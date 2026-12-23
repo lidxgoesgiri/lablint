@@ -172,6 +172,64 @@ def test_a_power_of_ten_that_the_report_forgot_stays_wrong() -> None:
     assert flag.expected and flag.expected.value == 0.0492
 
 
+RATES = [
+    ["Time (min)", "k (10^−3 min^−1)"],
+    *(["40", "3.14"], ["80", "3.19"], ["120", "3.19"]),
+    *(["160", "3.18"], ["200", "3.22"], ["240", "3.18"]),
+]
+
+
+@pytest.mark.parametrize(("stated", "corrected"), [("3.18", None), ("3.35", 0.00318)])
+def test_a_power_of_ten_that_the_model_gives_with_the_unit_belongs_to_the_number(
+    stated: str, corrected: float | None
+) -> None:
+    # 19.10 / 6 = 3.183
+    line = f"k = {stated} × 10^−3 min^−1"
+    mean = "mean([3.14, 3.19, 3.19, 3.18, 3.22, 3.18])"
+    found = recomputed(
+        report("Rates at 25.0 °C.", line, rows=RATES),
+        **{"value": float(stated), "unit": "10^-3 min^-1", "expr": mean, "source_text": line},
+    )
+    assert [(r.value, r.unit, r.decimals) for r in found] == [(float(f"{stated}e-3"), "min^-1", 5)]
+    assert [f.expected and f.expected.value for f in flags(found)] == (
+        [corrected] if corrected else []
+    )
+
+
+@pytest.mark.parametrize("expr", ["35.19*400^3/(48*229.7)", "35.19*400^3/(48*229.7)/100000"])
+@pytest.mark.parametrize(("stated", "corrected"), [("2.04", None), ("2.40", 204000.0)])
+def test_the_expression_may_give_the_number_with_or_without_that_power(
+    expr: str, stated: str, corrected: float | None
+) -> None:
+    line = f"E = {stated} × 10⁵ N/mm²"
+    found = one(report(BEAM, line), line, float(stated), "10^5 N/mm^2", expr)
+    assert [(r.value, r.unit) for r in found] == [(float(f"{stated}e5"), "N/mm^2")]
+    assert [f.expected and f.expected.value for f in flags(found)] == (
+        [corrected] if corrected else []
+    )
+
+
+def test_an_expression_that_gives_the_whole_number_is_not_changed() -> None:
+    line = "The strain is ε = 0.0124/50.0 = 0.248 × 10^−3"
+    [r] = one(report(line), line, 0.248, "10^−3", "0.0124/50.0")
+    assert (r.value, r.unit, r.expr) == (0.000248, None, "0.0124/50.0")
+
+
+def test_a_large_power_of_ten_stays_readable_in_the_expression() -> None:
+    line = "h = 3.85 × 10^−15 V s × 1.602 × 10^−19 C = 6.17 × 10^−34 J s"
+    [r] = one(report(line), line, 6.17, "10^-34 J s", "3.85*1.602")
+    assert (r.value, r.expr) == (6.17e-34, "(3.85*1.602)/1e+34")
+    assert flags([r]) == []
+
+
+def test_a_number_that_the_report_writes_without_the_power_stays_as_it_is() -> None:
+    cell = {"value": 3.19, "unit": "10^-3 min^-1", "expr": "ln(23.80/20.95)/40*1000"}
+    doc = report("23.80 mL and 20.95 mL.", "k is 3.19 (10^−3 min^−1) after 40 min")
+    [r] = recomputed(doc, **cell, source_text="k is 3.19")
+    assert (r.value, r.unit) == (3.19, "10^-3 min^-1")
+    assert recomputed(doc, **{**cell, "value": 3.91}, source_text="k is 3.19") == []
+
+
 def test_ten_swings_are_no_conversion() -> None:
     # 4π² × 1.00 m / (2.01 s)² = 9.77 m/s². Without the division by ten it is 0.0977.
     doc = report("10 swings of a 1.00 m pendulum took 20.1 s.", "g = 0.0977 m/s²")

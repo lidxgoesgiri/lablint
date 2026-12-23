@@ -94,19 +94,25 @@ def _parsed(text: str) -> Unit | None:
         return None
 
 
+def split_power(unit: str) -> tuple[int, str]:
+    """The power of ten that ``unit`` starts with, and the rest of it: 8 and m for 10^8 m."""
+    scale = _SCALE.match(unit)
+    if scale is None:
+        return 0, unit
+    exponent = unicodedata.normalize("NFKC", scale[1] or scale[2])
+    return int(re.sub("[−–]", "-", exponent)), unit[scale.end() :]
+
+
 @lru_cache(maxsize=4096)
 def _size(text: str) -> Size | None:
     """The size of a unit such as ``N/mm`` or ``10^8 m``."""
-    scale = _SCALE.match(text)
-    unit = _parsed(text[scale.end() :] if scale else text)
+    power, name = split_power(text)
+    unit = _parsed(name)
     if unit is None:
         return None
     if unit == ureg.degree:  # an expression converts its angles by itself
         return _ONE
-    si = float(ureg.Quantity(1.0, unit).to_base_units().magnitude)
-    if scale:
-        exponent = unicodedata.normalize("NFKC", scale[1] or scale[2])
-        si *= 10.0 ** int(re.sub("[−–]", "-", exponent))
+    si = float(ureg.Quantity(1.0, unit).to_base_units().magnitude) * 10.0**power
     powers = {d: float(cast(float, p)) for d, p in unit.dimensionality.items()}
     other = math.prod(_OTHER[d] ** p for d, p in powers.items())
     return si, si * other, si / other
@@ -148,11 +154,11 @@ def _overlooks(model: Way, report: Way) -> bool:
     return all(b in seen for a, b in zip(model, report, strict=True) if a != b)
 
 
-def _scaled(r: Recomputation, times: float) -> Recomputation | None:
+def scaled(r: Recomputation, times: float) -> Recomputation | None:
     """``r`` with its expression multiplied by ``times``."""
     by, sign = (times, "*") if times > 1 else (1 / times, "/")
     whole = math.isclose(by, round(by), rel_tol=1e-6)
-    return _rewritten(r, f"({r.expr}){sign}{round(by) if whole else f'{by:.10g}'}")
+    return _rewritten(r, f"({r.expr}){sign}{round(by) if whole else by:.10g}")
 
 
 def _rewritten(r: Recomputation, expr: str) -> Recomputation | None:
@@ -220,7 +226,7 @@ class Measured:
                 for i, x in enumerate(computed.numbers)
                 if x and i not in computed.factors
             )
-            return _scaled(r, right / value) if units else None
+            return scaled(r, right / value) if units else None
         if proven is not None:
             return r
         shift = round(math.log10(abs(r.value / value)))
@@ -229,7 +235,7 @@ class Measured:
         # The correction shown to the student should not carry a slip of the model.
         near = min(possible, key=lambda x: _decades(x, r.value), default=value)
         closer = _decades(near, r.value) + 1 <= _decades(value, r.value)
-        return _scaled(r, near / value) if closer else r
+        return scaled(r, near / value) if closer else r
 
     def _turned(self, r: Recomputation) -> Recomputation:
         """``r`` with the angles in radians that the report writes in degrees.
