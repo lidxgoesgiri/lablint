@@ -62,9 +62,10 @@ _GROUPED_SCI = re.compile(
     r"\s*(?P<pow>(?:[eE]|[×x·*]\s*10\s*\^)\s*[-−+]?\d+)"
 )
 _PLUS_MINUS_BEFORE = re.compile(r"(?:±|\+/-|\+-)\D*$")
-# A number such as 9,81, -0.5, 1.250.000, 1,2 × 10^-3 or 6.02e23. The 2 of m/s^2 is not.
+# A number such as 9,81, -0.5, 1.250.000, 1,2 × 10^-3 or 6.02e23. The 2 of m/s^2 is not, and the
+# hyphen of +/-0.06 is no minus.
 _NUMBER = re.compile(
-    r"(?<![\w.,^])(?<!\^[-−])(?P<sign>[-−]?)(?P<digits>\d+(?:[.,]\d+)*)"
+    r"(?<![\w.,^])(?<!\^[-−])(?P<sign>(?:(?<!\+)(?<!\+/)[-−])?)(?P<digits>\d+(?:[.,]\d+)*)"
     r"(?:\s*(?:[eE]|[×x·*]\s*10\s*\^)\s*(?P<exp>[-−+]?\d+))?"
 )
 # A word processor turns the hyphen of -0.5 into a dash. The one in 15–25 or 128 –132 is no minus.

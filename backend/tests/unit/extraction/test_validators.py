@@ -589,6 +589,15 @@ def test_a_recomputation_that_is_not_in_the_report_is_dropped(changes: dict[str,
     assert recomputed(TITRATION, **changes) == []
 
 
+@pytest.mark.parametrize("sign", ["±", "+/-", "+-", "+/- "])
+def test_a_plus_minus_typed_on_a_keyboard_is_no_minus(sign: str) -> None:
+    quote = f"g = 9.62 {sign}0.06 m/s^2"
+    item = {**claim(quote, 9.62, 2, anchor="p-1"), "uncertainty": 0.06, "unit": "m/s^2"}
+    graph, rejected = run(report(quote), {**NO_ITEMS, "claims": [item]})
+    assert rejected == []
+    assert [c.uncertainty for c in graph.claims] == [0.06]
+
+
 def test_a_result_and_its_uncertainty_may_share_a_power_of_ten() -> None:
     doc = report("I = 0.5 × 3.20 kg × (0.0700 m)² = (7.84 ± 0.45) × 10^-3 kg m^2")
     line = {"anchor_id": "p-1", "source_text": "(7.84 ± 0.45) × 10^-3 kg m^2", "unit": "kg*m^2"}
@@ -597,15 +606,27 @@ def test_a_result_and_its_uncertainty_may_share_a_power_of_ten() -> None:
     assert recomputed(doc, value=0.00045, expr="3.20 * 0.0700", **line) == []
 
 
-@pytest.mark.parametrize("stat", ["value", "mean"])
-def test_the_uncertainty_of_a_column_is_not_its_value(stat: str) -> None:
+@pytest.mark.parametrize(
+    ("quote", "stat", "kept_as_p"),
+    [
+        ("read to ±5 W", "value", False),
+        ("read to ±5 W", "mean", False),
+        ("read to +/-5 W", "mean", False),
+        ("read to +- 5 W", "mean", False),
+        ("read to ±5 W", "se", True),
+        ("the first is 5 ± 5 W", "mean", True),
+    ],
+)
+def test_the_uncertainty_of_a_column_is_not_its_value(
+    quote: str, stat: str, kept_as_p: bool
+) -> None:
     rows = [["Run", "P (W)"], ["1", "400"], ["2", "471"], ["3", "540"]]
-    doc = report("The power is read to ±5 W.", rows=rows)
+    doc = report(f"The power is {quote}.", rows=rows)
     power = {
         "name": "P", "kind": "data_column", "unit": "W", "values": [400, 471, 540], "value": None,
         "uncertainty": None, "anchor_id": "t-1", "source_text": "P (W)",
     }  # fmt: skip
-    five = {**claim("read to ±5 W", 5.0, 0, anchor="p-1"), "stat": stat, "unit": "W"}
+    five = {**claim(quote, 5.0, 0, anchor="p-1"), "stat": stat, "unit": "W"}
 
     def kept(name: str) -> list[str]:
         items = {"quantities": [power], "claims": [{**five, "quantity": name}]}
@@ -613,7 +634,7 @@ def test_the_uncertainty_of_a_column_is_not_its_value(stat: str) -> None:
         assert rejected == []
         return [c.quantity for c in graph.claims]
 
-    assert kept("P") == []
+    assert kept("P") == ["P"] * kept_as_p
     assert kept("u_P") == ["u_P"]  # its name says what it is, and a formula may give it
 
 
