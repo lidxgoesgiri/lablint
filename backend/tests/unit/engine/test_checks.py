@@ -626,6 +626,27 @@ def test_f01_a_line_through_another_column_accuses_nobody() -> None:
     assert flags_of(g) == []
 
 
+@pytest.mark.parametrize(
+    "line",
+    [
+        # The slope of V² against I, in the unit of V over I.
+        [("slope", 15.02, "ohm")],
+        # The slope is right for V against I. The intercept is that of ln V against ln I, and r²
+        # that of V² against I.
+        [("slope", 4.99, None), ("intercept", 1.60, None)],
+        [("slope", 4.99, None), ("r2", 0.9705, None)],
+    ],
+)
+def test_f01_other_axes_explain_a_whole_line_or_nothing(
+    line: list[tuple[str, float, str | None]],
+) -> None:
+    claims = [
+        claim("R", stat, value, 4 if stat == "r2" else 2, unit=unit, x="I", y="V")
+        for stat, value, unit in line
+    ]
+    assert summary(flags_of(_ohm(*claims))) == [("F-01", None)]
+
+
 # --- G: conclusions --------------------------------------------------------------------------
 
 
