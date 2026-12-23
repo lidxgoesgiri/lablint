@@ -28,6 +28,10 @@ def _recomputed(value: float, decimals: int, unit: str, expr: str) -> Recomputat
     )
 
 
+def _wrong_method(value: float, decimals: int, unit: str, expr: str) -> Recomputation:
+    return _recomputed(value, decimals, unit, expr).model_copy(update={"method": True})
+
+
 def _scenarios() -> list[tuple[ClaimGraph, Profile | None]]:
     deg = Profile(angle_unit="deg")
     lab = Profile(lab=LabProfile(resolution={"T": 0.01}))
@@ -178,6 +182,8 @@ def _scenarios() -> list[tuple[ClaimGraph, Profile | None]]:
                 (23.47, 2, "mL", "mean([24.10, 23.45, 23.50, 23.45])"),
             ]
         ],
+        (ClaimGraph(recomputations=[_wrong_method(5.8, 1, "%", "0.5 + 2.5 + 2*2.8")]), None),
+        (ClaimGraph(recomputations=[_wrong_method(2070, 0, "rpm", "1810")]), None),
     ]
 
 

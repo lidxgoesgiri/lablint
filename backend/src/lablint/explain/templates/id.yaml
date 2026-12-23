@@ -91,4 +91,6 @@ recomputed.M-05: "{quantity} yang dihitung ulang dari angka di laporan adalah {e
 recomputed.M-08: "{quantity} yang dihitung ulang dari angka di laporan adalah {expected_value} {expected_unit}. Angkamu ({reported_value}) berbeda faktor {fingerprint_factor}: persen dan fraksi tertukar."
 recomputed.M-10: "{quantity} yang kamu tulis ({reported_value}) adalah setengah rentang data. Data memberi {expected_value} {expected_unit}."
 recomputed.M-11: "{quantity} yang dihitung ulang dari angka di laporan adalah {expected_value} {expected_unit}. Angkamu {reported_value} keluar kalau derajat dan radian tertukar. Periksa mode sudut kalkulator."
+recomputed.method: "Hitungannya mungkin cocok, tetapi {quantity} tidak dihitung dengan cara ini: periksa rumus, angka, dan satuan yang dipakai. Dari angka di laporan, {formula_expr} memberi {expected_value} {expected_unit}; kamu menulis {reported_value} {reported_unit}."
+recomputed.other: "{quantity} di bagian lain laporan adalah {expected_value} {expected_unit}, tetapi di sini kamu menulis {reported_value} {reported_unit}."
 recomputed.without: "{quantity} yang kamu tulis ({reported_value}) adalah rata-rata tanpa {without_reading}. Kalau pembacaan itu sengaja dibuang, tulis alasannya di laporan. Dengan semua pembacaan rata-ratanya {expected_value} {expected_unit}."

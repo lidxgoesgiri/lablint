@@ -616,7 +616,7 @@ def test_a_dash_between_two_numbers_is_no_minus() -> None:
 
 def test_a_repeated_recomputation_is_kept_once() -> None:
     [item] = recomputed(TITRATION)
-    raw = item.model_dump(exclude={"decimals", "cells"})
+    raw = item.model_dump(exclude={"decimals", "cells", "method"})
     again = {**raw, "expr": "0.100 * 0.02347"}
     output = LLMOutput.model_validate({**NO_ITEMS, "recomputations": [raw, again]})
     graph, _ = validate(TITRATION, output)

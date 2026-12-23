@@ -15,17 +15,27 @@ Script = list[Reply | Exception]
 
 
 class FakeProvider:
-    """Answers from a script, one entry per request, and records what it was asked."""
+    """Answers from a script, one entry per request, and records what it was asked.
 
-    def __init__(self, script: Script) -> None:
+    The question for wrong methods, which comes with every report, has a script of its own. Where
+    that ends, the answer is that there are none.
+    """
+
+    def __init__(self, script: Script, methods: Script | None = None) -> None:
         self.script = list(script)
+        self.methods = list(methods or [])
+        self.methods_asked: list[list[dict[str, str]]] = []
         self.calls: list[str] = []
         self.messages: list[list[dict[str, str]]] = []
 
     def complete(self, model: str, messages: list[dict[str, str]], schema: dict[str, Any]) -> Reply:
-        self.calls.append(model)
-        self.messages.append(messages)
-        step = self.script.pop(0)
+        if "mistakes" in schema["properties"]:
+            self.methods_asked.append(messages)
+            step = self.methods.pop(0) if self.methods else ok({"review": [], "mistakes": []})
+        else:
+            self.calls.append(model)
+            self.messages.append(messages)
+            step = self.script.pop(0)
         if isinstance(step, Exception):
             raise step
         return step
@@ -36,9 +46,12 @@ def ok(output: dict[str, Any]) -> Reply:
 
 
 def make_client(
-    script: Script, models: tuple[str, ...] = ("model-a", "model-b"), quota: int = 50
+    script: Script,
+    models: tuple[str, ...] = ("model-a", "model-b"),
+    quota: int = 50,
+    methods: Script | None = None,
 ) -> tuple[LLMClient, FakeProvider]:
-    provider = FakeProvider(script)
+    provider = FakeProvider(script, methods)
     client = LLMClient(
         provider,
         list(models),

@@ -17,7 +17,15 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from lablint.engine import fingerprints as fp
-from lablint.engine.arithmetic import HALF_RANGE, POPULATION, STATS, SWAPPED, Computed, compute
+from lablint.engine.arithmetic import (
+    HALF_RANGE,
+    PICKS,
+    POPULATION,
+    STATS,
+    SWAPPED,
+    Computed,
+    compute,
+)
 from lablint.engine.checks import compare_step, make_flag, near, other_estimate
 from lablint.engine.context import Context
 from lablint.engine.expr import ExprError
@@ -151,7 +159,8 @@ def merge(ctx: Context, found: list[Flag]) -> list[Flag]:
         )
     ]
     for r in results:
-        if r.right or any(r.is_at(value, anchor) for value, anchor in ctx.confirmed):
+        cleared = any(r.is_at(value, anchor) for value, anchor in ctx.confirmed)
+        if r.right or (cleared and not r.stated.method):
             continue
         flag = _flag(r)
         if flag is None:
@@ -166,7 +175,9 @@ def merge(ctx: Context, found: list[Flag]) -> list[Flag]:
         )
         if same is None:
             kept.append(flag)
-        elif not (_named(same) or _gives(same, r.value)) and _distance(flag) < _distance(same):
+        elif not (_named(same) or _gives(same, r.value)) and (
+            r.stated.method or _distance(flag) < _distance(same)
+        ):
             kept[kept.index(same)] = flag
     for r in right:
         if not any(r.is_at(value, anchor) for value, anchor in ctx.confirmed):
@@ -222,7 +233,7 @@ def _results(ctx: Context) -> list[_Result]:
 
 
 def _margin(ctx: Context, computed: Computed) -> float:
-    if computed.statistic is None:
+    if computed.statistic is None or computed.statistic[0] in PICKS:
         return MARGIN
     stat, columns = computed.statistic
     names = [name for cells in columns if (name := ctx.column_of(cells))]
@@ -295,9 +306,9 @@ def _flag(r: _Result) -> Flag | None:
     if left_out is not None:
         trace.append({"step": "without", "reading": left_out})
         severity = "info"
-    elif code == "M-05" or (code is None and stated.cells > 1):
+    elif code == "M-05" or (code is None and stated.cells > 1 and not stated.method):
         # The units of the numbers are not known here, so the slip may be in the expression. One
-        # expression against a whole column may be wrong as well.
+        # expression against a whole column may be wrong as well, unless two readers have it.
         severity = "warning"
     if stated.cells > 1:
         trace.append({"step": "line", "n": stated.cells})
@@ -313,6 +324,9 @@ def _flag(r: _Result) -> Flag | None:
         key=(stated.value, stated.expr),
     )
     kind = "without" if left_out is not None else None
+    if stated.method and not kind:
+        stat = r.computed.statistic
+        kind = "other" if r.computed.is_number or stat and stat[0] in PICKS else "method"
     if _named(flag):
         kind = code
     flag.explanation_key = f"recomputed.{kind}" if kind else "recomputed"
@@ -324,7 +338,10 @@ def _nearer(r: _Result) -> float:
 
     The model writes the conversion and may write one too many, as a factor 1000 for a density
     the report gives in g/cm³. The correction shown to the student should not carry that slip.
+    Two readers do not both add one: then the report itself forgot to convert.
     """
+    if r.stated.method:
+        return r.value
     factors = r.computed.factors
     try:
         bare = r.computed.again(

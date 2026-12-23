@@ -101,6 +101,9 @@ class Recomputation(_Model):
     source_text: str
     # Table cells computed with the same wrong formula. The first stands for all of them.
     cells: int = Field(default=1, ge=1)
+    # Two readers say that the report took a wrong formula or wrong numbers for this result. Then
+    # the claim graph, which repeats the formula of the report, cannot clear it.
+    method: bool = False
 
     @property
     def place(self) -> int:

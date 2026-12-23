@@ -84,6 +84,20 @@ def _intercept(x: Column, y: Column) -> float:
     return _mean(y) - _slope(x, y) * _mean(x)
 
 
+def _at(pick: Callable[[Column], float], x: Column, y: Column) -> float:
+    """The entry of ``x`` in the row where ``y`` is highest or lowest."""
+    if len(x) != len(y) or list(y).count(pick(y)) != 1:
+        raise ExprError("the lists do not point at one row")
+    return x[list(y).index(pick(y))]
+
+
+# These pick a number that is written in the report, so no digit of it is hidden.
+PICKS: Mapping[str, Stat] = {
+    "max": max,
+    "min": min,
+    "at_max": partial(_at, max),
+    "at_min": partial(_at, min),
+}
 STATS: Mapping[str, Stat] = {
     "mean": _mean,
     "sum": math.fsum,
@@ -91,7 +105,9 @@ STATS: Mapping[str, Stat] = {
     "se": _se,
     "slope": _slope,
     "intercept": _intercept,
+    **PICKS,
 }
+_PAIRS = {"slope", "intercept", "at_max", "at_min"}
 # The same expression with a known mistake in it (PRD 10.4).
 POPULATION = {**STATS, "sd": lambda x: _sd(x, 0), "se": lambda x: _se(x, 0)}
 SWAPPED = {**STATS, "sd": _se, "se": _sd}
@@ -165,7 +181,7 @@ class Computed:
                 case "stat":
                     if first not in stats:
                         raise ExprError(f"function not allowed: {first}")
-                    if len(rest) != (2 if first in ("slope", "intercept") else 1):
+                    if len(rest) != (2 if first in _PAIRS else 1):
                         raise ExprError(f"{first} takes another number of lists")
                     lists = [each.children for each in rest if isinstance(each, Tree)]
                     return stats[str(first)](*([walk(item) for item in each] for each in lists))
@@ -283,6 +299,11 @@ class Computed:
         columns = [[_written(x) for x in each.children] for each in lists if isinstance(each, Tree)]
         plain = [[x for x in each if x is not None] for each in columns]
         return (str(name), plain) if plain == columns else None
+
+    @property
+    def is_number(self) -> bool:
+        """The whole expression is one number as written."""
+        return _written(self._tree) is not None
 
     @property
     def has_angles(self) -> bool:

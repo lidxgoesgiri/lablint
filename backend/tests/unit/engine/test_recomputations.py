@@ -61,6 +61,9 @@ def check(*results: Recomputation, base: ClaimGraph | None = None) -> list[Flag]
         ("mean([1, 2 + 1]) - -1", 3.0),
         ("abs(9.79 - 9.81)/9.81*100", 0.203874),
         ("12.40^2*sin(2*35.0*pi/180)/9.81", 14.7286),
+        ("max([0.41, 0.56, 0.52]) - min([0.41, 0.56, 0.52])", 0.15),
+        ("at_max([10, 20, 30], [0.41, 0.56, 0.52])", 20.0),
+        ("at_min([10, 20, 30], [0.41, 0.56, 0.52])", 10.0),
     ],
 )
 def test_arithmetic_is_computed(expr: str, value: float) -> None:
@@ -75,6 +78,8 @@ def test_arithmetic_is_computed(expr: str, value: float) -> None:
         "sd([1])",
         "slope([1, 2], [3])",
         "slope([1, 1, 1], [3, 5, 7])",
+        "at_max([1, 2], [3])",
+        "at_max([1, 2, 3], [0.56, 0.41, 0.56])",  # two rows share the highest value
         "mean(3)",
         "sqrt([4])",
         "1/0",
@@ -498,6 +503,76 @@ def test_half_the_range_is_right_when_the_report_takes_it_as_the_uncertainty() -
     # Arithmetic that was bent to give the number is no reason.
     bent = result("SE of t", 0.065, "(5.43 - 5.30)/2", decimals=3, anchor=u.anchor_id)
     assert [f.check for f in check(bent, base=base)] == ["A-01"]
+
+
+# --- a wrong method ------------------------------------------------------------------------------
+
+HALF = "2*pi^2*1.000/2.026^2"  # g = 2π²L/T² = 4.81, where the definition has 4π²
+
+
+def test_a_wrong_formula_is_found_although_the_report_confirms_the_number() -> None:
+    # The claim graph repeats the formula of the student, so it can only confirm the number.
+    stated = claim("g", "value", 4.81, 2, unit="m/s^2")
+    base = graph(
+        column("L", [1.000], "m"),
+        column("T", [2.031, 2.024, 2.023], "s"),
+        formula("g", "2*pi^2*L/T^2"),
+        stated,
+    )
+    assert [m.quantity for m in check_report(base).matches] == ["g"]
+    right = result(
+        "g", 4.81, "4*pi^2*1.000/2.026^2", decimals=2, unit="m/s^2", anchor=stated.anchor_id
+    )
+    assert check(right, base=base) == []  # one reading alone does not outweigh the report
+
+    accused = right.model_copy(update={"method": True})
+    [flag] = check(accused, base=base)
+    assert (flag.check, flag.severity) == ("A-02", "error")
+    assert flag.explanation_key == "recomputed.method"
+    assert flag.expected is not None and flag.expected.value == 9.62
+    assert check_report(base.model_copy(update={"recomputations": [accused]})).matches == []
+
+
+def test_a_wrong_method_wins_over_the_correction_by_the_formula_of_the_report() -> None:
+    stated = claim("g", "value", 4.90, 2, unit="m/s^2")  # a slip on top of the missing factor
+    base = graph(
+        column("L", [1.000], "m"), column("T", [2.026], "s"), formula("g", "2*pi^2*L/T^2"), stated
+    )
+    [slip] = check(base=base)
+    assert slip.expected is not None and slip.expected.value == 4.81
+    right = result(
+        "g", 4.90, "4*pi^2*1.000/2.026^2", decimals=2, text="g = 4.90", anchor=stated.anchor_id
+    )
+    [flag] = check(right.model_copy(update={"method": True}), base=base)
+    assert flag.expected is not None and flag.expected.value == 9.62
+
+
+def test_a_number_of_another_row_is_not_called_a_formula() -> None:
+    wrong = result("Speed at load 5", 2070, "1810", unit="rpm").model_copy(update={"method": True})
+    [flag] = check(wrong)
+    assert flag.explanation_key == "recomputed.other"
+    assert flag.explanation == (
+        "Speed at load 5 is 1810 rpm elsewhere in the report, but here you wrote 2070 rpm."
+    )
+
+
+def test_the_highest_of_the_results_in_a_table_has_no_hidden_digits() -> None:
+    base = graph(
+        column("F", [0.49, 0.98], "N"),
+        column("x", [0.0160, 0.0307], "m"),
+        column("k", [30.6, 31.9], "N/m"),
+        formula("k", "F/x"),
+    )
+    assert check(result("Highest k", 31.9, "max([30.6, 31.9])", decimals=1), base=base) == []
+    [flag] = check(result("Highest k", 30.6, "max([30.6, 31.9])", decimals=1), base=base)
+    assert flag.expected is not None and flag.expected.value == 31.9
+
+
+def test_a_unit_that_the_report_forgot_to_convert_is_shown_converted() -> None:
+    # The formula takes km: 12·√0.3184 = 6.77 mm. Without the conversion it is the student's 214.1.
+    wrong = result("Tolerance", 214.1, "12*sqrt(318.4/1000)", decimals=1, unit="mm")
+    [flag] = check(wrong.model_copy(update={"method": True}))
+    assert flag.expected is not None and flag.expected.value == 6.771
 
 
 # --- results that come out as the report states them ---------------------------------------------

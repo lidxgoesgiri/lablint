@@ -160,7 +160,7 @@ test("when the day's quota is spent, the page says so calmly and stays useful", 
   const title = page.getByRole("heading", { level: 1 });
 
   await test.step("the quota runs out", async () => {
-    // A failed extraction is never cached, so each upload of this report spends one of the three
+    // A failed extraction is never cached, so each upload of this report spends one of the five
     // calls a day the API under test may make to each provider (playwright.live.config.ts).
     for (let upload = 0; upload < 4; upload++) {
       await submit(page, "demo-ohm.docx", "Ohm's law");
