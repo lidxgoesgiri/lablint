@@ -353,6 +353,8 @@ def proposed(value: float, anchor: str = "p-1", unit: str | None = None) -> Reco
         ("In trial 4 it is 2.0 × 1.5 = 3.0 cm", 3.0, "In trial 4 it is [?1] cm"),
         ("The mean of 5 swings is 1.52 s", 1.52, "The mean of 5 swings is [?1] s"),
         ("R² = 0.98 = 0.98", 0.98, "R² = [?1]"),
+        ("log k = −0.605, so k = e^(−0.605) = 0.546", 0.546, "log k = −0.605, so k = [?1]"),
+        ("N = 512 × e^−0.92 = 204", 204.0, "N = [?1]"),
     ],
 )
 def test_the_arithmetic_of_the_report_is_hidden_with_its_result(

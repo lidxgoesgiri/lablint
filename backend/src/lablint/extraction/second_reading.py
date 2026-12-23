@@ -84,7 +84,7 @@ def _working(plain: str, end: int) -> int:
                 depth += 1
             elif text == "(" and depth:
                 start, depth = token.start(), depth - 1
-            elif text in ("√", "π", "|") or (text in _CALLS and after == "("):
+            elif text in "√π|" or text + after == "e^" or (text in _CALLS and after == "("):
                 start = token.start()
             elif text.isalpha() and text not in "xX":
                 is_unit = _size(text) or before.rstrip()[-1:].isdigit()
