@@ -43,7 +43,7 @@ def proposals(doc: DocumentModel, graph: ClaimGraph, output: LLMOutput) -> list[
     written, measured = anchors.written(), Measured(anchors)
     found: list[Recomputation] = []
     for raw in output.recomputations:
-        one = _recomputation(raw, anchors, written, set())
+        one = _recomputation(raw, anchors, written, set(), restated=True)
         one = measured.settled(one) if one else None
         # Arithmetic takes 0.5 as exact and .5 as rounded.
         if one and not agrees(one.model_copy(update={"expr": _HALF.sub(".5", one.expr)})):

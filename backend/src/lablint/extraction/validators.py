@@ -496,16 +496,25 @@ def _misfit(line: list[Recomputation]) -> tuple[LLMFormula, Rejected]:
 
 
 def _recomputation(
-    raw: LLMRecomputation, anchors: _Anchors, written: set[float], taken: set[tuple[float, str]]
+    raw: LLMRecomputation,
+    anchors: _Anchors,
+    written: set[float],
+    taken: set[tuple[float, str]],
+    *,
+    restated: bool = False,
 ) -> Recomputation | None:
     """``raw`` when its result and every number behind it are written in the report, else None.
 
+    ``restated`` also takes one without any other number of the report, such as 4 - 1 for a stated
+    4. It could confirm itself, so that is only for the ones that contradict the result.
     A dropped one is not listed as left out: it is the model's way to check a result, not a part
     of the report.
     """
     data = _computed_from(raw.expr, written)
-    if data is None or all(mantissa(n) == mantissa(raw.value) for n in data):
-        return None  # not from the report, or the result restated: it would confirm itself
+    if data is None:
+        return None
+    if not restated and all(mantissa(n) == mantissa(raw.value) for n in data):
+        return None
     at, quote = raw.anchor_id, raw.source_text
     for place, text in anchors.places_of(at, quote) or anchors.over_lines(at, quote, raw.value):
         # The number right after a ± is an uncertainty, which the claim graph propagates.

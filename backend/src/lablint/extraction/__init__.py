@@ -62,7 +62,7 @@ __all__ = [
 ]
 
 PROMPT_VERSION = "v6"
-SECOND_PROMPT_VERSION = "second-v1"
+SECOND_PROMPT_VERSION = "second-v2"
 METHOD_PROMPT_VERSION = "method-v1"
 _PROMPTS = Path(__file__).parent / "prompts"
 

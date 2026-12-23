@@ -82,6 +82,26 @@ def test_a_sentence_that_names_the_wrong_row_is_flagged(answer: str) -> None:
     assert flag.explanation_key == "recomputed.other"
 
 
+@pytest.mark.parametrize(
+    ("line", "value", "unit", "right", "expected"),
+    [
+        ("There are 4 classes, so I used 4 degrees of freedom.", 4.0, None, "4 - 1", 3),
+        ("A = 6.0 cm × 9.0 cm = 54 cm² = 0.54 m²", 0.54, "m²", "6.0*9.0/10000", 0.0054),
+    ],
+)
+def test_a_wrong_count_or_conversion_is_flagged_although_its_digits_are_no_data(
+    line: str, value: float, unit: str | None, right: str, expected: float
+) -> None:
+    where = {"label": "Result", "value": value, "unit": unit, "anchor_id": "p-1"}
+    for answer, found in ((right, [expected]), (f"{value}", []), (None, [])):
+        client, _ = make_client(
+            [ok({**FIRST, "recomputations": []}), ok(second(answer))],
+            methods=[ok(mistakes(right, **where, source_text=line))],
+        )
+        graph = extract(document(line), cache=MemoryCache(), client=client).graph
+        assert [f.expected and f.expected.value for f in run_checks(graph)] == found
+
+
 @pytest.mark.parametrize("answer", ["0.4 + 1.5", "sqrt(0.4^2 + 1.5^2)", "0.4 * 1.5", "a + t", None])
 def test_the_method_reader_alone_blames_nobody(answer: str | None) -> None:
     assert flags(mistakes(POWER), second(answer)) == []
