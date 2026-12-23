@@ -10,6 +10,7 @@ A number of the method reading is hidden together with the arithmetic of the rep
 second reader would only copy. It is blamed when both readers come to the same other number.
 """
 
+import contextlib
 import re
 from bisect import bisect_left
 from collections import defaultdict
@@ -258,4 +259,7 @@ def _same(second: Recomputation | LLMRecomputation, correction: float | None) ->
 def _ways(expr: str) -> list[float]:
     """What ``expr`` gives, also with uncertainties added up and not combined in quadrature."""
     computed = compute(expr)
-    return [computed.value, computed.again(linear=True)]
+    ways = [computed.value]
+    with contextlib.suppress(ExprError):
+        ways.append(computed.again(linear=True))
+    return ways

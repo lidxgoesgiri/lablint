@@ -107,6 +107,11 @@ def test_the_method_reader_alone_blames_nobody(answer: str | None) -> None:
     assert flags(mistakes(POWER), second(answer)) == []
 
 
+def test_a_formula_without_a_value_when_added_up_is_no_crash() -> None:
+    # Added up and not in quadrature, 0.4 and 1.5 make 1.9, and the quotient has no value.
+    assert flags(mistakes("0.4 / (sqrt(0.4^2 + 1.5^2) - 1.9)"), second("0.4 + 1.5")) == []
+
+
 def test_a_number_that_follows_from_a_wrong_one_is_not_asked_about() -> None:
     line = "With a = 21.0 m/s^2 that is 1.9 % of 21.0 = 0.399 m/s^2, and twice that is 0.798 m/s^2."
     end = "The range is 0.798 m/s^2, and 1.9 % is 5.0 times the 0.38 % of the ruler."

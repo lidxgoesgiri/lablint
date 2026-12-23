@@ -423,6 +423,10 @@ def test_a_fit_of_rounded_results_may_differ_in_its_last_digits() -> None:
     assert check(again, base=base) == []
 
 
+def test_a_zero_with_a_huge_power_of_ten_is_no_crash() -> None:
+    assert check(result("Area", 6.0, "2.0 * 3.0 + 0.0e400", decimals=1)) == []
+
+
 @pytest.mark.parametrize("item", ["{}/1000", "{}*0.001", "0.001*{}"])
 def test_a_wrong_slope_stays_wrong_when_the_lists_convert_the_unit(item: str) -> None:
     # The points give 46.8 ohm, whether the current is written in mA or converted in the list.

@@ -231,11 +231,9 @@ class Computed:
             if _FACTOR.fullmatch(token):
                 continue
             moved = list(self.numbers)
-            moved[i] += 0.5 * 10.0 ** (int(exponent or 0) - len(decimals))
-            try:
+            with contextlib.suppress(ExprError, OverflowError):  # the power of 0.0e400
+                moved[i] += 0.5 * 10.0 ** (int(exponent or 0) - len(decimals))
                 slack += abs(self.again(moved) - self.value)
-            except ExprError:
-                continue
         return slack
 
     @cached_property

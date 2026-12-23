@@ -91,6 +91,11 @@ def test_a_result_that_is_out_of_all_proportion_is_no_crash() -> None:
     assert r.expr == "exp(-720)"
 
 
+def test_a_power_of_ten_that_is_too_small_for_a_float_is_no_crash() -> None:
+    line = "At 720 mV the current is 5.0 mA."
+    assert len(one(report(line), "the current is 5.0 mA", 5.0, "mA", "720 + 1e-400")) == 1
+
+
 def test_a_column_that_no_unit_explains_is_listed_as_not_checked() -> None:
     rows = [["dose (IU)", "V (mL)", "c (IU/L)"], ["12.5", "2.50", "5000"], ["10.0", "4.00", "2500"]]
     found, [note] = checked(rows, r1c2="r1c0/r1c1")

@@ -276,7 +276,7 @@ class Measured:
                 return {}
             found = defaultdict[float, list[Way]](list)
             for way in product(*ways.values()):
-                sizes = {(0.0, False): _ONE, **dict(zip(ways, way, strict=True))}
+                sizes = {n: _ONE for n in numbers} | dict(zip(ways, way, strict=True))
                 with contextlib.suppress(ExprError):
                     si, *others = (
                         computed.again([n[0] * sizes[n][system] for n in numbers])
