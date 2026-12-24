@@ -911,11 +911,12 @@ def test_a_line_that_only_gives_the_percent_error_is_no_conclusion() -> None:
 # --- a paragraph of a PDF is one element per printed line ----------------------------------------
 
 
-def printed(*lines: str) -> DocumentModel:
-    """An English PDF with the lines pg-1:l1, pg-1:l2, …"""
+def printed(*lines: str, more: tuple[tuple[str, ...], ...] = ()) -> DocumentModel:
+    """An English PDF with the lines pg-1:l1, pg-1:l2, …, and with the lines of ``more`` pages."""
     elements = [
-        {"id": f"pg-1:l{i}", "type": "line", "text": text, "page": 1, "bbox": (0, 0, 1, 1)}
-        for i, text in enumerate(lines, 1)
+        {"id": f"pg-{p}:l{i}", "type": "line", "text": text, "page": p, "bbox": (0, 0, 1, 1)}
+        for p, page in enumerate((lines, *more), 1)
+        for i, text in enumerate(page, 1)
     ]
     source = {"kind": "pdf", "sha256": "0" * 64, "filename": "x.pdf"}
     return DocumentModel.model_validate({"source": source, "locale": "en", "elements": elements})
@@ -992,6 +993,13 @@ def test_a_number_cut_by_the_end_of_a_line_is_read_whole() -> None:
     assert [q.anchor_id for q in graph.quantities] == ["pg-1:l1", "pg-1:l2"]
 
 
+def test_a_number_can_be_cut_at_the_hyphen_of_its_power() -> None:
+    doc = printed("The area of the wire is A = 1.13E-", "07 m^2.")
+    graph, rejected = run(doc, {**NO_ITEMS, "claims": [claim("A = 1.13E-07 m^2", 1.13e-7, 9)]})
+    assert rejected == []
+    assert graph.claims[0].anchor_id == "pg-1:l1"
+
+
 def test_measurements_over_two_lines_of_a_pdf_are_read() -> None:
     values = [0.38, 0.37, 0.39, 0.36, 0.40]
     column = {
@@ -1024,9 +1032,43 @@ def test_a_word_divided_at_the_end_of_a_line_is_one_word() -> None:
             "agrees with the Newton-Raphson method",
         ),
         (("It agrees for the runs 5-", "and 6-fold."), "agrees for the runs 5- and 6-fold"),
+        # A line can also end at the hyphen of a word.
+        (("Hambatan rata-", "rata sesuai dengan teori."), "Hambatan rata-rata sesuai"),
+        (("It agrees with the half-", "life of the table."), "agrees with the half-life"),
     ):
         items = {**NO_ITEMS, "statements": [{**item, "anchor_id": "p-9", "source_text": quote}]}
         assert run(printed(*lines), items)[1] == []
+
+
+@pytest.mark.parametrize(
+    ("header", "footer"),
+    [((), ("{n}",)), ((), ("Page {n} of 3",)), (("Physics lab 4", "Group {n}"), ()), ((), ())],
+)
+def test_a_quote_runs_on_over_the_end_of_a_page(
+    header: tuple[str, ...], footer: tuple[str, ...]
+) -> None:
+    def page(n: int, *text: str) -> tuple[str, ...]:
+        return (*(t.format(n=n) for t in header), *text, *(t.format(n=n) for t in footer))
+
+    first, *more = (
+        page(1, "The mean resistance of the", "wire in the five runs"),
+        page(2, "is 9.30 ohms.", "This agrees with 9.28 ohms, a differ-"),
+        page(3, "ence of 0.2 %."),
+    )
+    doc = printed(*first, more=tuple(more))
+    quotes = ("wire in the five runs is 9.30 ohms.", "agrees with 9.28 ohms, a difference of 0.2 %")
+    items = [claim(quotes[0], 9.3, 2), claim(quotes[1], 9.28, 2)]
+    graph, rejected = run(doc, {**NO_ITEMS, "claims": items})
+    assert rejected == []
+    top = len(header)
+    assert [c.anchor_id for c in graph.claims] == [f"pg-2:l{top + 1}", f"pg-2:l{top + 2}"]
+
+
+def test_a_number_at_the_end_of_a_page_can_belong_to_the_text() -> None:
+    doc = printed("The mean of the", "runs is", "9.30", more=(("ohms at 20 °C.",),))
+    graph, rejected = run(doc, {**NO_ITEMS, "claims": [claim("runs is 9.30 ohms", 9.3, 2)]})
+    assert rejected == []
+    assert graph.claims[0].anchor_id == "pg-1:l3"
 
 
 def test_the_same_quote_twice_is_taken_from_the_line_the_model_names() -> None:
