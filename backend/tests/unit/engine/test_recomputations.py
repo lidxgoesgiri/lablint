@@ -568,6 +568,8 @@ def test_a_wrong_formula_is_found_although_the_report_confirms_the_number() -> N
     assert flag.explanation_key == "recomputed.method"
     assert flag.expected is not None and flag.expected.value == 9.62
     assert check_report(base.model_copy(update={"recomputations": [accused]})).matches == []
+    elsewhere = accused.model_copy(update={"anchor_id": "t-3:r1:c2"})
+    assert check_report(base.model_copy(update={"recomputations": [elsewhere]})).matches == []
 
 
 @pytest.mark.parametrize("method", [False, True])
@@ -706,6 +708,63 @@ def test_a_result_with_a_flag_of_its_own_is_not_listed() -> None:
     assert matches(base=base) == []
     fine = pendulum(claim("g", "value", 9.62, 2, u=0.11, unit="m/s^2"))
     assert [(m.quantity, m.stat) for m in matches(base=fine)] == [("g", "value")]
+
+
+def test_a_number_that_is_called_wrong_elsewhere_is_not_listed() -> None:
+    # 47.4 beats in 10 s are 284.4 a minute. The formula of the column takes 15 s in every row.
+    cell = result("Heart rate, row 5", 189.6, "47.4*60/15", decimals=1, anchor="t-2:r5:c2")
+    again = result("Heart rate at 30 °C", 189.6, "47.4*60/10", decimals=1, anchor="t-3:r4:c2")
+    assert [m.quantity for m in matches(cell)] == ["Heart rate, row 5"]
+    assert matches(cell, again) == []
+
+
+@pytest.mark.parametrize(
+    "right, wrong",
+    [
+        pytest.param(
+            result("(O − E)², row 3", 4, "2^2", anchor="t-2:r3:c4"),
+            result("Degrees of freedom", 4, "4 - 1", anchor="p-17"),
+            id="a small number is in many places",
+        ),
+        pytest.param(
+            result("tan θ", 0.412, "30.9/75.0", decimals=3, anchor="t-1:r6:c5"),
+            result("sin θ", 0.412, "sin(22.39*pi/180)", decimals=3, anchor="t-1:r6:c7"),
+            id="equal cells of one table are two results",
+        ),
+        pytest.param(
+            result("Loss in run 4", 5.7, "(3281 - 3093)/3281*100", decimals=1, anchor="t-2:r4:c5"),
+            result("Largest loss", 5.7, "max([4.2, 7.4, 5.7])", decimals=1).model_copy(
+                update={"method": True}
+            ),
+            id="right for its run and not the largest",
+        ),
+        pytest.param(
+            result("Mean titre", 23.47, "mean([23.45, 23.50, 23.45])", decimals=2),
+            result("Mean, row 1", 23.47, "mean([24.10, 23.45, 23.50, 23.45])", decimals=2,
+                   anchor="t-1:r1:c5"),
+            id="without the rough titre",
+        ),
+    ],
+)  # fmt: skip
+def test_a_right_number_is_listed_although_a_flag_elsewhere_has_its_digits(
+    right: Recomputation, wrong: Recomputation
+) -> None:
+    assert [f.quantity for f in check(right, wrong)] == [wrong.label]
+    assert [m.quantity for m in matches(right, wrong)] == [right.label]
+
+
+def test_a_value_is_listed_although_its_uncertainty_is_wrong_elsewhere() -> None:
+    cell = result("g", 9.62, "4*pi^2*1.000/2.026^2", decimals=2, anchor="t-2:r1:c2")
+    base = pendulum(claim("g", "value", 9.62, 2, u=0.06, unit="m/s^2"))  # 0.11 with the power of T
+    assert [f.check for f in check(cell, base=base)] == ["B-01"]
+    assert [m.anchor.id for m in matches(cell, base=base)] == ["t-2:r1:c2"]
+
+    current, voltage = [9.9, 19.9, 30.0, 40.1], [0.47, 0.96, 1.44, 1.93]
+    slope = claim("R", "slope", 48.3, 1, u=1.7, unit="ohm", x="I", y="V")  # 48.26 ± 0.19 ohm
+    base = graph(column("I", current, "mA"), column("V", voltage, "V"), slope)
+    cell = result("R", 48.3, f"slope({current}, {voltage})*1000", decimals=1, anchor="t-2:r1:c2")
+    assert [f.check for f in check(cell, base=base)] == ["F-01"]
+    assert [m.anchor.id for m in matches(cell, base=base)] == ["t-2:r1:c2"]
 
 
 def test_a_result_that_rounding_on_the_way_explains_is_not_called_exact() -> None:

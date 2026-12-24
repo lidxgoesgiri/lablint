@@ -5,13 +5,17 @@ import re
 from collections.abc import Iterable, Iterator
 from typing import Any
 
-from lablint.engine.context import Context, Derivation
+from lablint.engine.context import PURE, Context, Derivation
 from lablint.engine.fingerprints import Decision, sig
 from lablint.engine.flag import Anchor, Flag, Match, Reading
 from lablint.engine.graph import Claim, Formula, Quantity, Recomputation, Statement
 from lablint.engine.rounding import place_in, round_decimals, round_sig
 
 ASSUMPTION = {"step": "assumption", "text": "inputs are independent (no covariance)"}
+# Checks that say a stated number is wrong. The others judge uncertainties and conclusions.
+VALUE_CHECKS = {"A-01", "A-02", "D-02", "F-01", "G-04"}
+# Flags of these checks on a number that is right: only its uncertainty or its place is not.
+_RIGHT_VALUE = {"F-01.uncertainty", "recomputed.other"}
 _OTHER_ESTIMATE = re.compile(
     r"\brange\b|rentang|jangkauan|(?:average|mean|largest|maximum|absolute) deviation"
     r"|(?:simpangan|deviasi) (?:rata|maks|terbesar)|least count|smallest division|skala terkecil",
@@ -133,14 +137,28 @@ def near(a: str, b: str) -> bool:
     return a == b or a.startswith(b + ":") or b.startswith(a + ":")
 
 
-def matches(ctx: Context, flags: Iterable[Flag]) -> list[Match]:
+def matches(ctx: Context, flags: list[Flag]) -> list[Match]:
     """The results that come out as stated, without those that a flag is about."""
-    flagged = [(f.reported.value, f.anchor.id) for f in flags if f.reported]
-    return [
-        m
-        for m in ctx.confirmed.values()
-        if not any(m.value == value and near(m.anchor.id, anchor) for value, anchor in flagged)
-    ]
+    return [m for m in ctx.confirmed.values() if not any(_is_about(f, m) for f in flags)]
+
+
+def _is_about(flag: Flag, m: Match) -> bool:
+    """``flag`` is on the number of ``m``, or calls it wrong where the report repeats it.
+
+    One reading may repeat the arithmetic of the student and so confirm a number that another one
+    calls wrong. Equal cells of one table are two results, and a number such as 5 is in many places.
+    """
+    if flag.reported is None or flag.reported.value != m.value:
+        return False
+    if near(m.anchor.id, flag.anchor.id):
+        return True
+    return (
+        flag.check in VALUE_CHECKS
+        and flag.severity != "info"
+        and flag.explanation_key not in _RIGHT_VALUE
+        and abs(m.value) not in PURE
+        and m.anchor.id.split(":")[0] != flag.anchor.id.split(":")[0]
+    )
 
 
 def run_all(ctx: Context) -> list[Flag]:
