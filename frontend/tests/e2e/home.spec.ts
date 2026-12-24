@@ -19,7 +19,7 @@ test("reduced motion keeps every section readable and hydrates cleanly", async (
   for (const name of ["How it works", "Features"]) {
     await page.getByRole("link", { name }).click();
   }
-  await expect(page.getByRole("heading", { name: "The AI reads. The engine decides." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The AI reads. The engine computes." })).toBeVisible();
   await expect(page.getByText("Explain", { exact: true }).first()).toBeVisible();
   expect(errors).toEqual([]);
   await context.close();

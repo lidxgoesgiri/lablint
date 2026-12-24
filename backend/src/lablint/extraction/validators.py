@@ -15,6 +15,7 @@ import re
 from bisect import bisect_left, bisect_right
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
+from decimal import Decimal
 from functools import lru_cache
 from itertools import groupby, zip_longest
 from operator import attrgetter
@@ -26,6 +27,7 @@ from lablint.engine.arithmetic import compute
 from lablint.engine.checks.recomputed import agrees, fitting
 from lablint.engine.expr import ExprError, parse
 from lablint.engine.graph import (
+    MAX_DECIMALS,
     MAX_RECOMPUTATIONS,
     Claim,
     ClaimGraph,
@@ -36,7 +38,7 @@ from lablint.engine.graph import (
 )
 from lablint.engine.rounding import mantissa
 from lablint.engine.units import UnitError, parse_unit
-from lablint.extraction.measured import CONSTANTS, PLAIN, Measured
+from lablint.extraction.measured import CONSTANTS, PLAIN, Measured, scaled, split_power
 from lablint.extraction.schema import (
     ItemKind,
     LLMFormula,
@@ -61,9 +63,11 @@ _GROUPED_SCI = re.compile(
     r"\(\s*(?P<a>[-−]?\d+(?:[.,]\d+)*)\s*(?P<pm>±|\+/-|\+-)\s*(?P<b>\d+(?:[.,]\d+)*)\s*\)"
     r"\s*(?P<pow>(?:[eE]|[×x·*]\s*10\s*\^)\s*[-−+]?\d+)"
 )
-# A number such as 9,81, -0.5, 1.250.000, 1,2 × 10^-3 or 6.02e23. The 2 of m/s^2 is not.
+_PLUS_MINUS_BEFORE = re.compile(r"(?:±|\+/-|\+-)\D*$")
+# A number such as 9,81, -0.5, 1.250.000, 1,2 × 10^-3 or 6.02e23. The 2 of m/s^2 is not, and the
+# hyphen of +/-0.06 is no minus.
 _NUMBER = re.compile(
-    r"(?<![\w.,^])(?<!\^[-−])(?P<sign>[-−]?)(?P<digits>\d+(?:[.,]\d+)*)"
+    r"(?<![\w.,^])(?<!\^[-−])(?P<sign>(?:(?<!\+)(?<!\+/)[-−])?)(?P<digits>\d+(?:[.,]\d+)*)"
     r"(?:\s*(?:[eE]|[×x·*]\s*10\s*\^)\s*(?P<exp>[-−+]?\d+))?"
 )
 # A word processor turns the hyphen of -0.5 into a dash. The one in 15–25 or 128 –132 is no minus.
@@ -93,6 +97,7 @@ class Number:
     mantissa_decimals: int  # digits after the separator: 0 for 6 × 10^-3, 2 for 2,70 × 10^3
     after: str = ""  # the text that follows it and may start with its unit
     subtracted: bool = False  # the 0.64 of y = 0.99x − 0.64, where the intercept is -0.64
+    uncertainty: bool = False  # the 0.06 of 9.62 ± 0.06
 
     def says(self, value: float) -> bool:
         return _close(value, self.value) or (self.subtracted and _close(value, -self.value))
@@ -193,6 +198,8 @@ def read_numbers(
     for m in _NUMBER.finditer(text):
         digits, after = m["digits"], text[m.end() : m.end() + 60]
         subtracted = not m["sign"] and _minus_before(text, m.start()) is not None
+        before = max(m.start() - 20, 0)
+        uncertainty = _PLUS_MINUS_BEFORE.search(text, before, m.start()) is not None
         exp = int(m["exp"].replace("−", "-")) if m["exp"] else 0
         if abs(exp) > 300:
             continue
@@ -223,6 +230,7 @@ def read_numbers(
                     decimals,
                     after,
                     subtracted,
+                    uncertainty,
                 )
             )
     return numbers
@@ -488,7 +496,7 @@ def _line(cells: list[Filled], written: set[float]) -> list[Recomputation]:
                 Recomputation(
                     label=f.label[:120],
                     value=f.value,
-                    decimals=min(max(f.decimals, 0), 15),
+                    decimals=min(max(f.decimals, 0), MAX_DECIMALS),
                     unit=f.unit if f.unit and len(f.unit) <= 40 else None,
                     expr=f.expr,
                     anchor_id=f.cell.id,
@@ -514,25 +522,32 @@ def _misfit(line: list[Recomputation]) -> tuple[LLMFormula, Rejected]:
 
 
 def _recomputation(
-    raw: LLMRecomputation, anchors: _Anchors, written: set[float], taken: set[tuple[float, str]]
+    raw: LLMRecomputation,
+    anchors: _Anchors,
+    written: set[float],
+    taken: set[tuple[float, str]],
+    *,
+    restated: bool = False,
 ) -> Recomputation | None:
     """``raw`` when its result and every number behind it are written in the report, else None.
 
+    ``restated`` also takes one without any other number of the report, such as 4 - 1 for a stated
+    4. It could confirm itself, so that is only for the ones that contradict the result.
     A dropped one is not listed as left out: it is the model's way to check a result, not a part
     of the report.
     """
     data = _computed_from(raw.expr, written)
-    if data is None or all(mantissa(n) == mantissa(raw.value) for n in data):
-        return None  # not from the report, or the result restated: it would confirm itself
+    if data is None:
+        return None
+    if not restated and all(mantissa(n) == mantissa(raw.value) for n in data):
+        return None
     at, quote = raw.anchor_id, raw.source_text
     for place, text in anchors.places_of(at, quote) or anchors.over_lines(at, quote, raw.value):
-        # The number right after a ± is an uncertainty, which the claim graph propagates.
-        first, *rest = _AFTER_PLUS_MINUS.split(text)
+        # The claim graph propagates the uncertainties.
         results = [
             n
-            for i, part in enumerate([first, *rest])
-            for n in anchors.read(place, part, anchors.unsettled)[1 if i else 0 :]
-            if n.says(raw.value) and not n.ambiguous
+            for n in anchors.read(place, text, anchors.unsettled)
+            if n.says(raw.value) and not n.ambiguous and not n.uncertainty
         ]
         if not results or (raw.value, place) in taken:
             continue
@@ -540,14 +555,21 @@ def _recomputation(
             return Recomputation(
                 label=raw.label.strip()[:120],
                 value=raw.value,
-                decimals=min(max(results[0].decimals, 0), 15),
+                decimals=min(max(results[0].decimals, 0), MAX_DECIMALS),
                 unit=raw.unit if raw.unit and len(raw.unit) <= 40 else None,
                 expr=raw.expr,
                 anchor_id=place,
                 source_text=text,
             )
         return None
-    return None
+    power, unit = split_power(raw.unit or "")
+    if not power:
+        return None
+    # The report writes 3.35 × 10^-3 1/min, and the model gives 3.35 in 10^-3 1/min.
+    value = float(Decimal(str(raw.value)).scaleb(power))
+    whole = raw.model_copy(update={"value": value, "unit": unit})
+    one = _recomputation(whole, anchors, written, taken, restated=restated)
+    return one if one is None or agrees(one) else scaled(one, 10.0**power)
 
 
 def _element(anchor_id: str) -> str:
@@ -782,15 +804,19 @@ def _claim(c: Claim, anchors: _Anchors) -> Claim:
         if len(places) > 1:
             counts = " and ".join(map(str, places))
             raise Rejected("ambiguous_number", f"{c.value} is written to {counts} decimals")
-        # The claim graph takes 0 to 15. With 0 for 2,70 × 10^3 (-1, rounded to the tens) the
-        # engine reads the place from the text itself (Claim.place).
-        # shortcut: a count above 15 is kept at 15, values that small sit under the engine's
-        # 1e-9 margin anyway, raise both when a report needs them.
-        c = c.model_copy(update={"decimals": min(max(places[0], 0), 15)})
+        # With 0 for 2,70 × 10^3 (-1, rounded to the tens) the engine reads the place from the
+        # text itself (Claim.place).
+        c = c.model_copy(update={"decimals": min(max(places[0], 0), MAX_DECIMALS)})
     if c.uncertainty:
         _check_number(c.uncertainty, numbers, "uncertainty")
     _unit(c.unit)
     return c
+
+
+def _uncertainty_only(c: Claim, anchors: _Anchors) -> bool:
+    """Whether the report writes the number of ``c`` behind a ± and nowhere else in the quote."""
+    numbers = anchors.read(c.anchor_id, c.source_text, anchors.unsettled)
+    return all(n.uncertainty for n in numbers if n.says(c.value))
 
 
 def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[RejectedItem]]:
@@ -806,11 +832,17 @@ def validate(doc: DocumentModel, output: LLMOutput) -> tuple[ClaimGraph, list[Re
 
     # Claims go first: a column may take its uncertainty from its own SE claim.
     claims = []
+    columns = {q.name for q in output.quantities if q.kind == "data_column"}
     for raw_c in output.claims:
         try:
-            claims.append(_claim(_model(Claim, raw_c), anchors))
+            c = _claim(_model(Claim, raw_c), anchors)
         except Rejected as exc:
             reject("claim", raw_c, exc)
+            continue
+        # "The power is read to ±5 W" does not say that the power is 5 W.
+        if c.quantity in columns and c.stat in ("value", "mean") and _uncertainty_only(c, anchors):
+            continue
+        claims.append(c)
     claims = _compared(claims, output)
 
     quantities: list[Quantity] = []

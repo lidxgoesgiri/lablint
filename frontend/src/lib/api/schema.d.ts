@@ -675,6 +675,11 @@ export interface components {
              * @default 1
              */
             cells: number;
+            /**
+             * Method
+             * @default false
+             */
+            method: boolean;
         };
         /**
          * RejectedItem

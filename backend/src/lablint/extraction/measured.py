@@ -9,6 +9,7 @@ the result comes out in the unit of the stated number, whatever the model did.
 import contextlib
 import math
 import re
+import unicodedata
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from functools import cached_property, lru_cache
@@ -19,7 +20,7 @@ from lablint.engine.arithmetic import Computed, compute
 from lablint.engine.checks.recomputed import agrees
 from lablint.engine.expr import ExprError
 from lablint.engine.graph import Recomputation
-from lablint.engine.rounding import mantissa
+from lablint.engine.rounding import consistent, mantissa
 from lablint.engine.units import Unit, UnitError, parse_unit, ureg
 from lablint.ingestion.units import header_unit
 
@@ -27,7 +28,7 @@ if TYPE_CHECKING:
     from lablint.extraction.validators import _Anchors
 
 # Counts, powers and unit conversions, which an expression may use although no report writes them.
-PLAIN = {0.5, *range(13), 60, 90, 180, 360, 3600}
+PLAIN = {0.5, *range(13), 24, 60, 90, 180, 360, 3600, 86400}
 # Constants of nature in SI units. A report may use them without writing them.
 CONSTANTS = {
     273.15: "K",
@@ -73,8 +74,11 @@ _NEXT = re.compile(r"\w+\s*=")  # a line that starts with the next quantity, suc
 _NAME = re.compile(r"° ?C|\b(?:M|menit|detik|sekon|jam|persen)\b")
 # LaTeX and some keyboards write another small circle for a degree.
 _CIRCLE = str.maketrans("◦˚º", "°°°")
+# What a whole column is multiplied by, as in a (10^8 m), n (×10⁻³ mol) and ε (10⁻³).
+_SCALE = re.compile(r"[×x·*]?\s*10(?:\s*\^\s*([-−–+]?\d{1,2})|([⁻⁺]?[⁰¹²³⁴-⁹]{1,2}))(?!\d)\s*")
 _TURN = re.compile(r"\b(?:sin|cos|tan)\(")
 _IN_RADIANS = re.compile(r"pi|radians|asin|acos|atan")
+_FIT = re.compile(r"\b(slope|intercept)\((\[[^][]*\]),\s*(\[[^][]*\])\)")
 # The uncertainty between a number and its unit: 9.79 ± 0.05 m/s^2.
 _SPREAD = re.compile(
     r"\s*(?:(?:±|\+/-|\+-)\s*[\d.,]+(?:\s*(?:[eE]|[×x·*]\s*10\s*\^)\s*[-−+]?\d+)?\s*\)?\s*)?"
@@ -91,15 +95,25 @@ def _parsed(text: str) -> Unit | None:
         return None
 
 
+def split_power(unit: str) -> tuple[int, str]:
+    """The power of ten that ``unit`` starts with, and the rest of it: 8 and m for 10^8 m."""
+    scale = _SCALE.match(unit)
+    if scale is None:
+        return 0, unit
+    exponent = unicodedata.normalize("NFKC", scale[1] or scale[2])
+    return int(re.sub("[−–]", "-", exponent)), unit[scale.end() :]
+
+
 @lru_cache(maxsize=4096)
 def _size(text: str) -> Size | None:
-    """The size of a unit such as ``N/mm``."""
-    unit = _parsed(text)
+    """The size of a unit such as ``N/mm`` or ``10^8 m``."""
+    power, name = split_power(text)
+    unit = _parsed(name)
     if unit is None:
         return None
     if unit == ureg.degree:  # an expression converts its angles by itself
         return _ONE
-    si = float(ureg.Quantity(1.0, unit).to_base_units().magnitude)
+    si = float(ureg.Quantity(1.0, unit).to_base_units().magnitude) * 10.0**power
     powers = {d: float(cast(float, p)) for d, p in unit.dimensionality.items()}
     other = math.prod(_OTHER[d] ** p for d, p in powers.items())
     return si, si * other, si / other
@@ -145,11 +159,11 @@ def _overlooks(model: Way, report: Way) -> bool:
     return all(b in seen for a, b in zip(model, report, strict=True) if a != b)
 
 
-def _scaled(r: Recomputation, times: float) -> Recomputation | None:
+def scaled(r: Recomputation, times: float) -> Recomputation | None:
     """``r`` with its expression multiplied by ``times``."""
     by, sign = (times, "*") if times > 1 else (1 / times, "/")
     whole = math.isclose(by, round(by), rel_tol=1e-6)
-    return _rewritten(r, f"({r.expr}){sign}{round(by) if whole else f'{by:.10g}'}")
+    return _rewritten(r, f"({r.expr}){sign}{round(by) if whole else by:.10g}")
 
 
 def _rewritten(r: Recomputation, expr: str) -> Recomputation | None:
@@ -174,6 +188,20 @@ class Measured:
         return settled if len(settled) == len(line) else []
 
     def settled(self, r: Recomputation) -> Recomputation | None:
+        """``r`` as the units and the axes of the report have it. None when that stays open.
+
+        A graph of "V against I" names y first, and a model copies that order into slope(x, y).
+        """
+        one = self._in_unit(r)
+        if (one and agrees(one)) or not _FIT.search(r.expr):
+            return one
+        other = _rewritten(r, _FIT.sub(r"\1(\3, \2)", r.expr))
+        other = self._in_unit(other) if other else None
+        # A fit is computed from the table in one step, so it gives every digit.
+        same = other and consistent(other.value, compute(other.expr).value, other.place)
+        return other if same else one
+
+    def _in_unit(self, r: Recomputation) -> Recomputation | None:
         """``r`` with the power of ten that the units give it.
 
         None when it differs from the stated number by a power of ten and the units do not tell
@@ -203,7 +231,7 @@ class Measured:
                 for i, x in enumerate(computed.numbers)
                 if x and i not in computed.factors
             )
-            return _scaled(r, right / value) if units else None
+            return scaled(r, right / value) if units else None
         if proven is not None:
             return r
         shift = round(math.log10(abs(r.value / value)))
@@ -212,7 +240,7 @@ class Measured:
         # The correction shown to the student should not carry a slip of the model.
         near = min(possible, key=lambda x: _decades(x, r.value), default=value)
         closer = _decades(near, r.value) + 1 <= _decades(value, r.value)
-        return _scaled(r, near / value) if closer else r
+        return scaled(r, near / value) if closer else r
 
     def _turned(self, r: Recomputation) -> Recomputation:
         """``r`` with the angles in radians that the report writes in degrees.
@@ -258,8 +286,11 @@ class Measured:
             if math.prod(map(len, ways.values())) > MAX_WAYS:
                 return {}
             found = defaultdict[float, list[Way]](list)
+            columns = [[numbers[i] for i in each] for each in computed.columns]
             for way in product(*ways.values()):
-                sizes = {(0.0, False): _ONE, **dict(zip(ways, way, strict=True))}
+                sizes = {n: _ONE for n in numbers} | dict(zip(ways, way, strict=True))
+                if any(len({sizes[n] for n in column if n[0]}) > 1 for column in columns):
+                    continue
                 with contextlib.suppress(ExprError):
                     si, *others = (
                         computed.again([n[0] * sizes[n][system] for n in numbers])

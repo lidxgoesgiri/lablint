@@ -147,7 +147,7 @@ def test_decimals_must_match_the_written_number(doc: DocumentModel, reply: dict[
         ("I = 6.0e-3 A", "en", 6e-3, 1, 4),
         ("x = 5,00 × 10^1", "id", 50.0, 2, 1),
         ("rho = 2,70 × 10^3 kg/m^3", "id", 2700.0, 2, 0),  # -1: the claim graph starts at 0
-        ("e = 1,602 × 10^-19 C", "id", 1.602e-19, 3, 15),  # 22: the claim graph stops at 15
+        ("e = 1,602 × 10^-19 C", "id", 1.602e-19, 3, 22),
     ],
 )
 def test_decimals_of_scientific_notation_come_from_the_text(
@@ -476,6 +476,30 @@ def test_grouped_scientific_claim_and_tiny_values_are_validated(doc: DocumentMod
     assert run(with_line(doc, text, locale="en"), wrong_tiny)[1] == [("claim", "number")]
 
 
+def test_a_constant_of_nature_keeps_all_its_decimals() -> None:
+    line = "h = 3.85 x 10^-15 x 1.602 x 10^-19 = 6.17 x 10^-34 J s"
+    doc = report(line, "The experiment gave h = (6.17 ± 0.13) x 10^-34 J s.")
+    stated = {
+        **claim("h = (6.17 ± 0.13) x 10^-34 J s", 6.17e-34, 2, anchor="p-2"),
+        "quantity": "h", "unit": "J*s", "uncertainty": 1.3e-35,
+    }  # fmt: skip
+    graph, rejected = run(doc, {**NO_ITEMS, "claims": [stated]})
+    assert rejected == []
+    assert graph.claims[0].decimals == 36
+    assert run_checks(graph) == []
+
+    def checks(expr: str) -> list[str]:
+        product = {
+            "label": "h", "value": 6.17e-34, "unit": "J*s", "expr": expr,
+            "anchor_id": "p-1", "source_text": line,
+        }  # fmt: skip
+        graph, _ = run(doc, {**NO_ITEMS, "recomputations": [product]})
+        return [f.check for f in run_checks(graph)]
+
+    assert checks("3.85e-15 * 1.602e-19") == []
+    assert checks("3.85e-15 * 1.602e-19 / 2") == ["A-02"]
+
+
 # --- results recomputed from the numbers of the report -------------------------------------------
 
 
@@ -541,6 +565,14 @@ def test_celsius_may_become_kelvin() -> None:
     assert recomputed(TITRATION, expr="0.100 * 23.47 / 1000 * (23.0 + 273.15)")
 
 
+@pytest.mark.parametrize("expr", ["3 + 18 / 24", "3 + 18 * 3600 / 86400"])
+def test_hours_may_become_days(expr: str) -> None:
+    doc = report("The spot took 3 days and 18 hours.", "So Δt = 3.18 days")
+    line = {"value": 3.18, "unit": "day", "source_text": "Δt = 3.18 days"}
+    [r] = recomputed(doc, expr=expr, **line)
+    assert r.expr == expr
+
+
 @pytest.mark.parametrize(
     "changes",
     [
@@ -555,6 +587,55 @@ def test_celsius_may_become_kelvin() -> None:
 )
 def test_a_recomputation_that_is_not_in_the_report_is_dropped(changes: dict[str, Any]) -> None:
     assert recomputed(TITRATION, **changes) == []
+
+
+@pytest.mark.parametrize("sign", ["±", "+/-", "+-", "+/- "])
+def test_a_plus_minus_typed_on_a_keyboard_is_no_minus(sign: str) -> None:
+    quote = f"g = 9.62 {sign}0.06 m/s^2"
+    item = {**claim(quote, 9.62, 2, anchor="p-1"), "uncertainty": 0.06, "unit": "m/s^2"}
+    graph, rejected = run(report(quote), {**NO_ITEMS, "claims": [item]})
+    assert rejected == []
+    assert [c.uncertainty for c in graph.claims] == [0.06]
+
+
+def test_a_result_and_its_uncertainty_may_share_a_power_of_ten() -> None:
+    doc = report("I = 0.5 × 3.20 kg × (0.0700 m)² = (7.84 ± 0.45) × 10^-3 kg m^2")
+    line = {"anchor_id": "p-1", "source_text": "(7.84 ± 0.45) × 10^-3 kg m^2", "unit": "kg*m^2"}
+    [r] = recomputed(doc, value=0.00784, expr="0.5 * 3.20 * 0.0700 * 0.0700", **line)
+    assert r.decimals == 5
+    assert recomputed(doc, value=0.00045, expr="3.20 * 0.0700", **line) == []
+
+
+@pytest.mark.parametrize(
+    ("quote", "stat", "kept_as_p"),
+    [
+        ("read to ±5 W", "value", False),
+        ("read to ±5 W", "mean", False),
+        ("read to +/-5 W", "mean", False),
+        ("read to +- 5 W", "mean", False),
+        ("read to ±5 W", "se", True),
+        ("the first is 5 ± 5 W", "mean", True),
+    ],
+)
+def test_the_uncertainty_of_a_column_is_not_its_value(
+    quote: str, stat: str, kept_as_p: bool
+) -> None:
+    rows = [["Run", "P (W)"], ["1", "400"], ["2", "471"], ["3", "540"]]
+    doc = report(f"The power is {quote}.", rows=rows)
+    power = {
+        "name": "P", "kind": "data_column", "unit": "W", "values": [400, 471, 540], "value": None,
+        "uncertainty": None, "anchor_id": "t-1", "source_text": "P (W)",
+    }  # fmt: skip
+    five = {**claim(quote, 5.0, 0, anchor="p-1"), "stat": stat, "unit": "W"}
+
+    def kept(name: str) -> list[str]:
+        items = {"quantities": [power], "claims": [{**five, "quantity": name}]}
+        graph, rejected = run(doc, {**NO_ITEMS, **items})
+        assert rejected == []
+        return [c.quantity for c in graph.claims]
+
+    assert kept("P") == ["P"] * kept_as_p
+    assert kept("u_P") == ["u_P"]  # its name says what it is, and a formula may give it
 
 
 def test_a_recomputation_with_the_wrong_anchor_finds_its_line() -> None:
@@ -592,7 +673,7 @@ def test_a_dash_between_two_numbers_is_no_minus() -> None:
 
 def test_a_repeated_recomputation_is_kept_once() -> None:
     [item] = recomputed(TITRATION)
-    raw = item.model_dump(exclude={"decimals", "cells"})
+    raw = item.model_dump(exclude={"decimals", "cells", "method"})
     again = {**raw, "expr": "0.100 * 0.02347"}
     output = LLMOutput.model_validate({**NO_ITEMS, "recomputations": [raw, again]})
     graph, _ = validate(TITRATION, output)

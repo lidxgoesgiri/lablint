@@ -905,8 +905,9 @@ def test_cleanup_deletes_submissions_and_unread_extractions_past_their_retention
     assert client.get(f"/api/v1/runs/{new['run_id']}").status_code == 200
     assert all(f.exists() for f in new_files)
     assert count("uploads") == 1
-    # Kept: the one read again, and "y", last read a month ago. Nobody read "x" for three months.
-    assert count("extraction_cache") == 2
+    # Kept: both readings of the report that came again, and "y", last read a month ago.
+    # Nobody read "x" for three months.
+    assert count("extraction_cache") == 3
 
 
 def test_cleanup_keeps_old_submissions_and_extractions_when_retention_is_off(
@@ -929,4 +930,4 @@ def test_cleanup_keeps_old_submissions_and_extractions_when_retention_is_off(
 
     assert client.get(f"/api/v1/runs/{created['run_id']}").status_code == 200
     assert all(f.exists() for f in files)
-    assert count("uploads") == count("extraction_cache") == 1
+    assert (count("uploads"), count("extraction_cache")) == (1, 2)

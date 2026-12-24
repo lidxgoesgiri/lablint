@@ -4,16 +4,20 @@ See docs/features/extraction.md.
 """
 
 import json
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 from typing import Any, Literal
 
+from pydantic import BaseModel
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from lablint.core.config import get_settings
 from lablint.engine import ClaimGraph, run_checks
 from lablint.engine.checks.recomputed import doubtful
+from lablint.extraction import method_reading, second_reading
 from lablint.extraction.cache import ExtractionCache, MemoryCache, cache_key
 from lablint.extraction.client import (
     DailyQuota,
@@ -24,14 +28,16 @@ from lablint.extraction.client import (
     QuotaExhausted,
     RateLimiter,
 )
+from lablint.extraction.method_reading import proposals
 from lablint.extraction.schema import (
     ExtractionResult,
     LLMOutput,
+    MethodReading,
     RejectedItem,
     SecondReading,
     output_schema,
 )
-from lablint.extraction.second_reading import as_output, hide, settled
+from lablint.extraction.second_reading import hide, settled
 from lablint.extraction.validators import still_valid, validate
 from lablint.ingestion.document_model import DocumentModel, Paragraph, Source, Table
 
@@ -56,7 +62,8 @@ __all__ = [
 ]
 
 PROMPT_VERSION = "v6"
-SECOND_PROMPT_VERSION = "second-v1"
+SECOND_PROMPT_VERSION = "second-v2"
+METHOD_PROMPT_VERSION = "method-v1"
 _PROMPTS = Path(__file__).parent / "prompts"
 
 
@@ -66,20 +73,21 @@ Effort = Literal["none", "minimal", "low", "medium", "high", "xhigh"]
 class LimitSettings(BaseSettings):
     """Self-imposed limits, and the reasoning effort sent with each request.
 
-    The defaults sit under OpenRouter's free tier (20 per minute, 50 per day). On an endpoint
-    that bills per token, such as Adaption, the daily quota is a budget of your own choosing.
+    The defaults sit under OpenRouter's free tier (20 per minute, 50 per day) and under Adaption,
+    which refused requests at 15 per minute. On an endpoint that bills per token, such as Adaption,
+    the daily quota is a budget of your own choosing. One report takes three or four requests.
     """
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
 
-    llm_requests_per_minute: int = 15
+    llm_requests_per_minute: int = 12
     llm_daily_quota: int = 50  # 1000 after a one-time $10 credit purchase (PRD 11.4)
     # Unset sends nothing. Adaption's deepseek-v4-flash needs "none", or it spends the whole
     # output on reasoning and returns no JSON. It goes with every request, to every model in
     # LLM_MODELS, and an endpoint answers 400 to a value it does not know: hence the fixed set.
     llm_reasoning_effort: Effort | None = None
     # The same three for the second provider (LLM2_BASE_URL, LLM2_API_KEY, LLM2_MODELS).
-    llm2_requests_per_minute: int = 15
+    llm2_requests_per_minute: int = 12
     llm2_daily_quota: int = 50
     llm2_reasoning_effort: Effort | None = None
 
@@ -273,21 +281,43 @@ def extract(
 def _read_again(
     doc: DocumentModel, graph: ClaimGraph, *, cache: ExtractionCache, client: LLMClient
 ) -> ClaimGraph:
-    """``graph`` after a second look at the numbers that it makes look wrong.
+    """``graph`` after a second look at the numbers that a reader calls wrong.
 
     Without an answer they stay as the first reading has them.
     """
-    hidden, asked = hide(doc, doubtful(run_checks(graph)))
+
+    def ask[M: BaseModel](
+        about: DocumentModel,
+        prompt: str,
+        answer: type[M],
+        as_output: Callable[..., LLMOutput],
+        times: int = 1,
+    ) -> LLMOutput | None:
+        def once(_: int) -> M | None:
+            try:
+                return client.ask(messages(about, prompt), output_schema(answer), answer)[1]
+            except ExtractionError:
+                return None
+
+        key = cache_key(about, prompt, client.models[0])
+        output = cache.get(key)
+        if output is None:
+            with ThreadPoolExecutor(times) as pool:
+                readings = [r for r in pool.map(once, range(times)) if r is not None]
+            if not readings:
+                return None
+            output = as_output(*readings)
+            if len(readings) == times and _storable(output):
+                cache.put(key, output)
+        return output
+
+    # A model names a wrong formula in one answer and misses it in the next, so it gives two.
+    found = ask(doc, METHOD_PROMPT_VERSION, MethodReading, method_reading.as_output, times=2)
+    blamed = proposals(doc, graph, found) if found else []
+    hidden, asked = hide(doc, doubtful(run_checks(graph)), blamed)
     if not asked:
         return graph
-    key = cache_key(hidden, SECOND_PROMPT_VERSION, client.models[0])
-    output = cache.get(key)
-    if output is None:
-        question = messages(hidden, SECOND_PROMPT_VERSION)
-        try:
-            _, reading = client.ask(question, output_schema(SecondReading), SecondReading)
-        except ExtractionError:
-            return graph
-        output = as_output(asked, reading)
-        cache.put(key, output)
-    return settled(doc, graph, asked, output)
+    answers = ask(
+        hidden, SECOND_PROMPT_VERSION, SecondReading, partial(second_reading.as_output, asked)
+    )
+    return settled(doc, graph, asked, answers) if answers else graph

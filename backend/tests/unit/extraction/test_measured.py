@@ -106,6 +106,11 @@ def test_a_result_that_is_out_of_all_proportion_is_no_crash() -> None:
     assert r.expr == "exp(-720)"
 
 
+def test_a_power_of_ten_that_is_too_small_for_a_float_is_no_crash() -> None:
+    line = "At 720 mV the current is 5.0 mA."
+    assert len(one(report(line), "the current is 5.0 mA", 5.0, "mA", "720 + 1e-400")) == 1
+
+
 def test_a_column_that_no_unit_explains_is_listed_as_not_checked() -> None:
     rows = [["dose (IU)", "V (mL)", "c (IU/L)"], ["12.5", "2.50", "5000"], ["10.0", "4.00", "2500"]]
     found, [note] = checked(rows, r1c2="r1c0/r1c1")
@@ -163,6 +168,83 @@ def test_an_expression_that_converts_the_same_unit_elsewhere_did_not_overlook_it
     assert flag.fingerprint and (r.expr, flag.fingerprint.code) == (expr, "M-05")
 
 
+@pytest.mark.parametrize(
+    "head", ["Strain (10^−3)", "Strain (10⁻³)", "Strain [×10^–3]", "Strain / 10^-3"]
+)
+def test_the_power_of_ten_in_a_header_is_part_of_the_unit(head: str) -> None:
+    # MPa over 10⁻³ is GPa already, so nothing is left to convert.
+    rows = [[head, "Stress (MPa)"], ["0.248", "50.8"], ["0.492", "101.7"], ["0.742", "152.5"]]
+    expr = "slope([0.248, 0.492, 0.742], [50.8, 101.7, 152.5])/1000"
+    [r] = one(report("The slope is 206 GPa", rows=rows), "206 GPa", 206, "GPa", expr)
+    assert flags([r]) == []
+
+
+def test_a_power_of_ten_that_the_report_forgot_stays_wrong() -> None:
+    # 1.23 × 10⁻³ mol / 0.0250 L
+    rows = [["n (×10⁻³ mol)", "V (mL)"], ["1.23", "25.0"]]
+    doc = report("c = 49.2 mol/L", rows=rows)
+    [flag] = flags(one(doc, "c = 49.2 mol/L", 49.2, "mol/L", "1.23e-3/(25.0/1000)"))
+    assert flag.expected and flag.expected.value == 0.0492
+
+
+RATES = [
+    ["Time (min)", "k (10^−3 min^−1)"],
+    *(["40", "3.14"], ["80", "3.19"], ["120", "3.19"]),
+    *(["160", "3.18"], ["200", "3.22"], ["240", "3.18"]),
+]
+
+
+@pytest.mark.parametrize(("stated", "corrected"), [("3.18", None), ("3.35", 0.00318)])
+def test_a_power_of_ten_that_the_model_gives_with_the_unit_belongs_to_the_number(
+    stated: str, corrected: float | None
+) -> None:
+    # 19.10 / 6 = 3.183
+    line = f"k = {stated} × 10^−3 min^−1"
+    mean = "mean([3.14, 3.19, 3.19, 3.18, 3.22, 3.18])"
+    found = recomputed(
+        report("Rates at 25.0 °C.", line, rows=RATES),
+        **{"value": float(stated), "unit": "10^-3 min^-1", "expr": mean, "source_text": line},
+    )
+    assert [(r.value, r.unit, r.decimals) for r in found] == [(float(f"{stated}e-3"), "min^-1", 5)]
+    assert [f.expected and f.expected.value for f in flags(found)] == (
+        [corrected] if corrected else []
+    )
+
+
+@pytest.mark.parametrize("expr", ["35.19*400^3/(48*229.7)", "35.19*400^3/(48*229.7)/100000"])
+@pytest.mark.parametrize(("stated", "corrected"), [("2.04", None), ("2.40", 204000.0)])
+def test_the_expression_may_give_the_number_with_or_without_that_power(
+    expr: str, stated: str, corrected: float | None
+) -> None:
+    line = f"E = {stated} × 10⁵ N/mm²"
+    found = one(report(BEAM, line), line, float(stated), "10^5 N/mm^2", expr)
+    assert [(r.value, r.unit) for r in found] == [(float(f"{stated}e5"), "N/mm^2")]
+    assert [f.expected and f.expected.value for f in flags(found)] == (
+        [corrected] if corrected else []
+    )
+
+
+def test_an_expression_that_gives_the_whole_number_is_not_changed() -> None:
+    line = "The strain is ε = 0.0124/50.0 = 0.248 × 10^−3"
+    [r] = one(report(line), line, 0.248, "10^−3", "0.0124/50.0")
+    assert (r.value, r.unit, r.expr) == (0.000248, None, "0.0124/50.0")
+
+
+def test_a_large_power_of_ten_stays_readable_in_the_expression() -> None:
+    line = "h = 3.85 × 10^−15 V s × 1.602 × 10^−19 C = 6.17 × 10^−34 J s"
+    [r] = one(report(line), line, 6.17, "10^-34 J s", "3.85*1.602")
+    assert (r.value, r.expr) == (6.17e-34, "(3.85*1.602)/1e+34")
+    assert flags([r]) == []
+
+
+def test_a_number_that_the_report_writes_without_the_power_stays_as_it_is() -> None:
+    cell = {"value": 3.19, "unit": "10^-3 min^-1", "expr": "ln(23.80/20.95)/40*1000"}
+    doc = report("23.80 mL and 20.95 mL.", "k is 3.19 (10^−3 min^−1) after 40 min")
+    [r] = recomputed(doc, **cell, source_text="k is 3.19")
+    assert (r.value, r.unit) == (3.19, "10^-3 min^-1")
+    assert recomputed(doc, **{**cell, "value": 3.91}, source_text="k is 3.19") == []
+
+
 def test_ten_swings_are_no_conversion() -> None:
     # 4π² × 1.00 m / (2.01 s)² = 9.77 m/s². Without the division by ten it is 0.0977.
     doc = report("10 swings of a 1.00 m pendulum took 20.1 s.", "g = 0.0977 m/s²")
@@ -208,6 +290,40 @@ def test_an_expression_with_very_many_ways_to_read_it_is_not_searched() -> None:
     text = " ".join(f"{n} {u}," for n in numbers for u in units)
     doc = report(text, "L = 2.304 m")
     assert one(doc, "L = 2.304 m", 2.304, "m", " + ".join(numbers)) == []
+
+
+PROFILE = [["Depth (m)", "Rate"], ["0.5", "0.238"], ["1.0", "0.300"], ["2.0", "0.204"]]
+
+
+@pytest.mark.parametrize(
+    "rates", ["0.238, 0.300, 0.204", "0.238 * 1000, 0.300 * 1000, 0.204 * 1000"]
+)
+def test_the_numbers_of_a_column_share_one_unit(rates: str) -> None:
+    # Only the 0.300 of the rates is written with a unit, in the text. It is no 0.0003 for that.
+    doc = report("The smallest change is 0.3 mg.", "It is highest at 0.5 m.", rows=PROFILE)
+    expr = f"at_max([0.5, 1.0, 2.0], [{rates}])"
+    [r] = one(doc, "It is highest at 0.5 m", 0.5, "m", expr)
+    assert r.expr == expr
+
+
+def test_a_zero_in_a_column_needs_no_unit() -> None:
+    rows = [["Depth", "Rate"], ["0", "0.210"], ["50 cm", "0.238"], ["100 cm", "0.300"]]
+    doc = report("It is highest at 1.00 m.", rows=rows)
+    expr = "at_max([0, 50, 100], [0.210, 0.238, 0.300])"
+    [r] = one(doc, "It is highest at 1.00 m", 1.00, "m", expr)
+    assert flags([r]) == []
+
+
+def test_the_cells_of_a_column_may_be_worked_out_from_different_things() -> None:
+    doc = report("The stones are 12.5 g in 5.00 mL and 13.6 g in 5.20 mL.", "ρ = 2558 kg/m^3")
+    [r] = one(doc, "ρ = 2558 kg/m^3", 2558, "kg/m^3", "mean([12.5/5.00, 13.6/5.20])")
+    assert flags([r]) == []
+
+
+def test_the_terms_of_a_sum_may_have_their_own_units() -> None:
+    doc = report("The dish is 12.5 g and the salt 830 mg.", "Together 13.3 g")
+    [r] = one(doc, "Together 13.3 g", 13.3, "g", "sum([12.5, 830])")
+    assert flags([r]) == []
 
 
 THROW = "The ball leaves at 6.0 m/s, at {angle} above the floor."
@@ -260,3 +376,30 @@ def test_a_column_of_angles_in_degrees_is_converted() -> None:
     [flag] = flags(found)
     assert flag.reported and flag.expected
     assert (flag.reported.value, flag.expected.value) == (0.51, 0.5)
+
+
+# A line through (10 mA, 1.02 V) to (40 mA, 3.97 V): 0.0992 V/mA. The other way round 10.08 mA/V.
+CURRENTS = "I was 10 mA, 20 mA, 30 mA and 40 mA, and V was 1.02 V, 1.98 V, 3.05 V and 3.97 V."
+V_AGAINST_I = "slope([1.02, 1.98, 3.05, 3.97], [10, 20, 30, 40])"
+
+
+def test_a_line_with_its_axes_exchanged_is_put_right() -> None:
+    # A graph of "V against I" names y first, and a model copies that order.
+    [r] = one(report(CURRENTS, "R = 99.2 ohm"), "R = 99.2 ohm", 99.2, "ohm", V_AGAINST_I)
+    assert r.expr == "(slope([10, 20, 30, 40], [1.02, 1.98, 3.05, 3.97]))*1000"
+    assert flags([r]) == []
+
+
+@pytest.mark.parametrize(
+    "line, value, expr",
+    [
+        ("R = 95.2 ohm", 95.2, V_AGAINST_I),  # wrong in either order
+        ("R = 99.4 ohm", 99.4, V_AGAINST_I),  # also this close, a fit is computed in one step
+        ("The slope is 0.4", 0.4, "slope([10, 20, 30, 40], [3.97, 3.97, 3.97, 3.97])"),
+    ],
+)
+def test_a_line_that_fits_in_neither_order_stays_as_it_is(
+    line: str, value: float, expr: str
+) -> None:
+    [r] = one(report(CURRENTS, line), line, value, None, expr)
+    assert r.expr == expr

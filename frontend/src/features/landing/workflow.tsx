@@ -20,11 +20,11 @@ const STEPS = [
   },
   {
     title: "Extract",
-    text: "An AI model reads the structure: quantities, formulas, claims and statements. A validator drops any item whose number is not written at its anchor.",
+    text: "An AI model reads the quantities, formulas, claims and statements, and writes down how each result is computed. A validator drops any item whose number is not written at its anchor.",
   },
   {
     title: "Recompute",
-    text: "A deterministic, tested engine recomputes every claim. The AI only reads; the verdict always comes from code.",
+    text: "A deterministic, tested engine recomputes every claim. The AI never does the arithmetic, and a result it doubts has to be worked out again without seeing the number.",
   },
   {
     title: "Explain",
@@ -41,7 +41,7 @@ export function Workflow() {
     <section id="workflow" aria-labelledby="workflow-title" className="relative py-24 md:py-36">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <p className="text-sm font-medium text-faint">How it works</p>
-        <ReadAlong id="workflow-title" className="mt-3 max-w-2xl" text="The AI reads. The engine decides." highlight="decides." />
+        <ReadAlong id="workflow-title" className="mt-3 max-w-2xl" text="The AI reads. The engine computes." highlight="computes." />
         <p className="type-lead mt-4 max-w-xl text-muted-foreground">
           Four steps, shown on the same synthetic pendulum report as above.
         </p>

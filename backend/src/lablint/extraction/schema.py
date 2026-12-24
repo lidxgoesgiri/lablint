@@ -86,6 +86,32 @@ class LLMAnswer(_Strict):
     expr: str | None
 
 
+class LLMNote(_Strict):
+    """What the model works out before it names a mistake. Not stored and not shown."""
+
+    number: str
+    report: str
+    definition: str
+    same: bool
+
+
+class LLMMistake(_Strict):
+    problem: str
+    label: str
+    value: float
+    unit: str | None
+    anchor_id: str
+    source_text: str
+    expr: str
+
+
+class MethodReading(_Strict):
+    """The numbers behind which a formula, a number or a unit is wrong (method_reading.py)."""
+
+    review: list[LLMNote]
+    mistakes: list[LLMMistake]
+
+
 class SecondReading(_Strict):
     """How the hidden numbers of a report are computed (second_reading.py)."""
 

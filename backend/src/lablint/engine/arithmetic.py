@@ -84,6 +84,20 @@ def _intercept(x: Column, y: Column) -> float:
     return _mean(y) - _slope(x, y) * _mean(x)
 
 
+def _at(pick: Callable[[Column], float], x: Column, y: Column) -> float:
+    """The entry of ``x`` in the row where ``y`` is highest or lowest."""
+    if len(x) != len(y) or list(y).count(pick(y)) != 1:
+        raise ExprError("the lists do not point at one row")
+    return x[list(y).index(pick(y))]
+
+
+# These pick a number that is written in the report, so no digit of it is hidden.
+PICKS: Mapping[str, Stat] = {
+    "max": max,
+    "min": min,
+    "at_max": partial(_at, max),
+    "at_min": partial(_at, min),
+}
 STATS: Mapping[str, Stat] = {
     "mean": _mean,
     "sum": math.fsum,
@@ -91,7 +105,9 @@ STATS: Mapping[str, Stat] = {
     "se": _se,
     "slope": _slope,
     "intercept": _intercept,
+    **PICKS,
 }
+_PAIRS = {"slope", "intercept", "at_max", "at_min"}
 # The same expression with a known mistake in it (PRD 10.4).
 POPULATION = {**STATS, "sd": lambda x: _sd(x, 0), "se": lambda x: _se(x, 0)}
 SWAPPED = {**STATS, "sd": _se, "se": _sd}
@@ -165,7 +181,7 @@ class Computed:
                 case "stat":
                     if first not in stats:
                         raise ExprError(f"function not allowed: {first}")
-                    if len(rest) != (2 if first in ("slope", "intercept") else 1):
+                    if len(rest) != (2 if first in _PAIRS else 1):
                         raise ExprError(f"{first} takes another number of lists")
                     lists = [each.children for each in rest if isinstance(each, Tree)]
                     return stats[str(first)](*([walk(item) for item in each] for each in lists))
@@ -198,7 +214,7 @@ class Computed:
         readings = {
             t.start_pos
             for each in self._tree.find_data("list")
-            for item in each.children
+            for item in map(_unconverted, each.children)
             if isinstance(item, Tree) and item.data == "number"
             for t in item.children
             if isinstance(t, Token)
@@ -207,17 +223,17 @@ class Computed:
         for i, token in enumerate(self._tokens):
             mantissa, _, exponent = token.lower().partition("e")
             _, point, decimals = mantissa.partition(".")
-            # A whole number is a count, a power or a factor, 0.5 is one half, and a reading in a
-            # list is the data itself. Any other number may have been rounded before the student
-            # went on with it, also a whole one that is written with its point: 24.
+            # A whole number is a count, a power or a factor, 0.001 is a factor too, 0.5 is one
+            # half, and a reading in a list is the data itself. Any other number may have been
+            # rounded before the student went on with it, also a whole one with its point: 24.
             if not point or token == "0.5" or token.start_pos in readings:
                 continue
-            moved = list(self.numbers)
-            moved[i] += 0.5 * 10.0 ** (int(exponent or 0) - len(decimals))
-            try:
-                slack += abs(self.again(moved) - self.value)
-            except ExprError:
+            if _FACTOR.fullmatch(token):
                 continue
+            moved = list(self.numbers)
+            with contextlib.suppress(ExprError, OverflowError):  # the power of 0.0e400
+                moved[i] += 0.5 * 10.0 ** (int(exponent or 0) - len(decimals))
+                slack += abs(self.again(moved) - self.value)
         return slack
 
     @cached_property
@@ -255,6 +271,25 @@ class Computed:
         return {i for i, t in enumerate(self._tokens) if _FACTOR.fullmatch(t)}
 
     @property
+    def columns(self) -> list[list[int]]:
+        """Which of the numbers are the cells of one column, and so have one unit.
+
+        The terms of a sum may be different things.
+        """
+        return [
+            [
+                self._index[t.start_pos]
+                for cell in map(_unconverted, column.children)
+                if isinstance(cell, Tree) and _written(cell) is not None
+                for t in cell.scan_values(_is_number)
+            ]
+            for stat in self._tree.find_data("stat")
+            if stat.children[0] != "sum"
+            for column in stat.children[1:]
+            if isinstance(column, Tree)
+        ]
+
+    @property
     def average_of(self) -> tuple[float, ...]:
         """The readings with their signs, when the expression is one plain average."""
         if self.statistic is None or self._tree.data != "stat" or self.statistic[0] != "mean":
@@ -266,23 +301,25 @@ class Computed:
     def statistic(self) -> tuple[str, list[list[float]]] | None:
         """Name and columns, when the expression is one statistic of written numbers.
 
-        At most a conversion of units comes after it, so nothing was rounded on the way.
+        At most a conversion of units comes with it, so nothing was rounded on the way. The
+        columns hold the numbers as written, also when the conversion stands in the list.
         """
-        node: Tree[Token] | Token = self._tree
-        while isinstance(node, Tree) and node.data in ("mul", "div"):
-            left, right = node.children
-            if _is_conversion(right):
-                node = left
-            elif node.data == "mul" and _is_conversion(left):
-                node = right
-            else:
-                return None
+        node = _unconverted(self._tree)
         if not (isinstance(node, Tree) and node.data == "stat"):
             return None
         name, *lists = node.children
-        columns = [[_written(x) for x in each.children] for each in lists if isinstance(each, Tree)]
+        columns = [
+            [_written(_unconverted(x)) for x in each.children]
+            for each in lists
+            if isinstance(each, Tree)
+        ]
         plain = [[x for x in each if x is not None] for each in columns]
         return (str(name), plain) if plain == columns else None
+
+    @property
+    def is_number(self) -> bool:
+        """The whole expression is one number as written."""
+        return _written(self._tree) is not None
 
     @property
     def has_angles(self) -> bool:
@@ -314,6 +351,19 @@ def _squared(node: object) -> list[Tree[Token] | Token]:
         return [left] if _written(right) == 2 else []
     a, b = _squared(left), _squared(right)
     return [*a, *b] if a and b else []
+
+
+def _unconverted(node: Tree[Token] | Token) -> Tree[Token] | Token:
+    """``node`` without the conversion of units around it: ``10.0`` of ``10.0/1000``."""
+    while isinstance(node, Tree) and node.data in ("mul", "div"):
+        left, right = node.children
+        if _is_conversion(right):
+            node = left
+        elif node.data == "mul" and _is_conversion(left):
+            node = right
+        else:
+            break
+    return node
 
 
 def _is_conversion(node: object) -> bool:

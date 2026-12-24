@@ -106,6 +106,12 @@ def test_a01_correct_statistics(stat: str, value: float, decimals: int) -> None:
     )
 
 
+def test_a01_a_count_in_a_table_is_not_the_count_of_its_rows() -> None:
+    # The samples used for each point: a model may read every cell as an n.
+    used = column("samples", [3, 3, 2, 3, 3])
+    assert flags_of(graph(used, claim("samples", "n", 3, 0), claim("samples", "n", 2, 0))) == []
+
+
 @pytest.mark.parametrize(
     "text",
     [
@@ -616,6 +622,47 @@ def test_f01_a_line_through_another_column_accuses_nobody() -> None:
         column("m", [100.0, 200.0, 300.0, 400.0], "g"),
         claim("k", "slope", 47.8, 1, u=0.7, unit="N/m", x="x", y="m"),
         claim("k", "intercept", 0.67, 2, unit="N", x="x", y="m"),
+    )
+    assert flags_of(g) == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        # The slope of V² against I, in the unit of V over I.
+        [("slope", 15.02, "ohm")],
+        # The slope is right for V against I. The intercept is that of ln V against ln I, and r²
+        # that of V² against I.
+        [("slope", 4.99, None), ("intercept", 1.60, None)],
+        [("slope", 4.99, None), ("r2", 0.9705, None)],
+    ],
+)
+def test_f01_other_axes_explain_a_whole_line_or_nothing(
+    line: list[tuple[str, float, str | None]],
+) -> None:
+    claims = [
+        claim("R", stat, value, 4 if stat == "r2" else 2, unit=unit, x="I", y="V")
+        for stat, value, unit in line
+    ]
+    assert summary(flags_of(_ohm(*claims))) == [("F-01", None)]
+
+
+def test_f01_a_wrong_slope_is_found_when_the_reading_swaps_the_axes() -> None:
+    # 4.23 s²/m can only be T² over L, and the points give 4.03.
+    g = graph(
+        column("L", [40.0, 50.0, 60.0, 70.0, 80.0, 90.0], "cm"),
+        column("T2", [1.618, 2.014, 2.427, 2.819, 3.236, 3.629], "s^2"),
+        claim("k", "slope", 4.23, 2, unit="s^2/m", x="T2", y="L"),
+    )
+    [flag] = flags_of(g)
+    assert flag.expected and flag.expected.value == pytest.approx(4.03, abs=0.005)
+
+
+def test_f01_the_axes_stay_when_the_unit_fits_both_ways() -> None:
+    g = graph(
+        column("V_in", [1.0, 2.0, 3.0, 4.0], "V"),
+        column("V_out", [2.1, 4.0, 6.1, 8.0], "V"),
+        claim("gain", "slope", 1.98, 2, unit="V/V", x="V_in", y="V_out"),
     )
     assert flags_of(g) == []
 

@@ -133,8 +133,8 @@ test("the example on the landing page needs neither the API nor a model", async 
   await a01.getByRole("button", { name: "Explain" }).click();
   await expect(a01.getByText("Population and sample SD swapped", { exact: true })).toBeVisible();
 
-  // The landing page wakes a sleeping API by asking for the labs and the models. The example asks for nothing.
-  expect(calls.filter((url) => !/\/api\/v1\/(labs|models)$/.test(url))).toEqual([]);
+  // The landing page wakes a sleeping API, then asks for the labs and the models. The example asks for nothing.
+  expect(calls.filter((url) => !/\/api\/v1\/(health|labs|models)$/.test(url))).toEqual([]);
   expect(await asked(request)).toBe(before);
 });
 
@@ -160,7 +160,7 @@ test("when the day's quota is spent, the page says so calmly and stays useful", 
   const title = page.getByRole("heading", { level: 1 });
 
   await test.step("the quota runs out", async () => {
-    // A failed extraction is never cached, so each upload of this report spends one of the three
+    // A failed extraction is never cached, so each upload of this report spends one of the five
     // calls a day the API under test may make to each provider (playwright.live.config.ts).
     for (let upload = 0; upload < 4; upload++) {
       await submit(page, "demo-ohm.docx", "Ohm's law");

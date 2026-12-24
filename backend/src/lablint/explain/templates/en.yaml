@@ -80,6 +80,7 @@ G-02: "The conclusion says {quantity} disagrees with {reference_name}, but they 
 G-03: "The conclusion uses only the percent error. Compare {quantity} with the reference using the uncertainty as well."
 G-04: "The percent error recomputed from {percent_error_value} and {percent_error_reference} is {expected_value} %, but you wrote {reported_value} %."
 G-04.M-08: "The percent error recomputed is {expected_value} %. Your {reported_value} is the fraction; multiply by a hundred to get percent."
+G-04.ratio: "{reported_value} % is {percent_error_value} divided by {percent_error_reference}. The percent error is the difference between the two, divided by the reference: {expected_value} %."
 
 H-01: "{quantity} has values with more decimals than the instrument resolution ({resolution_value} {resolution_unit}) can give: {values_too_precise}. That is fine if you measured several at once and divided."
 H-02: "Rows {rows_duplicates} of the table ({rows_columns}) are identical. Check whether a row was copied."
@@ -93,4 +94,6 @@ recomputed.M-05: "{quantity} recomputed from the numbers in the report is {expec
 recomputed.M-08: "{quantity} recomputed from the numbers in the report is {expected_value} {expected_unit}. Yours ({reported_value}) is off by a factor of {fingerprint_factor}: percent and fraction are swapped."
 recomputed.M-10: "{quantity} you wrote ({reported_value}) is half the range of the data. The data give {expected_value} {expected_unit}."
 recomputed.M-11: "{quantity} recomputed from the numbers in the report is {expected_value} {expected_unit}. Your {reported_value} comes out when degrees and radians are swapped. Check the calculator's angle mode."
+recomputed.method: "The arithmetic may add up, but {quantity} is not computed this way: check the formula, the numbers and the units that went into it. From the numbers in the report, {formula_expr} gives {expected_value} {expected_unit}; you wrote {reported_value} {reported_unit}."
+recomputed.other: "{quantity} is {expected_value} {expected_unit} elsewhere in the report, but here you wrote {reported_value} {reported_unit}."
 recomputed.without: "{quantity} you wrote ({reported_value}) is the average without {without_reading}. If you left that reading out on purpose, say why in the report. With every reading the average is {expected_value} {expected_unit}."

@@ -347,8 +347,11 @@ class Context:
                 for q in self.graph.quantities
                 if q.values and q.name != name and len(q.values) == len(cells)
             ]
-            self._results[name] = self.computed_column(name) or any(
-                follows(cells, other) for other in others[:MAX_SOURCES]
+            recomputed = {r.value for r in self.graph.recomputations}
+            self._results[name] = (
+                self.computed_column(name)
+                or 2 * sum(cell in recomputed for cell in cells) > len(cells)
+                or any(follows(cells, other) for other in others[:MAX_SOURCES])
             )
         return self._results[name]
 

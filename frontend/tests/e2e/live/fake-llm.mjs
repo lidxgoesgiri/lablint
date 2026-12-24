@@ -2,8 +2,9 @@
 // It speaks just enough of the chat completions API for the backend's extraction step.
 //
 // For the synthetic pendulum showcase report it answers with that report's true claim graph, as
-// the backend's own integration tests do. For any other document it answers 400, which the
-// backend turns into a failed extraction: the path where claims are entered by hand.
+// the backend's own integration tests do, and it finds no wrong formula in it. For any other
+// document it answers 400, which the backend turns into a failed extraction: the path where
+// claims are entered by hand.
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 
@@ -28,6 +29,7 @@ function answerFor(name) {
 }
 
 const pendulum = JSON.stringify(answerFor("demo-bandul.json"));
+const noWrongFormula = JSON.stringify({ review: [], mistakes: [] });
 
 // Completions asked for so far: lets a test tell an extraction answered from the cache from a new one.
 let calls = 0;
@@ -42,16 +44,17 @@ createServer((request, response) => {
   let body = "";
   request.on("data", (chunk) => (body += chunk));
   request.on("end", () => {
-    const { model = "fixture", messages = [] } = JSON.parse(body || "{}");
+    const { model = "fixture", messages = [], response_format } = JSON.parse(body || "{}");
     const document = messages.map((message) => message.content).join("\n");
     // A line only the pendulum showcase report has.
     if (!document.includes("String length")) return send(400, { error: { message: "no fixture answer for this document" } });
+    const content = JSON.stringify(response_format ?? {}).includes('"mistakes"') ? noWrongFormula : pendulum;
     send(200, {
       id: "fixture",
       object: "chat.completion",
       created: 0,
       model,
-      choices: [{ index: 0, message: { role: "assistant", content: pendulum }, finish_reason: "stop" }],
+      choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }],
       usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 },
     });
   });

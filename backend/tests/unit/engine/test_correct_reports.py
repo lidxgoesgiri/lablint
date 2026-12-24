@@ -555,6 +555,53 @@ def test_the_unit_of_a_slope_tells_which_axis_is_which() -> None:
         column("L", [40, 50, 60, 70, 80, 90], "cm", anchor="t-1"),
         column("T2", [1.618, 2.014, 2.427, 2.819, 3.236, 3.629], "s^2", anchor="t-1"),
         claim("slope", "slope", 4.032, 3, unit="s^2/m", x="T2", y="L"),
+        claim("slope", "intercept", 0.003, 3, x="T2", y="L"),
+    )
+    assert run_checks(report) == []
+
+
+# A pump: without its last point the head falls as H = 21.61 − 9.31·10⁻⁴ Q², with r² 0.99985. All
+# seven points against Q itself give an intercept of 23.5 and r² 0.891.
+FLOW = [0.0, 20.0, 40.0, 60.0, 80.0, 100.0, 110.0]
+HEAD = [21.6, 21.3, 20.1, 18.2, 15.7, 12.3, 8.6]
+
+
+def test_the_unit_of_a_slope_tells_that_the_line_is_not_of_these_columns() -> None:
+    pump = [column("Q", FLOW, "L/min", anchor="t-1"), column("H", HEAD, "m", anchor="t-1")]
+    line = [
+        claim("H", "slope", -0.000931, 6, unit="m/(L/min)^2", x="Q", y="H"),
+        claim("H", "intercept", 21.61, 2, unit="m", x="Q", y="H"),
+        claim("H", "r2", 0.9998, 4, x="Q", y="H"),
+    ]
+    assert run_checks(graph(*pump, *line)) == []
+    # Nothing shows what the line is of when only its slope is missing.
+    assert [f.check for f in run_checks(graph(*pump, *line[1:]))] == ["F-01", "F-01"]
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        [("r2", 0.99994, 5)],
+        [("slope", 0.499, 3), ("intercept", 0.303, 3), ("r2", 0.99994, 5)],  # log T against log L
+        [("slope", 0.4993, 4), ("intercept", 0.697, 3)],  # ln T against ln L
+        [("slope", 4.03, 2), ("intercept", 0.00, 2)],  # T² against L
+        [("slope", 2.007, 3), ("intercept", 0.002, 3)],  # T against √L
+    ],
+)
+def test_a_line_on_other_axes_accuses_nobody(line: list[tuple[str, float, int]]) -> None:
+    # The report says "regression of log T on log L", and its table holds T and L. Those give a
+    # slope of 1.26, an intercept of 0.78 and r² 0.9966.
+    stated = [claim("b", stat, value, places, x="L", y="T") for stat, value, places in line]
+    assert run_checks(_squares(*stated)) == []
+
+
+def test_a_line_against_one_over_a_column_accuses_nobody() -> None:
+    # Boyle's law: p against 1/V. The columns themselves give 132.14 kPa and 93.5 %.
+    report = graph(
+        column("V", [20.0, 25.0, 30.0, 40.0, 50.0], "mL", anchor="t-1"),
+        column("p", [101.2, 81.1, 67.4, 50.8, 40.4], "kPa", anchor="t-1"),
+        claim("p0", "intercept", 0.02, 2, unit="kPa", x="V", y="p"),
+        claim("R2", "r2", 99.997, 3, unit="percent", x="V", y="p"),
     )
     assert run_checks(report) == []
 

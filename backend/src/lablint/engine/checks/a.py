@@ -63,6 +63,8 @@ def _descriptive(ctx: Context, claim: Claim, q: Quantity) -> list[Flag]:
         if claim.value == n:
             ctx.confirm(claim, n)
             return []
+        if claim.value in values:
+            return []  # a column of counts: this one is of the samples behind one row
         correct, factor, candidates = float(n), 1.0, []
     else:
         if stat in ("sd", "se") and n < 2:

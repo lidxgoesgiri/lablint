@@ -81,9 +81,9 @@ export function FooterCta() {
           <div>
             <h3 className="text-base">Privacy and AI</h3>
             <p className="mt-2 text-muted-foreground">
-              Report structure is read by an AI model at {AI_PROVIDERS}, which may keep what it receives. Do not
-              upload personal data. Uploaded files are deleted within 24{"\u00a0"}hours. The AI never decides whether a number
-              is right; the engine does.
+              Reports are read by an AI model at {AI_PROVIDERS}, which may keep what it receives. Do not upload
+              personal data. Uploaded files are deleted within 24{"\u00a0"}hours. The AI may name the formula that belongs to
+              a result; the engine does every calculation.
             </p>
           </div>
         </div>

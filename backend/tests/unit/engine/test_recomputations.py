@@ -61,6 +61,9 @@ def check(*results: Recomputation, base: ClaimGraph | None = None) -> list[Flag]
         ("mean([1, 2 + 1]) - -1", 3.0),
         ("abs(9.79 - 9.81)/9.81*100", 0.203874),
         ("12.40^2*sin(2*35.0*pi/180)/9.81", 14.7286),
+        ("max([0.41, 0.56, 0.52]) - min([0.41, 0.56, 0.52])", 0.15),
+        ("at_max([10, 20, 30], [0.41, 0.56, 0.52])", 20.0),
+        ("at_min([10, 20, 30], [0.41, 0.56, 0.52])", 10.0),
     ],
 )
 def test_arithmetic_is_computed(expr: str, value: float) -> None:
@@ -75,6 +78,8 @@ def test_arithmetic_is_computed(expr: str, value: float) -> None:
         "sd([1])",
         "slope([1, 2], [3])",
         "slope([1, 1, 1], [3, 5, 7])",
+        "at_max([1, 2], [3])",
+        "at_max([1, 2, 3], [0.56, 0.41, 0.56])",  # two rows share the highest value
         "mean(3)",
         "sqrt([4])",
         "1/0",
@@ -269,6 +274,28 @@ def test_a_named_mistake_stays_when_the_model_agrees_with_the_student() -> None:
     assert flag.fingerprint is not None and flag.fingerprint.code == "M-04"
 
 
+@pytest.mark.parametrize(
+    "text, checks",
+    [
+        ("percentage error = 6.17 / 6.63 x 100% = 93%", ["G-04"]),
+        ("dengan kesalahan relatif 93%", ["G-04"]),
+        ("that is 93% of the limit", []),
+        ("93%", []),
+    ],
+)
+def test_the_ratio_of_two_values_is_not_their_percent_error(text: str, checks: list[str]) -> None:
+    # The error is 6.9 %: 6.17 is 93 % of 6.63. The model writes the quotient of the student.
+    percent = claim("h", "percent_error", 93.0, 0, unit="%", text=text)
+    base = graph(const("h_ref", 6.63), claim("h", "value", 6.17, 2), percent)
+    quotient = result("h", 93.0, "6.17 / 6.63 * 100", unit="%", anchor=percent.anchor_id)
+    flags = check(quotient, base=base)
+    assert [f.check for f in flags] == checks
+    if flags:
+        assert flags[0].explanation_key == "G-04.ratio"
+        report = base.model_copy(update={"recomputations": [quotient]})
+        assert check_report(report).matches == []
+
+
 def test_the_likelier_of_two_corrections_is_shown() -> None:
     sd = claim("SD", "sd", 0.29, 2, unit="mL")
     base = graph(column("SD", [0.29, 0.29], "mL", anchor="t-1"), sd)
@@ -295,6 +322,14 @@ def test_a_needless_unit_conversion_does_not_blow_up_the_correction() -> None:
     # 54.3/6.9 = 7.87 g/cm³; the model added a conversion to kg/m³
     [flag] = check(result("Density", 0.95, "54.3/(56.9-50.0)*1000", decimals=2, unit="g/cm^3"))
     assert flag.expected is not None and flag.expected.value == 7.9
+
+
+@pytest.mark.parametrize("expr", ["23.47 * 0.001", "0.01 * 23.47 * 0.1", "23.47 / 1000"])
+def test_a_conversion_factor_is_exact(expr: str) -> None:
+    # Read as a rounded number, 0.001 could be 0.0015, and 0.034 would pass for 0.0235.
+    [flag] = check(result("Volume", 0.034, expr, decimals=3, unit="L"))
+    assert flag.check == "A-02"
+    assert flag.expected is not None and flag.expected.value == 0.023
 
 
 def test_a_power_of_ten_next_to_a_unit_conversion_is_only_a_warning() -> None:
@@ -388,6 +423,35 @@ def test_a_fit_of_rounded_results_may_differ_in_its_last_digits() -> None:
     assert check(again, base=base) == []
 
 
+def test_a_zero_with_a_huge_power_of_ten_is_no_crash() -> None:
+    assert check(result("Area", 6.0, "2.0 * 3.0 + 0.0e400", decimals=1)) == []
+
+
+@pytest.mark.parametrize("item", ["{}/1000", "{}*0.001", "0.001*{}"])
+def test_a_wrong_slope_stays_wrong_when_the_lists_convert_the_unit(item: str) -> None:
+    # The points give 46.8 ohm, whether the current is written in mA or converted in the list.
+    current, voltage = [10.0, 20.0, 30.0, 40.0], [0.52, 0.93, 1.47, 1.90]
+    slope = claim("R", "slope", 47.0, 1, unit="ohm", x="I", y="V")
+    base = graph(
+        column("I", current, "mA", anchor="t-1"), column("V", voltage, "V", anchor="t-1"), slope
+    )
+    converted = ", ".join(item.format(i) for i in current)
+    again = result("Slope R", 47.0, f"slope([{converted}], {voltage})", decimals=1, unit="ohm",
+                   anchor=slope.anchor_id)  # fmt: skip
+    assert [f.check for f in run_checks(base)] == ["F-01"]
+    [flag] = check(again, base=base)
+    assert flag.check == "F-01"
+    assert flag.expected is not None and flag.expected.value == pytest.approx(46.8)
+
+
+def test_a_left_out_reading_is_seen_when_the_list_converts_the_unit() -> None:
+    # 12.5 mm is the average without 20.0. The reader wrote the readings in metres.
+    mean = "mean([10.0/1000, 15.0/1000, 20.0/1000])"
+    [flag] = check(result("Mean", 12.5, mean, decimals=1, unit="mm"))
+    assert flag.severity == "info"
+    assert flag.expected is not None and flag.expected.value == 15.0
+
+
 def test_a_wrong_uncertainty_of_a_confirmed_slope_is_kept() -> None:
     current, voltage = [9.9, 19.9, 30.0, 40.1], [0.47, 0.96, 1.44, 1.93]
     # the scatter of the points gives 48.26 ± 0.19 ohm
@@ -476,6 +540,138 @@ def test_half_the_range_is_right_when_the_report_takes_it_as_the_uncertainty() -
     # Arithmetic that was bent to give the number is no reason.
     bent = result("SE of t", 0.065, "(5.43 - 5.30)/2", decimals=3, anchor=u.anchor_id)
     assert [f.check for f in check(bent, base=base)] == ["A-01"]
+
+
+# --- a wrong method ------------------------------------------------------------------------------
+
+HALF = "2*pi^2*1.000/2.026^2"  # g = 2π²L/T² = 4.81, where the definition has 4π²
+
+
+def test_a_wrong_formula_is_found_although_the_report_confirms_the_number() -> None:
+    # The claim graph repeats the formula of the student, so it can only confirm the number.
+    stated = claim("g", "value", 4.81, 2, unit="m/s^2")
+    base = graph(
+        column("L", [1.000], "m"),
+        column("T", [2.031, 2.024, 2.023], "s"),
+        formula("g", "2*pi^2*L/T^2"),
+        stated,
+    )
+    assert [m.quantity for m in check_report(base).matches] == ["g"]
+    right = result(
+        "g", 4.81, "4*pi^2*1.000/2.026^2", decimals=2, unit="m/s^2", anchor=stated.anchor_id
+    )
+    assert check(right, base=base) == []  # one reading alone does not outweigh the report
+
+    accused = right.model_copy(update={"method": True})
+    [flag] = check(accused, base=base)
+    assert (flag.check, flag.severity) == ("A-02", "error")
+    assert flag.explanation_key == "recomputed.method"
+    assert flag.expected is not None and flag.expected.value == 9.62
+    assert check_report(base.model_copy(update={"recomputations": [accused]})).matches == []
+
+
+@pytest.mark.parametrize("method", [False, True])
+def test_a_result_from_the_right_value_is_not_blamed_for_the_wrong_one(method: bool) -> None:
+    # The report writes 99.2 ohm as 0.0992 ohm, and its percent error comes from the right one.
+    # The flag shows 99 ± 1 ohm, which is 1 % off.
+    text = "R = 0.0992 ± 0.0010 ohm"
+    slope = claim("R", "slope", 0.0992, 4, u=0.0010, unit="ohm", text=text, x="I", y="V")
+    percent = claim("R", "percent_error", 0.8, 1, unit="%")
+    base = graph(
+        column("I", [10.0, 20.0, 30.0, 40.0, 50.0, 60.0], "mA"),
+        column("V", [1.02, 1.98, 3.05, 3.97, 5.03, 5.95], "V"),
+        const("R_nominal", 100.0, "ohm"),
+        slope,
+        percent,
+    )
+    assert [f.check for f in run_checks(base)] == ["F-01"]
+    blamed = result(
+        "Percent error of R",
+        0.8,
+        "abs(0.0992 - 100)/100*100",
+        decimals=1,
+        unit="%",
+        anchor=percent.anchor_id,
+    ).model_copy(update={"method": method})
+    assert [f.check for f in check(blamed, base=base)] == ["F-01"]
+    # With any other number the percent error is a mistake of its own.
+    other = blamed.model_copy(update={"value": 0.6})
+    assert [f.check for f in check(other, base=base)] == ["F-01", "G-04"]
+
+
+def test_a_wrong_result_is_no_excuse_for_itself() -> None:
+    # 8.0/2.0 is 4.0. The 2.0 that it divides by only has the digits of the result.
+    [flag] = check(result("t", 2.0, "8.0/2.0", decimals=1))
+    assert flag.expected is not None and flag.expected.value == 4.0
+
+
+def test_a_wrong_method_wins_over_the_correction_by_the_formula_of_the_report() -> None:
+    stated = claim("g", "value", 4.90, 2, unit="m/s^2")  # a slip on top of the missing factor
+    base = graph(
+        column("L", [1.000], "m"), column("T", [2.026], "s"), formula("g", "2*pi^2*L/T^2"), stated
+    )
+    [slip] = check(base=base)
+    assert slip.expected is not None and slip.expected.value == 4.81
+    right = result(
+        "g", 4.90, "4*pi^2*1.000/2.026^2", decimals=2, text="g = 4.90", anchor=stated.anchor_id
+    )
+    [flag] = check(right.model_copy(update={"method": True}), base=base)
+    assert flag.expected is not None and flag.expected.value == 9.62
+
+
+def test_a_number_of_another_row_is_not_called_a_formula() -> None:
+    wrong = result("Speed at load 5", 2070, "1810", unit="rpm").model_copy(update={"method": True})
+    [flag] = check(wrong)
+    assert flag.explanation_key == "recomputed.other"
+    assert flag.explanation == (
+        "Speed at load 5 is 1810 rpm elsewhere in the report, but here you wrote 2070 rpm."
+    )
+
+
+def test_the_highest_of_the_results_in_a_table_has_no_hidden_digits() -> None:
+    base = graph(
+        column("F", [0.49, 0.98], "N"),
+        column("x", [0.0160, 0.0307], "m"),
+        column("k", [30.6, 31.9], "N/m"),
+        formula("k", "F/x"),
+    )
+    assert check(result("Highest k", 31.9, "max([30.6, 31.9])", decimals=1), base=base) == []
+    [flag] = check(result("Highest k", 30.6, "max([30.6, 31.9])", decimals=1), base=base)
+    assert flag.expected is not None and flag.expected.value == 31.9
+
+
+def test_the_sum_of_results_in_a_table_may_use_digits_the_table_hides() -> None:
+    # 0.014994 + 0.047850 + 0.086868 + 0.111936 + 0.065730 + 0.019680 = 0.347058
+    flows = {
+        0.015: "0.147*0.17*0.60",
+        0.048: "0.275*0.29*0.60",
+        0.087: "0.381*0.38*0.60",
+        0.112: "0.424*0.44*0.60",
+        0.066: "0.313*0.35*0.60",
+        0.020: "0.164*0.20*0.60",
+    }
+    cells = [
+        result("q", value, expr, decimals=3, anchor=f"t-1:r{r}:c5")
+        for r, (value, expr) in enumerate(flows.items(), 1)
+    ]
+    base = graph(column("q", list(flows), "m^3/s"))
+
+    def total(value: float) -> Recomputation:
+        return result("Sum of q", value, f"sum({list(flows)})", decimals=3, anchor="t-1:r7:c5")
+
+    assert check(*cells, total(0.347), base=base) == []
+    [flag] = check(*cells, total(0.374), base=base)
+    assert flag.reported is not None and flag.reported.value == 0.374
+    # Readings have no other digits than the ones in the table.
+    [flag] = check(cells[0], total(0.347), base=base)
+    assert flag.reported is not None and flag.reported.value == 0.347
+
+
+def test_a_unit_that_the_report_forgot_to_convert_is_shown_converted() -> None:
+    # The formula takes km: 12·√0.3184 = 6.77 mm. Without the conversion it is the student's 214.1.
+    wrong = result("Tolerance", 214.1, "12*sqrt(318.4/1000)", decimals=1, unit="mm")
+    [flag] = check(wrong.model_copy(update={"method": True}))
+    assert flag.expected is not None and flag.expected.value == 6.771
 
 
 # --- results that come out as the report states them ---------------------------------------------
