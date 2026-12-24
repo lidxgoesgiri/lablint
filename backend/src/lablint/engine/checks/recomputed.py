@@ -26,7 +26,7 @@ from lablint.engine.arithmetic import (
     Computed,
     compute,
 )
-from lablint.engine.checks import compare_step, make_flag, near, other_estimate
+from lablint.engine.checks import VALUE_CHECKS, compare_step, make_flag, near, other_estimate
 from lablint.engine.context import Context
 from lablint.engine.expr import ExprError
 from lablint.engine.flag import Flag, Reading
@@ -42,8 +42,6 @@ from lablint.engine.rounding import (
 )
 
 _POINT = re.compile(r"(?<=\d)\.(?!\d)")  # it marks a whole number that may have been rounded
-# Checks that say a stated number is wrong. The others judge uncertainties and conclusions.
-VALUE_CHECKS = {"A-01", "A-02", "D-02", "F-01", "G-04"}
 # Powers of ten between the prefixes a lab uses, as in cm³ and m³.
 UNIT_STEPS = 6
 # A result further off than this, by no power of ten, points at a misread expression.
