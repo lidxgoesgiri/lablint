@@ -1,0 +1,518 @@
+{
+ "e01-method-of-mixtures": {
+  "lab": "general",
+  "subject": "thermodynamics",
+  "language": "en",
+  "planted": [
+   "The heat that warms the melted ice is m_i c_w (T2 − 0 °C) = 27.8 × 4.18 × 17.4 = 2022 J by equation (2); the report writes 27.8 × 4.18 × 14.2 = 1650 J because the student put in the cooling of the warm water, T1 − T2 = 14.2 °C, instead of the final temperature T2 = 17.4 °C (right latent heat 331.2 J/g)."
+  ],
+  "kind": [
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 1650,
+    "right": 2022,
+    "where": "Heat used to warm the melted ice: Q2 = 27.8 × 4.18 × 14.2 = 1650 J"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 344.6,
+    "where": "In a second part ice was melted in warm water in the same calorimeter, which gave a specific latent heat of fusion of 344.6 J g−1, 3.2 % above the accepted 334 J g−1."
+   },
+   {
+    "written": 3.2,
+    "where": "In a second part ice was melted in warm water in the same calorimeter, which gave a specific latent heat of fusion of 344.6 J g−1, 3.2 % above the accepted 334 J g−1."
+   },
+   {
+    "written": 14.2,
+    "where": "Heat used to warm the melted ice: Q2 = 27.8 × 4.18 × 14.2 = 1650 J"
+   },
+   {
+    "written": 1650,
+    "where": "Latent heat: Lf = (Q1 − Q2)/mi = (11230 − 1650)/27.8 = 344.6 J g−1"
+   },
+   {
+    "written": 344.6,
+    "where": "Latent heat: Lf = (Q1 − Q2)/mi = (11230 − 1650)/27.8 = 344.6 J g−1"
+   },
+   {
+    "written": 344.6,
+    "where": "Difference from the accepted value: (344.6 − 334)/334 = +3.2 %"
+   },
+   {
+    "written": 3.2,
+    "where": "Difference from the accepted value: (344.6 − 334)/334 = +3.2 %"
+   },
+   {
+    "written": 3.2,
+    "where": "The result for ice is 3.2 % higher than the accepted value."
+   },
+   {
+    "written": 344.6,
+    "where": "The specific latent heat of fusion of ice came out as 344.6 J g−1, 3.2 % above the accepted value."
+   },
+   {
+    "written": 3.2,
+    "where": "The specific latent heat of fusion of ice came out as 344.6 J g−1, 3.2 % above the accepted value."
+   }
+  ]
+ },
+ "e02-tabung-resonansi": {
+  "lab": "general",
+  "subject": "acoustics",
+  "language": "id",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "e03-maize-kernels": {
+  "lab": "general",
+  "subject": "genetics",
+  "language": "en",
+  "planted": [
+   "The method states that the degrees of freedom are the number of classes minus one, so four classes give 3 degrees of freedom and a critical value of 7.81; the report uses 4 degrees of freedom because the student took the number of classes itself, reads 9.49 and does not reject the null hypothesis, although 8.85 is above 7.81."
+  ],
+  "kind": [
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 4,
+    "right": 3,
+    "where": "There are four phenotype classes, so I used 4 degrees of freedom."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 9.49,
+    "where": "The critical value at p = 0.05 is then 9.49."
+   },
+   {
+    "written": 9.49,
+    "where": "My χ2 of 8.85 is smaller than 9.49, so the null hypothesis is not rejected."
+   },
+   {
+    "written": 9.49,
+    "where": "The counts fit the 9:3:3:1 ratio (χ2 = 8.85, critical value 9.49)."
+   }
+  ]
+ },
+ "e04-capacitor-discharge": {
+  "lab": "general",
+  "subject": "electronics",
+  "language": "en",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "e05-vitamin-c-iodimetri": {
+  "lab": "general",
+  "subject": "analytical chemistry",
+  "language": "id",
+  "planted": [
+   "The mean titre of juice A in Tabel 2 is 9,37 mL; the calculation uses 9,73 mL because two digits were swapped when the student copied it (right result for juice A 27,2 mg/100 mL).",
+   "Only 25,0 mL of juice B was pipetted into the flask (Tabel 1), so its content is 3,13 × 4/25,0 × 100 = 50,1 mg/100 mL; the report writes 3,13 × 4/50,0 × 100 = 25,0 mg/100 mL because the student used the juice volume of sample A."
+  ],
+  "kind": [
+   "slip",
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 9.73,
+    "right": 9.37,
+    "where": "Perhitungan jus A (volume rata-rata 9,73 mL):"
+   },
+   {
+    "written": 25,
+    "right": 50.1,
+    "where": "kadar = 3,13 × 4/50,0 × 100 = 25,0 mg/100 mL"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 9.73,
+    "where": "mol I2 = 9,73 mL × 0,00206 mmol/mL = 0,02004 mmol = mol vitamin C"
+   },
+   {
+    "written": 0.02004,
+    "where": "mol I2 = 9,73 mL × 0,00206 mmol/mL = 0,02004 mmol = mol vitamin C"
+   },
+   {
+    "written": 0.02004,
+    "where": "m = 0,02004 mmol × 176,12 mg/mmol = 3,53 mg"
+   },
+   {
+    "written": 3.53,
+    "where": "m = 0,02004 mmol × 176,12 mg/mmol = 3,53 mg"
+   },
+   {
+    "written": 3.53,
+    "where": "kadar = 3,53 × 4/50,0 × 100 = 28,2 mg/100 mL"
+   },
+   {
+    "written": 28.2,
+    "where": "kadar = 3,53 × 4/50,0 × 100 = 28,2 mg/100 mL"
+   },
+   {
+    "written": 50.0,
+    "where": "kadar = 3,13 × 4/50,0 × 100 = 25,0 mg/100 mL"
+   },
+   {
+    "written": 28.2,
+    "where": "Kadar vitamin C jus A sebesar 28,2 mg/100 mL, atau 94 % dari nilai pada label kemasan (30 mg/100 mL)."
+   },
+   {
+    "written": 94,
+    "where": "Kadar vitamin C jus A sebesar 28,2 mg/100 mL, atau 94 % dari nilai pada label kemasan (30 mg/100 mL)."
+   },
+   {
+    "written": 25.0,
+    "where": "Kadar vitamin C jus B hanya 25,0 mg/100 mL, lebih rendah 3,2 mg/100 mL daripada jus A."
+   },
+   {
+    "written": 3.2,
+    "where": "Kadar vitamin C jus B hanya 25,0 mg/100 mL, lebih rendah 3,2 mg/100 mL daripada jus A."
+   },
+   {
+    "written": 28.2,
+    "where": "Satu gelas (250 mL) jus A mengandung 28,2 × 2,5 = 70,5 mg vitamin C."
+   },
+   {
+    "written": 70.5,
+    "where": "Satu gelas (250 mL) jus A mengandung 28,2 × 2,5 = 70,5 mg vitamin C."
+   },
+   {
+    "written": 28.2,
+    "where": "Kadar vitamin C jus jeruk kemasan adalah 28,2 mg/100 mL dan kadar vitamin C perasan jeruk segar adalah 25,0 mg/100 mL."
+   },
+   {
+    "written": 25.0,
+    "where": "Kadar vitamin C jus jeruk kemasan adalah 28,2 mg/100 mL dan kadar vitamin C perasan jeruk segar adalah 25,0 mg/100 mL."
+   }
+  ]
+ },
+ "e06-sieve-analysis": {
+  "lab": "general",
+  "subject": "soil mechanics",
+  "language": "en",
+  "planted": [
+   "The eight masses in Table 2 add up to 498.6 g; the report writes 488.6 g because the student made an adding slip of 10 g (right loss 1.4 g or 0.28 %).",
+   "The coefficient of curvature is D30²/(D10 × D60) = 0.314²/(0.117 × 0.810) = 1.04, as section 2 states; the report writes 0.314/(0.117 × 0.810) = 3.31 because the student did not square D30, and so calls a well graded sand poorly graded."
+  ],
+  "kind": [
+   "slip",
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 488.6,
+    "right": 498.6,
+    "where": "Check on losses. The masses on the seven sieves and in the pan add up to 488.6 g."
+   },
+   {
+    "written": 3.31,
+    "right": 1.04,
+    "where": "Cc = 0.314/(0.117 × 0.810) = 3.31"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 488.6,
+    "where": "The loss is 500.0 − 488.6 = 11.4 g, or 2.28 % of the dry mass."
+   },
+   {
+    "written": 11.4,
+    "where": "The loss is 500.0 − 488.6 = 11.4 g, or 2.28 % of the dry mass."
+   },
+   {
+    "written": 2.28,
+    "where": "The loss is 500.0 − 488.6 = 11.4 g, or 2.28 % of the dry mass."
+   },
+   {
+    "written": 0.314,
+    "where": "Cc = 0.314/(0.117 × 0.810) = 3.31"
+   },
+   {
+    "written": 2.28,
+    "where": "With 2.28 % our test is just outside this limit, so strictly speaking it should be repeated."
+   },
+   {
+    "written": 3.31,
+    "where": "Cu = 6.92 meets the first condition, but Cc = 3.31 does not meet the second, so the soil is a poorly graded sand (SP)."
+   },
+   {
+    "written": 3.31,
+    "where": "With Cu = 6.92 and Cc = 3.31 it is classified as poorly graded sand (SP)."
+   }
+  ]
+ },
+ "e07-apple-drying": {
+  "lab": "general",
+  "subject": "food science",
+  "language": "en",
+  "planted": [
+   "Between 120 and 180 min the slices lost 43.1 − 30.2 = 12.9 g in 60 min, a rate of 0.215 g/min; Table 1 gives 0.430 g/min because the student divided by 30 min, the length of the earlier intervals.",
+   "Table 2 shows the highest rehydration ratio at 60 °C (4.57, against 4.30 at 50 °C), and it rises before it falls; the discussion says that it was highest at 50 °C and fell with every step in temperature, because the student wrote down what theory suggests and not what the table shows."
+  ],
+  "kind": [
+   "method",
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 0.43,
+    "right": 0.215,
+    "where": "Table 1, row \"180\", column \"Drying rate since the last weighing (g/min)\": 0.430"
+   },
+   {
+    "written": 50,
+    "right": 60,
+    "where": "The rehydration ratio was highest for the slices dried at 50 °C and became smaller with every step in temperature."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 0.43,
+    "where": "In the last interval, from 120 to 180 min, the rate went up again slightly, to 0.430 g/min."
+   },
+   {
+    "written": 0.43,
+    "where": "At 60 °C the drying rate fell during the first two hours and rose slightly, to 0.430 g/min, in the last one."
+   },
+   {
+    "written": 50,
+    "where": "For a product that takes up water well, drying at 50 °C is the best of the four temperatures, although it takes the longest time (205 min to X = 1.0)."
+   }
+  ]
+ },
+ "e08-venturimeter": {
+  "lab": "general",
+  "subject": "fluid mechanics",
+  "language": "id",
+  "planted": [
+   "The mean of 27,4 s and 27,8 s is 27,6 s; Tabel 1 gives 28,6 s for run 3 because of an adding slip (right Q 0,3623 L/s, Cd 0,959 and mean Cd 0,959)."
+  ],
+  "kind": [
+   "slip"
+  ],
+  "wrong": [
+   {
+    "written": 28.6,
+    "right": 27.6,
+    "where": "Tabel 1, row \"3\", column \"t rata-rata (s)\": 28,6"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 0.3497,
+    "where": "Tabel 1, row \"3\", column \"Q (L/s)\": 0,3497"
+   },
+   {
+    "written": 0.926,
+    "where": "Tabel 1, row \"3\", column \"Cd\": 0,926"
+   },
+   {
+    "written": 0.954,
+    "where": "Nilai rata-rata koefisien debit dari keenam percobaan adalah Cd = 0,954."
+   },
+   {
+    "written": 0.926,
+    "where": "Nilai Cd berkisar dari 0,926 (percobaan 3) sampai 0,968 (percobaan 6)."
+   },
+   {
+    "written": 3,
+    "where": "Nilai Cd berkisar dari 0,926 (percobaan 3) sampai 0,968 (percobaan 6)."
+   },
+   {
+    "written": 3,
+    "where": "Di luar percobaan 3, Cd naik sedikit demi sedikit ketika debit bertambah, dari 0,951 menjadi 0,968."
+   },
+   {
+    "written": 0.954,
+    "where": "Koefisien debit venturimeter yang diuji rata-rata 0,954."
+   }
+  ]
+ },
+ "e09-mass-of-jupiter": {
+  "lab": "general",
+  "subject": "astronomy",
+  "language": "en",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "e10-potato-osmosis": {
+  "lab": "general",
+  "subject": "biology",
+  "language": "en",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "e11-panel-surya": {
+  "lab": "general",
+  "subject": "solar energy",
+  "language": "id",
+  "planted": [
+   "The power at 12 Ω is 2,30 V × 192 mA = 441,6 mW; Tabel 1 gives 431,6 mW because of a multiplication slip.",
+   "The panel area is 54 cm² = 0,0054 m²; the report writes 0,54 m² because the student divided by 100 instead of 10000 when converting cm² to m² (right light power 4,428 W and efficiency 10,7 %)."
+  ],
+  "kind": [
+   "slip",
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 431.6,
+    "right": 441.6,
+    "where": "Tabel 1, row \"12\", column \"P (mW)\": 431,6"
+   },
+   {
+    "written": 0.54,
+    "right": 0.0054,
+    "where": "Luas panel: A = 6,0 cm × 9,0 cm = 54 cm2 = 0,54 m2"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 0.54,
+    "where": "Daya cahaya: G × A = 820 × 0,54 = 442,8 W"
+   },
+   {
+    "written": 442.8,
+    "where": "Daya cahaya: G × A = 820 × 0,54 = 442,8 W"
+   },
+   {
+    "written": 442.8,
+    "where": "Efisiensi: η = 0,4735 W/442,8 W × 100 % = 0,107 %"
+   },
+   {
+    "written": 0.107,
+    "where": "Efisiensi: η = 0,4735 W/442,8 W × 100 % = 0,107 %"
+   },
+   {
+    "written": 0.107,
+    "where": "Efisiensi yang didapat hanya 0,107 %, jauh lebih kecil daripada efisiensi panel silikon di buku paket (15 % sampai 20 %)."
+   },
+   {
+    "written": 0.107,
+    "where": "3.\tEfisiensi panel 0,107 % pada intensitas cahaya 820 W/m2."
+   }
+  ]
+ },
+ "e12-tensile-test": {
+  "lab": "general",
+  "subject": "materials science",
+  "language": "en",
+  "planted": [
+   "The tensile strength is 35200/78.70 = 447 MPa; the report writes 474 MPa because two digits were swapped.",
+   "The report defines the elongation relative to the original gauge length, (66.1 − 50.0)/50.0 × 100 = 32.2 %; it writes (66.1 − 50.0)/66.1 × 100 = 24.4 % because the student divided by the final length, and so finds the bar not ductile enough for S235 although it is."
+  ],
+  "kind": [
+   "slip",
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 474,
+    "right": 447,
+    "where": "The highest load was 35.2 kN, which gives a tensile strength of σu = 35200/78.70 = 474 MPa."
+   },
+   {
+    "written": 24.4,
+    "right": 32.2,
+    "where": "%EL = (66.1 − 50.0)/66.1 × 100 = 24.4 %"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 474,
+    "where": "The ratio of yield strength to tensile strength is 291/474 = 0.61."
+   },
+   {
+    "written": 0.61,
+    "where": "The ratio of yield strength to tensile strength is 291/474 = 0.61."
+   },
+   {
+    "written": 66.1,
+    "where": "%EL = (66.1 − 50.0)/66.1 × 100 = 24.4 %"
+   },
+   {
+    "written": 474,
+    "where": "Table 2, row \"Tensile strength\", column \"Measured\": 474 MPa"
+   },
+   {
+    "written": 24.4,
+    "where": "Table 2, row \"Elongation after fracture\", column \"Measured\": 24.4 %"
+   },
+   {
+    "written": 24.4,
+    "where": "The elongation of 24.4 % is slightly below the required minimum of 26 %."
+   },
+   {
+    "written": 474,
+    "where": "The bar has a Young's modulus of 206 GPa, a yield strength of 291 MPa and a tensile strength of 474 MPa."
+   },
+   {
+    "written": 24.4,
+    "where": "With an elongation of 24.4 % it does not quite reach the ductility required for S235."
+   }
+  ]
+ },
+ "e13-angka-lempeng-total": {
+  "lab": "general",
+  "subject": "food microbiology",
+  "language": "id",
+  "planted": [],
+  "kind": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "e14-iodine-clock": {
+  "lab": "general",
+  "subject": "physical chemistry",
+  "language": "en",
+  "planted": [
+   "The two-temperature formula needs the natural logarithm, ln(0.05000/0.003263) = 2.729, which gives an activation energy of 51.9 kJ/mol; the report puts the common logarithm 1.185 into it and gets 22.5 kJ/mol because the student pressed log instead of ln."
+  ],
+  "kind": [
+   "method"
+  ],
+  "wrong": [
+   {
+    "written": 22.5,
+    "right": 51.9,
+    "where": "Ea = 8.314 × 1.185/(4.37 × 10−4) = 22.5 kJ mol−1"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 1.185,
+    "where": "log(k2/k1) = log(0.05000/0.003263) = 1.185"
+   },
+   {
+    "written": 1.185,
+    "where": "Ea = 8.314 × 1.185/(4.37 × 10−4) = 22.5 kJ mol−1"
+   },
+   {
+    "written": 22.5,
+    "where": "The two-temperature check gives 22.5 kJ mol−1, which is 57 % lower than the value from the graph."
+   },
+   {
+    "written": 57,
+    "where": "The two-temperature check gives 22.5 kJ mol−1, which is 57 % lower than the value from the graph."
+   },
+   {
+    "written": 22.5,
+    "where": "The two-temperature check gave 22.5 kJ mol−1."
+   }
+  ]
+ }
+}

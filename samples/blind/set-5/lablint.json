@@ -1,0 +1,234 @@
+[
+ {
+  "f01-rlc-resonance": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "In row 6 of the table, I from VR/Rs is 15.51 mA, but the table says 15.15."
+   }
+  ],
+  "f02-pompa-sentrifugal": [
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "The mean of Pin is 471 W. Yours (5) is off by a factor of 10^-2, which usually means a unit prefix slipped."
+   },
+   {
+    "check": "F-01",
+    "severity": "error",
+    "text": "The intercept of H against Q recomputed is 23.4834 (uncertainty 1.23334), but you wrote 21.63."
+   },
+   {
+    "check": "F-01",
+    "severity": "error",
+    "text": "The r2 of H against Q recomputed is 0.891441 (uncertainty —), but you wrote 0.9995."
+   }
+  ],
+  "f03-brass-grain-size": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Total N, row 2 recomputed from the numbers in the report is 103, but you wrote 113. Check: 19+22+18+21+23."
+   }
+  ],
+  "f04-sunspot-rotation": [],
+  "f05-atwood-machine": [],
+  "f06-neraca-arus": [],
+  "f07-heat-exchanger": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Run with largest imbalance is 7.4 % elsewhere in the report, but here you wrote 5.7 %."
+   }
+  ],
+  "f08-rock-porosity": [],
+  "f09-adsorpsi-arang": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "C akhir, row 5 recomputed from the numbers in the report is 0.0862 M, but you wrote 0.0826 M. Check: 21.55 * 0.1000 / 25.00."
+   }
+  ],
+  "f10-daphnia-heart": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Heart rate, row 5 recomputed from the numbers in the report is 284.4 beats/min, but you wrote 189.6 beats/min. Check: 47.4 * (60 / 10)."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Heart rate at 30 °C recomputed from the numbers in the report is 284.4 beats/min, but you wrote 189.6 beats/min. Check: 47.4 * (60 / 10)."
+   },
+   {
+    "check": "G-04",
+    "severity": "error",
+    "text": "Percent increase 10 to 25 °C recomputed from the numbers in the report is 136 percent, but you wrote 126 percent. Check: abs(266.4 - 112.8) / 112.8 * 100."
+   }
+  ],
+  "f11-infiltrasi-cincin": [],
+  "f12-light-dark-bottles": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Total, GPP recomputed from the numbers in the report is 1.03 g O2 m^−2 h^−1, but you wrote 0.934 g O2 m^−2 h^−1. Check: sum([0.170, 0.188, 0.357, 0.222, 0.097])."
+   }
+  ],
+  "f13-salt-in-crisps": [],
+  "f14-ubinan-padi": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "GKG, row 3 recomputed from the numbers in the report is 5.84 t/ha, but you wrote 7.08 t/ha. Check: 6.43 * (100 - 21.9) / (100 - 14)."
+   }
+  ]
+ },
+ {
+  "f01-rlc-resonance": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "In row 6 of the table, I from VR/Rs is 15.51 mA, but the table says 15.15."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "The arithmetic may add up, but Half-power current level is not computed this way: check the formula, the numbers and the units that went into it. From the numbers in the report, 17.82 / sqrt(2) gives 12.6 mA; you wrote 8.91 mA."
+   }
+  ],
+  "f02-pompa-sentrifugal": [
+   {
+    "check": "F-01",
+    "severity": "error",
+    "text": "The intercept of H against Q recomputed is 23.4834 (uncertainty 1.23334), but you wrote 21.63."
+   },
+   {
+    "check": "F-01",
+    "severity": "error",
+    "text": "The r2 of H against Q recomputed is 0.891441 (uncertainty —), but you wrote 0.9995."
+   }
+  ],
+  "f03-brass-grain-size": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Total N, row 2 recomputed from the numbers in the report is 103, but you wrote 113. Check: sum([19, 22, 18, 21, 23])."
+   }
+  ],
+  "f04-sunspot-rotation": [],
+  "f05-atwood-machine": [],
+  "f06-neraca-arus": [],
+  "f07-heat-exchanger": [],
+  "f08-rock-porosity": [],
+  "f09-adsorpsi-arang": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "C akhir, row 5 recomputed from the numbers in the report is 0.0862 M, but you wrote 0.0826 M. Check: 21.55 * 0.1000 / 25.00."
+   }
+  ],
+  "f10-daphnia-heart": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Heart rate at 30 °C recomputed from the numbers in the report is 284.4 beats/min, but you wrote 189.6 beats/min. Check: 47.4 * 60 / 10."
+   },
+   {
+    "check": "G-04",
+    "severity": "error",
+    "text": "Percent increase 10 to 25 °C recomputed from the numbers in the report is 136 percent, but you wrote 126 percent. Check: abs(266.4 - 112.8) / 112.8 * 100."
+   }
+  ],
+  "f11-infiltrasi-cincin": [
+   {
+    "check": "F-01",
+    "severity": "error",
+    "text": "The r2 of F_A1 against t_A1 recomputed is 0.990519 (uncertainty —), but you wrote 0.999."
+   }
+  ],
+  "f12-light-dark-bottles": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "The arithmetic may add up, but Total GPP is not computed this way: check the formula, the numbers and the units that went into it. From the numbers in the report, 0.170 + 0.188 + 0.357 + 0.222 + 0.097 gives 1.03 g O2 m^−2 h^−1; you wrote 0.934 g O2 m^−2 h^−1."
+   }
+  ],
+  "f13-salt-in-crisps": [],
+  "f14-ubinan-padi": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "GKG, row 3 recomputed from the numbers in the report is 5.84 t/ha, but you wrote 7.08 t/ha. Check: 6.43 * (100 - 21.9) / 86."
+   }
+  ]
+ },
+ {
+  "f01-rlc-resonance": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "In row 6 of the table, I from VR/Rs is 15.51 mA, but the table says 15.15."
+   }
+  ],
+  "f02-pompa-sentrifugal": [
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "The mean of Pin is 471 W. Yours (5) is off by a factor of 10^-2, which usually means a unit prefix slipped."
+   }
+  ],
+  "f03-brass-grain-size": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Total N, row 2 recomputed from the numbers in the report is 103, but you wrote 113. Check: sum([19, 22, 18, 21, 23])."
+   }
+  ],
+  "f04-sunspot-rotation": [],
+  "f05-atwood-machine": [],
+  "f06-neraca-arus": [],
+  "f07-heat-exchanger": [],
+  "f08-rock-porosity": [],
+  "f09-adsorpsi-arang": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "C akhir, row 5 recomputed from the numbers in the report is 0.0862 M, but you wrote 0.0826 M. Check: 21.55 * 0.1000 / 25.00."
+   }
+  ],
+  "f10-daphnia-heart": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Heart rate at 30 °C recomputed from the numbers in the report is 284.4 beats/min, but you wrote 189.6 beats/min. Check: 47.4 * 60 / 10."
+   },
+   {
+    "check": "G-04",
+    "severity": "error",
+    "text": "Percent increase 10 to 25 °C recomputed from the numbers in the report is 136 percent, but you wrote 126 percent. Check: abs(266.4 - 112.8) / 112.8 * 100."
+   }
+  ],
+  "f11-infiltrasi-cincin": [
+   {
+    "check": "F-01",
+    "severity": "error",
+    "text": "The r2 of F_A1 against t_A1 recomputed is 0.990519 (uncertainty —), but you wrote 0.999."
+   }
+  ],
+  "f12-light-dark-bottles": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Total, GPP recomputed from the numbers in the report is 1.03 g O2 m^−2 h^−1, but you wrote 0.934 g O2 m^−2 h^−1. Check: sum([0.170, 0.188, 0.357, 0.222, 0.097])."
+   }
+  ],
+  "f13-salt-in-crisps": [],
+  "f14-ubinan-padi": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "GKG, row 3 recomputed from the numbers in the report is 5.84 t/ha, but you wrote 7.08 t/ha. Check: 6.43 * (100 - 21.9) / (100 - 14)."
+   }
+  ]
+ }
+]

@@ -1,0 +1,402 @@
+{
+ "c01-latent-heat-of-ice": {
+  "lab": "general",
+  "subject": "thermal physics",
+  "language": "en",
+  "planted": [
+   "mass of ice in trial 3 is 38.9 g, written 39.9 g (subtraction slip: 247.6 − 208.7 done without paying back the borrowed ten)",
+   "percentage error is 2.4 %, written 0.024 % (forgot to multiply by 100)"
+  ],
+  "wrong": [
+   {
+    "written": 39.9,
+    "right": 38.9,
+    "where": "Table 2, row \"Mass of ice melted, m₂ − m₁ / g\", column \"Trial 3\": 39.9"
+   },
+   {
+    "written": 0.024,
+    "right": 2.4,
+    "where": "Percentage error = (334 − 326) / 334 = 0.024 %"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 2652.0,
+    "where": "Table 2, row \"Heat to warm the melted ice / J\", column \"Trial 3\": 2652"
+   },
+   {
+    "written": 323.0,
+    "where": "Table 2, row \"L / J g⁻¹\", column \"Trial 3\": 323"
+   },
+   {
+    "written": 326.0,
+    "where": "Mean of the five trials: L = 326 J g⁻¹, standard deviation 6 J g⁻¹."
+   },
+   {
+    "written": 326.0,
+    "where": "L = 326 ± 6 J g⁻¹ = 3.26 × 10⁵ J kg⁻¹"
+   },
+   {
+    "written": 326000.0,
+    "where": "L = 326 ± 6 J g⁻¹ = 3.26 × 10⁵ J kg⁻¹"
+   },
+   {
+    "written": 326.0,
+    "where": "Percentage error = (334 − 326) / 334 = 0.024 %"
+   },
+   {
+    "written": 326.0,
+    "where": "The specific latent heat of fusion of ice was found to be 326 ± 6 J g⁻¹. With a percentage error of 0.024 % this is in very good agreement with the accepted value."
+   },
+   {
+    "written": 0.024,
+    "where": "The specific latent heat of fusion of ice was found to be 326 ± 6 J g⁻¹. With a percentage error of 0.024 % this is in very good agreement with the accepted value."
+   }
+  ]
+ },
+ "c02-faraday-constant": {
+  "lab": "general",
+  "subject": "electrochemistry",
+  "language": "en",
+  "planted": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "c03-analisis-saringan": {
+  "lab": "general",
+  "subject": "civil engineering",
+  "language": "id",
+  "planted": [
+   "sum of the cumulative percentages retained on the 9.5 mm to 0.15 mm sieves is 273.80, written 373.80 (added the whole column, with the 100 % of the pan)"
+  ],
+  "wrong": [
+   {
+    "written": 373.8,
+    "right": 273.8,
+    "where": "Jumlah persentase tertahan kumulatif = 373,80"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 373.8,
+    "where": "MHB = 373,80/100 = 3,74"
+   },
+   {
+    "written": 3.74,
+    "where": "MHB = 373,80/100 = 3,74"
+   },
+   {
+    "written": 3.74,
+    "where": "Nilai MHB sebesar 3,74 masih memenuhi syarat agregat halus menurut SK SNI S-04-1989-F, yaitu 1,5 sampai 3,8."
+   },
+   {
+    "written": 3.74,
+    "where": "Modulus halus butir pasir adalah 3,74."
+   }
+  ]
+ },
+ "c04-laser-grating": {
+  "lab": "general",
+  "subject": "optics",
+  "language": "en",
+  "planted": [
+   "sin θ for L = 75.0 cm, m = 2 is 0.3809, written 0.4120 (copied the value of tan θ into the sine column)",
+   "standard error of the mean is 8.9 nm, written 3.6 nm (divided by 6 instead of √6)"
+  ],
+  "wrong": [
+   {
+    "written": 0.412,
+    "right": 0.3809,
+    "where": "Table 1, row \"L = 75.0 cm, m = 2\", column \"sin θ\": 0.4120"
+   },
+   {
+    "written": 3.6,
+    "right": 8.9,
+    "where": "The standard error of the mean is therefore s/√N = 21.7/√6 = 3.6 nm."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 686.6,
+    "where": "Table 1, row \"L = 75.0 cm, m = 2\", column \"λ (nm)\": 686.6"
+   },
+   {
+    "written": 642.7,
+    "where": "The mean of the six wavelengths is 642.7 nm."
+   },
+   {
+    "written": 21.7,
+    "where": "The standard deviation of the six wavelengths is s = 21.7 nm."
+   },
+   {
+    "written": 21.7,
+    "where": "The standard error of the mean is therefore s/√N = 21.7/√6 = 3.6 nm."
+   },
+   {
+    "written": 642.7,
+    "where": "The wavelength of a red helium-neon laser was measured by projecting its diffraction pattern from a 300 lines/mm grating onto a wall. Six measurements (orders 1 to 3 at two distances from the wall) give λ = 642.7 ± 3.6 nm. The accepted value is 632.8 nm, so our result is 1.6 % too high."
+   },
+   {
+    "written": 3.6,
+    "where": "The wavelength of a red helium-neon laser was measured by projecting its diffraction pattern from a 300 lines/mm grating onto a wall. Six measurements (orders 1 to 3 at two distances from the wall) give λ = 642.7 ± 3.6 nm. The accepted value is 632.8 nm, so our result is 1.6 % too high."
+   },
+   {
+    "written": 1.6,
+    "where": "The wavelength of a red helium-neon laser was measured by projecting its diffraction pattern from a 300 lines/mm grating onto a wall. Six measurements (orders 1 to 3 at two distances from the wall) give λ = 642.7 ± 3.6 nm. The accepted value is 632.8 nm, so our result is 1.6 % too high."
+   },
+   {
+    "written": 9.9,
+    "where": "Our mean lies 9.9 nm above the accepted value. This is 2.8 times the standard error, so random scatter alone is not a likely explanation."
+   },
+   {
+    "written": 2.8,
+    "where": "Our mean lies 9.9 nm above the accepted value. This is 2.8 times the standard error, so random scatter alone is not a likely explanation."
+   },
+   {
+    "written": 642.7,
+    "where": "The wavelength of the laser was found to be 642.7 ± 3.6 nm, which is 1.6 % above the accepted 632.8 nm."
+   },
+   {
+    "written": 3.6,
+    "where": "The wavelength of the laser was found to be 642.7 ± 3.6 nm, which is 1.6 % above the accepted 632.8 nm."
+   },
+   {
+    "written": 1.6,
+    "where": "The wavelength of the laser was found to be 642.7 ± 3.6 nm, which is 1.6 % above the accepted 632.8 nm."
+   }
+  ]
+ },
+ "c05-corn-genetics": {
+  "lab": "general",
+  "subject": "genetics",
+  "language": "en",
+  "planted": [
+   "(O − E)²/E for yellow wrinkled kernels is 3.34, written 4.07 (divided by the observed 84 instead of the expected 102.5)"
+  ],
+  "wrong": [
+   {
+    "written": 4.07,
+    "right": 3.34,
+    "where": "Table 2, row \"Yellow, wrinkled\", column \"(O − E)²/E\": 4.07"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 8.23,
+    "where": "Table 2, row \"Sum\", column \"(O − E)²/E\": 8.23"
+   },
+   {
+    "written": 4.07,
+    "where": "χ² = 0.41 + 1.95 + 1.80 + 4.07 = 8.23"
+   },
+   {
+    "written": 8.23,
+    "where": "χ² = 0.41 + 1.95 + 1.80 + 4.07 = 8.23"
+   },
+   {
+    "written": 8.23,
+    "where": "Yes, because 8.23 is larger than 7.815."
+   },
+   {
+    "written": 8.23,
+    "where": "The counts from four ears do not fit a 9:3:3:1 ratio (χ² = 8.23, 3 degrees of freedom, p < 0.05). The purple to yellow ratio of 2.95 : 1 does agree with Mendel's 3 : 1."
+   }
+  ]
+ },
+ "c06-kesadahan-air": {
+  "lab": "general",
+  "subject": "analytical chemistry",
+  "language": "id",
+  "planted": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "c07-beam-bending": {
+  "lab": "general",
+  "subject": "mechanics of materials",
+  "language": "en",
+  "planted": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "c08-potometer": {
+  "lab": "general",
+  "subject": "plant physiology",
+  "language": "id",
+  "planted": [
+   "time of the second run with the fan is 4.90 min, written 4.54 min (took 4 minutes 54 seconds as a decimal number)"
+  ],
+  "wrong": [
+   {
+    "written": 4.54,
+    "right": 4.9,
+    "where": "Tabel 1, row \"Kipas angin, ulangan 2\", column \"Waktu (menit)\": 4,54"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 17.29,
+    "where": "Tabel 1, row \"Kipas angin, ulangan 2\", column \"Laju (µL/menit)\": 17,29"
+   },
+   {
+    "written": 16.45,
+    "where": "Tabel 1, row \"Kipas angin\", column \"Rata-rata ± SD (µL/menit)\": 16,45 ± 0,88"
+   },
+   {
+    "written": 0.88,
+    "where": "Tabel 1, row \"Kipas angin\", column \"Rata-rata ± SD (µL/menit)\": 16,45 ± 0,88"
+   },
+   {
+    "written": 6.02,
+    "where": "Tabel 2, row \"Kipas angin\", column \"Laju per luas daun (µL/cm²/jam)\": 6,02"
+   },
+   {
+    "written": 69.1,
+    "where": "Tabel 2, row \"Kipas angin\", column \"Kenaikan terhadap kontrol (%)\": 69,1"
+   },
+   {
+    "written": 69.1,
+    "where": "Dengan kipas angin laju penyerapan air naik 69,1% dibandingkan kontrol."
+   },
+   {
+    "written": 16.45,
+    "where": "Laju penyerapan air pada tumbuhan pacar air adalah 9,73 µL/menit pada kontrol, 16,45 µL/menit dengan kipas angin, dan 13,51 µL/menit dengan lampu."
+   }
+  ]
+ },
+ "c09-iodine-clock": {
+  "lab": "general",
+  "subject": "chemical kinetics",
+  "language": "en",
+  "planted": [
+   "ln(v₂/v₁) is 2.774, written 1.205 (pressed the log key instead of ln)"
+  ],
+  "wrong": [
+   {
+    "written": 1.205,
+    "right": 2.774,
+    "where": "ln(v₂/v₁) = ln(1.89 · 10⁻⁴ / 1.18 · 10⁻⁵) = 1.205"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 1.205,
+    "where": "Ea = 8.314 · 1.205 / 4.27 · 10⁻⁴ = 23460 J/mol = 23.5 kJ/mol"
+   },
+   {
+    "written": 23460.0,
+    "where": "Ea = 8.314 · 1.205 / 4.27 · 10⁻⁴ = 23460 J/mol = 23.5 kJ/mol"
+   },
+   {
+    "written": 23.5,
+    "where": "Ea = 8.314 · 1.205 / 4.27 · 10⁻⁴ = 23460 J/mol = 23.5 kJ/mol"
+   },
+   {
+    "written": 23.5,
+    "where": "The activation energy of 23.5 kJ/mol is 58 % lower than this."
+   },
+   {
+    "written": 58.0,
+    "where": "The activation energy of 23.5 kJ/mol is 58 % lower than this."
+   },
+   {
+    "written": 23.5,
+    "where": "The rate of the iodine clock reaction increases from 1.18 · 10⁻⁵ to 1.89 · 10⁻⁴ mol L⁻¹ s⁻¹ between 10.4 °C and 49.5 °C. The activation energy is 23.5 kJ/mol."
+   }
+  ]
+ },
+ "c10-yeast-count": {
+  "lab": "general",
+  "subject": "microbiology",
+  "language": "en",
+  "planted": [
+   "mean count per square at 4 h is 30.0, written 32.0 (averaged squares 1 to 4 and left out square 5)",
+   "cell density at 8 h is 5.60 × 10⁷ cells/mL, written 2.80 × 10⁷ cells/mL (used the dilution factor 5 of the 6 h sample instead of 10)"
+  ],
+  "wrong": [
+   {
+    "written": 32.0,
+    "right": 30.0,
+    "where": "Table 1, row \"4 h\", column \"Mean\": 32.0"
+   },
+   {
+    "written": 28000000.0,
+    "right": 56000000.0,
+    "where": "Table 1, row \"8 h\", column \"Cells per mL\": 2.80 × 10⁷"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 16000000.0,
+    "where": "Table 1, row \"4 h\", column \"Cells per mL\": 1.60 × 10⁷"
+   },
+   {
+    "written": 28000000.0,
+    "where": "Between 6 h and 8 h the density went from 3.05 × 10⁷ to 2.80 × 10⁷ cells mL⁻¹, a change of −8.2 %."
+   },
+   {
+    "written": -8.2,
+    "where": "Between 6 h and 8 h the density went from 3.05 × 10⁷ to 2.80 × 10⁷ cells mL⁻¹, a change of −8.2 %."
+   },
+   {
+    "written": 6.8,
+    "where": "At the end of the experiment the density was 6.8 times the starting value."
+   },
+   {
+    "written": 28000000.0,
+    "where": "The yeast culture had a doubling time of 2.07 h at 25 °C and reached a density of 2.80 × 10⁷ cells mL⁻¹ after 8 h."
+   }
+  ]
+ },
+ "c11-venturi-meter": {
+  "lab": "general",
+  "subject": "fluid mechanics",
+  "language": "en",
+  "planted": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "c12-percobaan-melde": {
+  "lab": "general",
+  "subject": "waves",
+  "language": "id",
+  "planted": [
+   "slope of F against v² is 3.34 × 10⁻⁴ kg/m, written 3.02 × 10⁻⁴ kg/m (typed the v² values of 200 g and 250 g into the calculator in the wrong order)",
+   "wave speed at 250 g is 85.80 m/s, written 58.80 m/s in the conclusion (swapped two digits when copying)"
+  ],
+  "wrong": [
+   {
+    "written": 0.000302,
+    "right": 0.000334,
+    "where": "Data F (sumbu y) dan v² (sumbu x) pada Tabel 2 diregresi linear dengan kalkulator. Gradien garis yang diperoleh adalah 3,02 × 10⁻⁴ kg/m, jadi µ dari grafik = 3,02 × 10⁻⁴ kg/m."
+   },
+   {
+    "written": 58.8,
+    "right": 85.8,
+    "where": "Cepat rambat gelombang pada tali naik dari 38,70 m/s (beban 50 g) menjadi 58,80 m/s (beban 250 g)."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 0.000302,
+    "where": "Data F (sumbu y) dan v² (sumbu x) pada Tabel 2 diregresi linear dengan kalkulator. Gradien garis yang diperoleh adalah 3,02 × 10⁻⁴ kg/m, jadi µ dari grafik = 3,02 × 10⁻⁴ kg/m."
+   },
+   {
+    "written": 3.02,
+    "where": "Selisih terhadap hasil penimbangan = |3,02 − 3,28| / 3,28 × 100% = 7,9%"
+   },
+   {
+    "written": 7.9,
+    "where": "Selisih terhadap hasil penimbangan = |3,02 − 3,28| / 3,28 × 100% = 7,9%"
+   },
+   {
+    "written": 7.9,
+    "where": "Rapat massa dari grafik berbeda 7,9% dari hasil penimbangan."
+   },
+   {
+    "written": 0.000302,
+    "where": "Rapat massa linear tali adalah 3,02 × 10⁻⁴ kg/m dari grafik dan 3,28 × 10⁻⁴ kg/m dari penimbangan."
+   }
+  ]
+ }
+}

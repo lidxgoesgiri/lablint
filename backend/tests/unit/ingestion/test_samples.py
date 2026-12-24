@@ -22,7 +22,12 @@ def _files(root: Path) -> list[Path]:
 
 SYNTHETIC = [p for p in _files(SAMPLES) if PRIVATE not in p.parents]
 # Reports that give their readings in the text only.
-NO_TABLE = {"other_labs/density.docx", "other_labs/resistivity.docx"}
+NO_TABLE = {
+    "blind/set-1/b02-vinegar-titration.docx",
+    "blind/set-1/b12-viskositas-gliserin.docx",
+    "other_labs/density.docx",
+    "other_labs/resistivity.docx",
+}
 
 
 @pytest.mark.parametrize("path", SYNTHETIC, ids=lambda p: p.relative_to(SAMPLES).as_posix())

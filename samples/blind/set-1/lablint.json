@@ -1,0 +1,263 @@
+[
+ {
+  "b01-cart-collision": [],
+  "b02-vinegar-titration": [],
+  "b03-resonance-tube": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "L2_minus_L1 row 3 recomputed from the numbers in the report is 44.8 cm, but you wrote 45.8 cm. Check: 66.5 - 21.7."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "lambda row 3 recomputed from the numbers in the report is 0.896 m, but you wrote 0.916 m. Check: 2*(66.5 - 21.7)/100."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "v row 3 recomputed from the numbers in the report is 344.1 m/s, but you wrote 351.7 m/s. Check: 384*2*(66.5 - 21.7)/100."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Expected speed of sound recomputed from the numbers in the report is 346.1 m/s, but you wrote 356.5 m/s. Check: 331.4 + 0.6*24.5."
+   }
+  ],
+  "b04-hambatan-jenis": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "A recomputed from pi * (d / 2)^2 is 1.15e-07 m^2, but you wrote 4.53e-07 m^2."
+   }
+  ],
+  "b05-acrylic-refraction": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "In row 5 of the table, sin_r from sin(r * pi / 180) is 0.515, but the table says 0.551."
+   }
+  ],
+  "b06-potato-osmosis": [
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "The mean of change you wrote is 1.5 %, but the data give 0.7 %."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Psi_s recomputed from the numbers in the report is -7.8 bar, but you wrote -0.59 bar. Check: -1 * 0.32 * 0.0831 * (22 + 273.15)."
+   }
+  ],
+  "b07-spring-constant": [
+   {
+    "check": "E-01",
+    "severity": "warning",
+    "text": "The uncertainty 0.00046 is written with 2 significant figures. Under this course's rule (one significant figure, or two when the first digit is 1) write it as 0.0005."
+   },
+   {
+    "check": "G-03",
+    "severity": "warning",
+    "text": "The conclusion uses only the percent error. Compare k_dynamic with the reference using the uncertainty as well."
+   }
+  ],
+  "b08-metal-specific-heat": [],
+  "b09-lensa-cembung": [],
+  "b10-egg-white-protein": [
+   {
+    "check": "F-01",
+    "severity": "error",
+    "text": "The slope of A540_mean against BSA recomputed is 0.0472 (uncertainty 0.000307834), but you wrote 0.0412."
+   }
+  ],
+  "b11-capacitor-discharge": [],
+  "b12-viskositas-gliserin": [
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "The sd of T you wrote is 0.016 s, but the data give 0.125 s."
+   },
+   {
+    "check": "G-04",
+    "severity": "error",
+    "text": "Percent error of eta recomputed from the numbers in the report is 12.8 percent, but you wrote 14.6 percent. Check: abs(1.23 - 1.41)/1.41*100."
+   }
+  ]
+ },
+ {
+  "b01-cart-collision": [],
+  "b02-vinegar-titration": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "C_bottle recomputed from C_diluted * 10 is 0.853 mol/dm^3, but you wrote 0.852 mol/dm^3."
+   },
+   {
+    "check": "D-01",
+    "severity": "error",
+    "text": "The formula for titre gives dimensionless, but the result is written in cm^3 ([length] ** 3)."
+   },
+   {
+    "check": "D-01",
+    "severity": "error",
+    "text": "The formula for moles_NaOH gives [substance] / [length] ** 3, but the result is written in mol ([substance])."
+   },
+   {
+    "check": "D-01",
+    "severity": "error",
+    "text": "The formula for acidity gives [mass] / [length] ** 3, but the result is written in percent (dimensionless)."
+   }
+  ],
+  "b03-resonance-tube": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "L2-L1 row 3 recomputed from the numbers in the report is 44.8 cm, but you wrote 45.8 cm. Check: 66.5-21.7."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "lambda row 3 recomputed from the numbers in the report is 0.896 m, but you wrote 0.916 m. Check: 2*(66.5-21.7)/100."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "v row 3 recomputed from the numbers in the report is 344.1 m/s, but you wrote 351.7 m/s. Check: 384*2*(66.5-21.7)/100."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Expected speed of sound recomputed from the numbers in the report is 346.1 m/s, but you wrote 356.5 m/s. Check: 331.4+0.6*24.5."
+   }
+  ],
+  "b04-hambatan-jenis": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Area A recomputed from the numbers in the report is 1.13e-07 m^2, but you wrote 4.53e-07 m^2. Check: pi * (0.38 / 2000)^2."
+   }
+  ],
+  "b05-acrylic-refraction": [],
+  "b06-potato-osmosis": [
+   {
+    "check": "A-01",
+    "severity": "info",
+    "text": "Mean change at 0.30 M you wrote (1.5) is the average without 1.4. If you left that reading out on purpose, say why in the report. With every reading the average is 0.57 %."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Psi_s recomputed from the numbers in the report is -7.8 bar, but you wrote -0.59 bar. Check: -1 * 0.32 * 0.0831 * (22 + 273.15)."
+   }
+  ],
+  "b07-spring-constant": [
+   {
+    "check": "D-02",
+    "severity": "error",
+    "text": "k_dynamic recomputed with unit conversion is 0 N/m. Your 24.4 comes out when the input units are used without converting them, for example a column in cm used as metres."
+   }
+  ],
+  "b08-metal-specific-heat": [],
+  "b09-lensa-cembung": [],
+  "b10-egg-white-protein": [
+   {
+    "check": "F-01",
+    "severity": "error",
+    "text": "The slope of A540_mean against BSA recomputed is 0.0472 (uncertainty 0.000307834), but you wrote 0.0412."
+   }
+  ],
+  "b11-capacitor-discharge": [],
+  "b12-viskositas-gliserin": [
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "The sd of T you wrote is 0.016 s, but the data give 0.125 s."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Re recomputed from rho_f*v*d/eta is 0.939, but you wrote 0.094."
+   },
+   {
+    "check": "G-04",
+    "severity": "error",
+    "text": "The percent error recomputed from 1.23 and 1.41 is 12.8 %, but you wrote 14.6 %."
+   }
+  ]
+ },
+ {
+  "b01-cart-collision": [],
+  "b02-vinegar-titration": [],
+  "b03-resonance-tube": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "L2_minus_L1 row 3 recomputed from the numbers in the report is 44.8 cm, but you wrote 45.8 cm. Check: 66.5 - 21.7."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "lambda row 3 recomputed from the numbers in the report is 0.896 m, but you wrote 0.916 m. Check: 2*(66.5 - 21.7)/100."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "v row 3 recomputed from the numbers in the report is 344.1 m/s, but you wrote 351.7 m/s. Check: 384*2*(66.5 - 21.7)/100."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Expected speed of sound recomputed from the numbers in the report is 346.1 m/s, but you wrote 356.5 m/s. Check: 331.4 + 0.6*24.5."
+   }
+  ],
+  "b04-hambatan-jenis": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Area A recomputed from the numbers in the report is 1.13e-07 m^2, but you wrote 4.53e-07 m^2. Check: pi*(0.38/2*0.001)^2."
+   }
+  ],
+  "b05-acrylic-refraction": [],
+  "b06-potato-osmosis": [
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "The mean of mean_change you wrote is 1.5 %, but the data give 0.9 %."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Psi_s recomputed from the numbers in the report is -7.8 bar, but you wrote -0.59 bar. Check: -1 * 0.32 * 0.0831 * (22 + 273.15)."
+   }
+  ],
+  "b07-spring-constant": [],
+  "b08-metal-specific-heat": [],
+  "b09-lensa-cembung": [],
+  "b10-egg-white-protein": [
+   {
+    "check": "F-01",
+    "severity": "error",
+    "text": "The slope of A540_mean against BSA recomputed is 0.0472 (uncertainty 0.000307834), but you wrote 0.0412."
+   }
+  ],
+  "b11-capacitor-discharge": [],
+  "b12-viskositas-gliserin": [
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "The sd of T you wrote is 0.016 s, but the data give 0.125 s."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Re recomputed from rho_f*v*d/eta is 0.939, but you wrote 0.094."
+   },
+   {
+    "check": "G-04",
+    "severity": "error",
+    "text": "The percent error recomputed from 1.23 and 1.41 is 12.8 %, but you wrote 14.6 %."
+   }
+  ]
+ }
+]

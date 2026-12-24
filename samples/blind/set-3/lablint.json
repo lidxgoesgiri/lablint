@@ -1,0 +1,169 @@
+[
+ {
+  "d01-centripetal-force": [],
+  "d02-eggshell-carbonate": [],
+  "d03-pea-respirometer": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Mean minus control, row 2 recomputed from the numbers in the report is 44.2, but you wrote 40.2. Check: 42.2 - (-2.0)."
+   }
+  ],
+  "d04-hambatan-dalam-baterai": [],
+  "d05-bouncing-ball": [],
+  "d06-burning-alcohols": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Alcohol burnt, n, Propan-1-ol recomputed from the numbers in the report is 0.0151 mol, but you wrote 0.0198 mol. Check: 0.91 / 60.10."
+   }
+  ],
+  "d07-snail-population": [],
+  "d08-sipat-datar": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Distance A to point 2 recomputed from the numbers in the report is 124.4 m, but you wrote 134.4 m. Check: 79.6 + 44.8."
+   }
+  ],
+  "d09-motor-brake-test": [],
+  "d10-planck-leds": [
+   {
+    "check": "E-02",
+    "severity": "warning",
+    "text": "The value is written with 15 decimals, but its uncertainty has 36. Write 6.17E-34 ± 1.3E-35."
+   }
+  ],
+  "d11-air-kristal": [
+   {
+    "check": "G-03",
+    "severity": "warning",
+    "text": "The conclusion uses only the percent error. Compare kadar_air with the reference using the uncertainty as well."
+   }
+  ],
+  "d12-freezing-point": [
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "The sd of Molar_mass you wrote is 6.2 g/mol, but the data give 2.5 g/mol."
+   },
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "Std dev of Molar mass recomputed from the numbers in the report is 2.5 g/mol, but you wrote 6.2 g/mol. Check: sd([122.7, 123.8, 120.0, 126.0])."
+   }
+  ]
+ },
+ {
+  "d01-centripetal-force": [],
+  "d02-eggshell-carbonate": [],
+  "d03-pea-respirometer": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "A recomputed from pi * (d_cap / 2)^2 is 1.13 mm^2, but you wrote 4.52 mm^2."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Mean minus control, row 2 recomputed from the numbers in the report is 44.2, but you wrote 40.2. Check: 42.2 - (-2.0)."
+   },
+   {
+    "check": "A-02",
+    "severity": "warning",
+    "text": "O2 used, row 1 recomputed from the numbers in the report is 19.5 mm^3, but you wrote 77.7 mm^3. Check: 17.2 * pi * (1.2 / 2)^2. 3 cells of this table share the mistake, so look at the formula you used for them."
+   }
+  ],
+  "d04-hambatan-dalam-baterai": [],
+  "d05-bouncing-ball": [],
+  "d06-burning-alcohols": [],
+  "d07-snail-population": [],
+  "d08-sipat-datar": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Distance A to point 2 recomputed from the numbers in the report is 124.4 m, but you wrote 134.4 m. Check: 79.6 + 44.8."
+   }
+  ],
+  "d09-motor-brake-test": [],
+  "d10-planck-leds": [
+   {
+    "check": "E-02",
+    "severity": "warning",
+    "text": "The value is written with 15 decimals, but its uncertainty has 36. Write 6.17E-34 ± 1.3E-35."
+   }
+  ],
+  "d11-air-kristal": [],
+  "d12-freezing-point": [
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "The sd of Molar_mass you wrote is 6.2 g/mol, but the data give 2.5 g/mol."
+   },
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "Std. dev., Molar mass recomputed from the numbers in the report is 2.5, but you wrote 6.2. Check: sd([122.7, 123.8, 120.0, 126.0])."
+   }
+  ]
+ },
+ {
+  "d01-centripetal-force": [],
+  "d02-eggshell-carbonate": [],
+  "d03-pea-respirometer": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "A_capillary recomputed from pi * (d_capillary / 2)^2 is 1.13 mm^2, but you wrote 4.52 mm^2."
+   },
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Mean minus control, row 2 recomputed from the numbers in the report is 44.2, but you wrote 40.2. Check: 42.2 - (-2.0)."
+   },
+   {
+    "check": "A-02",
+    "severity": "warning",
+    "text": "O2 used, row 1 recomputed from the numbers in the report is 19.5 mm^3, but you wrote 77.7 mm^3. Check: 17.2 * pi * (1.2 / 2)^2. 3 cells of this table share the mistake, so look at the formula you used for them."
+   }
+  ],
+  "d04-hambatan-dalam-baterai": [],
+  "d05-bouncing-ball": [],
+  "d06-burning-alcohols": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Alcohol burnt, n, Propan-1-ol recomputed from the numbers in the report is 0.0151 mol, but you wrote 0.0198 mol. Check: 0.91 / 60.10."
+   }
+  ],
+  "d07-snail-population": [],
+  "d08-sipat-datar": [
+   {
+    "check": "A-02",
+    "severity": "error",
+    "text": "Distance A to point 2 recomputed from the numbers in the report is 124.4 m, but you wrote 134.4 m. Check: 79.6 + 44.8."
+   }
+  ],
+  "d09-motor-brake-test": [],
+  "d10-planck-leds": [
+   {
+    "check": "E-02",
+    "severity": "warning",
+    "text": "The value is written with 15 decimals, but its uncertainty has 36. Write 6.17E-34 ± 1.3E-35."
+   }
+  ],
+  "d11-air-kristal": [],
+  "d12-freezing-point": [
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "The sd of Molar_mass you wrote is 6.2 g/mol, but the data give 2.5 g/mol."
+   },
+   {
+    "check": "A-01",
+    "severity": "error",
+    "text": "Std dev of molar mass recomputed from the numbers in the report is 2.5 g/mol, but you wrote 6.2 g/mol. Check: sd([122.7, 123.8, 120.0, 126.0])."
+   }
+  ]
+ }
+]

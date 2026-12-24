@@ -13,7 +13,7 @@ Checks student physics lab reports against their own raw data, flags calculation
 [![SLAY HACKS 2026](https://img.shields.io/badge/Built%20for-SLAY%20HACKS%202026-262320?style=flat-square&labelColor=0C0B0A)](https://slayy-hacks.devpost.com/)
 [![Backend CI](https://github.com/lidxgoesgiri/lablint/actions/workflows/backend.yml/badge.svg)](https://github.com/lidxgoesgiri/lablint/actions/workflows/backend.yml)
 [![Frontend CI](https://github.com/lidxgoesgiri/lablint/actions/workflows/frontend.yml/badge.svg)](https://github.com/lidxgoesgiri/lablint/actions/workflows/frontend.yml)
-[![Reads reports with Adaption deepseek-v4-flash](https://img.shields.io/badge/Reads_reports_with-Adaption%20deepseek--v4--flash-84C3EF?style=flat-square&labelColor=0C0B0A)](#-benchmark)
+[![Reads reports with qwen4-35b-a3b on Adaption](https://img.shields.io/badge/Reads_reports_with-qwen4--35b--a3b%20on%20Adaption-84C3EF?style=flat-square&labelColor=0C0B0A)](#-benchmark)
 
 **Try it:** [check a report](https://lablint.vercel.app/check) (three one-click samples) · [a finished example](https://lablint.vercel.app/runs/example-pendulum) · [the class dashboard](https://lablint.vercel.app/batches/demo)
 
@@ -23,7 +23,7 @@ Checks student physics lab reports against their own raw data, flags calculation
 
 - 🧮 **Lab reports fail silently on small math slips.** Swapping population and sample standard deviation, dropping an exponent during uncertainty propagation, mixing unit prefixes, or rounding finer than uncertainty can flip a conclusion, and verifying every step by hand takes lecturers hours.
 - 📐 **Every reported number is recomputed from the report's own raw data.** LabLint checks descriptive statistics, derived formulas, uncertainty propagation, units, rounding, linear fits, percent error, and conclusions, attaching a step-by-step calculation trace to every flag. Profiles for the simple pendulum, Ohm's law, and density sit beside a general physics lab profile for any other formula-based experiment; the test corpus covers nine experiments.
-- 🛡️ **The AI reads structure; a deterministic engine issues every verdict.** The LLM extracts measurements, formulas, claims, and conclusion statements. Validators reject any number not written at the cited anchor, the student confirms or edits what was read before math runs, and the same input always yields the same answer.
+- 🛡️ **The model reads, code computes.** The LLM extracts measurements, formulas, claims, and conclusion statements, and writes down which calculation gives each result. It never states a result itself: validators reject any number that is not written in the report, and code does the arithmetic. When a recomputed result differs from the report, the number is hidden and the model has to work it out again, so that a wrong formula of the model does not end up as a mistake of the student.
 - 🔎 **Flags identify the likely mistake, with safe fallbacks.** Each mismatch is tested against 12 error fingerprints (such as population vs. sample SD). If extraction fails or daily quota runs out, the student can type values in by hand and still run the checks; when everything matches, LabLint says so.
 - 🧾 **Feedback ready to hand back.** Agreement and regression flags come with a chart of the numbers behind them, and the results copy as Markdown for an LMS comment box, download as `.md`, or print as an A4 report with every trace open.
 - 👩‍🏫 **Class-wide mistake overview for lecturers.** `/batches/demo` summarizes common checks and error fingerprints with CSV export across one pre-checked batch of 20 synthetic reports (uploading a whole class at once is not part of this version).
@@ -37,7 +37,8 @@ flowchart LR
   A["Upload (DOCX/PDF + optional XLSX/CSV)"] --> B["Ingestion (anchors & tables)"]
   B --> C["LLM reads structure"]
   C --> D["Validators (every number in report)"]
-  D --> E["Student confirms or edits"]
+  D --> S["Doubted numbers are hidden and read again"]
+  S --> E["Student confirms or edits"]
   E --> F["Deterministic engine"]
   F --> G["Flags with trace & likely cause"]
 ```
@@ -104,6 +105,8 @@ LabLint runs 16 deterministic checks across families A through H (there is no C 
 | `H-02` | Data quality | Info | Flags identical multi-column rows inside a data table |
 | `H-03` | Data quality | Warning | Flags a mean of whole-number measurements that is mathematically impossible for `n` and precision (GRIM) |
 
+A result can follow neatly from a wrong formula, a wrong row or a wrong unit. For that case the model is asked which calculation belongs to each result. Code does the calculation, and the result is flagged under the codes above only when a second question, in which the number is hidden, leads to the same other value.
+
 <details>
 <summary>Error fingerprints (M-01 to M-12)</summary>
 
@@ -126,115 +129,98 @@ When a reported number disagrees with the recomputed value, the engine tests whe
 
 </details>
 
-## ⚖️ Pure LLM vs. LabLint
+## ⚖️ The same model with and without LabLint
 
-| | Asking a chat model to check the report | LabLint |
+A chat model can be asked to check a report too, so we measured both: `qwen4-35b-a3b` on its own, and the same model inside LabLint, on the same text. The reports are synthetic, have planted mistakes, and were written without access to the code. Nobody looked at a result before all rounds were done. This is the newest set, of 24 December, with 14 reports and three rounds each:
+
+| | Model alone | LabLint |
 |---|---|---|
-| **Arithmetic** | Recomputes in generated text and can state a wrong number with confidence | A deterministic engine recomputes every claim in code, with unit conversion; the same input always gives the same flags |
-| **Uncertainty** | Rarely propagates it, and shows no way to audit the result | Propagates step by step and shows each step in the trace; the propagation is tested against a Monte Carlo oracle (JCGM 101:2008) |
-| **Grounding** | Can quote numbers that are not in the report | Validators drop any extracted number not written at its cited place, and the student confirms what was read before any math runs |
-| **Diagnosis** | General advice such as "check your calculation" | 12 error fingerprints test which known mistake reproduces the student's own number, such as `M-01` power factor dropped |
+| Planted mistakes found, of 14 | 5, 6, 7 | 10, 6, 9 |
+| Right numbers called wrong | 4, 18, 10 | 1, 0, 1 |
+| Reports without a mistake that were told a number is wrong, of 5 | 1, 4, 1 | 1, 0, 1 |
+
+One set is a small sample. Over all six sets and three rounds each, LabLint found 142 of 234 planted mistakes and the model alone 141, while LabLint called 46 right numbers wrong and the model alone 216. So LabLint finds about as many mistakes as the same model without it, and far more of what it reports is true.
+
+All six sets, with every report, every answer and the scoring rules, are in [`samples/blind/`](samples/blind/), and any of the reports can be uploaded to the [live demo](https://lablint.vercel.app/check).
+
+What the engine adds beyond the count:
+
+- **The same input gives the same flags.** The model only reads and names formulas. The arithmetic, the unit conversion and the verdict are code.
+- **Every flag can be audited.** It shows the numbers taken from the report, the formula and each step. The propagation of uncertainties is tested against a Monte Carlo oracle (JCGM 101:2008).
+- **Numbers cannot be made up.** A validator drops any number that is not written at its cited place, and the student confirms what was read before the checks run.
+- **A flag names the likely mistake.** 12 error fingerprints test which known mistake reproduces the student's own number, such as `M-01` power factor dropped.
 
 ## 📊 Benchmark
 
-Latest run: **14 December 2026**, `deepseek-v4-flash` on Adaption (the live demo's default model) with prompt `v4`. Each report is read by the model and checked by the engine without human confirmation, then the flags are compared with the ground truth.
+### Blind tests
 
-| Metric | Held-out, DOCX | Held-out, PDF | Varied layouts, DOCX | Varied layouts, PDF |
-|---|---|---|---|---|
-| Reports scored | 13 of 65 | 13 of 65 | 6 of 6 | 6 of 6 |
-| Precision, all checks | 100% (21/21) | 100% (21/21) | 100% (10/10) | 100% (11/11) |
-| Recall, all checks | 100% (21/21) | 100% (21/21) | 91% (10/11) | 100% (11/11) |
-| Claim F1 | 94% | 94% | 74% | 88% |
-| Extraction failed | 0 | 0 | 0 | 0 |
-| Reports without planted errors that got no flag | 1 of 1 | 1 of 1 | 1 of 1 | 1 of 1 |
+Each set is an honest measurement only once: its misses were used to improve the next version. The three numbers in a cell are three rounds.
 
-- **Held-out:** reports 05 to 08 of pendulum, Ohm's law, and density plus 1 clean report (13 of 65 synthetic reports, 26 documents). No model read them while a prompt was written.
-- **Varied layouts:** the 6 reports in [`samples/varied/`](samples/varied/), six other experiments (spring oscillation, projectile range, thin lens, calorimetry, RC decay, Hooke's law) written by a second generator in six layouts (results first with an appendix, compact worksheet, lab notebook, table-first sheet, two-table analysis, narrative), checked with the general physics lab profile. They were written after prompt `v4`, so no prompt was tuned on them.
-- **The one miss:** in the DOCX of `optics-01`, the model tied the percent-error claim to a quantity named `percent_error` instead of `f`, so `G-04` and its fingerprint `M-08` could not run. The PDF of the same report was read correctly.
-- **Earlier baseline:** on the same held-out set, `baidu/ernie-5.5-flash-preview:free` on OpenRouter with prompt `v2` (2 to 4 December) also scored 100% precision and 100% recall, with claim F1 of 94% (DOCX) and 95% (PDF).
+| Set | Reports | Mistakes found: LabLint | Mistakes found: model alone | Right numbers called wrong: LabLint | Right numbers called wrong: model alone |
+|---|---|---|---|---|---|
+| 1 (22 December) | 12 | 9, 8, 8 of 12 | 7, 7, 5 of 12 | 0, 6, 1 | 24, 17, 14 |
+| 2 (22 December) | 12 | 8, 9, 8 of 12 | 9, 10, 7 of 12 | 7, 9, 7 | 8, 18, 19 |
+| 3 (23 December) | 12 | 4, 4, 5 of 12 | 7, 9, 8 of 12 | 0, 0, 0 | 3, 10, 4 |
+| 4 (24 December) | 14 | 11, 10, 10 of 14 | 11, 10, 10 of 14 | 5, 1, 0 | 13, 4, 15 |
+| 5 (24 December) | 14 | 8, 8, 7 of 14 | 8, 7, 8 of 14 | 3, 3, 2 | 16, 14, 5 |
+| 6 (24 December) | 14 | 10, 6, 9 of 14 | 5, 6, 7 of 14 | 1, 0, 1 | 4, 18, 10 |
+
+Set 3 showed the largest gap: LabLint recomputed what the student had written, so a wrong formula that was worked out neatly passed the check. Since then the model is also asked which formula belongs to a result.
+
+### Synthetic suite for the built-in labs
+
+Reports 13 to 20 of the pendulum, Ohm's law and density sets (24 reports with planted mistakes), read by the version that is online now and checked without a person confirming what was read:
+
+| | DOCX | PDF |
+|---|---|---|
+| Correct flags among all flags raised | 48 of 48 | 48 of 48 |
+| Expected flags that were raised | 48 of 48 | 48 of 48 |
+| Named mistakes that were right | 22 of 22 | 22 of 22 |
+| Claims read as in the ground truth (F1) | 93% | 93% |
+
+These reports come from the same generator as the ones used during development, and they are run again after every change. So this shows that the checks hold for the built-in labs, and says nothing about other layouts.
 
 <details>
-<summary>Full per-check and per-fingerprint tables, method, and prompt history</summary>
+<summary>Per-check and per-fingerprint tables, method</summary>
 
 ### Method
 
-- **Corpus:** 65 synthetic reports (pendulum, Ohm's law, and density: 20 each with planted errors, plus 5 without errors) plus 6 varied-layout out-of-distribution synthetic reports in [`samples/varied/`](samples/varied/) covering six additional physics experiments (spring oscillation, projectile range, thin-lens optics, copper calorimetry, RC capacitor decay, and static Hooke's law) under the `General physics lab` profile, described in [`samples/README.md`](samples/README.md). All are synthetic data, not real student reports.
-- **Engine baseline:** Checked in CI (`backend/tests/golden/`). On the ground-truth claim graphs, the engine raises the exact expected flags for all 65 synthetic reports and all 6 varied-layout reports.
-- **Pipeline measurement (`make bench`):** Runs on a stratified sample in both DOCX and PDF (use `make bench ARGS="--suite varied"` to score the 6 varied-layout reports, or `--suite all` for both). The LLM extracts the claim graph and the engine checks it directly without human confirmation or edits. A flag counts as correct when the ground truth expects the same check on the same line or table. A fingerprint counts only when reported as `likely`.
-- **Splits and budget:** The free tier of OpenRouter allows 50 requests/day for the whole account, so `make bench` requests at most 30 extractions/day and caches them. The benchmark set is reports 01 to 12 of each experiment plus the 5 clean reports (41 of 65); reports 13 to 20 are reserved for prompt development. Within the 41 reports, 25 (reports 05 to 12 of each experiment and 1 clean report) were never read by any model before this run.
-
-### Per-check results (held-out 13 of 65 reports, 26 documents, `deepseek-v4-flash`, prompt `v4`)
+- **Blind sets:** six sets of `.docx` reports from physics, chemistry, biology, geology, soil science, engineering and food labs, in English and Indonesian, with the scoring rules in [`samples/blind/README.md`](samples/blind/README.md). The model alone gets one request per report, LabLint sends three or four.
+- **Synthetic suite:** 65 reports (pendulum, Ohm's law and density with 20 each, plus 5 without a mistake) and 6 reports of other experiments in other layouts ([`samples/varied/`](samples/varied/)). `make bench` sends a sample to the configured model, runs the engine on what was read, and compares the flags with the ground truth. A flag counts as correct when the ground truth expects the same check on the same line or table. A fingerprint counts only when it is reported as `likely`.
+- **Engine baseline:** checked in CI (`backend/tests/golden/`). On the ground-truth claim graphs the engine raises exactly the expected flags for all 65 synthetic reports and all 6 reports with other layouts.
 
 | Check | DOCX precision | DOCX recall | PDF precision | PDF recall |
 |---|---|---|---|---|
-| A-02 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 100% (3/3) |
-| B-01 | 100% (4/4) | 100% (4/4) | 100% (4/4) | 100% (4/4) |
-| B-02 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
-| E-01 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 100% (3/3) |
-| E-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| F-01 | 100% (5/5) | 100% (5/5) | 100% (5/5) | 100% (5/5) |
-| G-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| H-01 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| H-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| All | 100% (21/21) | 100% (21/21) | 100% (21/21) | 100% (21/21) |
-
-### Per-fingerprint results (held-out 13 of 65 reports, 26 documents, `deepseek-v4-flash`, prompt `v4`)
-
-| Fingerprint | DOCX precision | DOCX recall | PDF precision | PDF recall |
-|---|---|---|---|---|
-| M-05 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| M-06 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
-| M-07 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
-| M-08 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
-| M-10 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
-| All | 100% (9/9) | 100% (9/9) | 100% (9/9) | 100% (9/9) |
-
-The `ernie-5.5-flash-preview` run with prompt `v2` gave the same per-check and per-fingerprint rows on this set.
-
-### Per-check results (varied layouts, 6 reports, 12 documents, `deepseek-v4-flash`, prompt `v4`)
-
-| Check | DOCX precision | DOCX recall | PDF precision | PDF recall |
-|---|---|---|---|---|
-| A-01 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| A-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| B-01 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
-| B-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| D-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| E-01 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| E-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| F-01 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| G-01 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| G-04 | n/a | 0% (0/1) | 100% (1/1) | 100% (1/1) |
-| All | 100% (10/10) | 91% (10/11) | 100% (11/11) | 100% (11/11) |
-
-### Per-fingerprint results (varied layouts, 6 reports, 12 documents, `deepseek-v4-flash`, prompt `v4`)
+| A-01 | 100% (11/11) | 100% (11/11) | 100% (11/11) | 100% (11/11) |
+| A-02 | 100% (4/4) | 100% (4/4) | 100% (4/4) | 100% (4/4) |
+| B-01 | 100% (7/7) | 100% (7/7) | 100% (7/7) | 100% (7/7) |
+| D-01 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| E-01 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
+| E-02 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
+| F-01 | 100% (7/7) | 100% (7/7) | 100% (7/7) | 100% (7/7) |
+| G-01 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 100% (3/3) |
+| G-02 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 100% (3/3) |
+| G-03 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 100% (3/3) |
+| G-04 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 100% (3/3) |
+| H-02 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
+| All | 100% (48/48) | 100% (48/48) | 100% (48/48) | 100% (48/48) |
 
 | Fingerprint | DOCX precision | DOCX recall | PDF precision | PDF recall |
 |---|---|---|---|---|
-| M-01 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| M-01 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
 | M-02 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| M-04 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| M-05 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| M-08 | n/a | 0% (0/1) | 100% (1/1) | 100% (1/1) |
-| M-11 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| M-03 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| M-04 | 100% (4/4) | 100% (4/4) | 100% (4/4) | 100% (4/4) |
+| M-05 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
+| M-07 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| M-08 | 100% (4/4) | 100% (4/4) | 100% (4/4) | 100% (4/4) |
+| M-09 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
+| M-10 | 100% (3/3) | 100% (3/3) | 100% (3/3) | 100% (3/3) |
+| M-11 | 100% (2/2) | 100% (2/2) | 100% (2/2) | 100% (2/2) |
 | M-12 | 100% (1/1) | 100% (1/1) | 100% (1/1) | 100% (1/1) |
-| All | 100% (6/6) | 86% (6/7) | 100% (7/7) | 100% (7/7) |
+| All | 100% (22/22) | 100% (22/22) | 100% (22/22) | 100% (22/22) |
 
-In each cell the fraction is correct flags over raised flags (precision) or over expected flags (recall). Checks and fingerprints absent from the scored sample have no row.
-
-### Whole benchmark set status
-
-Not measured yet. It adds reports 01 to 04 of each experiment and 4 clean reports to the 25 held-out reports above. Fourteen of those 16 reports (01 to 03 of each experiment and of the clean reports, plus `bandul-04` and `bersih-04`) were read while prompt `v2` was written, so that full table will not be a held-out result.
-
-### How the prompt got here
-
-- **Prompt `v1`** was measured first on reports 01 to 03 of each experiment plus 3 clean reports: **65% precision and 59% recall** across all checks in both formats. It left measured columns without uncertainty, gave SD and SE claims separate names, and read the percent-error line as a conclusion. Prompt `v2` and one validator rule addressed those three issues.
-- **Prompt `v2`** was tuned only on reports 13 to 20, which are excluded from all benchmark tables.
-- **Prompt `v3`** added explicit handling for data-file decimal points (`d1:`, `d2:` cells) and scientific notation validation; **prompt `v4`** clarifies that linear regression (`slope`, `intercept`, `r2`) belongs only in `claims`, not as prose in `formulas`.
-- **Prompt `v4` measured** on 14 December with `deepseek-v4-flash` on Adaption: the same held-out result as `v2`, and the first numbers on reports with other layouts (the varied set above).
-- **Live demo default:** The hosted demo defaults to `deepseek-v4-flash` on Adaption with automatic fallback to a configured secondary provider (OpenRouter) when the default model is left selected.
-- **Validator check:** The validator rule accepting column uncertainty was checked against the ground-truth claim graphs of all 65 reports without an LLM.
-- **Layout caveat:** The 65 synthetic reports come from one generator, so even unseen ones share the layout the prompt was tuned on. The 6 varied-layout reports are the only measurement on other layouts, and they are synthetic too.
+In each cell the fraction is correct flags over raised flags (precision) or over expected flags (recall). Checks and fingerprints that these reports do not contain have no row.
 
 </details>
 
@@ -245,7 +231,7 @@ Not measured yet. It adds reports 01 to 04 of each experiment and 4 clean report
 | Frontend | Next.js 16 (`16.4.6`), React 19 (`19.3.0`), Tailwind CSS 4 (`4.3.3`), TanStack Query (`5.108`), GSAP (`3.15`), Motion (`14.14`) |
 | Backend | Python 3.12+, FastAPI (`>=0.165`), SQLAlchemy 2, Alembic (`>=1.20`), Pydantic 2 (`>=2.14`), Pint (`>=0.24`), SymPy (`>=1.13`), SciPy (`>=1.14`) |
 | Ingestion | `python-docx` (`>=1.1`), `pdfplumber` (`>=0.11`), `openpyxl` (`>=3.1`), `defusedxml` (`>=0.7.1`) |
-| LLM | OpenAI-compatible API (`openai` SDK) via Adaption (default `deepseek-v4-flash`) and OpenRouter (secondary provider / fallback) |
+| LLM | OpenAI-compatible API (`openai` SDK). The live demo uses `qwen4-35b-a3b` on Adaption, with two more models to pick from or fall back to; a second provider such as OpenRouter is optional |
 | Hosting | Free plans: Vercel (web app), Render Docker (API and in-process run executor), Neon (Postgres) |
 
 **Code boundary:** The check engine (`backend/src/lablint/engine/`) and template explainer (`backend/src/lablint/explain/`) perform no I/O and cannot import `api`, `db`, `services`, `jobs`, `extraction`, `storage`, HTTP clients, or database drivers—enforced in CI by `import-linter`.
@@ -310,22 +296,22 @@ CI runs on every push to `main` and every pull request via [`.github/workflows/b
 
 ## 🔒 Privacy and safety
 
-- **Hosted LLM disclosure and consent:** Uploaded report text is sent to a hosted AI model at Adaption or OpenRouter, which may store what it receives or use it for training. The upload page asks for reports without personal data and requires a confirmation tick before uploading.
+- **Hosted LLM disclosure and consent:** Uploaded report text is sent to a hosted AI model at Adaption (or at the second provider, if one is configured), which may store what it receives or use it for training. The upload page asks for reports without personal data and requires a confirmation tick before uploading.
 - **Synthetic samples only:** Every report in [`samples/`](samples/) and every example or demo-batch report on the site is synthetic.
 - **Access and retention:** There are no user accounts. Each run receives a random 128-bit ID in its URL, so anyone with the link can open it. Uploaded files are deleted within 24 hours. A run's extracted text, claims, and flags are deleted after 90 days, or at once with `DELETE /api/v1/runs/{id}` (the web app has no button for it yet); the model's cached reading of a report goes 90 days after its last use.
 - **File limits and refused inputs:** One report per run (DOCX or text-layer PDF, max 30 pages) plus up to five XLSX or CSV data files; 10 MB per file, 25 MB total per run, 10,000 parsed items per file, and a 120-second parse timeout. Scanned PDFs (no OCR), encrypted PDFs, password-protected Office files, macro-enabled files (`.docm`, `.xlsm`, `vbaProject.bin`), zip bombs, and XML with DTDs or entities (`defusedxml`) are refused before parsing.
-- **Rate limits:** By default, one IP address can start 20 runs per hour (60 file uploads per hour), and two runs are processed concurrently inside the API process. Requests that the Vercel proxy forwards with the shared `ORIGIN_SECRET` count only against the visitor's own address. Every other request also counts against the address that reaches the API's edge, at 50 times those limits, which caps forged addresses.
+- **Rate limits:** By default, one IP address can start 20 runs per hour (60 file uploads per hour), and the API process reads two reports at a time. Requests that the Vercel proxy forwards with the shared `ORIGIN_SECRET` count only against the visitor's own address. Every other request also counts against the address that reaches the API's edge, at 50 times those limits, which caps forged addresses.
 
 ## ⚠️ Limitations
 
-- **Input formats and scope:** No OCR, so scanned PDFs and handwriting are refused. Images, charts, and photos inside reports are ignored; Word equation-editor objects are flattened to plain text. A whole class cannot be uploaded at once—`/batches/demo` shows one pre-checked synthetic batch of 20 reports.
+- **Input formats and scope:** PDFs exported from Word, printed from a browser or written in LaTeX are read; on pages with two narrow columns a result can still be lost. No OCR, so scanned PDFs and handwriting are refused. Images, charts, and photos inside reports are ignored; Word equation-editor objects are flattened to plain text. A whole class cannot be uploaded at once—`/batches/demo` shows one pre-checked synthetic batch of 20 reports.
 - **Checking scope:** LabLint recomputes numbers from the report's own raw data and cannot judge whether the physical measurements themselves are valid. Four lab profiles exist (simple pendulum, Ohm's law, density, and a general physics lab profile for any formula-based experiment; instrument-resolution check `H-01` applies only where a profile specifies resolution). Because the engine only checks extracted and confirmed items—and validators drop ungrounded items, listing them on the confirm screen for manual addition—a report with zero flags is not proof that it has no errors.
-- **Language and benchmark scope:** Interface and explanations are English only. The LLM benchmark uses synthetic reports only: 65 from one generator and 6 varied-layout reports from a second one. It says nothing yet about real student reports.
-- **Free-plan hosting:** The API keeps itself awake, but Render may restart it at any time and starts it in roughly a minute. If it is asleep, the site wakes it from the visitor's browser and offers a button when Render refuses that. OpenRouter free models allow 50 requests/day account-wide, and LabLint limits itself to 15 requests/minute by default; when daily quota runs out, claims can still be entered by hand.
+- **Language and benchmark scope:** Interface and explanations are English only; reports may be in English or Indonesian. Every report in the benchmark is synthetic, and the blind sets are Word files only. The numbers say nothing yet about real student reports.
+- **Free-plan hosting:** The API keeps itself awake, but Render may restart it at any time and starts it in roughly a minute. If it is asleep, the site wakes it from the visitor's browser and offers a button when Render refuses that. A report takes three or four model requests. LabLint sends at most 12 a minute and stops at a daily limit (`LLM_DAILY_QUOTA`); after that, claims can still be entered by hand.
 
 | External service | Used for |
 |---|---|
-| OpenRouter, Adaption | Hosted AI models that read report structure |
+| Adaption (OpenRouter as an option) | Hosted AI models that read the reports |
 | Vercel | Web app hosting |
 | Render | API and in-process run executor |
 | Neon | Postgres database |

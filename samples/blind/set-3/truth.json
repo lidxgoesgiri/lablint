@@ -1,0 +1,373 @@
+{
+ "d01-centripetal-force": {
+  "lab": "general",
+  "subject": "mechanics",
+  "language": "en",
+  "planted": [
+   "percentage uncertainty of the force is 8.6 %, written 5.8 % (F depends on T², so the percentage uncertainty of T has to be counted twice)"
+  ],
+  "wrong": [
+   {
+    "written": 5.8,
+    "right": 8.6,
+    "where": "force: 0.5 + 2.5 + 2.8 = 5.8 %"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 5.8,
+    "where": "5.8 % of 0.849 N is 0.05 N, so mv²/r = 0.85 ± 0.05 N."
+   },
+   {
+    "written": 0.05,
+    "where": "5.8 % of 0.849 N is 0.05 N, so mv²/r = 0.85 ± 0.05 N."
+   },
+   {
+    "written": 0.05,
+    "where": "5.8 % of 0.849 N is 0.05 N, so mv²/r = 0.85 ± 0.05 N."
+   },
+   {
+    "written": 5.8,
+    "where": "For all five masses mv²/r agreed with the tension in the string to within 4.7 %, which is less than the uncertainty of 5.8 %."
+   }
+  ]
+ },
+ "d02-eggshell-carbonate": {
+  "lab": "general",
+  "subject": "analytical chemistry",
+  "language": "en",
+  "planted": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "d03-pea-respirometer": {
+  "lab": "general",
+  "subject": "plant physiology",
+  "language": "en",
+  "planted": [
+   "corrected movement at 20 °C is 42.2 − (−2.0) = 44.2 mm, written 40.2 mm (took no notice of the minus sign of the control)",
+   "cross-section of the capillary is π × 0.6² = 1.13 mm², written 4.52 mm² (used the diameter of 1.2 mm as the radius)"
+  ],
+  "wrong": [
+   {
+    "written": 40.2,
+    "right": 44.2,
+    "where": "Table 1, row \"20\", column \"Mean minus control\": 40.2"
+   },
+   {
+    "written": 4.52,
+    "right": 1.13,
+    "where": "The cross-section of the capillary is A = π × (1.2 mm)2 = 4.52 mm2."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 77.7,
+    "where": "Table 1, row \"10\", column \"O2 used (mm3)\": 77.7"
+   },
+   {
+    "written": 4.86,
+    "where": "Table 1, row \"10\", column \"Rate (mm3 g-1 min-1)\": 4.86"
+   },
+   {
+    "written": 182.0,
+    "where": "Table 1, row \"20\", column \"O2 used (mm3)\": 182"
+   },
+   {
+    "written": 11.4,
+    "where": "Table 1, row \"20\", column \"Rate (mm3 g-1 min-1)\": 11.4"
+   },
+   {
+    "written": 414.0,
+    "where": "Table 1, row \"30\", column \"O2 used (mm3)\": 414"
+   },
+   {
+    "written": 25.9,
+    "where": "Table 1, row \"30\", column \"Rate (mm3 g-1 min-1)\": 25.9"
+   },
+   {
+    "written": 4.52,
+    "where": "volume = 91.7 mm × 4.52 mm2 = 414 mm3"
+   },
+   {
+    "written": 414.0,
+    "where": "volume = 91.7 mm × 4.52 mm2 = 414 mm3"
+   },
+   {
+    "written": 414.0,
+    "where": "rate = 414 mm3 / (3.2 g × 5 min) = 25.9 mm3 g-1 min-1"
+   },
+   {
+    "written": 25.9,
+    "where": "rate = 414 mm3 / (3.2 g × 5 min) = 25.9 mm3 g-1 min-1"
+   },
+   {
+    "written": 11.4,
+    "where": "10 to 20 °C: Q10 = 11.4 / 4.86 = 2.35"
+   },
+   {
+    "written": 4.86,
+    "where": "10 to 20 °C: Q10 = 11.4 / 4.86 = 2.35"
+   },
+   {
+    "written": 2.35,
+    "where": "10 to 20 °C: Q10 = 11.4 / 4.86 = 2.35"
+   },
+   {
+    "written": 25.9,
+    "where": "20 to 30 °C: Q10 = 25.9 / 11.4 = 2.27"
+   },
+   {
+    "written": 11.4,
+    "where": "20 to 30 °C: Q10 = 25.9 / 11.4 = 2.27"
+   },
+   {
+    "written": 2.27,
+    "where": "20 to 30 °C: Q10 = 25.9 / 11.4 = 2.27"
+   },
+   {
+    "written": 4.86,
+    "where": "The oxygen uptake of the germinating peas rose from 4.86 mm3 g-1 min-1 at 10 °C to 25.9 mm3 g-1 min-1 at 30 °C, that is by a factor of 5.3."
+   },
+   {
+    "written": 25.9,
+    "where": "The oxygen uptake of the germinating peas rose from 4.86 mm3 g-1 min-1 at 10 °C to 25.9 mm3 g-1 min-1 at 30 °C, that is by a factor of 5.3."
+   }
+  ]
+ },
+ "d04-hambatan-dalam-baterai": {
+  "lab": "general",
+  "subject": "electricity",
+  "language": "id",
+  "planted": [
+   "emf (intercept) is 1.332 + 0.953 × 0.229 = 1.550 V, written 1.114 V (the gradient b is negative, its minus sign got lost when the numbers were put in)"
+  ],
+  "wrong": [
+   {
+    "written": 1.114,
+    "right": 1.55,
+    "where": "ε = V̄ − b·Ī = 1,332 − 0,953 × 0,229 = 1,114 V"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 1.114,
+    "where": "I = ε/r = 1,114/0,953 = 1,17 A"
+   },
+   {
+    "written": 1.17,
+    "where": "I = ε/r = 1,114/0,953 = 1,17 A"
+   },
+   {
+    "written": 1.114,
+    "where": "|1,114 − 1,5|/1,5 × 100% = 25,7%"
+   },
+   {
+    "written": 25.7,
+    "where": "|1,114 − 1,5|/1,5 × 100% = 25,7%"
+   },
+   {
+    "written": 1.114,
+    "where": "GGL yang diperoleh (1,114 V) lebih kecil daripada tegangan pada label."
+   },
+   {
+    "written": 1.114,
+    "where": "Baterai AA yang diuji mempunyai hambatan dalam 0,953 Ω dan GGL 1,114 V. GGL ini 25,7% lebih kecil daripada label, dan arus hubung singkatnya sekitar 1,17 A."
+   },
+   {
+    "written": 25.7,
+    "where": "Baterai AA yang diuji mempunyai hambatan dalam 0,953 Ω dan GGL 1,114 V. GGL ini 25,7% lebih kecil daripada label, dan arus hubung singkatnya sekitar 1,17 A."
+   },
+   {
+    "written": 1.17,
+    "where": "Baterai AA yang diuji mempunyai hambatan dalam 0,953 Ω dan GGL 1,114 V. GGL ini 25,7% lebih kecil daripada label, dan arus hubung singkatnya sekitar 1,17 A."
+   }
+  ]
+ },
+ "d05-bouncing-ball": {
+  "lab": "general",
+  "subject": "mechanics",
+  "language": "en",
+  "planted": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "d06-burning-alcohols": {
+  "lab": "general",
+  "subject": "thermochemistry",
+  "language": "en",
+  "planted": [
+   "amount of propan-1-ol is 0.91 / 60.10 = 0.0151 mol, written 0.0198 mol (divided by 46.07, the molar mass of ethanol in the column next to it)",
+   "change per CH₂ group is 1083 / 3 = 361 kJ mol⁻¹, written 271 kJ mol⁻¹ (divided by the four alcohols instead of the three steps between them)"
+  ],
+  "wrong": [
+   {
+    "written": 0.0198,
+    "right": 0.0151,
+    "where": "Table 2, row \"Alcohol burnt, n / mol\", column \"Propan-1-ol\": 0.0198"
+   },
+   {
+    "written": 271.0,
+    "right": 361.0,
+    "where": "From methanol to butan-1-ol the measured value changes by 1401 − 318 = 1083 kJ mol⁻¹, which is 1083 / 4 = 271 kJ mol⁻¹ for each CH₂ group."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": -782.0,
+    "where": "Table 2, row \"ΔH, measured / kJ mol⁻¹\", column \"Propan-1-ol\": −782"
+   },
+   {
+    "written": 61.3,
+    "where": "Table 2, row \"Percentage error / %\", column \"Propan-1-ol\": 61.3"
+   },
+   {
+    "written": 42.0,
+    "where": "In the data book each CH₂ group makes a difference of 650 kJ mol⁻¹, so our step is only 42 % of the expected one."
+   },
+   {
+    "written": 61.3,
+    "where": "The error is largest for propan-1-ol (61.3 %), and this was also the smokiest flame."
+   },
+   {
+    "written": 271.0,
+    "where": "The enthalpy of combustion gets more negative as the carbon chain gets longer, from −318 kJ mol⁻¹ for methanol to −1401 kJ mol⁻¹ for butan-1-ol, on average by 271 kJ mol⁻¹ per CH₂ group."
+   }
+  ]
+ },
+ "d07-snail-population": {
+  "lab": "general",
+  "subject": "ecology",
+  "language": "en",
+  "planted": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "d08-sipat-datar": {
+  "lab": "general",
+  "subject": "surveying",
+  "language": "id",
+  "planted": [
+   "tolerance is 12 × √0.3184 = 6.8 mm, written 214.1 mm (put the length in metres into a formula that wants kilometres; with the right tolerance the misclosure of 8 mm is too large)",
+   "distance from A to point 2 is 79.6 + 44.8 = 124.4 m, written 134.4 m (carried one ten too many in the addition)"
+  ],
+  "wrong": [
+   {
+    "written": 214.1,
+    "right": 6.8,
+    "where": "T = 12 × √318,4 = 214,1 mm"
+   },
+   {
+    "written": 134.4,
+    "right": 124.4,
+    "where": "Jarak dari A ke titik 2 lewat titik 1 adalah 79,6 + 44,8 = 134,4 m."
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 214.1,
+    "where": "Kesalahan penutup 8 mm jauh lebih kecil daripada toleransi 214,1 mm, jadi pengukuran diterima dan tidak perlu diulang."
+   },
+   {
+    "written": 134.4,
+    "where": "Kemiringan rata-ratanya 1,029/134,4 × 100% = 0,77%."
+   },
+   {
+    "written": 0.77,
+    "where": "Kemiringan rata-ratanya 1,029/134,4 × 100% = 0,77%."
+   },
+   {
+    "written": 214.1,
+    "where": "Kesalahan penutup 8 mm masih di bawah toleransi 214,1 mm."
+   },
+   {
+    "written": 0.77,
+    "where": "Kemiringan rata-rata dari titik A ke titik 2 adalah 0,77%."
+   }
+  ]
+ },
+ "d09-motor-brake-test": {
+  "lab": "general",
+  "subject": "electrical machines",
+  "language": "en",
+  "planted": [
+   "speed at load 5 is 1810 rpm, written 2070 rpm (read from the row of load 4 in Table 1)",
+   "the efficiency is highest at load 2 (67.4 %) and falls to 53.9 % at load 5, written that it rises with the load and is highest at load 5 (mixed up with the output power)"
+  ],
+  "wrong": [
+   {
+    "written": 2070,
+    "right": 1810,
+    "where": "The motor delivered its highest output power, 24.6 W, at load 5, where it turned at 2070 rpm."
+   },
+   {
+    "written": 5,
+    "right": 2,
+    "where": "The efficiency of the motor rises with the load and is highest at load 5."
+   }
+  ],
+  "follow_on": []
+ },
+ "d10-planck-leds": {
+  "lab": "general",
+  "subject": "modern physics",
+  "language": "en",
+  "planted": [
+   "percentage error is (6.63 − 6.17) / 6.63 × 100 % = 7 %, written 93 % (took the ratio of the two values instead of their difference)"
+  ],
+  "wrong": [
+   {
+    "written": 93.0,
+    "right": 7.0,
+    "where": "percentage error = 6.17 x 10^-34 / 6.63 x 10^-34 x 100% = 93%"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 93.0,
+    "where": "The LED experiment gave h = (6.17 ± 0.13) x 10^-34 J s, with a percentage error of 93%."
+   }
+  ]
+ },
+ "d11-air-kristal": {
+  "lab": "general",
+  "subject": "general chemistry",
+  "language": "id",
+  "planted": [],
+  "wrong": [],
+  "follow_on": []
+ },
+ "d12-freezing-point": {
+  "lab": "general",
+  "subject": "physical chemistry",
+  "language": "en",
+  "planted": [
+   "standard deviation of the four molar masses is 2.5 g/mol, written 6.2 g/mol (this is the variance, the square root was not taken)"
+  ],
+  "wrong": [
+   {
+    "written": 6.2,
+    "right": 2.5,
+    "where": "Table 1, row \"Std. dev.\", column \"Molar mass\": 6.2"
+   }
+  ],
+  "follow_on": [
+   {
+    "written": 6.2,
+    "where": "The four runs give a mean of 123.1 g/mol with a standard deviation of 6.2 g/mol, or 5.0% of the mean."
+   },
+   {
+    "written": 5.0,
+    "where": "The four runs give a mean of 123.1 g/mol with a standard deviation of 6.2 g/mol, or 5.0% of the mean."
+   },
+   {
+    "written": 2.4,
+    "where": "The next one, salicylic acid, is 15.0 g/mol above our mean, or 2.4 standard deviations."
+   },
+   {
+    "written": 6.0,
+    "where": "The molar mass of the unknown is 123 ± 6 g/mol."
+   }
+  ]
+ }
+}

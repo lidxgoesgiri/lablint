@@ -16,6 +16,7 @@ Real reports, if any, go in `private/`. That folder is ignored by git, never com
 | `synthetic/manifest.json` | Every report with its planted errors, plus the 20-report demo batch |
 | `varied/` | 6 varied-layout synthetic reports across 6 additional physics experiments (spring oscillation, projectile range, thin-lens optics, copper calorimetry, RC capacitor decay, static Hooke's law) under the `General physics lab` profile |
 | `other_labs/` | 15 ordinary course reports from other labs, such as a titration, an enzyme and a half-life, 3 of them without a mistake (see below) |
+| `blind/` | Six sets of reports for the blind tests, with their planted mistakes, what LabLint reported and what the same model answered on its own (see [`blind/README.md`](blind/README.md)) |
 
 Each report comes as `<id>.docx`, `<id>.pdf` (same text), `<id>.xlsx` and `<id>.csv` (the data table), and `<id>.json` with the ground truth:
 
