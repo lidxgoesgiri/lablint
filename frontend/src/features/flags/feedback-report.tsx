@@ -126,7 +126,7 @@ export function PrintableFeedback({ feedback }: { feedback: Feedback }) {
           </ul>
         </section>
       )}
-      <p className="mt-6 text-[9pt]">Checked with LabLint. Every number above is recomputed from the report&apos;s own data.</p>
+      <p className="mt-6 text-[9pt]">Checked with LabLint, which recomputes what it can from the report&apos;s own data.</p>
     </article>
   );
 }

@@ -2,7 +2,7 @@ import { devices, expect, test, type Page } from "@playwright/test";
 
 test("landing page leads to the upload page", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Every number in");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("numbers before");
   await page.getByRole("button", { name: "Show the math" }).click();
   await expect(page.getByText("reported →")).toBeVisible();
   await page.getByRole("main").getByRole("link", { name: "Check a report" }).click();
@@ -64,7 +64,7 @@ test("the headline keyword gets a decorative highlight that leaves the text alon
   const stroke = page.locator("h1 svg.rough-annotation");
   await expect(stroke.locator("path").first()).toBeAttached();
   await expect(stroke).toHaveAttribute("aria-hidden", "true");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Every number inyour lab report,recomputed.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check thenumbers beforeyou hand it in.");
   // A narrower viewport shrinks the headline: the stroke has to follow the word.
   await page.setViewportSize({ width: 390, height: 844 });
   await expect

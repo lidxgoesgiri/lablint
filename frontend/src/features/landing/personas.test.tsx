@@ -17,6 +17,6 @@ it("leads the teaching assistant, who grades a whole class, to the class dashboa
   expect(dashboard()).toBeNull();
   fireEvent.click(screen.getByRole("tab", { name: "Teaching assistant" }));
   // The student's panel leaves first; this one is in once its title shows.
-  await screen.findByRole("heading", { name: "Stop recomputing by hand" });
+  await screen.findByRole("heading", { name: "Recompute less by hand" });
   expect(dashboard()?.getAttribute("href")).toBe("/batches/demo");
 });

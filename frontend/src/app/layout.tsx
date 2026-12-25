@@ -15,9 +15,9 @@ const bricolage = localFont({
   display: "swap",
 });
 
-const title = "LabLint · Every number in your lab report, recomputed";
+const title = "LabLint · Check the numbers before you hand it in";
 const description =
-  "LabLint recomputes every number in a student lab report from the report's own raw data, and shows the calculation behind every flag.";
+  "LabLint recomputes what it can from a lab report's own data, shows each step, and names the likely mistake.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://lablint.vercel.app"),

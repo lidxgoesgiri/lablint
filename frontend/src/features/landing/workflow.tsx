@@ -24,7 +24,7 @@ const STEPS = [
   },
   {
     title: "Recompute",
-    text: "A deterministic, tested engine recomputes every claim. The AI never does the arithmetic, and a result it doubts has to be worked out again without seeing the number.",
+    text: "A deterministic, tested engine recomputes every claim it can. The AI never does the arithmetic, and a result it doubts has to be worked out again without seeing the number.",
   },
   {
     title: "Explain",

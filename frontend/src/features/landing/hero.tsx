@@ -6,8 +6,8 @@ import { HeroBackdrop } from "./hero-backdrop";
 import { HeroSandbox } from "./hero-sandbox";
 import { HeroSection } from "./hero-section";
 
-const LINES = ["Every number in", "your lab report,"];
-const KEYWORD = "recomputed.";
+const LINES = ["Check the", "numbers before"];
+const KEYWORD = "you hand it in.";
 
 /**
  * Section 1 (docs/ui-ux.md 4.1). The headline is server-rendered text with a CSS line reveal, so
@@ -39,8 +39,8 @@ export function Hero() {
             </span>
           </h1>
           <p className="type-lead mt-7 max-w-[34rem] text-muted-foreground">
-            An AI model reads your report. A deterministic engine recomputes every mean, uncertainty, fit and
-            conclusion, and shows the calculation behind each flag.
+            An AI model reads your report. A deterministic engine recomputes what it can from your own data,
+            shows each step, and names the likely mistake.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
             <Link href="/check" className={buttonVariants({ size: "lg" })}>
