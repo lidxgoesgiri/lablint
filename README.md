@@ -87,7 +87,7 @@ Between 22 and 24 December 2026 I ran 78 new synthetic reports through LabLint a
 | 4 | 14 | 11, 10, 10 of 14 | 11, 10, 10 of 14 | 5, 1, 0 | 13, 4, 15 |
 | 5 | 14 | 8, 8, 7 of 14 | 8, 7, 8 of 14 | 3, 3, 2 | 16, 14, 5 |
 | 6 | 14 | 10, 6, 9 of 14 | 5, 6, 7 of 14 | 1, 0, 1 | 4, 18, 10 |
-| **All six** | **78** | **142 of 234** | **141 of 234** | **46** | **216** |
+| **All** | **78** | **142 of 234** | **141 of 234** | **46** | **216** |
 
 The three numbers in a cell are the three rounds. Set 3 went badly for LabLint because it recomputed what the student had written, so a wrong formula with neat arithmetic passed. It now asks the model about the formulas as well. A set is blind only once: I used the misses of each one to improve the next version.
 
