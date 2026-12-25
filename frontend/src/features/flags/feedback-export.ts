@@ -76,7 +76,7 @@ export function feedbackMarkdown(f: Feedback): string {
     item.trace.forEach((s, j) => lines.push(`${j + 1}. ${s.name}${s.detail ? `: \`${s.detail}\`` : ""}`));
   });
   if (f.notChecked.length) lines.push("", "## Not checked", "", ...f.notChecked.map((l) => `- ${prose(l)}`));
-  lines.push("", "---", "", "Checked with LabLint. Every number above is recomputed from the report's own data.");
+  lines.push("", "---", "", "Checked with LabLint, which recomputes what it can from the report's own data.");
   return `${lines.join("\n")}\n`;
 }
 

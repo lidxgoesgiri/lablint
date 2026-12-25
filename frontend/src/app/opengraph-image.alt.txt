@@ -1,1 +1,1 @@
-LabLint: every number in your lab report, recomputed.
+LabLint: check the numbers before you hand it in.

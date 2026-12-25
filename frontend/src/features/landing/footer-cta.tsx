@@ -61,7 +61,7 @@ export function FooterCta() {
               <LogoMark className="size-6 shrink-0" />
               LabLint
             </p>
-            <p className="mt-2 text-muted-foreground">Every number in your lab report, recomputed.</p>
+            <p className="mt-2 text-muted-foreground">Check the numbers before you hand it in.</p>
             <a
               href={REPO}
               className="mt-3 inline-block rounded-sm py-1 underline decoration-foreground/40 underline-offset-4 hover:decoration-foreground"

@@ -172,7 +172,7 @@ export function ConfirmScreen({ document, graph: initial, rejected = [], onConfi
             What LabLint read
           </h2>
           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-            An AI model read this report. Fix anything it misread, then the engine recomputes every number.
+            An AI model read this report. Fix anything it misread, then the engine recomputes what it can.
           </p>
           {items.length === 0 && (
             <p className="mt-4 rounded-2xl border border-dashed border-border-strong p-4 text-sm">

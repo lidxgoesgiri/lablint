@@ -158,7 +158,7 @@ export function HeroSandbox() {
 
 function Detail({ preset, scanning }: { preset: Preset | null; scanning: boolean }) {
   const flag = showcaseFlag;
-  if (scanning) return <p className="text-sm text-muted-foreground">Reading every number and recomputing it…</p>;
+  if (scanning) return <p className="text-sm text-muted-foreground">Reading the numbers and recomputing them…</p>;
   if (preset === "scan") {
     return (
       <ul className="space-y-3 text-sm">
