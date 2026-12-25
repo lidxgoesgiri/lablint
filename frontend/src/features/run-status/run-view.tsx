@@ -130,7 +130,7 @@ export function RunView() {
         ? "LabLint reads reports with an AI model on a daily allowance that every visitor shares. Try again tomorrow, or open the example report to see a full result."
         : manual
           ? "The report was read, but its numbers could not be extracted. Add the values it states, then check them."
-          : "Confirm the numbers LabLint found before the engine recomputes them.",
+          : "Confirm the numbers LabLint found before the engine uses them.",
       body: (
         <>
           {quota && (
