@@ -32,22 +32,19 @@ An AI model reads the report, and ordinary code does the arithmetic. The same co
 ## How it works
 
 ```mermaid
-%%{init: {"flowchart": {"rankSpacing": 32, "nodeSpacing": 28}}}%%
+%%{init: {"flowchart": {"rankSpacing": 28, "wrappingWidth": 300}}}%%
 flowchart TD
-  A["Word or PDF report, raw data optional"] --> B["AI model reads the data, formulas, results and conclusion"]
+  A["Your report, as Word or PDF"] --> B["AI model reads the data, formulas, results and conclusion"]
   B --> C["Code drops a number that is not where the model says it is"]
-  C --> D{"Is a number in doubt?"}
-  D -- "yes" --> E["AI model calculates it again without seeing it"]
-  D -- "no" --> F["You confirm or correct the reading"]
-  E --> F
-  F --> G["Code recomputes the results"]
-  G --> H["Different: a flag with the steps"]
-  G --> I["Same: a green tick"]
-  G --> J["Cannot tell: listed as not checked"]
+  C --> D["If a number is in doubt: AI model calculates it again without seeing it"]
+  D --> E["You confirm or correct the reading"]
+  E --> F["Code recomputes the results"]
+  F --> G["Different: a flag with the steps<br/>Same: a green tick<br/>Cannot tell: listed as not checked"]
+  G --> H["You fix<br/>the report"]
   classDef model fill:#84C3EF,stroke:#84C3EF,color:#0C0B0A
   classDef person fill:#E8DCC7,stroke:#E8DCC7,color:#0C0B0A
-  class B,E model
-  class F person
+  class B,D model
+  class E,H person
 ```
 
 1. **Add a report.** Upload a Word file or a PDF with a text layer, in English or Indonesian. If the raw data is in a separate file, add it as XLSX or CSV. Then choose the lab: simple pendulum, Ohm's law, density, or the general physics lab for any other experiment. The sample buttons load a pendulum report with three planted mistakes, the projectile report from the video, or an Ohm's law report without mistakes.
@@ -78,18 +75,18 @@ flowchart TD
 
 ## Blind tests
 
-I ran 78 new synthetic reports through LabLint and through the AI model it uses, `qwen4-35b-a3b`, on its own. The reports come from physics, chemistry, biology, geology, soil science, engineering and food labs. They were written without access to the code. There are 78 planted mistakes in 51 of them, and the other 27 have none. Each set went through three rounds before anyone looked at a result.
+Between 22 and 24 December 2026 I ran 78 new synthetic reports through LabLint and through the AI model it uses, `qwen4-35b-a3b`, on its own. The reports come from physics, chemistry, biology, geology, soil science, engineering and food labs. They were written without access to the code. There are 78 planted mistakes in 51 of them, and the other 27 have none. Each set went through three rounds before anyone looked at a result.
 
 **LabLint found about as many mistakes as the model alone, and called far fewer right numbers wrong.** The model alone got one request per report. LabLint sends three or four.
 
 | Set | Reports | Mistakes found: LabLint | Mistakes found: model alone | Right numbers called wrong: LabLint | Right numbers called wrong: model alone |
 |---|---|---|---|---|---|
-| 1 (22 December 2026) | 12 | 9, 8, 8 of 12 | 7, 7, 5 of 12 | 0, 6, 1 | 24, 17, 14 |
-| 2 (22 December 2026) | 12 | 8, 9, 8 of 12 | 9, 10, 7 of 12 | 7, 9, 7 | 8, 18, 19 |
-| 3 (23 December 2026) | 12 | 4, 4, 5 of 12 | 7, 9, 8 of 12 | 0, 0, 0 | 3, 10, 4 |
-| 4 (24 December 2026) | 14 | 11, 10, 10 of 14 | 11, 10, 10 of 14 | 5, 1, 0 | 13, 4, 15 |
-| 5 (24 December 2026) | 14 | 8, 8, 7 of 14 | 8, 7, 8 of 14 | 3, 3, 2 | 16, 14, 5 |
-| 6 (24 December 2026) | 14 | 10, 6, 9 of 14 | 5, 6, 7 of 14 | 1, 0, 1 | 4, 18, 10 |
+| 1 | 12 | 9, 8, 8 of 12 | 7, 7, 5 of 12 | 0, 6, 1 | 24, 17, 14 |
+| 2 | 12 | 8, 9, 8 of 12 | 9, 10, 7 of 12 | 7, 9, 7 | 8, 18, 19 |
+| 3 | 12 | 4, 4, 5 of 12 | 7, 9, 8 of 12 | 0, 0, 0 | 3, 10, 4 |
+| 4 | 14 | 11, 10, 10 of 14 | 11, 10, 10 of 14 | 5, 1, 0 | 13, 4, 15 |
+| 5 | 14 | 8, 8, 7 of 14 | 8, 7, 8 of 14 | 3, 3, 2 | 16, 14, 5 |
+| 6 | 14 | 10, 6, 9 of 14 | 5, 6, 7 of 14 | 1, 0, 1 | 4, 18, 10 |
 | **All six** | **78** | **142 of 234** | **141 of 234** | **46** | **216** |
 
 The three numbers in a cell are the three rounds. Set 3 went badly for LabLint because it recomputed what the student had written, so a wrong formula with neat arithmetic passed. It now asks the model about the formulas as well. A set is blind only once: I used the misses of each one to improve the next version.
@@ -98,6 +95,7 @@ The scoring is my own. Its rules, the reports, the answer keys and the raw answe
 
 <details>
 <summary>Regression suite for the built-in labs: 48 of 48 expected flags</summary>
+<br />
 
 Measured on 24 December 2026 with 24 generated pendulum, Ohm's law and density reports that contain planted mistakes. Nobody corrected the reading.
 
@@ -126,7 +124,7 @@ The same generator wrote the reports I used during development. The suite shows 
 
 ## What it checks
 
-| Code | What LabLint compares or looks for | Level |
+| &nbsp;Code&nbsp; | What LabLint compares or looks for | Level |
 |---|---|---|
 | `A-01` | Mean, sample standard deviation, standard error and count `n` of the raw data | Error, Warning or Info |
 | `A-02` | A calculated result against its formula and inputs | Error, Warning or Info |
@@ -134,7 +132,7 @@ The same generator wrote the reports I used during development. The suite shows 
 | `B-02` | A calculated result without an uncertainty, although its inputs have one | Warning |
 | `D-01` | A unit that does not fit the formula or the data column | Error |
 | `D-02` | A result calculated without converting a unit prefix, such as cm used as m | Error |
-| `E-01` | Significant figures of an uncertainty: one, or two when the first digit is 1. The general lab accepts one or two | Warning |
+| `E-01` | Significant figures of an uncertainty: one, or two when the first digit is 1 (one or two in the general lab) | Warning |
 | `E-02` | A value that is not rounded to the same decimal place as its uncertainty | Warning |
 | `F-01` | Slope and intercept of a linear fit, their uncertainties, and `r²` | Error or Warning |
 | `G-01` | A conclusion that claims agreement with a reference value when the `z` score says otherwise | Error |
@@ -149,10 +147,11 @@ A wrong number is an Error. It is a Warning when the difference is a power of te
 
 <details>
 <summary>The 12 mistakes it can name</summary>
+<br />
 
 LabLint tries each of these mistakes on the data and keeps the ones that give the student's number. One match is called `likely`, several are called `possible`.
 
-| Code | Mistake |
+| &nbsp;Code&nbsp; | Mistake |
 |---|---|
 | `M-01` | A power left out when the uncertainty was propagated |
 | `M-02` | Absolute uncertainties added for a product or a quotient |
@@ -186,16 +185,17 @@ For the commands below you also need [uv](https://docs.astral.sh/uv/), Node.js 2
 
 | Command | What it does |
 |---|---|
-| `make test` | Runs the backend tests (pytest) and the frontend unit tests (Vitest). Tests that use the database need `TEST_DATABASE_URL` |
+| `make test` | Runs the backend tests (pytest) and the frontend unit tests (Vitest) |
 | `make lint` | Runs Ruff, mypy and import-linter on the backend, ESLint and the TypeScript compiler on the frontend |
 | `make bench` | Has your model read the generated reports and scores the result. Set its key and name in `backend/.env` |
 | `make api-types` | Updates the typed API client from the running backend |
 | `pnpm test:e2e` | Runs the browser tests in `frontend/`, after `pnpm exec playwright install chromium` |
 
-The environment variables are in three templates: [`infra/.env.example`](infra/.env.example) for Docker, and [`backend/.env.example`](backend/.env.example) and [`frontend/.env.example`](frontend/.env.example) for running a part on its own.
+The database tests run only when `TEST_DATABASE_URL` is set. The environment variables are in three templates: [`infra/.env.example`](infra/.env.example) for Docker, and [`backend/.env.example`](backend/.env.example) and [`frontend/.env.example`](frontend/.env.example) for running a part on its own.
 
 <details>
 <summary>Deploy it on free plans</summary>
+<br />
 
 1. **Neon.** Create a Postgres project in AWS Singapore (`ap-southeast-1`) and copy its direct connection string.
 2. **Render.** Create a Blueprint from [`render.yaml`](render.yaml) and fill in the values it asks for. Comments in the file explain them. The container runs the database migrations before it starts the API.
@@ -213,10 +213,10 @@ Open `/api/v1/health` and `/api/v1/ready` on both URLs to verify the deployment.
 
 | Part | Built with | Runs on |
 |---|---|---|
-| Web app, [`frontend/`](frontend/) | Next.js 16.4, React 19.3, Tailwind CSS 4.3, TanStack Query 5, GSAP 3, Motion 14 | Vercel |
-| API and jobs, [`backend/`](backend/) | Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, Pydantic 2 | Render |
-| Check engine, [`backend/src/lablint/engine/`](backend/src/lablint/engine/) | SymPy, SciPy, NumPy, Pint, Lark | In the API |
-| File readers, [`backend/src/lablint/ingestion/`](backend/src/lablint/ingestion/) | python-docx, pdfplumber, openpyxl, defusedxml | In the API |
+| [Web app](frontend/) | Next.js 16.4, React 19.3, Tailwind CSS 4.3, TanStack Query 5, GSAP 3, Motion 14 | Vercel |
+| [API and jobs](backend/) | Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, Pydantic 2 | Render |
+| [Check engine](backend/src/lablint/engine/) | SymPy, SciPy, NumPy, Pint, Lark | In the API |
+| [File readers](backend/src/lablint/ingestion/) | python-docx, pdfplumber, openpyxl, defusedxml | In the API |
 | Database | Postgres | Neon |
 | AI model | `qwen4-35b-a3b`, with `deepseek-v4.1-flash-1017` and `glm-5.3-flash` as other choices | Adaption, with OpenRouter as an option |
 
